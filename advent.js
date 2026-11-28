@@ -390,18 +390,19 @@ function adAblauf() {
    Eigener Stand: S.sch = { g: gespendet gesamt, t: Tag (dayNum), h: heute, s: an den Server gemeldet, log: [ms…], gs: zuletzt gesehene Stufe }.
    Server: schmuck/{pid} = { n } → Sammel-Job summiert in rangliste (schmuck, schmuckSp) → localStorage „bq-schmuck“. */
 /* 10.59: Stufen je 25 Schmuckstücke (gesamt 200), Tagesziel 8 (≈ 200 ÷ 26 Tage); 10.58: gleich große Stufen und frühestes Datum je Stufe (ab) → Bethlehem wird gleichmäßig bis Heiligabend festlich;
-   was früher gespendet wird, liegt als „Vorrat“ bereit. Höchstens 2 am Tag (2. Stück kostet doppelt), gemeinsames Tagesziel 12 → +1 Manna für alle Spender des Tages. */
+   was früher gespendet wird, liegt als „Vorrat“ bereit. Höchstens 2 am Tag (2. Stück kostet doppelt), gemeinsames Tagesziel 12 → +1 Manna für alle Spender des Tages.
+   10.90 (Michaels Wahl „Vorschlag 2“): jedes Stück kostet gleich viel (1 × Level), höchstens 3 am Tag, Stufen je 30 (Finale 240), Tagesziel 10. */
 const SCH_STUFEN = [
-  { n: 25, ab: "2026-12-2", name: "Öllampen in den Fenstern", vers: "Matthäus 5,16" },
-  { n: 50, ab: "2026-12-5", name: "Palmzweige an den Türen", vers: "Johannes 12,13" },
-  { n: 75, ab: "2026-12-8", name: "Festtücher über den Gassen", vers: "Psalm 118,24" },
-  { n: 100, ab: "2026-12-11", name: "Laterne und Stroh am Stall", vers: "Lukas 2,7" },
-  { n: 125, ab: "2026-12-14", name: "Hirtenfeuer und Herde", vers: "Lukas 2,8" },
-  { n: 150, ab: "2026-12-17", name: "Sternenglanz über der Stadt", vers: "Matthäus 2,9" },
-  { n: 175, ab: "2026-12-20", name: "Engel über dem Hirtenfeld", vers: "Lukas 2,13" },
-  { n: 200, ab: "2026-12-24", name: "Der Engelchor singt", vers: "Lukas 2,14" }];
-const SCH_TAG_MAX = 2, SCH_ZIEL_TAG = 8, SCH_ENDE = "2026-12-24";
-const schPreis = () => Math.max(1, levelOf(S.xp)) * Math.min(SCH_TAG_MAX, schHeute() + 1); /* 1. Stück 1× Level, 2. Stück 2× Level */
+  { n: 30, ab: "2026-12-2", name: "Öllampen in den Fenstern", vers: "Matthäus 5,16" },
+  { n: 60, ab: "2026-12-5", name: "Palmzweige an den Türen", vers: "Johannes 12,13" },
+  { n: 90, ab: "2026-12-8", name: "Festtücher über den Gassen", vers: "Psalm 118,24" },
+  { n: 120, ab: "2026-12-11", name: "Laterne und Stroh am Stall", vers: "Lukas 2,7" },
+  { n: 150, ab: "2026-12-14", name: "Hirtenfeuer und Herde", vers: "Lukas 2,8" },
+  { n: 180, ab: "2026-12-17", name: "Sternenglanz über der Stadt", vers: "Matthäus 2,9" },
+  { n: 210, ab: "2026-12-20", name: "Engel über dem Hirtenfeld", vers: "Lukas 2,13" },
+  { n: 240, ab: "2026-12-24", name: "Der Engelchor singt", vers: "Lukas 2,14" }];
+const SCH_TAG_MAX = 3, SCH_ZIEL_TAG = 10, SCH_ENDE = "2026-12-24";
+const schPreis = () => Math.max(1, levelOf(S.xp)); /* 10.90: jedes Stück gleich teuer = 1 × Level */
 const schAbTag = x => dayNum(x.ab);
 const schDatum = x => { const t = x.ab.split("-"); return `${t[2]}.${t[1]}.`; };
 function schEcht() { if (!S.sch || typeof S.sch !== "object") S.sch = {}; const m = S.sch; ["g", "t", "h", "s", "gs", "vt"].forEach(k => { m[k] = Math.max(0, +m[k] || 0); }); if (!Array.isArray(m.log)) m.log = []; if (!Array.isArray(m.zt)) m.zt = []; return m; }
@@ -512,7 +513,7 @@ function schDetails() {
     <div class="sch-det-l">${liste}</div>
     <div class="sch-det-info">Jedes Schmuckstück zählt für alle gleich. Jede Stufe hat ihr Datum – so wird Bethlehem Schritt für Schritt bis Heiligabend festlich.<br>
       <b>Tagesziel:</b> ${SCH_ZIEL_TAG} Schmuckstücke gemeinsam – geschafft, bekommt jeder, der an dem Tag gespendet hat, +1 Manna.<br>
-      Höchstens ${SCH_TAG_MAX} am Tag: 1. Stück 1 × Level, 2. Stück 2 × Level (jetzt <b>${preis.toLocaleString("de-DE")} Talente</b>) · 29.11.–24.12.<br>
+      Jedes Stück kostet 1 × Level (für dich <b>${preis.toLocaleString("de-DE")} Talente</b>) · bis ${SCH_TAG_MAX} am Tag · 29.11.–24.12.<br>
       Ab 1 Schmuckstück: Rahmen „Festliches Bethlehem“${eigen ? " ✓" : ""}</div>
     ${laeuft ? `<button class="btn primary" id="schDLos"${h >= SCH_TAG_MAX ? " disabled" : ""}>${h >= SCH_TAG_MAX ? `Heute schon ${SCH_TAG_MAX}× geschmückt ✓` : `1 Schmuckstück spenden · ${preis.toLocaleString("de-DE")} Talente`}</button>`
       : `<div class="sch-det-start">${W.vorStart ? "Los geht's am 1. Advent (29.11.)" : "Danke an alle, die mitgeschmückt haben!"}</div>`}
