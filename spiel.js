@@ -196,8 +196,8 @@ const lvMonatsTage = k => { const s = lvStand(k), [y, m] = k.split("-").map(Numb
    5 Stufen → Prüfung. Gespeichert nur im eigenen Spielstand (S.eigV, keine Datenbank, keine Regeländerung), Schlüssel „e-<id>“.
    Bearbeiten = neuer Vers (Fortschritt beginnt neu), Löschen hinterlässt eine kleine Marke {x:1}, damit der Vers beim
    Zusammenführen mit einem anderen Gerät nicht zurückkommt. Eigene Verse tauchen nie in Duellen oder als Ablenker für den
-   Gemeinde-Vers auf (beide Duell-Spieler müssen dieselben Fragen bekommen). Belohnung bewusst klein: keine Talente,
-   halbe XP für die ersten 3 Lektionen am Tag, danach nur noch Übung (kein XP-Farmen über kurze Verse). */
+   Gemeinde-Vers auf (beide Duell-Spieler müssen dieselben Fragen bekommen). Belohnung seit 10.89 wie beim Lernvers des Monats
+   (bis 10.88: keine Talente, halbe XP für die ersten 3 Lektionen am Tag). */
 const EV_MAX = 10, EV_TEXT_MAX = 350, EV_REF_MAX = 40, EV_MIN_WOERTER = 5, EV_XP_PRO_TAG = 3, EV_XP_FAKTOR = 0.5;
 const istEigenVers = k => typeof k === "string" && k.startsWith("e-");
 const evListe = () => Object.entries(S.eigV || {}).filter(([, v]) => v && !v.x && v.t).sort((a, b) => (b[1].z || 0) - (a[1].z || 0)).map(([id, v]) => Object.assign({ k: "e-" + id }, v));
@@ -584,18 +584,17 @@ function vlEnde() {
   const tage = s.tage.includes(dayNum(today())) ? s.tage : [...s.tage, dayNum(today())].slice(-40);
   let titel = "Lektion geschafft!", zeile = "", tal = 0, siegel = false;
   if (modus === "pruefung") {
-    if (!VL.durchfall) { lvSetzen(k, { b: true, tage }); tal = eigen ? 0 : LV_PRUEF_TAL; siegel = true; if (!eigen) setTimeout(() => mannaPlus(5), 900); /* 10.30 */ titel = "Vers gemeistert!"; zeile = eigen ? "Du kennst deinen Vers jetzt auswendig – wiederhole ihn ab und zu, dann bleibt er." : "Du kennst den Lernvers auswendig – das Abzeichen gehört dir."; }
+    if (!VL.durchfall) { lvSetzen(k, { b: true, tage }); tal = LV_PRUEF_TAL; siegel = true; setTimeout(() => mannaPlus(5), 900); /* 10.30; 10.89: auch eigene Verse */ titel = "Vers gemeistert!"; zeile = eigen ? "Du kennst deinen Vers jetzt auswendig – wiederhole ihn ab und zu, dann bleibt er." : "Du kennst den Lernvers auswendig – das Abzeichen gehört dir."; }
     else { lvSetzen(k, { tage }); titel = "Fast geschafft!"; zeile = "Übe noch ein wenig – du kannst die Prüfung jederzeit wiederholen."; }
   } else if (modus === "lernen" && stufe > s.st) {
-    lvSetzen(k, { st: stufe, tage, auf: today(), an: lvHeuteNeu(k) + 1, q: quote, qd: today() }); tal = eigen ? 0 : LV_TAL[stufe - 1];
+    lvSetzen(k, { st: stufe, tage, auf: today(), an: lvHeuteNeu(k) + 1, q: quote, qd: today() }); tal = LV_TAL[stufe - 1]; /* 10.89: eigene Verse wie der Lernvers */
     titel = stufe < LV_MAX ? `Stufe ${stufe} geschafft!` : "Alle 5 Stufen geschafft!";
     zeile = stufe < LV_MAX ? `Als Nächstes: Stufe ${stufe + 1} – ${LV_STUFEN[stufe]}.` : "Jetzt wartet die Prüfung: Sag den Vers auswendig auf – dann ist er gemeistert.";
   } else { lvSetzen(k, { tage, q: quote, qd: today() }); titel = "Gut gefestigt!"; zeile = s.st < LV_MAX ? `Als Nächstes: Stufe ${s.st + 1} – ${LV_STUFEN[s.st]}.` : s.b ? "Täglich wiederholen hält den Vers frisch." : "Du bist bereit für die Prüfung."; }
   const morgen = modus !== "pruefung" && !lvStufeFrei(k) && lvStand(k).st < LV_MAX;
   if (morgen) zeile += " Morgen geht es weiter.";
   let xp = LV_XP + LV_XP_RICHTIG * VL.ersteRichtig, evInfo = "";
-  if (eigen) { const h = evXpHeute(); xp = h.n < EV_XP_PRO_TAG ? Math.round(xp * EV_XP_FAKTOR) : 0; h.n++;
-    evInfo = xp ? `Eigene Verse: halbe XP (noch ${Math.max(0, EV_XP_PRO_TAG - h.n)}× heute)` : "Eigene Verse: heute keine XP mehr – Üben lohnt sich trotzdem!"; }
+  /* 10.89: eigene Verse werden wie der Lernvers des Monats belohnt (volle XP, Talente je Stufe, Prüfung +15 Talente und +5 Manna) */
   const monatTage = lvMonatsTage(k), aktuell = k === monatKey(), neuSt = lvStand(k).st;
   const zurPruefung = modus !== "pruefung" && s0Fertig(k);
   const weiterSt = !zurPruefung && modus !== "pruefung" && lvStufeFrei(k) ? lvStand(k).st + 1 : 0; /* 10.88: direkt weiter zur nächsten Stufe */
@@ -631,7 +630,7 @@ function lvKarte(k, ort = "home") {
   const v = lvV(k); if (!v) return "";
   const eigen = istEigenVers(k);
   const s = lvStand(k), aktuell = k === monatKey();
-  const tal = n => eigen ? "" : `<span class="lv-tal">+${n}${TAL_MUENZE}</span>`;
+  const tal = n => `<span class="lv-tal">+${n}${TAL_MUENZE}</span>`;
   const pruefung = s0Fertig(k), frei = lvStufeFrei(k);
   let knopf, hinweis = "";
   if (pruefung) { knopf = `<button class="lv-btn gold" data-lv="pruefung">${svg("siegel")} Prüfung ${tal(LV_PRUEF_TAL)}</button>`; hinweis = "Alle 5 Stufen geschafft! Sag den Vers jetzt auswendig auf – dann ist er gemeistert."; }
