@@ -189,6 +189,43 @@ const s0Fertig = k => { const x = lvStand(k); return x.st >= LV_MAX && !x.b; }; 
 const lvStufeFrei = k => lvStand(k).st < LV_MAX && lvHeuteNeu(k) < LV_STUFEN_PRO_TAG;
 const lvMonatsTage = k => { const s = lvStand(k), [y, m] = k.split("-").map(Number); return s.tage.filter(n => { const d = datumVon(n); return d.getFullYear() === y && d.getMonth() + 1 === m; }).length; };
 
+/* ----- 10.86: Eigene Lernverse („Meine Verse“, Idee von Roberto) -----
+   Jeder Spieler kann eigene Verse anlegen (Taufspruch, Vers aus der Predigt …) und sie auf demselben Weg lernen:
+   5 Stufen → Prüfung. Gespeichert nur im eigenen Spielstand (S.eigV, keine Datenbank, keine Regeländerung), Schlüssel „e-<id>“.
+   Bearbeiten = neuer Vers (Fortschritt beginnt neu), Löschen hinterlässt eine kleine Marke {x:1}, damit der Vers beim
+   Zusammenführen mit einem anderen Gerät nicht zurückkommt. Eigene Verse tauchen nie in Duellen oder als Ablenker für den
+   Gemeinde-Vers auf (beide Duell-Spieler müssen dieselben Fragen bekommen). Belohnung bewusst klein: keine Talente,
+   halbe XP für die ersten 3 Lektionen am Tag, danach nur noch Übung (kein XP-Farmen über kurze Verse). */
+const EV_MAX = 10, EV_TEXT_MAX = 350, EV_REF_MAX = 40, EV_MIN_WOERTER = 5, EV_XP_PRO_TAG = 3, EV_XP_FAKTOR = 0.5;
+const istEigenVers = k => typeof k === "string" && k.startsWith("e-");
+const evListe = () => Object.entries(S.eigV || {}).filter(([, v]) => v && !v.x && v.t).sort((a, b) => (b[1].z || 0) - (a[1].z || 0)).map(([id, v]) => Object.assign({ k: "e-" + id }, v));
+const lvV = k => { if (!istEigenVers(k)) return MONATSVERSE[k]; const v = (S.eigV || {})[k.slice(2)]; return v && !v.x && v.t ? [v.t, v.r] : null; };
+const lvName = k => istEigenVers(k) ? "Mein Vers" + (lvV(k) ? " · " + lvV(k)[1] : "") : "Lernvers " + monatName(k);
+const evSauber = t => String(t || "").replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, "").replace(/\s+/g, " ").trim();
+function evSpeichern(text, ref, altK) {
+  if (!S.eigV || typeof S.eigV !== "object") S.eigV = {};
+  const id = Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
+  S.eigV[id] = { t: text, r: ref, z: Date.now() };
+  if (altK) evLoeschen(altK, true);
+  save(); return "e-" + id;
+}
+function evLoeschen(k, still) {
+  const id = k.slice(2); if (!S.eigV || !S.eigV[id]) return;
+  S.eigV[id] = { x: 1, z: Date.now() }; if (S.lv) delete S.lv[k];
+  /* Löschmarken klein halten: höchstens 40, älteste zuerst weg */
+  const marken = Object.entries(S.eigV).filter(([, v]) => v.x).sort((a, b) => a[1].z - b[1].z);
+  marken.slice(0, Math.max(0, marken.length - 40)).forEach(([i]) => delete S.eigV[i]);
+  if (!still) save();
+}
+function evMischen(r) {
+  if (!r || !r.eigV || typeof r.eigV !== "object") return;
+  if (!S.eigV || typeof S.eigV !== "object") S.eigV = {};
+  Object.entries(r.eigV).forEach(([id, v]) => { if (!v || typeof v !== "object") return; const a = S.eigV[id];
+    if (!a) S.eigV[id] = v; else if (v.x && !a.x) { S.eigV[id] = v; if (S.lv) delete S.lv["e-" + id]; } });
+}
+/* Wie viele Lektionen mit eigenen Versen gab es heute schon (für die halbe XP der ersten drei)? */
+function evXpHeute() { const t = today(); if (!S.eigT || S.eigT.t !== t) S.eigT = { t, n: 0 }; return S.eigT; }
+
 /* ----- Wörter & Vergleich (tolerant: Groß/klein, Satzzeichen, Umlaute, ein Tippfehler bei langen Wörtern) ----- */
 const lvKern = w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
 const lvNorm = w => lvKern(String(w).replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, "")).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
@@ -250,7 +287,7 @@ function lvStelleAehnlich(ref) {
 
 /* ----- Aufgaben einer Lektion ----- */
 function lvAufgaben(k, stufe, modus) {
-  const [text, ref] = MONATSVERSE[k], s = lvStand(k), sw = s.sw;
+  const [text, ref] = lvV(k), s = lvStand(k), sw = s.sw;
   const a = [], A = (typ, x = {}) => a.push(Object.assign({ typ, k, stufe }, x));
   if (modus === "pruefung") { A("stelle", { schwer: true }); A("frei", { hilfe: false, quote: LV_PRUEF_QUOTE }); return a; } /* auch hier: leicht → schwer */
   const anteil = LV_ANTEIL[stufe];
@@ -286,8 +323,8 @@ function lvSchwer(a) {
 let VL = null;
 const LV_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 function vlStart(arg) {
-  const [k0, art] = String(arg || "").split("|"), k = MONATSVERSE[k0] ? k0 : monatKey();
-  if (!MONATSVERSE[k]) { go("lernverse"); return; }
+  const [k0, art] = String(arg || "").split("|"), k = lvV(k0) ? k0 : monatKey();
+  if (!lvV(k)) { go("lernverse"); return; }
   const s = lvStand(k), pruefung = art === "pruefung" && s0Fertig(k);
   const neu = !pruefung && lvStufeFrei(k), stufe = pruefung ? LV_MAX : neu ? s.st + 1 : Math.max(1, s.st);
   VL = { t0: Date.now(), k, stufe, modus: pruefung ? "pruefung" : neu ? "lernen" : "festigen", liste: lvAufgaben(k, stufe, pruefung ? "pruefung" : "lernen"), i: 0, gesamt: 0, ersteRichtig: 0, fehlerWoerter: {}, wiederholt: new Set(), serie: 0, durchfall: false };
@@ -296,7 +333,7 @@ function vlStart(arg) {
   /* 9.45: Countdown (3 · 2 · 1 · LOS) im Saphirblau des Lernvers – wie bei den Ketten und beim Blitz */
   const L = VL;
   countdown(() => { if (VL !== L) return; VL.t0 = Date.now(); vlZeige(); },
-    cdSolo("vers", { name: "Lernvers " + monatName(k), modus: pruefung ? "Prüfung" : neu ? "Neue Stufe" : "Festigen", sub: `Stufe ${stufe} · ${LV_STUFEN[stufe - 1]}` }));
+    cdSolo("vers", { name: lvName(k), modus: pruefung ? "Prüfung" : neu ? "Neue Stufe" : "Festigen", sub: `Stufe ${stufe} · ${LV_STUFEN[stufe - 1]}` }));
 }
 function vlKopf() {
   const fertig = Math.min(VL.i, VL.gesamt) / VL.gesamt;
@@ -312,12 +349,12 @@ function vlTitel(a) {
 function vlZeige() {
   if (!VL) return;
   if (VL.i >= VL.liste.length) return vlEnde();
-  const a = VL.liste[VL.i], [text, ref] = MONATSVERSE[a.k];
+  const a = VL.liste[VL.i], [text, ref] = lvV(a.k);
   let frage = "", inhalt = "", fuss = `<button class="btn primary breit" id="vlPruefen" disabled>Prüfen</button>`;
   const verdeckt = a.anteil != null ? lvVerdeckt(text, a.anteil, a.sw || {}) : null;
   if (a.typ === "lesen") {
     frage = "Lies den Lernvers – oder hör ihn dir an";
-    inhalt = `<blockquote class="vl-vers">${esc(text)}</blockquote><div class="vl-ref">${esc(ref)} · ${VERS_QUELLE}</div>
+    inhalt = `<blockquote class="vl-vers">${esc(text)}</blockquote><div class="vl-ref">${esc(ref)}${istEigenVers(a.k) ? "" : " · " + VERS_QUELLE}</div>
       <button class="lv-btn vl-hoer" id="vlHoer">${svg("sound")} Vorlesen</button>`;
     fuss = `<button class="btn primary breit" id="vlWeiter">Los geht's</button>`;
   } else if (a.typ === "fortsetzung") {
@@ -403,7 +440,7 @@ function vlZeige() {
   vlVerdrahten(a, verdeckt);
 }
 function vlVerdrahten(a, verdeckt) {
-  const [text, ref] = MONATSVERSE[a.k], P = $("vlPruefen");
+  const [text, ref] = lvV(a.k), P = $("vlPruefen");
   $("vlX").onclick = () => {
     SFX.tap();
     if (VL.i === 0) { VL = null; go(heimAnsicht("home")); return; }
@@ -515,7 +552,7 @@ function vlVerdrahten(a, verdeckt) {
 }
 /* Schwache Wörter merken (für die Ausblende-Reihenfolge) */
 function vlFehlerWort(k, i) { const s = lvStand(k), sw = Object.assign({}, s.sw); sw[i] = Math.min(9, (sw[i] || 0) + 1); lvSetzen(k, { sw }); }
-function vlFehlerWortText(k, t) { const i = MONATSVERSE[k][0].split(" ").findIndex(w => lvNorm(w) === lvNorm(t)); if (i > -1) vlFehlerWort(k, i); }
+function vlFehlerWortText(k, t) { const i = lvV(k)[0].split(" ").findIndex(w => lvNorm(w) === lvNorm(t)); if (i > -1) vlFehlerWort(k, i); }
 /* Urteil wie bei Duolingo: Leiste unten, grün oder rot, mit Lösung; Fehler kommen am Ende nochmal */
 function vlUrteil(a, ok, loesung, html) {
   const erster = !a.versuch; a.versuch = (a.versuch || 0) + 1;
@@ -540,24 +577,26 @@ function vlUrteil(a, ok, loesung, html) {
   fuss.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
 }
 function vlEnde() {
-  const { k, stufe, modus } = VL, s = lvStand(k), ohneLesen = VL.liste.filter((a, i) => i < VL.gesamt && a.typ !== "lesen").length;
+  const { k, stufe, modus } = VL, eigen = istEigenVers(k), s = lvStand(k), ohneLesen = VL.liste.filter((a, i) => i < VL.gesamt && a.typ !== "lesen").length;
   const quote = ohneLesen ? Math.round(Math.min(VL.ersteRichtig, ohneLesen) / ohneLesen * 100) : 100;
   const tage = s.tage.includes(dayNum(today())) ? s.tage : [...s.tage, dayNum(today())].slice(-40);
   let titel = "Lektion geschafft!", zeile = "", tal = 0, siegel = false;
   if (modus === "pruefung") {
-    if (!VL.durchfall) { lvSetzen(k, { b: true, tage }); tal = LV_PRUEF_TAL; siegel = true; setTimeout(() => mannaPlus(5), 900); /* 10.30 */ titel = "Vers gemeistert!"; zeile = "Du kennst den Lernvers auswendig – das Abzeichen gehört dir."; }
+    if (!VL.durchfall) { lvSetzen(k, { b: true, tage }); tal = eigen ? 0 : LV_PRUEF_TAL; siegel = true; if (!eigen) setTimeout(() => mannaPlus(5), 900); /* 10.30 */ titel = "Vers gemeistert!"; zeile = eigen ? "Du kennst deinen Vers jetzt auswendig – wiederhole ihn ab und zu, dann bleibt er." : "Du kennst den Lernvers auswendig – das Abzeichen gehört dir."; }
     else { lvSetzen(k, { tage }); titel = "Fast geschafft!"; zeile = "Übe noch ein wenig – du kannst die Prüfung jederzeit wiederholen."; }
   } else if (modus === "lernen" && stufe > s.st) {
-    lvSetzen(k, { st: stufe, tage, auf: today(), an: lvHeuteNeu(k) + 1, q: quote, qd: today() }); tal = LV_TAL[stufe - 1];
+    lvSetzen(k, { st: stufe, tage, auf: today(), an: lvHeuteNeu(k) + 1, q: quote, qd: today() }); tal = eigen ? 0 : LV_TAL[stufe - 1];
     titel = stufe < LV_MAX ? `Stufe ${stufe} geschafft!` : "Alle 5 Stufen geschafft!";
     zeile = stufe < LV_MAX ? `Als Nächstes: Stufe ${stufe + 1} – ${LV_STUFEN[stufe]}.` : "Jetzt wartet die Prüfung: Sag den Vers auswendig auf – dann ist er gemeistert.";
   } else { lvSetzen(k, { tage, q: quote, qd: today() }); titel = "Gut gefestigt!"; zeile = s.st < LV_MAX ? `Als Nächstes: Stufe ${s.st + 1} – ${LV_STUFEN[s.st]}.` : s.b ? "Täglich wiederholen hält den Vers frisch." : "Du bist bereit für die Prüfung."; }
   const morgen = modus !== "pruefung" && !lvStufeFrei(k) && lvStand(k).st < LV_MAX;
   if (morgen) zeile += " Morgen geht es weiter.";
-  const xp = LV_XP + LV_XP_RICHTIG * VL.ersteRichtig;
+  let xp = LV_XP + LV_XP_RICHTIG * VL.ersteRichtig, evInfo = "";
+  if (eigen) { const h = evXpHeute(); xp = h.n < EV_XP_PRO_TAG ? Math.round(xp * EV_XP_FAKTOR) : 0; h.n++;
+    evInfo = xp ? `Eigene Verse: halbe XP (noch ${Math.max(0, EV_XP_PRO_TAG - h.n)}× heute)` : "Eigene Verse: heute keine XP mehr – Üben lohnt sich trotzdem!"; }
   const monatTage = lvMonatsTage(k), aktuell = k === monatKey(), neuSt = lvStand(k).st;
   const zurPruefung = modus !== "pruefung" && s0Fertig(k);
-  const xInfo = { t0: VL.t0, f: Math.min(VL.i, VL.gesamt), fm: VL.gesamt, d: `Stufe ${stufe} · ${modus === "pruefung" ? "Prüfung" : modus === "lernen" ? "lernen" : "festigen"} · ${quote} % sofort richtig` };
+  const xInfo = { t0: VL.t0, f: Math.min(VL.i, VL.gesamt), fm: VL.gesamt, d: `${eigen ? "Eigener Vers · " : ""}Stufe ${stufe} · ${modus === "pruefung" ? "Prüfung" : modus === "lernen" ? "lernen" : "festigen"} · ${quote} % sofort richtig` };
   VL = null;
   richtig(Math.max(1, Math.round(ohneLesen * quote / 100))); quest("lernvers", 1); quest("runde", 1);
   SFX.win(); vibrate([20, 30, 20, 30, 60]); rain(siegel ? 90 : 50);
@@ -566,14 +605,16 @@ function vlEnde() {
     <h1>${titel}</h1><p class="muted">${zeile}</p>
     <div class="vle-werte">
       <div><b>${quote} %</b><span>beim ersten Versuch</span></div>
-      <div><b>+${xp}</b><span>XP</span></div>
+      ${xp || !eigen ? `<div><b>+${xp}</b><span>XP</span></div>` : ""}
       ${tal ? `<div><b>+${tal}${TAL_MUENZE}</b><span>Talente</span></div>` : ""}
     </div>
+    ${evInfo ? `<div class="vle-monat mv-info">${svg("star")}<span>${evInfo}</span></div>` : ""}
     ${aktuell ? `<div class="vle-monat">${svg("fire")}<span>An <b>${monatTage}</b> ${monatTage === 1 ? "Tag" : "Tagen"} im ${MONATE[BQ_UHR.kalDatum().getMonth()]} geübt</span></div>` : ""}
     <div class="lv-stufe gross" aria-label="Stufe ${neuSt} von ${LV_MAX}">${Array.from({ length: LV_MAX }, (_, i) => `<i class="${i < neuSt ? "an" : ""}"></i>`).join("")}</div>
     ${zurPruefung ? `<button class="btn primary breit" id="vlPruef">${svg("siegel")} Jetzt zur Prüfung</button><button class="btn ghost breit" id="vlFertig">Später</button>` : `<button class="btn primary breit" id="vlFertig">Weiter</button>`}</div>`;
   $("vlFertig").onclick = () => { SFX.tap(); go(heimAnsicht("home")); };
   if ($("vlPruef")) $("vlPruef").onclick = () => { SFX.tap(); go("verslektion", k + "|pruefung"); };
+  if (eigen) lvTab = "eigen";
   setTimeout(() => { xpOderOel(xp, $("vlFertig"), "vers", xInfo); if (tal) addTal(tal); save(); checkBadges(); lbSync(); }, 350);
 }
 
@@ -583,17 +624,20 @@ const LV_SZENE = `<svg class="lvd-szene" viewBox="0 0 358 190" preserveAspectRat
 const LV_KREUZ = `<span class="lvd-kreuz" aria-hidden="true"><svg viewBox="0 0 96 100"><defs><radialGradient id="lvdH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe49a" stop-opacity=".4"/><stop offset="1" stop-color="#ffe49a" stop-opacity="0"/></radialGradient></defs><circle cx="69" cy="34" r="30" fill="url(#lvdH)"/><path d="M0 100C20 98 40 66 58 53C68 47 78 47 86 52C91 55 94 59 96 62V100Z" fill="#0d1030"/><path d="M0 100C20 98 40 66 58 53C68 47 78 47 86 52C91 55 94 59 96 62" fill="none" stroke="#f2c14e" stroke-opacity=".35" stroke-width="1"/><g class="lvd-kr"><rect x="66" y="6" width="6" height="46" rx="1.2" fill="#0a0c26"/><rect x="56" y="17" width="26" height="6" rx="1.2" fill="#0a0c26"/></g></svg></span>`;
 const LV_BUCH = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6.5C9.8 5 6.6 4.6 3.5 5.4v12c3.1-.8 6.3-.4 8.5 1.1 2.2-1.5 5.4-1.9 8.5-1.1v-12c-3.1-.8-6.3-.4-8.5 1.1Z" fill="#fff3d0" stroke="#e8c36a" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 6.5v12" stroke="#c99a3a" stroke-width="1.2"/></svg>`;
 function lvKarte(k, ort = "home") {
-  const v = MONATSVERSE[k]; if (!v) return "";
+  const v = lvV(k); if (!v) return "";
+  const eigen = istEigenVers(k);
   const s = lvStand(k), aktuell = k === monatKey();
-  const tal = n => `<span class="lv-tal">+${n}${TAL_MUENZE}</span>`;
+  const tal = n => eigen ? "" : `<span class="lv-tal">+${n}${TAL_MUENZE}</span>`;
   const pruefung = s0Fertig(k), frei = lvStufeFrei(k);
   let knopf, hinweis = "";
   if (pruefung) { knopf = `<button class="lv-btn gold" data-lv="pruefung">${svg("siegel")} Prüfung ${tal(LV_PRUEF_TAL)}</button>`; hinweis = "Alle 5 Stufen geschafft! Sag den Vers jetzt auswendig auf – dann ist er gemeistert."; }
   else if (frei) knopf = `<button class="lv-btn gold" data-lv="start">${svg("star")} Stufe ${s.st + 1}: ${LV_STUFEN[s.st]} ${tal(LV_TAL[s.st])}</button>`;
   else { knopf = `<button class="lv-btn ${s.st < LV_MAX && aktuell ? "gold" : ""}" data-lv="start">${svg("step")} ${s.st < LV_MAX ? "Festigen" : "Wiederholen"}</button>`;
     hinweis = s.b ? "Gemeistert – du kennst diesen Vers auswendig." : `Heute geschafft! Stufe ${s.st + 1} gibt es morgen.`; }
+  if (eigen && !s.st && !s.b) hinweis = "Neu angelegt – starte mit Stufe 1.";
   let fuss = knopf + `<button class="lv-btn rund" data-lv="vorlesen" aria-label="Vorlesen">${svg("sound")}</button>`;
   if (ort === "home") fuss = fuss + `<button class="lv-btn" data-go="lernverse" data-arg="home">${svg("scroll")} Archiv</button>`;
+  if (eigen) fuss = fuss + `<button class="lv-btn rund" data-lv="bearbeiten" aria-label="Vers bearbeiten oder löschen">${svg("stift")}</button>`;
   /* 9.48: einheitliche Fortschrittsanzeige für alle Monate – Ring mit Prozent + zwei Textzeilen (kein Siegel, keine Punkte) */
   /* Weg: 5 Stufen + Prüfung = 6 Schritte */
   const pct = s.b ? 100 : Math.round(Math.min(LV_MAX, s.st) / (LV_MAX + 1) * 100), umf = 100.53;
@@ -602,19 +646,20 @@ function lvKarte(k, ort = "home") {
   const stand = `<span class="lv-fort${s.b ? " ok" : ""}" role="img" aria-label="${fz1}, ${fz2}, ${pct} Prozent"><span class="lv-fort-tx">${fz1}<b>${fz2}</b></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="sp" cx="20" cy="20" r="16"/><circle class="fu" cx="20" cy="20" r="16" stroke-dasharray="${(pct / 100 * umf).toFixed(1)} ${umf}" transform="rotate(-90 20 20)"/><text x="20" y="${pct >= 100 ? 23.4 : 24}" text-anchor="middle"${pct >= 100 ? ' class="voll"' : ""}>${pct}%</text></svg></span>`;
   const mt = aktuell ? lvMonatsTage(k) : 0;
   const monat = aktuell && !s.b ? `<div class="lv-monat"><span class="lvm-tage ${mt ? "an" : ""}">${svg("fire")}${mt} ${mt === 1 ? "Tag" : "Tage"} geübt</span></div>` : "";
-  return `<section class="lv lvd ${ort === "home" ? "kompakt" : ""} ${s.b ? "bewahrt" : ""}" data-lvk="${k}" aria-label="Lernvers ${esc(monatName(k))}">
+  return `<section class="lv lvd ${ort === "home" ? "kompakt" : ""} ${s.b ? "bewahrt" : ""}${eigen ? " eigen" : ""}" data-lvk="${k}" aria-label="${esc(lvName(k))}">
     ${LV_SZENE}${LV_KREUZ}
-    <div class="lv-kopf"><span class="lv-ic">${LV_BUCH}</span><span class="lv-lab">Lernvers ${esc(monatName(k))}</span>${stand}</div>
-    <div class="lvd-rolle"><div class="lv-text">${esc(v[0])}</div><div class="lv-ref"><i></i><span>${esc(v[1])}${ort === "home" ? "" : ` · ${VERS_QUELLE}`}</span></div></div>
+    <div class="lv-kopf"><span class="lv-ic">${LV_BUCH}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${stand}</div>
+    <div class="lvd-rolle"><div class="lv-text">${esc(v[0])}</div><div class="lv-ref"><i></i><span>${esc(v[1])}${ort === "home" || eigen ? "" : ` · ${VERS_QUELLE}`}</span></div></div>
     ${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
     <div class="lv-fuss">${fuss}</div></section>`;
 }
 function lvVerdrahten() {
   screen.querySelectorAll("[data-lvk]").forEach(karte => {
-    const k = karte.dataset.lvk, v = MONATSVERSE[k];
+    const k = karte.dataset.lvk, v = lvV(k); if (!v) return;
     karte.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.go, b.dataset.arg); });
     karte.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => {
       const a = b.dataset.lv;
+      if (a === "bearbeiten") { SFX.tap(); evFormular(k); return; }
       if (a === "vorlesen") { const beat = S.beat; S.beat = false; vorlesen([{ text: v[0] + " – " + v[1].replace(/(\d+),(\d+)/, "$1, Vers $2") }]); S.beat = beat; return; }
       SFX.tap(); go("verslektion", k + (a === "pruefung" ? "|pruefung" : ""));
     });
@@ -2037,21 +2082,69 @@ VIEWS.lernen = (teil) => {
     <button class="mini-karte" data-go="lied"><span class="lek-nr">${svg("music")}</span><b>Lied</b><span>Zum Mitsingen</span></button>
     <button class="mini-karte" data-go="learn"><span class="lek-nr">${svg("eye")}</span><b>Spickzettel</b><span>Alle 66 Bücher</span></button>
   </div>
-  <button class="bereich klein lv-zugang" data-go="lernverse"><span class="b-ic">${svg("scroll")}</span><span class="b-tx"><b>Lernverse</b><span>Vers des Monats und frühere Verse</span></span></button>`;
+  <button class="bereich klein lv-zugang" data-go="lernverse"><span class="b-ic">${svg("scroll")}</span><span class="b-tx"><b>Lernverse</b><span>Vers des Monats, frühere und eigene Verse</span></span></button>`;
   wireGo();
   screen.querySelectorAll("[data-teil]").forEach(b => b.onclick = () => { SFX.tap(); lernTeil = b.dataset.teil; VIEWS.lernen(); });
 };
 
 VIEWS.verslektion = vlStart; /* Vers-Lektion (Code oben beim Lernvers) */
 /* Archiv: alle Lernverse bis zum laufenden Monat, neuester zuerst */
+var lvTab = "gemeinde"; /* 10.86: Reiter im Archiv – Gemeinde oder Meine Verse */
 VIEWS.lernverse = (zurueck) => {
+  if (zurueck === "eigen") { lvTab = "eigen"; zurueck = ""; }
   const jetzt = monatKey(), keys = Object.keys(MONATSVERSE).filter(k => k <= jetzt).sort().reverse();
-  const fertig = keys.filter(k => lvStand(k).b).length;
-  screen.innerHTML = `${backBtn(zurueck === "home" ? "home" : "lernen")}${seitenKopf("Lernverse", `${fertig}/${keys.length} gemeistert`)}
-    <p class="small muted lv-intro">Alle Lernverse der Gemeinde. Jeden Monat kommt einer dazu: Lerne ihn in fünf Stufen, eine pro Tag, und sag ihn dann in der Prüfung auswendig auf – dann ist er gemeistert. Frühere Verse tauchen in den Lektionen zur Wiederholung auf.</p>
-    <div class="stack lv-archiv">${keys.map(k => lvKarte(k, "archiv")).join("")}</div>`;
+  const fertig = keys.filter(k => lvStand(k).b).length, ev = evListe(), evFertig = ev.filter(v => lvStand(v.k).b).length;
+  const eigen = lvTab === "eigen";
+  const reiter = `<div class="kb-tabs lern-tabs lv-reiter" role="tablist" aria-label="Lernverse"><button role="tab" data-lvtab="gemeinde" aria-selected="${!eigen}">${svg("people")}<span>Gemeinde</span></button><button role="tab" data-lvtab="eigen" aria-selected="${eigen}">${svg("stift")}<span>Meine Verse${ev.length ? ` · ${ev.length}` : ""}</span></button></div>`;
+  const neuKnopf = ev.length < EV_MAX ? `<button class="mv-neu" id="evNeu">${svg("stift")}<span><b>Eigenen Vers hinzufügen</b><small>Taufspruch, Predigtvers, Lieblingsvers</small></span></button>` : `<p class="small muted mv-voll">Du hast ${EV_MAX} eigene Verse – lösche einen, um Platz für einen neuen zu machen.</p>`;
+  const inhalt = eigen
+    ? `<p class="small muted lv-intro">Lerne Verse, die dir wichtig sind – auf demselben Weg wie den Lernvers: fünf Stufen, eine pro Tag, dann die Prüfung. Deine Verse sieht nur du.</p>
+      ${neuKnopf}
+      <div class="stack lv-archiv">${ev.map(v => lvKarte(v.k, "archiv")).join("") || `<div class="mv-leer">${svg("scroll")}<p>Noch keine eigenen Verse.<br><small>Tipp: Kopiere den Text aus deiner Bibel-App (Schlachter 2000) und gib die Bibelstelle dazu an.</small></p></div>`}</div>`
+    : `<p class="small muted lv-intro">Alle Lernverse der Gemeinde. Jeden Monat kommt einer dazu: Lerne ihn in fünf Stufen, eine pro Tag, und sag ihn dann in der Prüfung auswendig auf – dann ist er gemeistert. Frühere Verse tauchen in den Lektionen zur Wiederholung auf.</p>
+      <div class="stack lv-archiv">${keys.map(k => lvKarte(k, "archiv")).join("")}</div>`;
+  screen.innerHTML = `${backBtn(zurueck === "home" ? "home" : "lernen")}${seitenKopf("Lernverse", eigen ? `${evFertig}/${ev.length} gemeistert` : `${fertig}/${keys.length} gemeistert`)}${reiter}${inhalt}`;
   wireGo(); lvVerdrahten();
+  screen.querySelectorAll("[data-lvtab]").forEach(b => b.onclick = () => { if (b.dataset.lvtab === lvTab) return; SFX.tap(); lvTab = b.dataset.lvtab; VIEWS.lernverse(zurueck); });
+  if ($("evNeu")) $("evNeu").onclick = () => { SFX.tap(); evFormular(); };
 };
+/* Formular: neuen eigenen Vers anlegen oder einen vorhandenen ändern/löschen */
+function evFormular(altK) {
+  const alt = altK ? lvV(altK) : null, st = altK ? lvStand(altK) : null;
+  const m = modal(`<div class="label">${alt ? "Vers bearbeiten" : "Eigener Vers"}</div>
+    <label class="mv-feld"><span>Bibelstelle</span><input id="evRef" maxlength="${EV_REF_MAX}" autocomplete="off" placeholder="z. B. Johannes 3,16" value="${alt ? esc(alt[1]) : ""}"></label>
+    <label class="mv-feld"><span>Verstext</span><textarea id="evText" rows="5" maxlength="${EV_TEXT_MAX}" placeholder="Den Vers hier eintippen oder einfügen …">${alt ? esc(alt[0]) : ""}</textarea></label>
+    <div class="mv-zeile"><small class="muted" id="evInfo">Tipp: Text aus deiner Bibel-App kopieren (Schlachter 2000).</small><small class="muted" id="evZahl"></small></div>
+    ${alt && (st.st || st.b) ? `<p class="small mv-warn">Wenn du den Text änderst, beginnt dein Fortschritt bei diesem Vers wieder bei Stufe 1.</p>` : ""}
+    <button class="btn primary" id="evOk">${alt ? "Speichern" : "Vers anlegen"}</button>
+    ${alt ? `<button class="btn ghost mv-weg" id="evWeg">Vers löschen</button>` : ""}
+    <button class="btn ghost" data-close="">Abbrechen</button>`);
+  m.classList.add("mv-modal");
+  const R = m.querySelector("#evRef"), T = m.querySelector("#evText"), Z = m.querySelector("#evZahl"), I = m.querySelector("#evInfo");
+  const zaehle = () => { const n = evSauber(T.value).split(" ").filter(lvIstWort).length; Z.textContent = `${n} ${n === 1 ? "Wort" : "Wörter"}`; };
+  const ruhe = () => { I.textContent = "Tipp: Text aus deiner Bibel-App kopieren (Schlachter 2000)."; I.classList.remove("mv-fehler"); };
+  T.oninput = () => { zaehle(); ruhe(); }; R.oninput = ruhe; zaehle();
+  const fehler = t => { I.textContent = t; I.classList.add("mv-fehler"); SFX.wrong(); };
+  m.querySelector("#evOk").onclick = () => {
+    const text = evSauber(T.value), ref = evSauber(R.value);
+    if (!ref) { R.focus(); return fehler("Bitte gib die Bibelstelle an."); }
+    if (text.split(" ").filter(lvIstWort).length < EV_MIN_WOERTER) { T.focus(); return fehler(`Der Vers braucht mindestens ${EV_MIN_WOERTER} Wörter.`); }
+    if (alt && text === alt[0] && ref === alt[1]) { m.remove(); return; }
+    if (evListe().some(v => v.k !== altK && lvNorm(v.r) === lvNorm(ref) && v.t === text)) return fehler("Diesen Vers hast du schon angelegt.");
+    /* Online-Spielstand darf höchstens 40.000 Zeichen haben (Firebase-Regel) – mit Reserve prüfen */
+    if (!(alt && text === alt[0]) && JSON.stringify(spielstandExport()).length + text.length + ref.length + 200 > 38000) return fehler("Dein Spielstand ist zu voll für weitere Verse – lösche erst einen anderen eigenen Vers.");
+    if (alt && text === alt[0]) { S.eigV[altK.slice(2)].r = ref; save(); } /* nur die Stelle geändert: Fortschritt bleibt */
+    else evSpeichern(text, ref, altK);
+    m.remove(); SFX.coin(); lvTab = "eigen"; VIEWS.lernverse();
+    toast(`${svg("check", "var(--ar-lernen)")}<div>${alt ? "Vers gespeichert" : "Vers angelegt – viel Freude beim Lernen!"}</div>`);
+  };
+  if (m.querySelector("#evWeg")) m.querySelector("#evWeg").onclick = () => {
+    m.remove();
+    modal(`<div class="label">Vers löschen?</div><h2>${esc(alt[1])}</h2><p class="muted">Der Vers und dein Fortschritt dabei werden gelöscht.</p>
+      <button class="btn rot" data-close="ja">Löschen</button><button class="btn ghost" data-close="">Behalten</button>`, r => { if (r === "ja") { evLoeschen(altK); lvTab = "eigen"; VIEWS.lernverse(); } });
+  };
+  if (!alt && !matchMedia("(pointer: coarse)").matches) R.focus();
+}
 
 /* ---------- 8.2: Spielauswahl – Allein und Zusammen sehen gleich aus (Kette · Blitz · Biblionär · Lied bzw. Lernvers), je mit Rubrik-Trenner ---------- */
 /* 8.3: Rangliste und Laden teilen sich einen Reiter (rechts in der Leiste) */
@@ -3167,6 +3260,7 @@ function zusammenfuehren(r) {
   if (r.xq) S.xq = xqMischen(S.xq, r.xq);
   /* 6.83: Duelle gegen denselben Gegner heute – je Gegner der höhere Zählerstand; gekürzte Duelle vereinigen */
   if (r.duGT && r.duGT.t === today()) { const n = duGleichStand(); Object.entries(r.duGT.n || {}).forEach(([k, v]) => { n[k] = Math.max(n[k] | 0, v | 0); }); }
+  if (r.eigT && r.eigT.t === today()) { const h = evXpHeute(); h.n = Math.max(h.n, r.eigT.n | 0); }
   if (r.spWdh && r.spWdh.t === today()) { const n = wdhStand(); Object.entries(r.spWdh.n || {}).forEach(([k, v]) => { n[k] = Math.max(n[k] | 0, v | 0); }); }
   if (r.duKurz && typeof r.duKurz === "object") S.duKurz = Object.assign({}, r.duKurz, S.duKurz || {});
   bibGesMischen(r); /* 9.63: Fragenverlauf beider Geräte */
@@ -3181,9 +3275,10 @@ function zusammenfuehren(r) {
   if (r.dq && r.dq.day === today() && S.dq && S.dq.day === today()) {
     S.dq.items.forEach((it, k) => { const o = r.dq.items[k]; if (o && o.id === it.id) { it.prog = Math.max(it.prog, o.prog); it.done = it.done || o.done; } }); S.dq.bonus = S.dq.bonus || r.dq.bonus; S.dq.geschafft = S.dq.geschafft || r.dq.geschafft || r.dq.bonus;
   }
+  evMischen(r); /* 10.86: eigene Verse beider Geräte vereinigen, gelöschte bleiben gelöscht */
   /* Lernverse: je Monat höchste Stufe, gemeistert bleibt gemeistert */
   if (!S.lv) S.lv = {};
-  Object.entries(r.lv || {}).forEach(([k, v0]) => { const v = lvMig(v0); if (!v) return; const a = lvMig(S.lv[k]) || { st: 0, b: false };
+  Object.entries(r.lv || {}).forEach(([k, v0]) => { const v = lvMig(v0); if (!v || (istEigenVers(k) && !lvV(k))) return; const a = lvMig(S.lv[k]) || { st: 0, b: false };
     const sw = Object.assign({}, v.sw || {}); Object.entries(a.sw || {}).forEach(([i, n]) => { sw[i] = Math.max(sw[i] || 0, n); });
     const neuer = (a.auf || "") >= (v.auf || "") ? a : v;
     S.lv[k] = { v: 2, st: Math.max(a.st || 0, v.st || 0), b: !!(a.b || v.b), tage: [...new Set([...(a.tage || []), ...(v.tage || [])])].sort((x, y) => x - y).slice(-40), sw, auf: neuer.auf || "", an: neuer.an || 0, q: (a.qd || "") >= (v.qd || "") ? a.q || 0 : v.q || 0, qd: [a.qd || "", v.qd || ""].sort().pop() }; });
