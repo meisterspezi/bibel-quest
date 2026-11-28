@@ -3959,7 +3959,7 @@ VIEWS.rank = (tab) => {
         ${g1.length > 1 ? gkGitter(g1, me, { sz: 46, gross: true }) : `<div class="gk-leute">${g1.map(r => person(r, 50)).join("")}</div>`}</div>`;
       /* 10.85: Plätze 2 und 3 mit mehreren Spielern als Mini-Avatar-Raster über die volle Breite (alle sichtbar, Michaels Wahl „B“) */
       const raster = g2.length > 1 || g3.length > 1;
-      const rasterK = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht gk-raster"><div class="gk-h"><span class="gk-med">${n}</span><span class="gk-rz">${g.length > 1 ? g.length + " Spieler · " : ""}${pkt(rankWert(g[0]))} ${esc(unit)}</span>${rankTab === "bibWoche" && typeof bwPreisHtml === "function" ? bwPreisHtml("klein" + n) : ""}</div>
+      const rasterK = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht gk-raster"><div class="gk-h"><span class="gk-med">${n}</span><span class="gk-rz"><b>${pkt(rankWert(g[0]))} ${esc(unit)}</b>${g.length > 1 ? `<small>${g.length} Spieler</small>` : ""}</span>${rankTab === "bibWoche" && typeof bwPreisHtml === "function" ? bwPreisHtml("raster" + n) : ""}</div>
         ${gkGitter(g, me)}</div>` : "";
       const klein = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht${g.length === 1 ? " einzel" : ""}"><div class="gk-h"><span class="gk-med">${n}</span>${rankTab === "bibWoche" && typeof bwPreisHtml === "function" ? bwPreisHtml("klein" + n) : ""}<span>${pkt(rankWert(g[0]))} ${esc(unit)}</span></div>
         <div class="gk-stapel">${g.slice(0, 5).map(r => `<button data-pid="${esc(r.id)}" class="${r.id === me ? "me" : ""}">${avatarLv(r, 36)}</button>`).join("")}${g.length > 5 ? `<span class="gk-mehr">+${g.length - 5}</span>` : ""}</div>

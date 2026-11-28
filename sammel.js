@@ -919,7 +919,7 @@ function albumPodest(g1, g2, g3, wert, me, woche) {
     return `<div class="gk-k gk-k${n} gk-licht ap-k einzel"><button class="ap-einzeln ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${kopf}${avatarLv(r, 42)}<b>${name(r)}</b>
       <span class="ap-lz"><span>${woche ? "Woche" : "Album"}</span><span>${zahl(r)}</span></span>${albumBalken(r, woche)}${albumPunkteHtml(r, woche)}</button></div>`; };
   /* 10.85: geteilte Plätze 2/3 als Raster über die volle Breite */
-  const rasterK = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht gk-raster ap-k"><div class="gk-h"><span class="gk-med">${n}</span><span class="gk-rz">${g.length > 1 ? g.length + " Spieler · " : ""}${pkt(wert(g[0]))} Punkte</span></div>${gkGitter(g, me, { sub: r => `<small class="ap-gz">${zahl(r)}</small>` })}</div>` : "";
+  const rasterK = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht gk-raster ap-k"><div class="gk-h"><span class="gk-med">${n}</span><span class="gk-rz"><b>${pkt(wert(g[0]))} Punkte</b>${g.length > 1 ? `<small>${g.length} Spieler</small>` : ""}</span></div>${gkGitter(g, me, { sub: r => `<small class="ap-gz">${zahl(r)}</small>` })}</div>` : "";
   const zd = g2.length > 1 || g3.length > 1 ? `<div class="gk-zd gk-zd-r">${rasterK(2, g2)}${rasterK(3, g3)}</div>` : `<div class="gk-zd">${klein(2, g2)}${klein(3, g3)}</div>`;
   return `<div class="gk ap">${gold}${g2.length ? zd : ""}</div>`;
 }
@@ -1576,8 +1576,12 @@ function bwPreisHtml(art) {
   if (!bwPreisAn()) return "";
   /* 10.16: Platz 1 Goldkrug, Platz 2 Silberkrug, Platz 3 Bronzekrug */
   if (art === "marke") return `<span class="bw-marke" title="Preise: Platz 1 Goldkrug, Platz 2 Silberkrug, Platz 3 Bronzekrug"><span class="bw-drei">${smKrugIc("silber")}${smKrugIc("gold")}${smKrugIc("bronze")}</span><small>Preise</small></span>`;
-  if (art === "band") return `<span class="bw-band gold">${smKrugIc("gold")}Preis: Goldkrug</span>`;
-  if (art === "klein2" || art === "klein3") { const st = art === "klein2" ? "silber" : "bronze"; return `<span class="bw-kl k-${st}" title="Preis: ${st === "silber" ? "Silberkrug" : "Bronzekrug"}">${smKrugIc(st)}</span>`; }
+  /* 10.85: einheitliche Preis-Plakette (Metall-Medaillon mit Krug, Gold/Silber/Bronze) für alle drei Plätze */
+  const plak = (st, lang) => { const t = { gold: "Goldkrug", silber: "Silberkrug", bronze: "Bronzekrug" }[st];
+    return `<span class="bw-plak p-${st}${lang ? "" : " kurz"}" title="Preis: ${t}"><span class="bw-plak-m">${smKrugIc(st)}</span>${lang ? `<span class="bw-plak-t"><small>Preis</small>${t}</span>` : ""}</span>`; };
+  if (art === "band") return plak("gold", true);
+  if (art === "klein2" || art === "klein3") return plak(art === "klein2" ? "silber" : "bronze", false);
+  if (art === "raster2" || art === "raster3") return plak(art === "raster2" ? "silber" : "bronze", true);
   const k = (st, pl, t) => `<div class="bw-pk p${pl}"><div class="bw-preis-krug">${smKrugGross(st)}${pl === 1 ? `<i class="bw-st s1"></i><i class="bw-st s2"></i><i class="bw-st s3"></i>` : ""}</div><span class="bw-pl">${pl}</span><b>${t}</b></div>`;
   return `<div class="bw-preis drei"><span class="bw-preis-kopf">Preise der Woche</span><div class="bw-podest">${k("silber", 2, "Silberkrug")}${k("gold", 1, "Goldkrug")}${k("bronze", 3, "Bronzekrug")}</div>
     <small>Gold: 1 Goldkarte sicher · Silber: 1 Silberkarte sicher · je ${SM_KRUG_KARTEN} Karten</small></div>`;
