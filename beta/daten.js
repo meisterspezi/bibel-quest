@@ -1,4 +1,4 @@
-const APP_VERSION = "10.86";
+const APP_VERSION = "10.87";
 /* 9.60 Beta-Kanal: Die App liegt zweimal online – Live (…/bibel-quest/) und Beta (…/bibel-quest/beta/). Beide nutzen denselben Spielstand
    und dieselbe Datenbank. BETA ist wahr, wenn diese Kopie aus dem Ordner beta/ läuft; VERSION_TEXT steht in Feedback und Meldungen. */
 const BETA = location.pathname.includes("/beta/");
@@ -324,7 +324,7 @@ const BADGES = [
   { id: "at", kat: "lernen", name: "Altes Testament", d: "Alle AT-Stationen bestanden", ic: "scroll", ok: s => [0, 1, 2, 3, 4].every(i => s.stars[i] >= 1) },
   { id: "nt", kat: "lernen", name: "Neues Testament", d: "Alle NT-Stationen bestanden", ic: "cross", ok: s => [5, 6, 7].every(i => s.stars[i] >= 1) },
   { id: "allstars", kat: "lernen", name: "Sternensammler", d: "Überall 3 Sterne", ic: "star", tal: 10, ok: s => GROUPS.every((g, i) => s.stars[i] === 3) },
-  { id: "learn", kat: "lernen", name: "Spickzettel", d: "Alle Bücher einmal verdeckt geprüft", ic: "eye", ok: s => s.peeked },
+  { id: "learn", kat: "lernen", alt: true, name: "Spickzettel", d: "Alle Bücher einmal verdeckt geprüft", ic: "eye", ok: s => s.peeked },
   { id: "song", kat: "lernen", name: "Mit Psalmen und Liedern", d: "Alle 8 Strophen des Liedes angehört", ic: "music", tal: 10, ok: s => (s.songHeard || []).length >= 8 },
   { id: "lueckenlos", kat: "lernen", name: "Lückenlos", d: "Lied-Lückenquiz über das ganze Lied ohne Fehler", ic: "check", tal: 15, ok: s => s.gapPerfect },
   { id: "versbewahrt", kat: "lernen", name: "Vers gemeistert", d: "Einen Lernvers in der Prüfung auswendig gewusst", ic: "siegel", tal: 25, ok: s => Object.entries(s.lv || {}).some(([k, x]) => x && x.b && !k.startsWith("e-")) }, /* 10.86: eigene Verse zählen nicht */

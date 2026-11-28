@@ -2061,6 +2061,24 @@ VIEWS.home = () => {
 VIEWS.ich = (tab) => VIEWS.shop(tab);
 
 /* ---------- Bereich Lernen ---------- */
+/* 10.87: Lernhilfen – Lernverse als Karte (Vers des Monats, frühere, eigene Verse), Lied kompakt, kein Spickzettel mehr */
+function lernHilfenHtml() {
+  const k = monatKey(), v = MONATSVERSE[k], s = lvStand(k), st = Math.min(LV_MAX, s.st), ev = evListe().length;
+  const status = !v ? "Archiv und eigene Verse" : s.b ? "Gemeistert ✓" : st >= LV_MAX ? "Prüfung wartet" : st ? `Stufe ${st} von ${LV_MAX}` : "Neuer Vers wartet";
+  const punkte = v ? `<span class="lh-punkte" aria-hidden="true">${Array.from({ length: LV_MAX + 1 }, (_, i) => `<i class="${s.b || i < st ? "an" : ""}${i === LV_MAX ? " pr" : ""}"></i>`).join("")}</span>` : "";
+  return `${bkLabel("scroll", "Lernverse")}
+  <div class="lh1">
+    <button class="lh1-haupt" data-go="lernverse" data-arg="gemeinde"><span class="lh1-med">${svg("scroll")}</span>
+      <span class="lh1-tx"><b>${v ? "Vers des Monats" : "Lernverse"}</b>${v ? `<span class="lh1-ref">${esc(v[1])}</span>` : ""}<span class="lh1-st">${punkte}${status}</span></span><span class="lh1-pfeil">›</span></button>
+    <div class="lh1-reihe">
+      <button data-go="lernverse" data-arg="gemeinde"><b>Frühere Verse</b><small>Archiv der Gemeinde</small></button>
+      <button class="eigen" data-go="lernverse" data-arg="eigen"><span class="lh-plus" aria-hidden="true">+</span><span><b>Eigene Verse</b><small>${ev ? `${ev} angelegt` : "selbst hinzufügen"}</small></span></button>
+    </div>
+  </div>
+  ${bkLabel("music", "Lernhilfe")}
+  <button class="lh-lied" data-go="lied"><span class="lh-lied-ic">${svg("music")}</span><span class="lh-lied-t"><b>Lied</b><small>Zum Mitsingen · ${S.songHeard.length}/8</small></span><span class="lh-play">${svg("play")}</span></button>`;
+}
+
 let lernTeil = null;
 VIEWS.lernen = (teil) => {
   const { atP, ntP } = fortschritt();
@@ -2077,12 +2095,7 @@ VIEWS.lernen = (teil) => {
   <div class="kb-tabs lern-tabs" role="tablist" aria-label="Testament"><button role="tab" data-teil="at" aria-selected="${at}">${svg("kette-at")}<span>Altes Testament</span></button><button role="tab" data-teil="nt" aria-selected="${!at}">${svg("kette-nt")}<span>Neues Testament</span></button></div>
   <div class="titelzeile"><span class="tag ${lernTeil}">${lernTeil.toUpperCase()}</span> <b>${esc(T[titelIndex(T, P)][1])}</b><span class="tbar"><i style="width:${P}%"></i></span><span class="small muted">${P}%</span></div>
   <div class="stack lek-liste">${(at ? GROUPS.slice(0, 5) : GROUPS.slice(5)).map((g, k) => lektion(g, at ? k : k + 5)).join("")}</div>
-  ${bkLabel("music", "Lernhilfen")}
-  <div class="duo">
-    <button class="mini-karte" data-go="lied"><span class="lek-nr">${svg("music")}</span><b>Lied</b><span>Zum Mitsingen</span></button>
-    <button class="mini-karte" data-go="learn"><span class="lek-nr">${svg("eye")}</span><b>Spickzettel</b><span>Alle 66 Bücher</span></button>
-  </div>
-  <button class="bereich klein lv-zugang" data-go="lernverse"><span class="b-ic">${svg("scroll")}</span><span class="b-tx"><b>Lernverse</b><span>Vers des Monats, frühere und eigene Verse</span></span></button>`;
+  ${lernHilfenHtml()}`;
   wireGo();
   screen.querySelectorAll("[data-teil]").forEach(b => b.onclick = () => { SFX.tap(); lernTeil = b.dataset.teil; VIEWS.lernen(); });
 };
@@ -2092,6 +2105,7 @@ VIEWS.verslektion = vlStart; /* Vers-Lektion (Code oben beim Lernvers) */
 var lvTab = "gemeinde"; /* 10.86: Reiter im Archiv – Gemeinde oder Meine Verse */
 VIEWS.lernverse = (zurueck) => {
   if (zurueck === "eigen") { lvTab = "eigen"; zurueck = ""; }
+  if (zurueck === "gemeinde") { lvTab = "gemeinde"; zurueck = ""; } /* 10.87: Lernverse-Karte öffnet immer den passenden Reiter */
   const jetzt = monatKey(), keys = Object.keys(MONATSVERSE).filter(k => k <= jetzt).sort().reverse();
   const fertig = keys.filter(k => lvStand(k).b).length, ev = evListe(), evFertig = ev.filter(v => lvStand(v.k).b).length;
   const eigen = lvTab === "eigen";
@@ -2842,9 +2856,12 @@ VIEWS.learn = () => {
 };
 
 /* ---------- Abzeichen ---------- */
+/* 10.87: ausgemusterte Abzeichen (alt: true) nur zeigen und zählen, wenn man sie schon hat */
+const badgeSichtbar = b => !b.alt || (S.badges || []).includes(b.id);
+const badgeZahl = () => BADGES.filter(badgeSichtbar).length;
 function badgeGrid(haben, vergleich) {
   return Object.entries(BADGE_KAT).map(([k, name]) => {
-    const liste = BADGES.filter(b => b.kat === k);
+    const liste = BADGES.filter(b => b.kat === k && (badgeSichtbar(b) || (vergleich || []).includes(b.id)));
     return `<div class="label" style="margin:16px 0 8px">${name}</div><div class="badges">${liste.map(b => {
       const got = haben.includes(b.id), cmp = vergleich ? vergleich.includes(b.id) : null;
       return `<div class="badge ${got ? "got" : ""}"><div class="medal">${svg(b.ic, got ? "#2a1d00" : "var(--muted)")}</div><b>${esc(b.name)}</b><span>${esc(b.d)}</span>
@@ -2853,7 +2870,7 @@ function badgeGrid(haben, vergleich) {
   }).join("");
 }
 VIEWS.badges = () => {
-  screen.innerHTML = `${backBtn("home", "Start")}<h1>Abzeichen</h1><p class="muted small" style="margin:0 0 4px">${S.badges.length} von ${BADGES.length} gesammelt · jedes bringt Talente.</p>${badgeGrid(S.badges)}`;
+  screen.innerHTML = `${backBtn("home", "Start")}<h1>Abzeichen</h1><p class="muted small" style="margin:0 0 4px">${S.badges.length} von ${badgeZahl()} gesammelt · jedes bringt Talente.</p>${badgeGrid(S.badges)}`;
   wireGo();
 };
 
@@ -2970,7 +2987,7 @@ function ichMenue() {
   const m = modal(`<div class="im-kopf">${avatarHtml({ avatar: S.avatar, frame: S.frame, name: S.lbName }, 56)}<div><b>${esc(S.lbName)}</b><small>${esc(rangVon())} · Level ${levelOf(S.xp)}</small></div></div>
     ${xpInfoHtml()}
     <div class="im-liste">${z("wer", "people", "Wer spielt?", "Spieler wechseln")}${z("profil", "user", "Mein Profil", "Name, Gemeinde, Statistik")}
-    <button class="im-zeile gs-schalter" id="gsSchalter" aria-pressed="${grossAn()}">${svg("eye")}<span><b>Große Schrift</b><small>${grossAn() ? "an" : "aus"}</small></span><i class="gs-knopf"></i></button>${z("badges", "medal", "Abzeichen", `${S.badges.length} von ${BADGES.length}`)}${z("share", "share", "Mit Freunden teilen", "QR-Code")}${NACH && NACH.some(nachSichtbar) ? z("neuigkeiten", "chat", "Neuigkeiten", nachUngelesen().length ? nachUngelesen().length + " neu" : "") : ""}${DLG && DLG.length ? z("dialog", "chat", "Post vom Entwickler", dlgNeuSpieler() ? dlgNeuSpieler() + " neu" : "Gespräch öffnen") : ""}${entwickler ? z("postfach", "post", "Postkasten", postfachNeu ? postfachNeu + " neu" : "") : ""}${deferredInstall && !S.appBonus ? z("install", "down", "App installieren", `+${APP_BONUS} Talente`) : ""}${z("feedback", "chat", "Feedback an den Entwickler")}</div>
+    <button class="im-zeile gs-schalter" id="gsSchalter" aria-pressed="${grossAn()}">${svg("eye")}<span><b>Große Schrift</b><small>${grossAn() ? "an" : "aus"}</small></span><i class="gs-knopf"></i></button>${z("badges", "medal", "Abzeichen", `${S.badges.length} von ${badgeZahl()}`)}${z("share", "share", "Mit Freunden teilen", "QR-Code")}${NACH && NACH.some(nachSichtbar) ? z("neuigkeiten", "chat", "Neuigkeiten", nachUngelesen().length ? nachUngelesen().length + " neu" : "") : ""}${DLG && DLG.length ? z("dialog", "chat", "Post vom Entwickler", dlgNeuSpieler() ? dlgNeuSpieler() + " neu" : "Gespräch öffnen") : ""}${entwickler ? z("postfach", "post", "Postkasten", postfachNeu ? postfachNeu + " neu" : "") : ""}${deferredInstall && !S.appBonus ? z("install", "down", "App installieren", `+${APP_BONUS} Talente`) : ""}${z("feedback", "chat", "Feedback an den Entwickler")}</div>
     <button class="btn ghost" data-close="">Schließen</button>`, r => {
       if (r === "feedback") feedbackOeffnen();
       else if (r === "install") { deferredInstall.prompt(); deferredInstall.userChoice.catch(() => {}).then(() => { deferredInstall = null; }); }
@@ -3085,12 +3102,12 @@ VIEWS.errung = (tab) => {
   if (typeof tab === "number") errTab = tab;
   const m = lbPayload(), { atP, ntP } = fortschritt(), TABS = ["Übersicht", "Abzeichen"];
   const teile = [
-    () => `<div class="pf2-g2"><button class="pf2-kachel pf2-kl" data-st="1" aria-label="Alle Abzeichen ansehen">${pfKachel("medal", `${S.badges.length}<small> / ${BADGES.length}</small>`, "Abzeichen ›").replace(/^<div class="pf2-kachel">|<\/div>$/g, "")}</button>${pfKachel("ar-schild", armorCount() + "<small> / 6</small>", "Waffenrüstung")}</div>
+    () => `<div class="pf2-g2"><button class="pf2-kachel pf2-kl" data-st="1" aria-label="Alle Abzeichen ansehen">${pfKachel("medal", `${S.badges.length}<small> / ${badgeZahl()}</small>`, "Abzeichen ›").replace(/^<div class="pf2-kachel">|<\/div>$/g, "")}</button>${pfKachel("ar-schild", armorCount() + "<small> / 6</small>", "Waffenrüstung")}</div>
       ${pfTrenner("Titel")}
       <div class="pf2-karte pf2-zls">${pfTitel(AT_TITEL, atP, "AT")}${pfTitel(NT_TITEL, ntP, "NT")}</div>
       ${pfTrenner("Siegel")}
       <div class="pf2-karte"><div class="pf2-sg">${siegelReihe(m)}</div></div>`,
-    () => `<div class="pf2-karte"><div class="pf2-vz"><span>Gesammelt</span><b>${S.badges.length} von ${BADGES.length}</b></div><div class="pf2-bar"><i style="width:${(S.badges.length / BADGES.length * 100).toFixed(0)}%"></i></div></div>${badgeGrid(S.badges)}`
+    () => `<div class="pf2-karte"><div class="pf2-vz"><span>Gesammelt</span><b>${S.badges.length} von ${badgeZahl()}</b></div><div class="pf2-bar"><i style="width:${(S.badges.length / badgeZahl() * 100).toFixed(0)}%"></i></div></div>${badgeGrid(S.badges)}`
   ];
   screen.innerHTML = `${backBtn("profil", "Profil")}${pfKopf("Errungenschaften")}<div class="pf2"><div class="pf2-seg pf2-seg2" role="tablist">${TABS.map((t, i) => `<button role="tab" aria-selected="${i === errTab}" class="${i === errTab ? "an" : ""}" data-st="${i}">${t}</button>`).join("")}</div>${teile[errTab]()}</div>`;
   wireGo();
@@ -4267,7 +4284,7 @@ function pvInhalt(r, ich, istIch, reiter) {
   const ids = istIch ? S.badges : Array.isArray(r.badgeIds) ? r.badgeIds : pvAbzCache[r.id];
   if (!ids) return `<p class="small muted" id="pvAbzLaden">Abzeichen werden geladen …</p>`;
   const fehlt = istIch ? [] : BADGES.filter(b => ids.includes(b.id) && !S.badges.includes(b.id));
-  return `<p class="small" style="margin:2px 0 8px"><b>${ids.length} von ${BADGES.length}</b>${istIch ? "" : ` <span class="muted">· du ${S.badges.length}</span>`}</p>
+  return `<p class="small" style="margin:2px 0 8px"><b>${ids.length} von ${badgeZahl()}</b>${istIch ? "" : ` <span class="muted">· du ${S.badges.length}</span>`}</p>
     ${fehlt.length ? `<div class="label" style="margin:0 0 6px">Hat ${esc(r.name)}, dir fehlen</div><div class="pv-chips">${fehlt.slice(0, 8).map(b => `<span class="pv-chip">${svg(b.ic)}${esc(b.name)}</span>`).join("")}${fehlt.length > 8 ? `<span class="pv-chip">+${fehlt.length - 8}</span>` : ""}</div>` : istIch ? "" : `<p class="small muted">Du hast alle Abzeichen, die ${esc(r.name)} hat.</p>`}
     <button class="btn ghost mini" id="pvAlle" style="margin-top:8px">Alle Abzeichen zeigen</button><div id="pvWand"></div>`;
 }
