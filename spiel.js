@@ -186,8 +186,9 @@ const lvStand = k => { const s = (S.lv && S.lv[k]) || {}; return { st: s.st || 0
 function lvSetzen(k, neu) { if (!S.lv) S.lv = {}; S.lv[k] = Object.assign({ v: 2 }, S.lv[k] || {}, neu, { v: 2 }); }
 const lvHeuteNeu = k => { const s = lvStand(k); return s.auf === today() ? s.an : 0; };
 const s0Fertig = k => { const x = lvStand(k); return x.st >= LV_MAX && !x.b; }; /* Prüfung ist frei: alle 5 Stufen geschafft, Vers noch nicht gemeistert */
-/* 10.88: eigene Verse ohne Wartetage – alle Stufen dürfen am selben Tag gespielt werden (XP bleiben über EV_XP_PRO_TAG begrenzt) */
-const lvStufeFrei = k => lvStand(k).st < LV_MAX && (istEigenVers(k) || lvHeuteNeu(k) < LV_STUFEN_PRO_TAG);
+/* 10.88: keine Wartetage mehr – Lernvers des Monats und eigene Verse: alle Stufen dürfen am selben Tag gespielt werden
+   (eigene Verse: XP weiter über EV_XP_PRO_TAG begrenzt; Talente je Stufe gibt es wie bisher nur einmal) */
+const lvStufeFrei = k => lvStand(k).st < LV_MAX;
 const lvMonatsTage = k => { const s = lvStand(k), [y, m] = k.split("-").map(Number); return s.tage.filter(n => { const d = datumVon(n); return d.getFullYear() === y && d.getMonth() + 1 === m; }).length; };
 
 /* ----- 10.86: Eigene Lernverse („Meine Verse“, Idee von Roberto) -----
@@ -597,7 +598,7 @@ function vlEnde() {
     evInfo = xp ? `Eigene Verse: halbe XP (noch ${Math.max(0, EV_XP_PRO_TAG - h.n)}× heute)` : "Eigene Verse: heute keine XP mehr – Üben lohnt sich trotzdem!"; }
   const monatTage = lvMonatsTage(k), aktuell = k === monatKey(), neuSt = lvStand(k).st;
   const zurPruefung = modus !== "pruefung" && s0Fertig(k);
-  const weiterSt = eigen && !zurPruefung && modus !== "pruefung" && lvStufeFrei(k) ? lvStand(k).st + 1 : 0; /* 10.88: eigene Verse direkt weiter */
+  const weiterSt = !zurPruefung && modus !== "pruefung" && lvStufeFrei(k) ? lvStand(k).st + 1 : 0; /* 10.88: direkt weiter zur nächsten Stufe */
   const xInfo = { t0: VL.t0, f: Math.min(VL.i, VL.gesamt), fm: VL.gesamt, d: `${eigen ? "Eigener Vers · " : ""}Stufe ${stufe} · ${modus === "pruefung" ? "Prüfung" : modus === "lernen" ? "lernen" : "festigen"} · ${quote} % sofort richtig` };
   VL = null;
   richtig(Math.max(1, Math.round(ohneLesen * quote / 100))); quest("lernvers", 1); quest("runde", 1);
@@ -2118,7 +2119,7 @@ VIEWS.lernverse = (zurueck) => {
     ? `<p class="small muted lv-intro">Lerne Verse, die dir wichtig sind – auf demselben Weg wie den Lernvers: fünf Stufen in deinem Tempo – ohne Wartetage –, dann die Prüfung. Deine Verse sieht nur du.</p>
       ${neuKnopf}
       <div class="stack lv-archiv">${ev.map(v => lvKarte(v.k, "archiv")).join("") || `<div class="mv-leer">${svg("scroll")}<p>Noch keine eigenen Verse.<br><small>Tipp: Kopiere den Text aus deiner Bibel-App (Schlachter 2000) und gib die Bibelstelle dazu an.</small></p></div>`}</div>`
-    : `<p class="small muted lv-intro">Alle Lernverse der Gemeinde. Jeden Monat kommt einer dazu: Lerne ihn in fünf Stufen, eine pro Tag, und sag ihn dann in der Prüfung auswendig auf – dann ist er gemeistert. Frühere Verse tauchen in den Lektionen zur Wiederholung auf.</p>
+    : `<p class="small muted lv-intro">Alle Lernverse der Gemeinde. Jeden Monat kommt einer dazu: Lerne ihn in fünf Stufen – in deinem Tempo, ohne Wartetage – und sag ihn dann in der Prüfung auswendig auf – dann ist er gemeistert. Frühere Verse tauchen in den Lektionen zur Wiederholung auf.</p>
       <div class="stack lv-archiv">${keys.map(k => lvKarte(k, "archiv")).join("")}</div>`;
   screen.innerHTML = `${backBtn(zurueck === "home" ? "home" : "lernen")}${seitenKopf("Lernverse", eigen ? `${evFertig}/${ev.length} gemeistert` : `${fertig}/${keys.length} gemeistert`)}${reiter}${inhalt}`;
   wireGo(); lvVerdrahten();
