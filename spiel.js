@@ -2717,7 +2717,7 @@ function playChain(mode) {
    Wie die Buch-Ketten: immer das, was als Nächstes kommt – ein Fehler beendet die Kette. Rekord je Kette in S[key] (Index des letzten richtigen Gliedes). */
 /* 10.38: Start der Kette „Plagen in Ägypten“ – Mo 23.11.2026 07:00 deutscher Zeit (06:00 UTC); in der Beta und auf localhost sofort.
    Date.now() ist dank uhr.js die Serverzeit – Uhr umstellen schaltet nichts früher frei. NEU-Schild eine Woche lang. */
-const PL_START = Date.UTC(2026, 10, 23, 6, 0, 0), PL_NEU_BIS = Date.UTC(2026, 10, 30, 6, 0, 0);
+const PL_START = Date.UTC(2026, 10, 23, 6, 0, 0), PL_NEU_BIS = Date.UTC(2026, 10, 28, 17, 45, 0); /* 10.88: NEU ab 28.11. 18:45 aus (Michael) */
 const plFrei = () => (typeof BETA !== "undefined" && BETA) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || Date.now() >= PL_START;
 const plNeu = () => plFrei() && Date.now() < PL_NEU_BIS;
 const tkSichtbar = id => id !== "plagen" || plFrei();
