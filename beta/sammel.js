@@ -904,13 +904,15 @@ function albumPodest(g1, g2, g3, wert, me, woche) {
   const zeile = (r, gross) => `<button class="ap-zl ${gross ? "gross" : ""} ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${gross ? avatarLv(r, 34) : avatarHtml(r, 24)}<span class="ap-zt"><span class="ap-nz"><b>${name(r)}</b></span><span class="ap-bz">${albumBalken(r, woche)}<small class="ap-zz">${albumPunkteHtml(r, woche) || zahl(r)}</small></span></span></button>`; /* 10.21: Bronze · Silber · Gold neben der Leiste */
   const liste = (g, gross) => `<div class="ap-rot ${gross ? "gross" : ""} ${g.length > 4 ? "laeuft" : ""}" style="--n:${g.length}"><div class="ap-rot-in">${g.map(r => zeile(r, gross)).join("")}</div></div>`;
   const mehr = g => g.length > 1 ? ` · ${g.length}×` : "";
+  /* 10.85: im Raster je Spieler Mini-Leiste + Bronze · Silber · Gold (Woche: Zuwachs) */
+  const miniAb = r => { const n = woche ? albumWocheStufen(r) : albumStufen(r);
+    return `<span class="gk-ab">${albumBalken(r, woche)}${n ? `<small class="gk-az">${[0, 1, 2].map(i => `<b class="z${i + 1}${n[i] ? "" : " aus"}">${n[i]}</b>`).join("<i>·</i>")}</small>` : `<small class="ap-gz">${zahl(r)}</small>`}</span>`; };
   let eins;
   if (g1.length === 1) { const r = g1[0], z = albumZahlen(r), n = albumAnzahl(r);
     eins = `<button class="ap-eins ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${avatarLv(r, 50)}<b class="ap-n1">${name(r)}</b>
       <span class="ap-lz"><span>${woche ? "Diese Woche" : "Album"}</span><span>${woche ? `${neu(r)} neu gefunden` : `${n} / 66 · ${Math.round(n / 66 * 100)} %`}</span></span>
       <span class="ap-gb">${albumBalken(r, woche)}</span>${albumPunkteHtml(r, woche, true)}</button>`; }
-  else if (g1.length <= 3) eins = `<div class="ap-neben">${g1.map(r => `<button class="ap-p ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${avatarLv(r, 44)}<b>${name(r)}</b><small>${zahl(r)}</small>${albumBalken(r, woche)}${albumPunkteHtml(r, woche)}</button>`).join("")}</div>`; /* 10.22: auch bei geteiltem Platz 1 Bronze · Silber · Gold */
-  else eins = liste(g1, true);
+  else eins = gkGitter(g1, me, { sz: 46, gross: true, sub: miniAb }); /* 10.85: kompaktes Raster statt Laufliste */
   const gold = `<div class="gk-gold ap-gold${g1.length === 1 ? " einzel" : ""}"><span class="pod-krone">${svg("crown")}</span>
     <div class="gk-t">Platz 1 · ${pkt(wert(g1[0]))} Punkte${g1.length > 1 ? `<small>${g1.length} Spieler teilen sich Platz 1</small>` : ""}</div>${eins}</div>`;
   const klein = (n, g) => { if (!g.length) return "";
@@ -919,7 +921,10 @@ function albumPodest(g1, g2, g3, wert, me, woche) {
     const r = g[0];
     return `<div class="gk-k gk-k${n} gk-licht ap-k einzel"><button class="ap-einzeln ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${kopf}${avatarLv(r, 42)}<b>${name(r)}</b>
       <span class="ap-lz"><span>${woche ? "Woche" : "Album"}</span><span>${zahl(r)}</span></span>${albumBalken(r, woche)}${albumPunkteHtml(r, woche)}</button></div>`; };
-  return `<div class="gk ap">${gold}${g2.length ? `<div class="gk-zd">${klein(2, g2)}${klein(3, g3)}</div>` : ""}</div>`;
+  /* 10.85: geteilte Plätze 2/3 als Raster über die volle Breite */
+  const rasterK = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht gk-raster ap-k"><div class="gk-h"><span class="gk-med">${n}</span><span class="gk-rz"><b>${pkt(wert(g[0]))} Punkte</b>${g.length > 1 ? `<small>${g.length} Spieler</small>` : ""}</span></div>${gkGitter(g, me, { sub: miniAb })}</div>` : "";
+  const zd = g2.length > 1 || g3.length > 1 ? `<div class="gk-zd gk-zd-r">${rasterK(2, g2)}${rasterK(3, g3)}</div>` : `<div class="gk-zd">${klein(2, g2)}${klein(3, g3)}</div>`;
+  return `<div class="gk ap">${gold}${g2.length ? zd : ""}</div>`;
 }
 let albRotTimer = 0;
 function albumRotieren(box) {
@@ -1574,8 +1579,12 @@ function bwPreisHtml(art) {
   if (!bwPreisAn()) return "";
   /* 10.16: Platz 1 Goldkrug, Platz 2 Silberkrug, Platz 3 Bronzekrug */
   if (art === "marke") return `<span class="bw-marke" title="Preise: Platz 1 Goldkrug, Platz 2 Silberkrug, Platz 3 Bronzekrug"><span class="bw-drei">${smKrugIc("silber")}${smKrugIc("gold")}${smKrugIc("bronze")}</span><small>Preise</small></span>`;
-  if (art === "band") return `<span class="bw-band gold">${smKrugIc("gold")}Preis: Goldkrug</span>`;
-  if (art === "klein2" || art === "klein3") { const st = art === "klein2" ? "silber" : "bronze"; return `<span class="bw-kl k-${st}" title="Preis: ${st === "silber" ? "Silberkrug" : "Bronzekrug"}">${smKrugIc(st)}</span>`; }
+  /* 10.85: einheitliche Preis-Plakette (Metall-Medaillon mit Krug, Gold/Silber/Bronze) für alle drei Plätze */
+  const plak = (st, lang) => { const t = { gold: "Goldkrug", silber: "Silberkrug", bronze: "Bronzekrug" }[st];
+    return `<span class="bw-plak p-${st}${lang ? "" : " kurz"}" title="Preis: ${t}"><span class="bw-plak-m">${smKrugIc(st)}</span>${lang ? `<span class="bw-plak-t"><small>Preis</small>${t}</span>` : ""}</span>`; };
+  if (art === "band") return plak("gold", true);
+  if (art === "klein2" || art === "klein3") return plak(art === "klein2" ? "silber" : "bronze", false);
+  if (art === "raster2" || art === "raster3") return plak(art === "raster2" ? "silber" : "bronze", true);
   const k = (st, pl, t) => `<div class="bw-pk p${pl}"><div class="bw-preis-krug">${smKrugGross(st)}${pl === 1 ? `<i class="bw-st s1"></i><i class="bw-st s2"></i><i class="bw-st s3"></i>` : ""}</div><span class="bw-pl">${pl}</span><b>${t}</b></div>`;
   return `<div class="bw-preis drei"><span class="bw-preis-kopf">Preise der Woche</span><div class="bw-podest">${k("silber", 2, "Silberkrug")}${k("gold", 1, "Goldkrug")}${k("bronze", 3, "Bronzekrug")}</div>
     <small>Gold: 1 Goldkarte sicher · Silber: 1 Silberkarte sicher · je ${SM_KRUG_KARTEN} Karten</small></div>`;
