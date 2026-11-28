@@ -186,7 +186,8 @@ const lvStand = k => { const s = (S.lv && S.lv[k]) || {}; return { st: s.st || 0
 function lvSetzen(k, neu) { if (!S.lv) S.lv = {}; S.lv[k] = Object.assign({ v: 2 }, S.lv[k] || {}, neu, { v: 2 }); }
 const lvHeuteNeu = k => { const s = lvStand(k); return s.auf === today() ? s.an : 0; };
 const s0Fertig = k => { const x = lvStand(k); return x.st >= LV_MAX && !x.b; }; /* Prüfung ist frei: alle 5 Stufen geschafft, Vers noch nicht gemeistert */
-const lvStufeFrei = k => lvStand(k).st < LV_MAX && lvHeuteNeu(k) < LV_STUFEN_PRO_TAG;
+/* 10.88: eigene Verse ohne Wartetage – alle Stufen dürfen am selben Tag gespielt werden (XP bleiben über EV_XP_PRO_TAG begrenzt) */
+const lvStufeFrei = k => lvStand(k).st < LV_MAX && (istEigenVers(k) || lvHeuteNeu(k) < LV_STUFEN_PRO_TAG);
 const lvMonatsTage = k => { const s = lvStand(k), [y, m] = k.split("-").map(Number); return s.tage.filter(n => { const d = datumVon(n); return d.getFullYear() === y && d.getMonth() + 1 === m; }).length; };
 
 /* ----- 10.86: Eigene Lernverse („Meine Verse“, Idee von Roberto) -----
@@ -596,6 +597,7 @@ function vlEnde() {
     evInfo = xp ? `Eigene Verse: halbe XP (noch ${Math.max(0, EV_XP_PRO_TAG - h.n)}× heute)` : "Eigene Verse: heute keine XP mehr – Üben lohnt sich trotzdem!"; }
   const monatTage = lvMonatsTage(k), aktuell = k === monatKey(), neuSt = lvStand(k).st;
   const zurPruefung = modus !== "pruefung" && s0Fertig(k);
+  const weiterSt = eigen && !zurPruefung && modus !== "pruefung" && lvStufeFrei(k) ? lvStand(k).st + 1 : 0; /* 10.88: eigene Verse direkt weiter */
   const xInfo = { t0: VL.t0, f: Math.min(VL.i, VL.gesamt), fm: VL.gesamt, d: `${eigen ? "Eigener Vers · " : ""}Stufe ${stufe} · ${modus === "pruefung" ? "Prüfung" : modus === "lernen" ? "lernen" : "festigen"} · ${quote} % sofort richtig` };
   VL = null;
   richtig(Math.max(1, Math.round(ohneLesen * quote / 100))); quest("lernvers", 1); quest("runde", 1);
@@ -611,9 +613,10 @@ function vlEnde() {
     ${evInfo ? `<div class="vle-monat mv-info">${svg("star")}<span>${evInfo}</span></div>` : ""}
     ${aktuell ? `<div class="vle-monat">${svg("fire")}<span>An <b>${monatTage}</b> ${monatTage === 1 ? "Tag" : "Tagen"} im ${MONATE[BQ_UHR.kalDatum().getMonth()]} geübt</span></div>` : ""}
     <div class="lv-stufe gross" aria-label="Stufe ${neuSt} von ${LV_MAX}">${Array.from({ length: LV_MAX }, (_, i) => `<i class="${i < neuSt ? "an" : ""}"></i>`).join("")}</div>
-    ${zurPruefung ? `<button class="btn primary breit" id="vlPruef">${svg("siegel")} Jetzt zur Prüfung</button><button class="btn ghost breit" id="vlFertig">Später</button>` : `<button class="btn primary breit" id="vlFertig">Weiter</button>`}</div>`;
+    ${zurPruefung ? `<button class="btn primary breit" id="vlPruef">${svg("siegel")} Jetzt zur Prüfung</button><button class="btn ghost breit" id="vlFertig">Später</button>` : weiterSt ? `<button class="btn primary breit" id="vlNochSt">${svg("star")} Weiter mit Stufe ${weiterSt}</button><button class="btn ghost breit" id="vlFertig">Später</button>` : `<button class="btn primary breit" id="vlFertig">Weiter</button>`}</div>`;
   $("vlFertig").onclick = () => { SFX.tap(); go(heimAnsicht("home")); };
   if ($("vlPruef")) $("vlPruef").onclick = () => { SFX.tap(); go("verslektion", k + "|pruefung"); };
+  if ($("vlNochSt")) $("vlNochSt").onclick = () => { SFX.tap(); go("verslektion", k); };
   if (eigen) lvTab = "eigen";
   setTimeout(() => { xpOderOel(xp, $("vlFertig"), "vers", xInfo); if (tal) addTal(tal); save(); checkBadges(); lbSync(); }, 350);
 }
@@ -2112,7 +2115,7 @@ VIEWS.lernverse = (zurueck) => {
   const reiter = `<div class="kb-tabs lern-tabs lv-reiter" role="tablist" aria-label="Lernverse"><button role="tab" data-lvtab="gemeinde" aria-selected="${!eigen}">${svg("people")}<span>Gemeinde</span></button><button role="tab" data-lvtab="eigen" aria-selected="${eigen}">${svg("stift")}<span>Meine Verse${ev.length ? ` · ${ev.length}` : ""}</span></button></div>`;
   const neuKnopf = ev.length < EV_MAX ? `<button class="mv-neu" id="evNeu">${svg("stift")}<span><b>Eigenen Vers hinzufügen</b><small>Taufspruch, Predigtvers, Lieblingsvers</small></span></button>` : `<p class="small muted mv-voll">Du hast ${EV_MAX} eigene Verse – lösche einen, um Platz für einen neuen zu machen.</p>`;
   const inhalt = eigen
-    ? `<p class="small muted lv-intro">Lerne Verse, die dir wichtig sind – auf demselben Weg wie den Lernvers: fünf Stufen, eine pro Tag, dann die Prüfung. Deine Verse sieht nur du.</p>
+    ? `<p class="small muted lv-intro">Lerne Verse, die dir wichtig sind – auf demselben Weg wie den Lernvers: fünf Stufen in deinem Tempo – ohne Wartetage –, dann die Prüfung. Deine Verse sieht nur du.</p>
       ${neuKnopf}
       <div class="stack lv-archiv">${ev.map(v => lvKarte(v.k, "archiv")).join("") || `<div class="mv-leer">${svg("scroll")}<p>Noch keine eigenen Verse.<br><small>Tipp: Kopiere den Text aus deiner Bibel-App (Schlachter 2000) und gib die Bibelstelle dazu an.</small></p></div>`}</div>`
     : `<p class="small muted lv-intro">Alle Lernverse der Gemeinde. Jeden Monat kommt einer dazu: Lerne ihn in fünf Stufen, eine pro Tag, und sag ihn dann in der Prüfung auswendig auf – dann ist er gemeistert. Frühere Verse tauchen in den Lektionen zur Wiederholung auf.</p>
