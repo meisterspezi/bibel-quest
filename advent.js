@@ -488,37 +488,33 @@ function schStern(st) {
   const k = .45 + st / SCH_STUFEN.length * .55;
   return `<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="15" fill="#ffe9a0" opacity="${(.08 + st * .04).toFixed(2)}"/><path d="M0 -14l3.3 9.2 9.7.3-7.7 6 2.7 9.4L0 5.4l-8 5.5 2.7-9.4-7.7-6 9.7-.3z" fill="url(#schSt)" stroke="#8a5a10" stroke-width="1" opacity="${k.toFixed(2)}"/><defs><linearGradient id="schSt" x1="0" y1="-14" x2="0" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffbe6"/><stop offset=".6" stop-color="#f2c14e"/><stop offset="1" stop-color="#d08a1a"/></linearGradient></defs></svg>`;
 }
+/* 10.91: Karte und Details aufs Wesentliche gekürzt (Michaels Wunsch: weniger Text) */
 function schHtml() {
   const W = schWerte(), { s, st, nx, pct, laeuft, h, preis, eigen } = W;
-  const zeile = `<b>${s.toLocaleString("de-DE")}</b> gemeinsam · ` + (!nx ? `<em>alles geschmückt!</em>` : W.wartet ? `bereit! <em>${esc(nx.name)} am ${schDatum(nx)}</em>` : `noch <b>${nx.n - s}</b> bis <em>${esc(nx.name)}</em>`);
-  const ziel = W.laeuft ? `<span class="sch-ziel${W.ht >= SCH_ZIEL_TAG ? " ok" : ""}"><span>Heute</span><i style="--z:${Math.min(100, Math.round(W.ht / SCH_ZIEL_TAG * 100))}%"></i><b>${Math.min(W.ht, 99)}/${SCH_ZIEL_TAG}</b><span>${W.ht >= SCH_ZIEL_TAG ? "✓ +1 Manna" : "→ +1 Manna"}</span></span>` : "";
+  const zeile = !nx ? `<em>Alles geschmückt!</em>` : W.wartet ? `<em>${esc(nx.name)}</em> am ${schDatum(nx)}` : `noch <b>${nx.n - s}</b> bis <em>${esc(nx.name)}</em>`;
   const fr = schFreude && Date.now() - schFreude.t < 3000 ? schFreude : null; schFreude = null;
-  const rechts = laeuft ? (h >= SCH_TAG_MAX ? `<span class="sch-fertig">✓<small>heute ${h}/${SCH_TAG_MAX}</small></span>`
+  const rechts = laeuft ? (h >= SCH_TAG_MAX ? `<span class="sch-fertig">✓<small>${h}/${SCH_TAG_MAX}</small></span>`
       : `<button class="sch-plus" id="schLos" aria-label="1 Schmuckstück spenden für ${preis} Talente"><b>+1</b><small>${preis.toLocaleString("de-DE")} T</small></button>`)
     : `<span class="sch-chip">${W.vorStart ? "ab<b>29.11.</b>" : "Danke<b>♥</b>"}</span>`;
   return `<div class="sch-karte${fr ? " freude" + (fr.hoch ? " hoch" : "") : ""}" id="schKarte" role="button" tabindex="0" aria-label="Bethlehem schmücken – Details">
     <span class="sch-med" style="--p:${pct}">${schStern(st)}<i class="sch-st">${st}/${SCH_STUFEN.length}</i>${eigen ? `<i class="sch-du">Du ${eigen}</i>` : ""}</span>
-    <span class="sch-mitte"><b>Gemeinsam Bethlehem schmücken</b>${schKette(st, pct)}<small>${zeile}</small>${ziel}</span>
+    <span class="sch-mitte"><b>Bethlehem schmücken</b>${schKette(st, pct)}<small>${zeile}</small></span>
     ${rechts}${fr ? `<i class="sch-flug">+1</i>` : ""}</div>`;
 }
 function schDetails() {
-  const W = schWerte(), { s, st, nx, pct, laeuft, h, preis, eigen, sv, test } = W;
-  const liste = SCH_STUFEN.map((x, i) => { const an = i < st, naechste = i === st, genug = s >= x.n;
-    return `<div class="sch-dz${an ? " an" : ""}${naechste ? " nx" : ""}" style="--f:${SCH_FARBEN[i % 4]}"><i></i><span><b>${esc(x.name)}</b><small>${x.n} Schmuck · ab ${schDatum(x)} · ${esc(x.vers)}</small></span><em>${an ? "✓" : genug ? "bereit" : naechste ? `noch ${x.n - s}` : x.n}</em></div>`; }).join("");
+  const W = schWerte(), { s, st, nx, pct, laeuft, h, preis, eigen, test } = W;
+  const liste = SCH_STUFEN.map((x, i) => { const an = i < st, naechste = i === st;
+    return `<div class="sch-dz${an ? " an" : ""}${naechste ? " nx" : ""}" style="--f:${SCH_FARBEN[i % 4]}"><i></i><b>${esc(x.name)}</b><em>${an ? "✓" : naechste ? (s >= x.n ? schDatum(x) : `noch ${x.n - s}`) : schDatum(x)}</em></div>`; }).join("");
+  const ziel = W.ht >= SCH_ZIEL_TAG;
   const m = modal(`<div class="sch-det">
     <div class="sch-det-k"><span class="sch-med gross" style="--p:${pct}">${schStern(st)}<i class="sch-st">${st}/${SCH_STUFEN.length}</i></span>
-      <span><b>Gemeinsam Bethlehem schmücken</b><small>${st ? `Stufe ${st}: ${esc(SCH_STUFEN[st - 1].name)}` : "Noch ungeschmückt"}</small></span></div>
-    <div class="sch-det-zahlen"><span><b>${s}</b>gemeinsam</span><span><b>${W.ht}/${SCH_ZIEL_TAG}</b>heute</span><span><b>${sv.sp || (eigen ? 1 : 0)}</b>Spieler</span><span><b>${eigen}</b>von dir</span></div>
-    ${W.vorrat || W.wartet ? `<div class="sch-det-start">${W.vorrat} Schmuck im Vorrat – „${esc(nx.name)}“ kommt am ${schDatum(nx)}</div>` : ""}
+      <span><b>Bethlehem schmücken</b><small><b class="sch-det-n">${s.toLocaleString("de-DE")}</b> gemeinsam${eigen ? ` · ${eigen} von dir` : ""}</small></span></div>
     <div class="sch-det-l">${liste}</div>
-    <div class="sch-det-info">Jedes Schmuckstück zählt für alle gleich. Jede Stufe hat ihr Datum – so wird Bethlehem Schritt für Schritt bis Heiligabend festlich.<br>
-      <b>Tagesziel:</b> ${SCH_ZIEL_TAG} Schmuckstücke gemeinsam – geschafft, bekommt jeder, der an dem Tag gespendet hat, +1 Manna.<br>
-      Jedes Stück kostet 1 × Level (für dich <b>${preis.toLocaleString("de-DE")} Talente</b>) · bis ${SCH_TAG_MAX} am Tag · 29.11.–24.12.<br>
-      Ab 1 Schmuckstück: Rahmen „Festliches Bethlehem“${eigen ? " ✓" : ""}</div>
-    ${laeuft ? `<button class="btn primary" id="schDLos"${h >= SCH_TAG_MAX ? " disabled" : ""}>${h >= SCH_TAG_MAX ? `Heute schon ${SCH_TAG_MAX}× geschmückt ✓` : `1 Schmuckstück spenden · ${preis.toLocaleString("de-DE")} Talente`}</button>`
-      : `<div class="sch-det-start">${W.vorStart ? "Los geht's am 1. Advent (29.11.)" : "Danke an alle, die mitgeschmückt haben!"}</div>`}
+    <div class="sch-det-fakten"><span><b>${preis.toLocaleString("de-DE")} T</b>je Stück</span><span><b>${h}/${SCH_TAG_MAX}</b>heute du</span><span class="${ziel ? "ok" : ""}"><b>${Math.min(W.ht, 99)}/${SCH_ZIEL_TAG}</b>${ziel ? "✓ +1 Manna" : "Ziel: +1 Manna"}</span></div>
+    ${laeuft ? `<button class="btn primary" id="schDLos"${h >= SCH_TAG_MAX ? " disabled" : ""}>${h >= SCH_TAG_MAX ? `Heute fertig ✓ – morgen wieder` : `Schmuckstück spenden · ${preis.toLocaleString("de-DE")} T`}</button>`
+      : `<div class="sch-det-start">${W.vorStart ? "Los geht's am 1. Advent" : "Danke fürs Mitschmücken!"}</div>`}
     ${test ? `<div class="ad-test">Vorschau Schmuck: <button class="btn ghost mini" id="schMinus">−50</button><button class="btn ghost mini" id="schPlus">+50</button><button class="btn ghost mini" id="schHPlus">heute +4</button></div>` : ""}
-    <button class="btn ghost" data-close="">Schließen</button></div>`);
+  </div>`);
   m.dataset.frei = "1";
   const zu = () => m.remove();
   if (m.querySelector("#schDLos")) m.querySelector("#schDLos").onclick = () => { zu(); schSpenden(); };
