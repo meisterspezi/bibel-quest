@@ -3885,6 +3885,10 @@ function rankWert(r) {
 const BIB_GESAMT = "gesamt"; /* Woche-Schlüssel für die Gesamtzahl der Biblionär-Spiele in der Sammlung biblionaer */
 const istBibTab = t => t === "bibSpiele" || t === "bibWoche" || t === "bibRekord";
 function rankKind() { if (rankTab === "bibSpiele") return "bibWoche"; return rankTab === "kette" ? "kette_" + ketteSub : rankTab === "blitz" ? (blitzSub === "folge" ? "combo" : "blitz") : rankTab; }
+/* 10.85: kompaktes Mini-Avatar-Raster für geteilte Podestplätze (alle Spieler sichtbar, eigener Avatar zuerst) */
+function gkGitter(g, me, o) { o = o || {};
+  const sub = o.sub || (() => "");
+  return `<div class="gk-gitter${o.gross ? " gross" : ""}">${g.filter(r => r.id === me).concat(g.filter(r => r.id !== me)).map(r => `<button data-pid="${esc(r.id)}" class="gk-gp${r.id === me ? " me" : ""}">${avatarLv(r, o.sz || 40)}<b>${esc(r.name)}</b>${sub(r)}</button>`).join("")}</div>`; }
 VIEWS.rank = (tab) => {
   if (tab && RANK_TABS[tab]) rankTab = tab;
   if (katVon(rankTab).id === "album" && !albumKatFrei()) rankTab = "woche";
@@ -3952,11 +3956,11 @@ VIEWS.rank = (tab) => {
       const person = (r, sz) => `<button class="gk-p ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${avatarLv(r, sz)}<b>${esc(r.name)}</b>${ext(r)}</button>`;
       const gold = `<div class="gk-gold${g1.length === 1 ? " einzel" : ""}">${rankTab === "bibWoche" && typeof bwPreisHtml === "function" ? bwPreisHtml("band") : ""}<span class="pod-krone">${svg("crown")}</span>
         <div class="gk-t">${voll ? vollText : `Platz 1 · ${pkt(wert1)} ${esc(unit)}`}${g1.length > 1 ? `<small>${g1.length} Spieler teilen sich Platz 1</small>` : voll ? `<small>${wert1} ${esc(unit)}</small>` : ""}</div>
-        <div class="gk-leute">${g1.map(r => person(r, g1.length > 4 ? 44 : 50)).join("")}</div></div>`;
+        ${g1.length > 1 ? gkGitter(g1, me, { sz: 46, gross: true }) : `<div class="gk-leute">${g1.map(r => person(r, 50)).join("")}</div>`}</div>`;
       /* 10.85: Plätze 2 und 3 mit mehreren Spielern als Mini-Avatar-Raster über die volle Breite (alle sichtbar, Michaels Wahl „B“) */
       const raster = g2.length > 1 || g3.length > 1;
       const rasterK = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht gk-raster"><div class="gk-h"><span class="gk-med">${n}</span><span class="gk-rz">${g.length > 1 ? g.length + " Spieler · " : ""}${pkt(rankWert(g[0]))} ${esc(unit)}</span>${rankTab === "bibWoche" && typeof bwPreisHtml === "function" ? bwPreisHtml("klein" + n) : ""}</div>
-        <div class="gk-gitter">${g.filter(r => r.id === me).concat(g.filter(r => r.id !== me)).map(r => `<button data-pid="${esc(r.id)}" class="gk-gp${r.id === me ? " me" : ""}">${avatarLv(r, 40)}<b>${esc(r.name)}</b></button>`).join("")}</div></div>` : "";
+        ${gkGitter(g, me)}</div>` : "";
       const klein = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht${g.length === 1 ? " einzel" : ""}"><div class="gk-h"><span class="gk-med">${n}</span>${rankTab === "bibWoche" && typeof bwPreisHtml === "function" ? bwPreisHtml("klein" + n) : ""}<span>${pkt(rankWert(g[0]))} ${esc(unit)}</span></div>
         <div class="gk-stapel">${g.slice(0, 5).map(r => `<button data-pid="${esc(r.id)}" class="${r.id === me ? "me" : ""}">${avatarLv(r, 36)}</button>`).join("")}${g.length > 5 ? `<span class="gk-mehr">+${g.length - 5}</span>` : ""}</div>
         <div class="gk-wer">${g.slice(0, 3).map(r => `<div class="${r.id === me ? "me" : ""}"><b>${esc(r.name)}</b>${ext(r)}</div>`).join("")}${g.length > 3 ? `<div class="small muted">+${g.length - 3} weitere</div>` : ""}</div></div>` : "";

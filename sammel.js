@@ -909,8 +909,7 @@ function albumPodest(g1, g2, g3, wert, me, woche) {
     eins = `<button class="ap-eins ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${avatarLv(r, 50)}<b class="ap-n1">${name(r)}</b>
       <span class="ap-lz"><span>${woche ? "Diese Woche" : "Album"}</span><span>${woche ? `${neu(r)} neu gefunden` : `${n} / 66 · ${Math.round(n / 66 * 100)} %`}</span></span>
       <span class="ap-gb">${albumBalken(r, woche)}</span>${albumPunkteHtml(r, woche, true)}</button>`; }
-  else if (g1.length <= 3) eins = `<div class="ap-neben">${g1.map(r => `<button class="ap-p ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${avatarLv(r, 44)}<b>${name(r)}</b><small>${zahl(r)}</small>${albumBalken(r, woche)}${albumPunkteHtml(r, woche)}</button>`).join("")}</div>`; /* 10.22: auch bei geteiltem Platz 1 Bronze · Silber · Gold */
-  else eins = liste(g1, true);
+  else eins = gkGitter(g1, me, { sz: 46, gross: true, sub: r => `<small class="ap-gz">${zahl(r)}</small>` }); /* 10.85: kompaktes Raster statt Laufliste */
   const gold = `<div class="gk-gold ap-gold${g1.length === 1 ? " einzel" : ""}"><span class="pod-krone">${svg("crown")}</span>
     <div class="gk-t">Platz 1 · ${pkt(wert(g1[0]))} Punkte${g1.length > 1 ? `<small>${g1.length} Spieler teilen sich Platz 1</small>` : ""}</div>${eins}</div>`;
   const klein = (n, g) => { if (!g.length) return "";
@@ -919,7 +918,10 @@ function albumPodest(g1, g2, g3, wert, me, woche) {
     const r = g[0];
     return `<div class="gk-k gk-k${n} gk-licht ap-k einzel"><button class="ap-einzeln ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${kopf}${avatarLv(r, 42)}<b>${name(r)}</b>
       <span class="ap-lz"><span>${woche ? "Woche" : "Album"}</span><span>${zahl(r)}</span></span>${albumBalken(r, woche)}${albumPunkteHtml(r, woche)}</button></div>`; };
-  return `<div class="gk ap">${gold}${g2.length ? `<div class="gk-zd">${klein(2, g2)}${klein(3, g3)}</div>` : ""}</div>`;
+  /* 10.85: geteilte Plätze 2/3 als Raster über die volle Breite */
+  const rasterK = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht gk-raster ap-k"><div class="gk-h"><span class="gk-med">${n}</span><span class="gk-rz">${g.length > 1 ? g.length + " Spieler · " : ""}${pkt(wert(g[0]))} Punkte</span></div>${gkGitter(g, me, { sub: r => `<small class="ap-gz">${zahl(r)}</small>` })}</div>` : "";
+  const zd = g2.length > 1 || g3.length > 1 ? `<div class="gk-zd gk-zd-r">${rasterK(2, g2)}${rasterK(3, g3)}</div>` : `<div class="gk-zd">${klein(2, g2)}${klein(3, g3)}</div>`;
+  return `<div class="gk ap">${gold}${g2.length ? zd : ""}</div>`;
 }
 let albRotTimer = 0;
 function albumRotieren(box) {
