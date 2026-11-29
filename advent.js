@@ -391,17 +391,18 @@ function adAblauf() {
    Server: schmuck/{pid} = { n } → Sammel-Job summiert in rangliste (schmuck, schmuckSp) → localStorage „bq-schmuck“. */
 /* 10.59: Stufen je 25 Schmuckstücke (gesamt 200), Tagesziel 8 (≈ 200 ÷ 26 Tage); 10.58: gleich große Stufen und frühestes Datum je Stufe (ab) → Bethlehem wird gleichmäßig bis Heiligabend festlich;
    was früher gespendet wird, liegt als „Vorrat“ bereit. Höchstens 2 am Tag (2. Stück kostet doppelt), gemeinsames Tagesziel 12 → +1 Manna für alle Spender des Tages.
-   10.90 (Michaels Wahl „Vorschlag 2“): jedes Stück kostet gleich viel (1 × Level), höchstens 3 am Tag, Stufen je 30 (Finale 240), Tagesziel 10. */
+   10.90 (Michaels Wahl „Vorschlag 2“): jedes Stück kostet gleich viel (1 × Level), höchstens 3 am Tag, Stufen je 30 (Finale 240), Tagesziel 10.
+   10.94 (29.11.2026, Michaels Wunsch): höchstens 2 am Tag, Gesamtzahl entsprechend gesenkt – Stufen je 20 (Finale 160), Tagesziel 7. */
 const SCH_STUFEN = [
-  { n: 30, ab: "2026-12-2", name: "Öllampen in den Fenstern", vers: "Matthäus 5,16" },
-  { n: 60, ab: "2026-12-5", name: "Palmzweige an den Türen", vers: "Johannes 12,13" },
-  { n: 90, ab: "2026-12-8", name: "Festtücher über den Gassen", vers: "Psalm 118,24" },
-  { n: 120, ab: "2026-12-11", name: "Laterne und Stroh am Stall", vers: "Lukas 2,7" },
-  { n: 150, ab: "2026-12-14", name: "Hirtenfeuer und Herde", vers: "Lukas 2,8" },
-  { n: 180, ab: "2026-12-17", name: "Sternenglanz über der Stadt", vers: "Matthäus 2,9" },
-  { n: 210, ab: "2026-12-20", name: "Engel über dem Hirtenfeld", vers: "Lukas 2,13" },
-  { n: 240, ab: "2026-12-24", name: "Der Engelchor singt", vers: "Lukas 2,14" }];
-const SCH_TAG_MAX = 3, SCH_ZIEL_TAG = 10, SCH_ENDE = "2026-12-24";
+  { n: 20, ab: "2026-12-2", name: "Öllampen in den Fenstern", vers: "Matthäus 5,16" },
+  { n: 40, ab: "2026-12-5", name: "Palmzweige an den Türen", vers: "Johannes 12,13" },
+  { n: 60, ab: "2026-12-8", name: "Festtücher über den Gassen", vers: "Psalm 118,24" },
+  { n: 80, ab: "2026-12-11", name: "Laterne und Stroh am Stall", vers: "Lukas 2,7" },
+  { n: 100, ab: "2026-12-14", name: "Hirtenfeuer und Herde", vers: "Lukas 2,8" },
+  { n: 120, ab: "2026-12-17", name: "Sternenglanz über der Stadt", vers: "Matthäus 2,9" },
+  { n: 140, ab: "2026-12-20", name: "Engel über dem Hirtenfeld", vers: "Lukas 2,13" },
+  { n: 160, ab: "2026-12-24", name: "Der Engelchor singt", vers: "Lukas 2,14" }];
+const SCH_TAG_MAX = 2, SCH_ZIEL_TAG = 7, SCH_ENDE = "2026-12-24";
 const schPreis = () => Math.max(1, levelOf(S.xp)); /* 10.90: jedes Stück gleich teuer = 1 × Level */
 const schAbTag = x => dayNum(x.ab);
 const schDatum = x => { const t = x.ab.split("-"); return `${t[2]}.${t[1]}.`; };
@@ -493,7 +494,7 @@ function schHtml() {
   const W = schWerte(), { s, st, nx, pct, laeuft, h, preis, eigen } = W;
   const zeile = !nx ? `<em>Alles geschmückt!</em>` : W.wartet ? `<em>${esc(nx.name)}</em> am ${schDatum(nx)}` : `noch <b>${nx.n - s}</b> bis <em>${esc(nx.name)}</em>`;
   const fr = schFreude && Date.now() - schFreude.t < 3000 ? schFreude : null; schFreude = null;
-  const rechts = laeuft ? (h >= SCH_TAG_MAX ? `<span class="sch-fertig">✓<small>${h}/${SCH_TAG_MAX}</small></span>`
+  const rechts = laeuft ? (h >= SCH_TAG_MAX ? `<span class="sch-fertig">✓<small>${Math.min(h, SCH_TAG_MAX)}/${SCH_TAG_MAX}</small></span>`
       : `<button class="sch-plus" id="schLos" aria-label="1 Schmuckstück spenden für ${preis} Talente"><b>+1</b><small>${preis.toLocaleString("de-DE")} T</small></button>`)
     : `<span class="sch-chip">${W.vorStart ? "ab<b>29.11.</b>" : "Danke<b>♥</b>"}</span>`;
   return `<div class="sch-karte${fr ? " freude" + (fr.hoch ? " hoch" : "") : ""}" id="schKarte" role="button" tabindex="0" aria-label="Bethlehem schmücken – Details">
@@ -510,7 +511,7 @@ function schDetails() {
     <div class="sch-det-k"><span class="sch-med gross" style="--p:${pct}">${schStern(st)}<i class="sch-st">${st}/${SCH_STUFEN.length}</i></span>
       <span><b>Bethlehem schmücken</b><small><b class="sch-det-n">${s.toLocaleString("de-DE")}</b> gemeinsam${eigen ? ` · ${eigen} von dir` : ""}</small></span></div>
     <div class="sch-det-l">${liste}</div>
-    <div class="sch-det-fakten"><span><b>${preis.toLocaleString("de-DE")} T</b>je Stück</span><span><b>${h}/${SCH_TAG_MAX}</b>heute du</span><span class="${ziel ? "ok" : ""}"><b>${Math.min(W.ht, 99)}/${SCH_ZIEL_TAG}</b>${ziel ? "✓ +1 Manna" : "Ziel: +1 Manna"}</span></div>
+    <div class="sch-det-fakten"><span><b>${preis.toLocaleString("de-DE")} T</b>je Stück</span><span><b>${Math.min(h, SCH_TAG_MAX)}/${SCH_TAG_MAX}</b>heute du</span><span class="${ziel ? "ok" : ""}"><b>${Math.min(W.ht, 99)}/${SCH_ZIEL_TAG}</b>${ziel ? "✓ +1 Manna" : "Ziel: +1 Manna"}</span></div>
     ${laeuft ? `<button class="btn primary" id="schDLos"${h >= SCH_TAG_MAX ? " disabled" : ""}>${h >= SCH_TAG_MAX ? `Heute fertig ✓ – morgen wieder` : `Schmuckstück spenden · ${preis.toLocaleString("de-DE")} T`}</button>`
       : `<div class="sch-det-start">${W.vorStart ? "Los geht's am 1. Advent" : "Danke fürs Mitschmücken!"}</div>`}
     ${test ? `<div class="ad-test">Vorschau Schmuck: <button class="btn ghost mini" id="schMinus">−50</button><button class="btn ghost mini" id="schPlus">+50</button><button class="btn ghost mini" id="schHPlus">heute +4</button></div>` : ""}
