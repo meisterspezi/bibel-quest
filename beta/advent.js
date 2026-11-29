@@ -59,6 +59,51 @@ function blStall(auf) {
   ${Array.from({ length: 9 }, (_, i) => `<path d="M${124 + i * 14} ${404 - Math.abs(4 - i) * 0}l-2 -${10 - Math.abs(4 - i)}" stroke="#d8b860" stroke-width="1.4" opacity=".55"/>`).join("")}
   <g opacity=".9">${blSchaf(100, 470, 1.2)}${blSchaf(256, 468, 1.1, -1)}</g></g>`;
 }
+/* 10.97: Fester Grund für Bethlehem (Michaels Wunsch: keine schwebenden Häuser) – Hang aus Erde und Fels, Terrassen mit Stützmauern,
+   Verbindungsmauern mit Torbögen zwischen den Häusern, Treppen in den Terrassenmauern, Felsentreppen am Stall, gepflasterter Platz vor der Höhle */
+const BL_DEFS2 = `<defs><linearGradient id="blErde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4a3c"/><stop offset=".5" stop-color="#43372f"/><stop offset="1" stop-color="#2e2624"/></linearGradient>
+<linearGradient id="blMauer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a8466"/><stop offset="1" stop-color="#6a5844"/></linearGradient>
+<linearGradient id="blSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7254"/><stop offset="1" stop-color="#5e4c3a"/></linearGradient></defs>`;
+/* Tiefe der Stützmauer unter einem Haus = Abstand bis zum nächsten Haus davor/darunter (höchstens 24) */
+const blTiefe = i => { const [x, y, w, h] = BL_HAEUSER[i], b = y + h; let d = 22;
+  BL_HAEUSER.forEach(([x2, y2, w2], k) => { if (k > i && x2 < x + w - 2 && x2 + w2 > x + 2 && y2 >= b) d = Math.min(d, y2 - b); }); return Math.max(4, d); };
+/* Stützmauer aus Quadern mit heller Terrassenkante */
+const blMauerStk = (x, y, w, d, seed) => { const r = _r(seed), reihen = Math.max(1, Math.floor((d - 3) / 5)); let q = "";
+  for (let j = 0; j < reihen; j++) { let cx = x + (j % 2 ? -4 : 0) + r() * 3; const cy = y + 3 + j * 5; while (cx < x + w) { const bw = 7 + r() * 7; q += `<path d="M${Math.max(x, cx).toFixed(1)} ${cy + 5}h${(Math.min(x + w, cx + bw) - Math.max(x, cx)).toFixed(1)}" stroke="#3e3226" stroke-width=".7" opacity=".7"/><path d="M${(cx + bw).toFixed(1)} ${cy}v5" stroke="#3e3226" stroke-width=".7" opacity=".6"/>`; cx += bw; } }
+  return `<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="url(#blMauer)"/><rect x="${x}" y="${y}" width="${w}" height="${d}" fill="#000" opacity=".18"/>${q}
+  <rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="3.4" rx="1" fill="#c8b08a"/><rect x="${x}" y="${y + d - 1.5}" width="${w}" height="2.5" fill="#000" opacity=".3"/>`; };
+/* kleine Treppe in einer Terrassenmauer (links oder rechts hinunter) */
+const blStufen = (x, y, d, rechts) => { const n = Math.max(2, Math.floor(d / 3)), sw = 2.6; let o = "";
+  for (let k = 0; k < n; k++) { const sx = rechts ? x + k * sw : x - k * sw - sw * 2.2, sy = y + 2 + k * (d - 2) / n; o += `<rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="${(sw * 2.2).toFixed(1)}" height="${((d - 2) / n + .4).toFixed(1)}" fill="#b49c78"/><path d="M${sx.toFixed(1)} ${sy.toFixed(1)}h${(sw * 2.2).toFixed(1)}" stroke="#e0caa0" stroke-width=".8"/>`; }
+  return `<g>${o}</g>`; };
+/* Verbindungsmauer mit Torbogen zwischen zwei Häusern */
+const blTor = (x1, x2, yo, yu, zinne) => { const w = x2 - x1, bw = Math.min(w - 6, 16), bx = x1 + (w - bw) / 2, bh = Math.min(yu - yo - 6, bw * 1.1);
+  return `<g><rect x="${x1}" y="${yo}" width="${w}" height="${yu - yo}" fill="url(#blSteinD)"/><rect x="${x1}" y="${yo}" width="${w}" height="${yu - yo}" fill="#000" opacity=".12"/>
+  <rect x="${x1 - 1}" y="${yo - 3}" width="${w + 2}" height="4" fill="#b8a07c"/>${zinne ? Array.from({ length: Math.floor(w / 8) }, (_, k) => `<rect x="${x1 + 1 + k * 8}" y="${yo - 7}" width="4" height="4" fill="#b8a07c"/>`).join("") : ""}
+  <path d="M${bx} ${yu}V${yu - bh + bw / 2}a${bw / 2} ${bw / 2} 0 0 1 ${bw} 0V${yu}z" fill="#1c140e"/><path d="M${bx - 1.5} ${yu - bh + bw / 2}a${bw / 2 + 1.5} ${bw / 2 + 1.5} 0 0 1 ${bw + 3} 0" fill="none" stroke="#cbb48e" stroke-width="1.4"/></g>`; };
+/* Verbindungen [x1, x2, oben, unten, Zinnen] – zwischen Nachbarhäusern derselben Reihe */
+const BL_TORE = [[152, 212, 222, 246, 1], [118, 128, 274, 304, 0], [172, 190, 262, 292, 1], [234, 244, 272, 302, 0], [56, 60, 262, 292, 0], [300, 304, 264, 290, 0], [94, 100, 210, 230, 0], [300, 306, 204, 222, 0]];
+/* Treppen in Terrassenmauern [Haus-Index, rechts?] */
+const BL_TREPPEN = [[0, 1], [1, 1], [3, 0], [6, 1], [7, 1], [8, 0], [9, 0], [12, 1], [13, 0], [14, 1], [15, 0], [16, 1], [18, 1], [19, 0]];
+function blGrund() {
+  const r = _r(23), steine = Array.from({ length: 70 }, () => { const x = r() * BL_W, y = 236 + r() * 250, s = 1 + r() * 2.4; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(s * 1.5).toFixed(1)}" ry="${s.toFixed(1)}" fill="${r() < .5 ? "#6a5a48" : "#1e1814"}" opacity="${(.35 + r() * .4).toFixed(2)}"/>`; }).join("");
+  const gras = Array.from({ length: 26 }, () => { const x = r() * BL_W, y = 240 + r() * 240; return `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l-2 -5M${x.toFixed(1)} ${y.toFixed(1)}l1 -6M${x.toFixed(1)} ${y.toFixed(1)}l3 -4" stroke="#3e5236" stroke-width="1" opacity=".7"/>`; }).join("");
+  /* Hang: trägt die oberste Häuserreihe, senkt sich zur Mitte (Stall) */
+  const hang = `<path d="M0 236L0 231Q8 229 14 230H96Q100 238 100 246H212Q240 246 258 230Q262 222 300 222Q304 228 360 228V500H0z" fill="url(#blErde)"/>
+  <path d="M0 231Q8 229 14 230H96Q100 238 100 246H212Q240 246 258 230Q262 222 300 222Q304 228 360 228" fill="none" stroke="#8a7458" stroke-width="2" opacity=".7"/>`;
+  const mauern = BL_HAEUSER.map(([x, y, w, h], i) => blMauerStk(x - 4, y + h, w + 8, blTiefe(i), i * 31 + 7)).join("");
+  const treppen = BL_TREPPEN.map(([i, re]) => { const [x, y, w, h] = BL_HAEUSER[i], d = blTiefe(i); return d >= 8 ? blStufen(re ? x + w - 9 : x + 9, y + h, d, re) : ""; }).join("");
+  return `${BL_DEFS2}${hang}${steine}${gras}${mauern}${treppen}${BL_TORE.map(([a, b, o, u, z]) => blTor(a, b, o, u, z)).join("")}`;
+}
+/* Platz vor dem Stall und Felsentreppen hinauf zu den Häusern (nach dem Stall gezeichnet) */
+function blWege() {
+  const r = _r(41), platten = Array.from({ length: 51 }, (_, i) => { const x = 90 + (i % 17) * 10.6 + (Math.floor(i / 17) % 2) * 5 + r() * 2, y = 476 + Math.floor(i / 17) * 7; return `<rect x="${x.toFixed(1)}" y="${y}" width="${(8 + r() * 2).toFixed(1)}" height="5" rx="1.6" fill="#a8906c" opacity="${(.28 + r() * .2).toFixed(2)}"/>`; }).join("");
+  const fels = (pts) => pts.map(([x, y], k) => `<rect x="${x - 5}" y="${y}" width="10" height="5.4" rx="1" fill="#8a7458"/><path d="M${x - 5} ${y + .4}h10" stroke="#cbb48e" stroke-width=".9"/><rect x="${x - 5}" y="${y + 4.2}" width="10" height="1.2" fill="#000" opacity=".35"/>`).join("");
+  const links = Array.from({ length: 26 }, (_, k) => { const t = k / 25; return [Math.round(112 + 20 * t * t), Math.round(462 - 150 * t)]; });
+  const rechts = links.map(([x, y]) => [360 - x, y]);
+  return `<g><path d="M86 470Q180 462 274 470V500H86z" fill="url(#blSand)"/>${platten}<path d="M86 470Q180 462 274 470" stroke="#c8b08a" stroke-width="1.6" fill="none" opacity=".7"/>
+  <path d="M${links.map(([x, y]) => `${x - 6} ${y + 4}`).join("L")}" stroke="#2a2018" stroke-width="2" fill="none" opacity=".5"/>${fels(links)}${fels(rechts)}</g>`;
+}
 /* Türen: 0 = 1. Advent, 1–23, 24 = Stall. Sonntage (0, 6, 13, 20) als Rundbogentore */
 const BL_SO = { 0: "1. Advent", 6: "2. Advent", 13: "3. Advent", 20: "4. Advent" };
 /* Häuser [x, y, w, h, opt, Türen [[nr, dx, dy]]] – hinten nach vorn */
@@ -98,9 +143,10 @@ function bethlehem(st) {
   const haeuser = BL_HAEUSER.map(([x, y, w, h, o, t]) => blHaus(x, y, w, h, o) + t.map(([nr, dx, dy]) => AD_SO[nr] ? blTuer(nr, x + dx, y + dy, st) : blTuer(nr, x + Math.round((w - 25) / 2), y + Math.min(dy, h - 30), st)).join("")).join("");
   const stallAuf = st.offen.includes(24), stallJetzt = st.heute === 24;
   return `<svg viewBox="0 0 ${BL_W} ${BL_H}" class="bl-svg">${blSzene(st.heute)}
+    ${blGrund()}
     ${blOlive(118, 302, .9)}${blOlive(248, 300, .85)}
     ${haeuser}
-    ${blStall(stallAuf)}
+    ${blStall(stallAuf)}${blWege()}
     ${typeof blSchmuck === "function" && typeof schSumme === "function" ? blSchmuck(st.schmuck != null ? st.schmuck : schStufe(schSumme())) : ""}
     <g class="bl-t so${stallJetzt ? " jetzt" : ""}" data-tuer="24"><path d="M138 470V404Q138 372 180 368Q222 372 222 404V470z" fill="transparent"/><rect x="160" y="476" width="40" height="16" rx="8" fill="${stallAuf ? "#f2c14e" : "#1a1424"}" stroke="${stallJetzt ? "#fff6c0" : "#f2c14e"}" stroke-width="1.4"/><text x="180" y="488" text-anchor="middle" font-family="Georgia" font-weight="700" font-size="11" fill="${stallAuf ? "#3a1e08" : "#f2c14e"}">24</text></g>
   </svg>`;
