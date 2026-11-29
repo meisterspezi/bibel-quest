@@ -24,7 +24,7 @@ const bytes = t => new TextEncoder().encode(t).length;
 export const TAG = 864e5;
 // Felder einer Zeile in fester Reihenfolge (spart Platz: die Namen stehen nur einmal im Dokument)
 export const FELDER = ["id", "name", "xp", "level", "bestChain", "chainAT", "chainNT", "chainRueck", "stars", "badges", "streak", "bestStreak", "blitz", "combo",
-  "week", "weekXp", "avatar", "frame", "title", "armor", "atP", "ntP", "t28", "sg", "bew", "duS", "duG", "bib", "gl", "u", "tb", "tm", "g", "ab", "aw", "awk", "awb"];
+  "week", "weekXp", "avatar", "frame", "title", "armor", "atP", "ntP", "t28", "sg", "bew", "duS", "duG", "bib", "gl", "u", "tb", "tm", "g", "ab", "aw", "awk", "awb", "rs"];
 const ms = t => (t && typeof t.toMillis === "function" ? t.toMillis() : 0);
 // Spieltage (Liste von Tagesnummern) als Basis-Tag + Bitmaske der 31 Tage davor – die App macht daraus wieder die Liste
 export function tageMaske(tl) {
@@ -151,6 +151,15 @@ export async function sammeln(db, opt = {}) {
   const abgMap = abgAlt && !voll ? { ...abgAlt } : {};
   abgDocs.forEach(d => { const t = +d.data().ts || 0; if (t) abgMap[d.id] = Math.max(t, abgMap[d.id] || 0); });
   const abgNeu = JSON.stringify(abgMap) !== JSON.stringify(abgAlt || {});
+  // 10.96 Waffenrüstung veredelt: ruestung/{pid} = { rs } – Stand je Spieler in jobstand (JSON-Text, nur Geänderte lesen, täglich alles), in jede Zeile als rs
+  let rsAlt = null; try { rsAlt = typeof job.ruest === "string" ? JSON.parse(job.ruest) : null; } catch (e) { rsAlt = null; }
+  const rsAlle = !rsAlt || voll;
+  const rsQ = await (rsAlle ? db.collection("ruestung").get() : db.collection("ruestung").where("updated", ">", seit).get()); gelesen += Math.max(1, rsQ.size);
+  const rsMap = rsAlle ? {} : { ...rsAlt };
+  rsQ.docs.forEach(d => { const v = String(d.data().rs || "").replace(/[^0-2]/g, "").slice(0, 6).replace(/0+$/, ""); if (v) rsMap[d.id] = v; else delete rsMap[d.id]; });
+  for (const id of Object.keys(rsMap)) if (!karte.has(id)) delete rsMap[id];
+  const rsNeu = JSON.stringify(rsMap) !== JSON.stringify(rsAlt || {});
+  { const iRs = FELDER.indexOf("rs"); for (const [id, z] of karte) z[iRs] = rsMap[id] || ""; }
   // 10.2 Album-Woche: Punkte zu Wochenbeginn bzw. beim ersten Sehen in dieser Woche (Basis für „Album diese Woche“)
   // 10.7: zusätzlich der Stand je Stufe zu Wochenbeginn (awb = "Gold.Silber.Bronze") – für „neue Karten diese Woche“
   const wk = wocheVon(jetzt), iAw = FELDER.indexOf("aw"), iAwk = FELDER.indexOf("awk"), iAwb = FELDER.indexOf("awb");
@@ -169,7 +178,7 @@ export async function sammeln(db, opt = {}) {
   teile.forEach((z, i) => b.set(R.doc("spieler-" + i), { stand: ts, teil: i, teile: teile.length, anzahl: zeilen.length, alStand, ...(i === 0 ? { bib: JSON.stringify(bibW), abg: JSON.stringify(abgMap) } : {}), schmuck: schSumme, schmuckSp: schSpender, schmuckHeute: schHeute, schmuckTag: tagN, schmuckGestern: schTag.g, daten: JSON.stringify({ f: FELDER, z }) }));
   alt.filter(d => +d.id.slice(8) >= teile.length).forEach(d => b.delete(d.ref));
   if (skNeu) b.set(ALref, { stand: ts, anzahl: Object.keys(skMap).length, daten: JSON.stringify(skMap) });
-  b.set(jobRef, { stand: jetzt, ...(voll ? { voll: jetzt } : {}), ...(awNeu ? { albumWoche: { wk, b: awB, s: awS } } : {}), ...(schNeu || !schAlt ? { schmuck: schMap } : {}), schmuckTag: schTag, ...(bibNeu || !bibAlt ? { bib: JSON.stringify({ w: bibW }) } : {}), ...(abgNeu || !abgAlt ? { abg: JSON.stringify(abgMap) } : {}) }, { merge: true });
+  b.set(jobRef, { stand: jetzt, ...(voll ? { voll: jetzt } : {}), ...(awNeu ? { albumWoche: { wk, b: awB, s: awS } } : {}), ...(schNeu || !schAlt ? { schmuck: schMap } : {}), schmuckTag: schTag, ...(bibNeu || !bibAlt ? { bib: JSON.stringify({ w: bibW }) } : {}), ...(abgNeu || !abgAlt ? { abg: JSON.stringify(abgMap) } : {}), ...(rsNeu || !rsAlt ? { ruest: JSON.stringify(rsMap) } : {}) }, { merge: true });
   await b.commit();
   let schaetz = []; try { schaetz = await schaetzAuswerten(db); } catch (e) { schaetz = ["Schätzfrage: " + e.message]; }  // 10.52
   return { schaetz, art: (voll ? "voll" : "Änderungen") + (albumAlle ? " + alle Alben" : ""), alben: Object.keys(skMap).length, schmuck: schSumme, spieler: zeilen.length, dokumente: teile.length, gelesen, bytes: teile.map(z => bytes(JSON.stringify(z))) };

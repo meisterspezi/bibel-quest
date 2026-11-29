@@ -1670,17 +1670,30 @@ function rangVon(r) {
 }
 /* 6.68: Veredelungs-Stufe eines Rüstungsteils (0 = Grundstufe, 1 = Geläutert, 2 = Im Feuer erprobt) */
 const ruestStufe = id => Math.min(2, (S.ruestStufe || {})[id] | 0);
-/* 9.5: Veredeln aus dem Laden gestrichen – bereits erreichte Stufen bleiben sichtbar */
-const veredelPreis = id => { return 0; if (!S.owned.includes("ar-" + id)) return 0; const st = ruestStufe(id); return st >= 2 ? 0 : RUEST_VEREDEL_PREIS[id][st]; };
+/* 9.5: Veredeln aus dem Laden gestrichen – 10.96: wieder da (Michaels Wunsch, alte Preise) */
+const veredelPreis = id => { if (!S.owned.includes("ar-" + id)) return 0; const st = ruestStufe(id); return st >= 2 ? 0 : RUEST_VEREDEL_PREIS[id][st]; };
 /* 9.85/9.92: Goldkarten aus dem Sammelalbum neben dem Namen (Feld gl) */
 function glanzHtml(r) {
   const eigen = r && r.id === S.pid && typeof smGlanz === "function" ? smGlanz() : 0;
   const n = Math.min(66, Math.max(eigen, r && +r.gl > 0 ? r.gl | 0 : 0)); if (!n) return "";
   return `<span class="rk-gl" title="${n} Goldkarten im Sammelalbum"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="#f2c14e" stroke="#7a4c0e" stroke-width="1.4"/><path d="M8.5 7.5h7" stroke="#fff6c8" stroke-width="1.6" stroke-linecap="round"/></svg>${n}</span>`; /* 9.92: Goldkarten */
 }
-function ruestungHtml(n, klein = true) {
+/* 10.96: Veredelung als kurze Ziffernfolge je Teil (0 Grund, 1 Silber, 2 Gold; Nullen am Ende weg) – eigene aus S, andere aus der Sammel-Rangliste (rs) */
+const ruestCode = () => RUESTUNG.map(r => (S.owned.includes("ar-" + r.id) ? ruestStufe(r.id) : 0)).join("").replace(/0+$/, "");
+const rsVon = r => (r && S.pid && r.id === S.pid ? ruestCode() : String((r && r.rs) || ""));
+function ruestungHtml(n, klein = true, rs) {
   if (!n) return "";
-  return `<span class="ruest ${klein ? "klein" : ""}" title="Waffenrüstung Gottes: ${n} von 6">${RUESTUNG.slice(0, n).map(r => `<i class="rst-${ruestStufe(r.id)}">${svg("ar-" + r.id)}</i>`).join("")}</span>`;
+  const st = i => (rs == null ? ruestStufe(RUESTUNG[i].id) : Math.min(2, +String(rs)[i] || 0));
+  const v = RUESTUNG.slice(0, n).reduce((a, r, i) => a + st(i), 0);
+  return `<span class="ruest ${klein ? "klein" : ""}" title="Waffenrüstung Gottes: ${n} von 6${v ? ` · ${v} von 12 Stufen veredelt` : ""}">${RUESTUNG.slice(0, n).map((r, i) => `<i class="rst-${st(i)}">${svg("ar-" + r.id)}</i>`).join("")}</span>`;
+}
+/* 10.96: eigene Veredelung in Sammlung „ruestung“ (nur bei Änderung; bei Ablehnung, z. B. alte Regeln, höchstens stündlich neu versuchen) */
+let ruestVersuch = 0;
+function ruestSenden(L) {
+  if (!L || !L.ruestungSetzen || !S.pid) return;
+  const c = ruestCode(); if (c === (S.rsGes == null ? "" : S.rsGes)) return;
+  if (Date.now() - ruestVersuch < 36e5) return; ruestVersuch = Date.now();
+  L.ruestungSetzen(S.pid, c).then(() => { S.rsGes = c; ruestVersuch = 0; lsSchreiben(); }).catch(() => {});
 }
 /* Freischalt-Bedingung: "lvN" = ab Level N (Level-Belohnung), sonst ein Abzeichen */
 const needOk = need => need === "sz-meister" ? (typeof szTitelFrei === "function" && szTitelFrei()) : /^adv-/.test(need || "") ? (typeof adFrei === "function" && adFrei(need)) : /^lv\d+$/.test(need || "") ? levelOf(S.xp) >= +need.slice(2) : /^alb-/.test(need || "") ? (typeof smLohnFrei === "function" && smLohnFrei(need)) : S.badges.includes(need);
@@ -2935,7 +2948,8 @@ VIEWS.shop = (tab, wahl) => {
   const text = shopTab === "ruestung" ? (vStufe ? RUEST_STUFE[vStufe].bezug : `„${sel.vers}“ – ${sel.ref}`) : (sel.bezug || "");
   const knopf = zs.art === "kauf" ? `<button class="btn gold kb-kauf" data-buy="${zs.buy}" data-id="${sel.id}" data-p="${zs.preis}">Kaufen · ${zs.preis}${muenze}</button>`
     : zs.art === "frei" ? `<button class="btn gold kb-kauf" data-eq="${zs.eq}" data-id="${sel.id}">Anlegen</button>`
-    : zs.art === "aktiv" && vPreis ? `<button class="btn gold kb-kauf" data-veredel="${sel.id}" data-p="${vPreis}">${svg("fire")} Veredeln: ${RUEST_STUFE[vStufe + 1].name} · ${vPreis}${muenze}</button>`
+    : zs.art === "aktiv" && vPreis ? `<button class="btn gold kb-kauf" data-veredel="${sel.id}" data-p="${vPreis}">${svg("fire")} Veredeln zu ${["", "Silber", "Gold"][vStufe + 1]} · ${vPreis}${muenze}</button>`
+    : zs.art === "aktiv" && shopTab === "ruestung" ? `<span class="pz ok kb-status">${svg("check")} Ganz veredelt – im Feuer erprobt</span>`
     : zs.art === "aktiv" ? `<span class="pz ok kb-status">${svg("check")} ${zs.text}</span>`
     : `<span class="pz zu kb-status">${svg("lock")} ${zs.need ? esc(needText(zs.need)) : esc(zs.text)}</span>`;
   const katIc = k => k === "rahmen" ? avatarHtml({ avatar: "initial", frame: "gold", name: "M" }, 22) : svg(SHOP_KAT[k][1]);
@@ -2946,20 +2960,39 @@ VIEWS.shop = (tab, wahl) => {
       : `<span class="kb-titel-ic">${svg(it.id === "none" ? "user" : "scroll")}</span>`;
     const marke = z.art === "aktiv" ? `<span class="pz ok">${z.text}</span>` : z.art === "frei" ? `<span class="pz ok">${it.price > 0 ? "gekauft" : "frei"}</span>` : z.art === "zu" ? `<span class="pz zu">${svg("lock")}</span>` : `<span class="pz ${S.tal >= z.preis ? "" : "arm"}">${z.preis}${muenze}</span>`;
     return `<button class="kb-item ${it.id === sel.id ? "gewaehlt" : ""} ${z.art === "zu" ? "gesperrt" : ""}" data-wahl="${it.id}" aria-label="${esc(it.name)}">${z.art === "aktiv" ? `<span class="an-haken">${svg("check")}</span>` : ""}<span class="vor">${bild}</span><small>${esc(it.name)}</small>${marke}</button>`; };
+  /* 10.96: Rüstung als „Stufen-Leiter“ (Michaels Wahl): Grund → Silber → Gold mit Preis je Stufe, Fortschritt „Veredelt n / 12“ */
+  const rStufe = it => (S.owned.includes("ar-" + it.id) ? ruestStufe(it.id) : -1);
+  const rPreise = it => [it.price, RUEST_VEREDEL_PREIS[it.id][0], RUEST_VEREDEL_PREIS[it.id][1]];
+  const rIc = (id, st, gr) => `<span class="rl-ic rst-${Math.max(0, st)} ${gr || ""}">${svg("ar-" + id)}</span>`;
+  const R_KURZ = ["Grund", "Silber", "Gold"];
+  const ruestBuehne = () => {
+    const s = rStufe(sel), pr = rPreise(sel);
+    const stufe = i => { const ok = s >= i, jetzt = s === i, next = s + 1 === i;
+      const t = jetzt ? `${svg("check")} jetzt` : ok ? `${svg("check")} erreicht` : next ? `${pr[i]} Talente` : `später ${pr[i]}`;
+      return `<div class="rl-st ${ok ? "ok" : ""} ${jetzt ? "jetzt" : ""} ${next ? "next" : ""}">${rIc(sel.id, i)}<b>${R_KURZ[i]}</b><small>${t}</small></div>`; };
+    return `<section class="rl-b"><div class="rl-kopf">${rIc(sel.id, s, "mittel")}<div><span class="rl-tag">Teil ${RUESTUNG.indexOf(sel) + 1} von 6${s > 0 ? " · " + RUEST_STUFE[s].name : ""}</span><b class="rl-name">${esc(sel.name)}</b></div></div>
+      <div class="rl-leiter">${[0, 1, 2].map(stufe).join('<i class="rl-pf" aria-hidden="true"></i>')}</div>
+      <p class="rl-vers">${esc(s > 0 ? RUEST_STUFE[s].bezug : `„${sel.vers}“ – ${sel.ref}`)}</p>${knopf}</section>`; };
+  const ruestKachel = it => { const s = rStufe(it), z = zustand("ruestung", it), vp = veredelPreis(it.id);
+    const marke = s >= 2 ? `<span class="pz ok">${svg("check")} Gold</span>` : vp ? `<span class="pz rl-vp ${S.tal >= vp ? "" : "arm"}">${svg("fire")}${vp}${muenze}</span>`
+      : z.art === "kauf" ? `<span class="pz ${S.tal >= z.preis ? "" : "arm"}">${z.preis}${muenze}</span>` : `<span class="pz zu">${svg("lock")}</span>`;
+    return `<button class="kb-item rl-k ${it.id === sel.id ? "gewaehlt" : ""} ${z.art === "zu" ? "gesperrt" : ""}" data-wahl="${it.id}" aria-label="${esc(it.name)}${s >= 0 ? ", " + R_KURZ[s] : ""}">${rIc(it.id, s)}<small>${esc(it.name.split(" ")[0])}</small><span class="rl-bar" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${s >= i ? "p" + i : ""}"></i>`).join("")}</span>${marke}</button>`; };
+  const rVeredelt = RUESTUNG.reduce((a, r) => a + Math.max(0, rStufe(r)), 0);
   const ladenZahl = (() => { let h = RUESTUNG.filter(r => S.owned.includes("ar-" + r.id)).length, g = RUESTUNG.length;
     [[AVATARE, "av-"], [RAHMEN, "fr-"], [TITEL, "ti-"], [THEMES, ""]].forEach(([l, p]) => l.filter(i => i.price > 0).forEach(i => { g++; if (S.owned.includes(p + i.id)) h++; })); return `${h}/${g}`; })();
   const ruestN = RUESTUNG.filter(r => S.owned.includes("ar-" + r.id)).length;
   screen.innerHTML = `${bereichKopf("laden", { ic: "shop", t: "Laden", sub: kaufbarIn(shopTab) || Object.keys(SHOP_KAT).some(kaufbarIn) ? "Es gibt etwas Neues für dich!" : "Sammle Talente für Neues", ring: [pkt(S.tal), "Talente"],
     tafel: [[`${ruestN}/${RUESTUNG.length}`, "Rüstung"], [ladenZahl, "Gesammelt"], [`${levelOf(S.xp)}`, "Level"]] })}
     ${bkLabel("star", "Vorschau")}
-    <section class="kb-buehne ${shopTab}">
+    ${shopTab === "ruestung" ? ruestBuehne() : `<section class="kb-buehne ${shopTab}">
       <div class="podest">${buehneBild}</div>
       <div class="kb-info"><span class="kb-tag">${shopTab === "ruestung" ? `Teil ${RUESTUNG.indexOf(sel) + 1} von 6${vStufe ? " · " + RUEST_STUFE[vStufe].name : ""}` : zs.art === "aktiv" ? "Trägst du gerade" : shopTab === "farbe" ? "Vorschau auf die App" : "Vorschau"}</span><b>${esc(sel.name)}</b>
         ${text ? `<div class="kb-text">${esc(text)}</div>` : ""}${knopf}</div>
-    </section>
+    </section>`}
     ${bkLabel("shop", "Sortiment")}
     <div class="kb-tabs" role="tablist">${Object.entries(SHOP_KAT).map(([k, [t]]) => `<button role="tab" data-tab="${k}" aria-selected="${shopTab === k}" aria-label="${t}${kaufbarIn(k) ? ", jetzt kaufbar" : ""}">${katIc(k)}${kaufbarIn(k) ? `<i class="kat-punkt" aria-hidden="true"></i>` : ""}<span>${t}</span></button>`).join("")}</div>
-    <div class="kb-grid">${liste.map(kachel).join("")}</div>`;
+    ${shopTab === "ruestung" ? `<div class="rl-sum"><span>Veredelt</span><span class="rl-sbar"><i style="width:${(rVeredelt / 12 * 100).toFixed(1)}%"></i></span><b>${rVeredelt} / 12</b></div>` : ""}
+    <div class="kb-grid">${liste.map(shopTab === "ruestung" ? ruestKachel : kachel).join("")}</div>`;
   wireGo();
   screen.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { SFX.tap(); const y = scrollY; VIEWS.shop(b.dataset.tab); scrollTo(0, y); });
   screen.querySelectorAll("[data-wahl]").forEach(b => b.onclick = () => { SFX.tap(); const y = scrollY; VIEWS.shop(null, b.dataset.wahl); scrollTo(0, y); const bh = screen.querySelector(".kb-buehne"); if (bh && bh.getBoundingClientRect().top < 60) bh.scrollIntoView({ behavior: "smooth", block: "center" }); });
@@ -3173,6 +3206,7 @@ function lbSync(now) {
     try { gemSenden(); } catch (e) {} /* 9.0: Gemeinde-Zuordnung */
     const opts = {}; if (!S.ownersSet && eigenePid(S.pid)) opts.owners = [L.uid];
     try { if (typeof smGlanzSenden === "function") smGlanzSenden(L); } catch (e) {} /* 9.85: Glanz-Karten in eigener Sammlung „album“ */
+    try { ruestSenden(L); } catch (e) {} /* 10.96: Veredelung der Waffenrüstung */
     const ok = () => { if (opts.owners) { S.ownersSet = true; lsSchreiben(); geraetSpeichern(); } };
     /* Übergang 6.40: Solange die neuen Firebase-Regeln (Biblionär-Felder) noch nicht veröffentlicht sind, ohne diese Felder speichern */
     const ohneBib = () => { const d = lbPayload(); delete d.bib; return d; };
@@ -4073,7 +4107,7 @@ VIEWS.rank = (tab) => {
       const istAlb = rankTab === "album" || rankTab === "albumWoche";
       /* 10.9: bei Ausdauer keine Goldkarten – so bleibt das Podest so groß wie in den anderen Ranglisten */
       const gl = () => ""; /* 10.16: Goldkarten nur noch in der Rangliste „Album“ (dort am Namen) */
-      const ext = r => (istAlb ? albumBalken(r) : rankTab === "bewaehrt" ? siegelReihe(r) : ruestungHtml(r.armor)) + gl(r);
+      const ext = r => (istAlb ? albumBalken(r) : rankTab === "bewaehrt" ? siegelReihe(r) : ruestungHtml(r.armor, true, rsVon(r))) + gl(r);
       const person = (r, sz) => `<button class="gk-p ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${avatarLv(r, sz)}<b>${esc(r.name)}</b>${ext(r)}</button>`;
       const gold = `<div class="gk-gold${g1.length === 1 ? " einzel" : ""}">${rankTab === "bibWoche" && typeof bwPreisHtml === "function" ? bwPreisHtml("band") : ""}<span class="pod-krone">${svg("crown")}</span>
         <div class="gk-t">${voll ? vollText : `Platz 1 · ${pkt(wert1)} ${esc(unit)}`}${g1.length > 1 ? `<small>${g1.length} Spieler teilen sich Platz 1</small>` : voll ? `<small>${wert1} ${esc(unit)}</small>` : ""}</div>
@@ -4091,7 +4125,7 @@ VIEWS.rank = (tab) => {
       const pod = istAlb ? albumPodest(g1, g2, g3, rankWert, me, albWo) : `<div class="gk">${gold}${g2.length ? (raster ? `<div class="gk-zd gk-zd-r">${rasterK(2, g2)}${rasterK(3, g3)}</div>` : `<div class="gk-zd">${klein(2, g2)}${klein(3, g3)}</div>`) : ""}</div>`;
       const rest = rows.map((r, i) => [r, platz[i]]).filter(([, p]) => p > 3).slice(0, 80).map(([r, p], k, arr) => istAlb
         ? `<button class="rrow ap-row ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}"><div class="rk">${k && arr[k - 1][1] === p ? "" : p}</div>${avatarLv(r, 38)}<div class="who"><span class="ap-nz"><b>${esc(r.name)}${glanzHtml(r)}${r.id === me ? '<span class="you">DU</span>' : ""}</b><small class="ap-zz">${albumPunkteHtml(r, albWo)}</small></span>${albumBalken(r, albWo)}</div><div class="val">${pkt(rankWert(r))}</div></button>`
-        : `<button class="rrow ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}"><div class="rk">${k && arr[k - 1][1] === p ? "" : p}</div>${avatarLv(r, 38)}<div class="who"><b>${esc(r.name)}${gl(r)}${r.id === me ? '<span class="you">DU</span>' : ""}</b><span>${esc(rangVon(r))}</span>${rankTab === "bewaehrt" ? siegelReihe(r) : ruestungHtml(r.armor)}</div><div class="val">${pkt(rankWert(r))}</div></button>`).join("");
+        : `<button class="rrow ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}"><div class="rk">${k && arr[k - 1][1] === p ? "" : p}</div>${avatarLv(r, 38)}<div class="who"><b>${esc(r.name)}${gl(r)}${r.id === me ? '<span class="you">DU</span>' : ""}</b><span>${esc(rangVon(r))}</span>${rankTab === "bewaehrt" ? siegelReihe(r) : ruestungHtml(r.armor, true, rsVon(r))}</div><div class="val">${pkt(rankWert(r))}</div></button>`).join("");
       if ($("rcount")) $("rcount").textContent = (rankTab === "woche" || rankTab === "bibWoche" || rankTab === "albumWoche" ? wk.split("-W")[1] + ". KW · " : istBibTab(rankTab) ? "Gemeinde · " : "") + rows.length + " Spieler";
       /* 10.8: Leiste der Wochenrunde/des Rekords unter dem Podest – so steht das Podest in allen Ranglisten an derselben Stelle */
       const bw = istBibTab(rankTab) ? bibInfoLeiste() : "";
@@ -4298,7 +4332,7 @@ function pvInhalt(r, ich, istIch, reiter) {
     <button class="btn ghost mini" id="pvAlle" style="margin-top:8px">Alle Abzeichen zeigen</button><div id="pvWand"></div>`;
 }
 let pvReiterIch = "ueber";
-const pvKopfHtml = r => `<div class="vg-kopf">${avatarLv(r, 64)}<div><h2 style="margin:0">${esc(r.name)}</h2><div class="muted small">${esc(ENTW_PID && r.id === ENTW_PID ? "Level " + (r.level || 1) + " · " + ENTW_RANG : titelName(r.title) || "Level " + (r.level || 1) + " · " + titleOf(r.level || 1))}</div><div class="small"><span class="tag at">AT</span> ${esc(AT_TITEL[titelIndex(AT_TITEL, r.atP || 0)][1])} · <span class="tag nt">NT</span> ${esc(NT_TITEL[titelIndex(NT_TITEL, r.ntP || 0)][1])}</div>${ruestungHtml(r.armor, false)}</div></div>`;
+const pvKopfHtml = r => `<div class="vg-kopf">${avatarLv(r, 64)}<div><h2 style="margin:0">${esc(r.name)}</h2><div class="muted small">${esc(ENTW_PID && r.id === ENTW_PID ? "Level " + (r.level || 1) + " · " + ENTW_RANG : titelName(r.title) || "Level " + (r.level || 1) + " · " + titleOf(r.level || 1))}</div><div class="small"><span class="tag at">AT</span> ${esc(AT_TITEL[titelIndex(AT_TITEL, r.atP || 0)][1])} · <span class="tag nt">NT</span> ${esc(NT_TITEL[titelIndex(NT_TITEL, r.ntP || 0)][1])}</div>${ruestungHtml(r.armor, false, rsVon(r))}</div></div>`;
 const pvReiterListe = () => [["ueber", "Überblick", "star"], ["spielen", "Spielen", "bolt"]].concat(typeof smFrei === "function" && smFrei() && typeof albumPunkte === "function" ? [["album", "Album", "album"]] : []).concat([["abz", "Abzeichen", "medal"]]);
 /* Reiter + Inhalt als HTML (gleich für das Fenster eines anderen Spielers und die eigene Profilseite) */
 function pvTeilHtml(istIch) {

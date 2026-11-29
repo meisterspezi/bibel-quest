@@ -1672,8 +1672,31 @@ body.mit-app-hinweis .app{padding-bottom:calc(290px + env(safe-area-inset-bottom
 .ah-ol{margin:0;padding-left:20px;display:grid;gap:6px;text-align:left}
 .ah-gross{display:grid;place-items:center}.ah-gross svg{width:64px;height:64px}
 /* 6.68 Rüstung veredeln, Stämme, Halljahr, Stiftshütte */
-.rst-1 svg,.ruest .rst-1 svg,svg.rst-1,.kb-ruest.rst-1 svg,.ruest-gross.rst-1 svg{filter:drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 8px #c9d6f2)}
-.rst-2 svg,.ruest .rst-2 svg,.kb-ruest.rst-2 svg,.ruest-gross.rst-2 svg{filter:drop-shadow(0 0 3px #fff3c4) drop-shadow(0 0 9px #ff9a2e) saturate(1.3)}
+/* 10.96: Veredelung gut lesbar – Silber = silbern eingefärbt, Gold = golden eingefärbt (nicht nur ein Schein) */
+.rst-1 svg,.ruest .rst-1 svg,svg.rst-1,.kb-ruest.rst-1 svg,.ruest-gross.rst-1 svg{filter:grayscale(1) brightness(1.18) contrast(1.08) drop-shadow(0 0 5px #d8e4ff)}
+.rst-2 svg,.ruest .rst-2 svg,.kb-ruest.rst-2 svg,.ruest-gross.rst-2 svg{filter:sepia(1) saturate(2.6) hue-rotate(-6deg) brightness(1.05) drop-shadow(0 0 6px #ffb53a)}
+.ruest.klein .rst-1 svg{filter:grayscale(1) brightness(1.25) contrast(1.1)}.ruest.klein .rst-2 svg{filter:sepia(1) saturate(2.8) hue-rotate(-6deg) brightness(1.05)}
+/* 10.96: Laden · Rüstung als Stufen-Leiter */
+.rl-b{padding:14px;border-radius:22px;margin-bottom:10px;background:linear-gradient(160deg,#2a2f5c,#171b3d);border:1px solid #ffffff22}
+.rl-ic{display:grid;place-items:center}.rl-ic svg{width:44px;height:44px}.rl-ic.mittel svg{width:60px;height:60px}
+.rl-kopf{display:flex;gap:12px;align-items:center}.rl-kopf>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rl-tag{font:800 .72rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:#d9c2ff}
+.rl-name{font:800 1.15rem/1.15 var(--display);color:#fff}
+.rl-leiter{display:flex;align-items:stretch;margin-top:10px}
+.rl-st{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff14}
+.rl-st b{font-size:.92rem}.rl-st small{display:flex;align-items:center;gap:3px;font-size:.76rem;color:#aab3da;font-weight:700;white-space:nowrap}.rl-st small svg{width:12px;height:12px}
+.rl-st:not(.ok) .rl-ic svg{opacity:.45}
+.rl-st.jetzt{background:#5fe0b022;border-color:#5fe0b0}.rl-st.jetzt small{color:#7ef0b8}
+.rl-st.next{border:2px dashed #f2c14e}.rl-st.next small{color:#f2c14e}.rl-st.next .rl-ic svg{opacity:.85}
+.rl-pf{align-self:center;flex:0 0 10px;height:2px;background:#ffffff40}
+.rl-vers{margin:8px 2px 0;font-size:.8rem;line-height:1.3;color:#cfd6f5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rl-b .kb-kauf{width:100%;justify-content:center;margin-top:8px;padding:11px 14px;font-size:.98rem}
+.rl-b .kb-status{display:flex;justify-content:center;margin-top:8px}
+.rl-sum{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-weight:800;font-size:.86rem}
+.rl-sbar{flex:1;height:9px;border-radius:9px;background:#ffffff18;overflow:hidden}.rl-sbar i{display:block;height:100%;background:linear-gradient(90deg,#cfd8ec,#f2c14e)}
+.rl-bar{display:flex;gap:3px;width:70%}.rl-bar i{flex:1;height:7px;border-radius:4px;background:#ffffff1e}
+.rl-bar i.p0{background:#7a84a8}.rl-bar i.p1{background:#e6ecf8}.rl-bar i.p2{background:#f2c14e}
+.rl-vp,.rl-k .pz.ok{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.rl-vp svg,.rl-k .pz.ok svg{width:12px;height:12px}
 .ruest i{display:contents;font-style:normal}
 .kb-item .rst-1,.kb-item .rst-2{display:grid;place-items:center}
 .kb-wappen svg{filter:drop-shadow(0 0 14px #f2c14e88)}

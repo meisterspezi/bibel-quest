@@ -78,6 +78,8 @@ if (!configured) {
       }
       await fs.setDoc(ref("album", pid), d); return "alt";
     };
+    /* 10.96: Veredelung der Waffenrüstung (rs = "210000" o. ä., Nullen am Ende weggelassen) – der Sammel-Job trägt sie in die Rangliste ein */
+    LB.ruestungSetzen = async (pid, rs) => { await LB.signIn(); await fs.setDoc(ref("ruestung", pid), { rs: String(rs || "").replace(/[^0-2]/g, "").slice(0, 6), updated: fs.serverTimestamp() }); };
     /* 10.44: eigene Anzahl gespendeter Schmuckstücke (Bethlehem schmücken) */
     LB.schmuckSetzen = async (pid, n) => { await LB.signIn(); await fs.setDoc(ref("schmuck", pid), { n: Math.max(1, Math.min(300, n | 0)), updated: fs.serverTimestamp() }); };
     /* 10.2: alle Alben (vom Sammel-Job) für das Schaufenster – 1 Lesevorgang, 12 Std. auf dem Gerät gemerkt, nur auf Abruf */
@@ -221,7 +223,7 @@ if (!configured) {
     const SAMMEL_ALT = 3 * 3600e3;
     // 10.6 Notlösung: Ist die Sammel-Rangliste zu alt, bleiben ihre Album-Werte trotzdem nutzbar (bis 14 Tage) – sonst hätten
     //      beim direkten Lesen alle anderen 0 Album-Punkte (die Album-Werte stehen nur in der Sammel-Rangliste). Kein Lesezugriff mehr.
-    const SAMMEL_ALBUM_ALT = 14 * 864e5, ALBUM_FELDER = ["gl", "ab", "aw", "awk", "awb"];
+    const SAMMEL_ALBUM_ALT = 14 * 864e5, ALBUM_FELDER = ["gl", "ab", "aw", "awk", "awb", "rs"];
     let sammelAltAlbum = null;
     const EX_KEY = "bq-sammel-extra";
     /* Zusatzdaten der Sammel-Rangliste (Biblionär, Abgleich): nur, wenn frisch genug – sonst null (dann direkt lesen wie früher) */
