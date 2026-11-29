@@ -279,11 +279,13 @@ VIEWS.advent = () => {
   if (!adSichtbar()) { go("home"); return; }
   const h = adHeuteNr(), offen = Object.keys(adStand()).map(Number), test = adTest();
   const vorStart = h < 0 && adJetzt() < adTag(0);
-  const kopf = vorStart ? `Startet am Sonntag, 29. November` : adNachEnde() ? "Danke fürs Mitfeiern – frohes neues Jahr!" : h >= 24 ? (adAnzahl() >= 25 || test ? "Frohe Weihnachten!" : "Frohe Weihnachten – verpasste Türen bis 6.1. nachholen") : `Noch ${24 - Math.max(0, h)} ${24 - Math.max(0, h) === 1 ? "Tag" : "Tage"} bis Heiligabend`;
-  screen.innerHTML = `${backBtn("home", "Start")}<div class="ad-seite">
-    <div class="ad-gesch-t">Die Weihnachtsgeschichte</div>
-    <div class="ad-gesch">${[0, 6, 13, 20, 24].map(nr => { const auf = adOffen(nr), T = ADVENT_TUEREN[nr]; return `<button class="ad-g${auf ? " auf" : ""}" data-gesch="${nr}"><span class="ad-g-b">${auf ? tkBildSvg("adv", T.bild) : `<i>${nr === 24 ? "★" : AD_SO[nr]}</i>`}</span><small>${nr === 24 ? "Heiligabend" : AD_SO[nr] + ". Advent"}</small></button>`; }).join("")}</div>
-    <div class="ad-titel ad-titel-klein"><small>${kopf}</small></div>
+  /* 10.95: Tage bis Heiligabend nach Datum (vorher Türnummer → am 1. Advent einen Tag zu wenig); Countdown kompakt in der Kopfzeile */
+  const rest = adTag(24) - adJetzt();
+  const kopf = vorStart ? "Start 29.11." : adNachEnde() ? "Frohes neues Jahr!" : rest <= 0 ? (adAnzahl() >= 25 || test ? "Frohe Weihnachten!" : "Nachholen bis 6.1.") : `noch ${rest} ${rest === 1 ? "Tag" : "Tage"}`;
+  const kopfLang = vorStart ? "Startet am Sonntag, 29. November" : adNachEnde() ? "Danke fürs Mitfeiern – frohes neues Jahr!" : rest <= 0 ? (adAnzahl() >= 25 || test ? "Frohe Weihnachten!" : "Frohe Weihnachten – verpasste Türen bis 6.1. nachholen") : `Noch ${rest} ${rest === 1 ? "Tag" : "Tage"} bis Heiligabend`;
+  screen.innerHTML = `<div class="ad-seite">
+    <div class="ad-kopf"><button class="back ad-zur" data-go="home" aria-label="Zurück zum Start">${svg("back")}</button><div class="ad-gesch-t">Weihnachtsgeschichte</div><span class="ad-cd" title="${esc(kopfLang)}">${esc(kopf)}</span></div>
+    <div class="ad-gesch">${[0, 6, 13, 20, 24].map(nr => { const auf = adOffen(nr), T = ADVENT_TUEREN[nr]; return `<button class="ad-g${auf ? " auf" : ""}" data-gesch="${nr}" aria-label="${nr === 24 ? "Heiligabend" : AD_SO[nr] + ". Advent"}"><span class="ad-g-b">${auf ? tkBildSvg("adv", T.bild) : `<i>${nr === 24 ? "★" : AD_SO[nr]}</i>`}<small>${nr === 24 ? "Heiligabend" : AD_SO[nr] + ". Advent"}</small></span></button>`; }).join("")}</div>
     ${test ? `<div class="ad-test">Vorschau mit Testdatum ${esc(adHeuteStr())} – keine Belohnungen. <button class="btn ghost mini" id="adTagZ">◀</button><button class="btn ghost mini" id="adTagV">▶</button><button class="btn ghost mini" id="adReset">Zurücksetzen</button></div>`
       : vorStart && (BETA || adLokal()) ? `<div class="ad-test">Beta-Vorschau: Im Testlabor ein Datum ab 29.11. wählen, um Türen zu öffnen.</div>` : ""}
     <div class="ad-buehne">${bethlehem({ heute: h, offen })}</div>
