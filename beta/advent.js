@@ -442,14 +442,14 @@ function adAblauf() {
    10.90 (Michaels Wahl „Vorschlag 2“): jedes Stück kostet gleich viel (1 × Level), höchstens 3 am Tag, Stufen je 30 (Finale 240), Tagesziel 10.
    10.94 (29.11.2026, Michaels Wunsch): höchstens 2 am Tag, Gesamtzahl entsprechend gesenkt – Stufen je 20 (Finale 160), Tagesziel 7. */
 const SCH_STUFEN = [
-  { n: 20, ab: "2026-12-2", name: "Öllampen in den Fenstern", vers: "Matthäus 5,16" },
-  { n: 40, ab: "2026-12-5", name: "Palmzweige an den Türen", vers: "Johannes 12,13" },
-  { n: 60, ab: "2026-12-8", name: "Festtücher über den Gassen", vers: "Psalm 118,24" },
-  { n: 80, ab: "2026-12-11", name: "Laterne und Stroh am Stall", vers: "Lukas 2,7" },
-  { n: 100, ab: "2026-12-14", name: "Hirtenfeuer und Herde", vers: "Lukas 2,8" },
-  { n: 120, ab: "2026-12-17", name: "Sternenglanz über der Stadt", vers: "Matthäus 2,9" },
-  { n: 140, ab: "2026-12-20", name: "Engel über dem Hirtenfeld", vers: "Lukas 2,13" },
-  { n: 160, ab: "2026-12-24", name: "Der Engelchor singt", vers: "Lukas 2,14" }];
+  { n: 20, ab: "2026-12-2", name: "Öllampen in den Fenstern", kurz: "Öllampen", vers: "Matthäus 5,16" },
+  { n: 40, ab: "2026-12-5", name: "Palmzweige an den Türen", kurz: "Palmzweige", vers: "Johannes 12,13" },
+  { n: 60, ab: "2026-12-8", name: "Festtücher über den Gassen", kurz: "Festtücher", vers: "Psalm 118,24" },
+  { n: 80, ab: "2026-12-11", name: "Laterne und Stroh am Stall", kurz: "Laterne", vers: "Lukas 2,7" },
+  { n: 100, ab: "2026-12-14", name: "Hirtenfeuer und Herde", kurz: "Hirtenfeuer", vers: "Lukas 2,8" },
+  { n: 120, ab: "2026-12-17", name: "Sternenglanz über der Stadt", kurz: "Sternenglanz", vers: "Matthäus 2,9" },
+  { n: 140, ab: "2026-12-20", name: "Engel über dem Hirtenfeld", kurz: "Engel", vers: "Lukas 2,13" },
+  { n: 160, ab: "2026-12-24", name: "Der Engelchor singt", kurz: "Engelchor", vers: "Lukas 2,14" }];
 const SCH_TAG_MAX = 2, SCH_ZIEL_TAG = 7, SCH_ENDE = "2026-12-24";
 const schPreis = () => Math.max(1, levelOf(S.xp)); /* 10.90: jedes Stück gleich teuer = 1 × Level */
 const schAbTag = x => dayNum(x.ab);
@@ -524,14 +524,33 @@ function schWerte() {
   return { s, st, nx, vor, wartet, vorrat: nx ? Math.max(0, s - nx.n) : 0, ht: schHeuteAlle(), pct: nx ? Math.max(0, Math.min(100, Math.round((s - vor) / (nx.n - vor) * 100))) : 100,
     laeuft: schLaeuft(), h: schHeute(), preis: schPreis(), test, sv: schServer(), eigen: test ? schTest().g : schEcht().g, vorStart: adJetzt() < adTag(0) };
 }
-/* Lichterkette: Draht mit Durchhang, 8 Glühbirnen – erreichte leuchten, die nächste glimmt */
-function schKette(st, pct) {
-  const n = SCH_STUFEN.length, w = 210, dx = w / n, x0 = dx / 2;
-  let draht = `M0 5`; for (let i = 0; i <= n; i++) { const x = Math.min(w, i * dx + (i ? 0 : 0)); if (i) draht += `Q${(x - dx / 2).toFixed(1)} 13 ${x.toFixed(1)} 5`; }
-  const birnen = SCH_STUFEN.map((_, i) => { const x = x0 + i * dx, y = 9.6, f = SCH_FARBEN[i % 4], an = i < st, naechste = i === st;
-    const glas = an ? f : naechste ? f : "#3a4170", op = an ? 1 : naechste ? .28 + pct / 100 * .5 : 1;
-    return `<g class="sch-b${an ? " an" : ""}${naechste ? " nx" : ""}${i === st - 1 ? " letzt" : ""}" style="--f:${f}" transform="translate(${x.toFixed(1)} ${y})">${an ? `<circle cy="7" r="8.5" fill="${f}" opacity=".32" class="sch-schein"/>` : ""}<rect x="-2.2" y="-1.2" width="4.4" height="3" rx=".8" fill="#8a7a5a"/><path d="M0 1.6c-3.6 0-4.6 3.6-4.6 5.6 0 3.2 2.2 5.6 4.6 5.6s4.6-2.4 4.6-5.6c0-2-1-5.6-4.6-5.6z" fill="${glas}" opacity="${op.toFixed(2)}" stroke="${an ? "#fff6" : "#ffffff22"}" stroke-width=".6"/>${an ? `<ellipse cx="-1.6" cy="5" rx="1" ry="1.8" fill="#fff" opacity=".7"/>` : ""}</g>`; }).join("");
-  return `<svg class="sch-kette" viewBox="0 0 ${w} 26" preserveAspectRatio="none" aria-hidden="true"><path d="${draht}" stroke="#2c6a3a" stroke-width="1.6" fill="none"/><path d="${draht}" stroke="#7bd08a" stroke-width=".5" fill="none" opacity=".5"/>${birnen}</svg>`;
+/* 10.98 (Michaels Wahl „A im Banner, C im Popup“): Symbol je Schmuckstück und klarer Zustand je Stufe
+   an = geschmückt · bereit = genug gespendet, leuchtet ab Datum · laeuft = hier wird gerade gesammelt (Ring/Balken) · zu = noch gesperrt */
+const SCH_IC = [
+  `<path d="M3 13.5q7 6.5 14 0l.8-1.6H2.2z" fill="#d08a4a" stroke="#5a3418" stroke-width=".7"/><ellipse cx="10" cy="11.9" rx="7.8" ry="1.7" fill="#6a3c1c"/><path d="M17 12q2.6-.6 3.4-2.6" stroke="#d08a4a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M20.4 9.2q2.2-3.4 0-7q-2.2 3.6 0 7z" fill="#ffb03a"/><path d="M20.4 8.6q1-1.8 0-3.6q-1 1.8 0 3.6z" fill="#fff2a0"/>`,
+  `<path d="M4 21Q10 13 20 4" stroke="#7a5a2a" stroke-width="1.3" fill="none" stroke-linecap="round"/>` + [[6.4, 17.6], [8.6, 14.9], [11, 12.3], [13.6, 9.8], [16.4, 7.4]].map(([x, y], k) => `<path d="M${x} ${y}q-5 -1 -6 -5q4 0 6 5zM${x} ${y}q1 5 5 6q0 -4 -5 -6z" fill="${k % 2 ? "#5fbf6a" : "#3f9a4e"}"/>`).join(""),
+  `<path d="M2.5 6Q12 19 21.5 6Q12 12.5 2.5 6z" fill="#f4e2bc" stroke="#a8885a" stroke-width=".7"/><path d="M4.6 8.6Q12 16.5 19.4 8.6" stroke="#d8344a" stroke-width="1.4" fill="none"/><circle cx="2.5" cy="6" r="1.8" fill="#f2c14e"/><circle cx="21.5" cy="6" r="1.8" fill="#f2c14e"/>`,
+  `<path d="M12 1.5v3" stroke="#6a4a2a" stroke-width="1.4"/><circle cx="12" cy="13" r="8" fill="#ffc46a" opacity=".25"/><path d="M7.5 6h9l-1 2h-7z" fill="#6a4a2a"/><rect x="8" y="8" width="8" height="10" rx="1" fill="#ffe08a" stroke="#6a4a2a" stroke-width="1.3"/><path d="M12 15.6q-2-2.2 0-5q2 2.8 0 5z" fill="#ff9a2a"/><path d="M7 18.5h10" stroke="#6a4a2a" stroke-width="2" stroke-linecap="round"/>`,
+  `<circle cx="12" cy="15" r="9" fill="#ff9a3a" opacity=".2"/><path d="M4.5 21l15-3.6M5 17.6l14.5 3.6" stroke="#7a4a24" stroke-width="2.4" stroke-linecap="round"/><path d="M12 18.4c-4 0-5-3.4-3.4-6.4c.6 1.6 1.6 2 1.6 2c-.4-3.4 1.4-6.6 3.8-8.4c-.6 2.6.8 4 2 5.4c1.4 1.8 1.6 7.4-4 7.4z" fill="#ff8a2a"/><path d="M12 18.2c-1.8 0-2.4-1.6-1.4-3.4c.4.8 1 1 1 1c0-1.6.8-2.8 1.8-3.6c0 1.4 1.8 2.6 1.6 4c-.2 1.4-1.4 2-3 2z" fill="#fff0a0"/>`,
+  `<circle cx="12" cy="12" r="9.5" fill="#fff2c0" opacity=".18"/><path d="M12 2.5l2.4 6.6 7 .2-5.5 4.3 2 6.8L12 16.4l-5.9 4 2-6.8-5.5-4.3 7-.2z" fill="#f2c14e" stroke="#8a5a10" stroke-width=".8"/><path d="M12 5.5l1.4 4 1.6.1" stroke="#fffbe6" stroke-width="1" fill="none" stroke-linecap="round"/>`,
+  `<path d="M12 9Q4 2 1.5 9.5Q6 8.6 10.5 12zM12 9Q20 2 22.5 9.5Q18 8.6 13.5 12z" fill="#fffaf0" stroke="#c8b07a" stroke-width=".6"/><path d="M12 9.5L7.5 22h9z" fill="#fffef8" stroke="#c8b07a" stroke-width=".6"/><circle cx="12" cy="7" r="2.8" fill="#ffe8c8"/><ellipse cx="12" cy="3.2" rx="3.4" ry="1" fill="none" stroke="#f2c14e" stroke-width="1.2"/>`,
+  `<path d="M8 17V5l11-2.5v12" stroke="#f2c14e" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M8 7.6l11-2.5" stroke="#f2c14e" stroke-width="1.8"/><ellipse cx="5.6" cy="17.4" rx="3.2" ry="2.4" fill="#f2c14e" transform="rotate(-18 5.6 17.4)"/><ellipse cx="16.6" cy="15" rx="3.2" ry="2.4" fill="#f2c14e" transform="rotate(-18 16.6 15)"/>`];
+const schIcSvg = i => `<svg viewBox="0 0 24 24" aria-hidden="true">${SCH_IC[i] || ""}</svg>`;
+const SCH_UHR = `<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 3.4V6l1.8 1.2" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`;
+const SCH_SCHLOSS = `<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.2" y="5.4" width="7.6" height="5.4" rx="1.2" fill="currentColor"/><path d="M3.8 5.4V4a2.2 2.2 0 0 1 4.4 0v1.4" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>`;
+function schZustaende(s, st) {
+  let lf = -1;
+  return SCH_STUFEN.map((x, i) => { const vor = i ? SCH_STUFEN[i - 1].n : 0, gr = x.n - vor, hat = Math.max(0, Math.min(gr, s - vor));
+    let z = i < st ? "an" : s >= x.n ? "bereit" : "zu";
+    if (z === "zu" && lf < 0) { lf = i; z = "laeuft"; }
+    return { i, x, z, hat, gr, p: Math.round(hat / gr * 100) }; });
+}
+/* Symbol im Kreis – Ring zeigt den Fortschritt der laufenden Stufe */
+const schIcon = (o, extra = "") => `<span class="sch-ic ${o.z}${extra}" style="--p:${o.z === "laeuft" ? o.p : 100}">${schIcSvg(o.i)}${o.z === "an" ? `<i class="sch-ic-m ok">✓</i>` : o.z === "bereit" ? `<i class="sch-ic-m uhr">${SCH_UHR}</i>` : ""}</span>`;
+/* Banner: Lichterkette mit Symbolen (Variante A) */
+function schKette(s, st) {
+  const Z = schZustaende(s, st), lf = Z.findIndex(o => o.z === "laeuft"), bis = lf < 0 ? 1 : lf / (Z.length - 1);
+  return `<span class="sch-ik" style="--k:${bis.toFixed(3)}" aria-hidden="true">${Z.map(o => schIcon(o, o.i === st - 1 ? " letzt" : "")).join("")}</span>`;
 }
 function schStern(st) {
   const k = .45 + st / SCH_STUFEN.length * .55;
@@ -540,20 +559,24 @@ function schStern(st) {
 /* 10.91: Karte und Details aufs Wesentliche gekürzt (Michaels Wunsch: weniger Text) */
 function schHtml() {
   const W = schWerte(), { s, st, nx, pct, laeuft, h, preis, eigen } = W;
-  const zeile = !nx ? `<em>Alles geschmückt!</em>` : W.wartet ? `<em>${esc(nx.name)}</em> am ${schDatum(nx)}` : `noch <b>${nx.n - s}</b> bis <em>${esc(nx.name)}</em>`;
+  const Z = schZustaende(s, st), lf = Z.find(o => o.z === "laeuft"), br = Z.find(o => o.z === "bereit");
+  const zeile = !nx ? `<em>Alles geschmückt!</em>` : lf ? `<em>${esc(lf.x.kurz)}</em> <b>${lf.hat}/${lf.gr}</b>${br ? ` · ${esc(br.x.kurz)} ab ${schDatum(br.x)}` : ` · noch ${lf.gr - lf.hat}`}`
+    : `<em>${esc(br.x.kurz)}</em> leuchtet ab ${schDatum(br.x)}`;
   const fr = schFreude && Date.now() - schFreude.t < 3000 ? schFreude : null; schFreude = null;
   const rechts = laeuft ? (h >= SCH_TAG_MAX ? `<span class="sch-fertig">✓<small>${Math.min(h, SCH_TAG_MAX)}/${SCH_TAG_MAX}</small></span>`
       : `<button class="sch-plus" id="schLos" aria-label="1 Schmuckstück spenden für ${preis} Talente"><b>+1</b><small>${preis.toLocaleString("de-DE")} T</small></button>`)
     : `<span class="sch-chip">${W.vorStart ? "ab<b>29.11.</b>" : "Danke<b>♥</b>"}</span>`;
   return `<div class="sch-karte${fr ? " freude" + (fr.hoch ? " hoch" : "") : ""}" id="schKarte" role="button" tabindex="0" aria-label="Bethlehem schmücken – Details">
     <span class="sch-med" style="--p:${pct}">${schStern(st)}<i class="sch-st">${st}/${SCH_STUFEN.length}</i>${eigen ? `<i class="sch-du">Du ${eigen}</i>` : ""}</span>
-    <span class="sch-mitte"><b>Bethlehem schmücken</b>${schKette(st, pct)}<small>${zeile}</small></span>
+    <span class="sch-mitte"><b>Bethlehem schmücken</b>${schKette(s, st)}<small>${zeile}</small></span>
     ${rechts}${fr ? `<i class="sch-flug">+1</i>` : ""}</div>`;
 }
 function schDetails() {
   const W = schWerte(), { s, st, nx, pct, laeuft, h, preis, eigen, test } = W;
-  const liste = SCH_STUFEN.map((x, i) => { const an = i < st, naechste = i === st;
-    return `<div class="sch-dz${an ? " an" : ""}${naechste ? " nx" : ""}" style="--f:${SCH_FARBEN[i % 4]}"><i></i><b>${esc(x.name)}</b><em>${an ? "✓" : naechste ? (s >= x.n ? schDatum(x) : `noch ${x.n - s}`) : schDatum(x)}</em></div>`; }).join("");
+  const liste = schZustaende(s, st).map(o => { const d = schDatum(o.x);
+    const re = o.z === "an" ? `<em>✓ ${d}</em>` : o.z === "bereit" ? `<em>bereit ✓<small>ab ${d}</small></em>`
+      : o.z === "laeuft" ? `<em><span><b>${o.hat}</b>/${o.gr}</span><small>noch ${o.gr - o.hat}</small></em>` : `<em>${SCH_SCHLOSS} ab ${d}</em>`;
+    return `<div class="sch-z ${o.z}">${schIcon(o)}<span class="sch-z-t"><b>${esc(o.x.name)}</b>${o.z === "laeuft" ? `<i class="sch-z-bar"><i style="width:${o.p}%"></i></i>` : ""}</span>${re}</div>`; }).join("");
   const ziel = W.ht >= SCH_ZIEL_TAG;
   const m = modal(`<div class="sch-det">
     <div class="sch-det-k"><span class="sch-med gross" style="--p:${pct}">${schStern(st)}<i class="sch-st">${st}/${SCH_STUFEN.length}</i></span>
