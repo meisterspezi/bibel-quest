@@ -585,7 +585,7 @@ function schDetails() {
     ${laeuft ? `<div class="sch-tz${ziel ? " ok" : ""}"><div class="sch-tz-k"><span>Gemeinsames Tagesziel</span><b>${Math.min(W.ht, 99)} / ${SCH_ZIEL_TAG}${ziel ? " ✓" : ""}</b></div>
       <i class="sch-tz-bar"><i style="width:${Math.min(100, Math.round(W.ht / SCH_ZIEL_TAG * 100))}%"></i></i><small>${ziel ? "Geschafft! +1 Manna für alle Spender" : `Ab ${SCH_ZIEL_TAG}: +1 Manna für alle Spender`}</small></div>
     <div class="sch-du-h"><span>Deine Spenden heute</span><b>${Array.from({ length: SCH_TAG_MAX }, (_, i) => `<i class="${i < h ? "an" : ""}"></i>`).join("")} ${Math.min(h, SCH_TAG_MAX)} von ${SCH_TAG_MAX}</b></div>` : ""}
-    ${laeuft ? `<button class="btn primary" id="schDLos"${h >= SCH_TAG_MAX ? " disabled" : ""}>${h >= SCH_TAG_MAX ? `Heute fertig ✓ – morgen wieder` : `Schmuckstück spenden · ${preis.toLocaleString("de-DE")} T`}</button>`
+    ${laeuft ? `<button class="btn primary" id="schDLos"${h >= SCH_TAG_MAX ? " disabled" : ""}>${h >= SCH_TAG_MAX ? `Heute fertig ✓<span class="sch-mw"> – morgen wieder</span>` : `Schmuckstück spenden · ${preis.toLocaleString("de-DE")} T`}</button>`
       : `<div class="sch-det-start">${W.vorStart ? "Los geht's am 1. Advent" : "Danke fürs Mitschmücken!"}</div>`}
     ${test ? `<div class="ad-test">Vorschau Schmuck: <button class="btn ghost mini" id="schMinus">−50</button><button class="btn ghost mini" id="schPlus">+50</button><button class="btn ghost mini" id="schHPlus">heute +4</button></div>` : ""}
   </div>`);
