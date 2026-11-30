@@ -4129,6 +4129,34 @@ section.lv.lvd.eigen .lv-kopf .lv-ic{border-color:#7fc8ff;box-shadow:0 0 12px #7
 .ad-gesch .ad-g-b i{font-size:1.05rem;margin-bottom:12px}
 .ad-gesch .ad-g-b small{position:absolute;left:0;right:0;bottom:0;padding:9px 1px 2px;background:linear-gradient(transparent,#0b0f2ee6 55%);color:#e8ecff;font-size:.56rem;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ad-g.auf .ad-g-b small{color:#fff3c4}
+/* 10.98: Symbole je Schmuckstück – Lichterkette im Banner (A) und Liste mit Balken im Popup (C) */
+.sch-ik{position:relative;display:flex;justify-content:space-between;align-items:center;height:30px;margin:2px 0 1px}
+.sch-ik::before,.sch-ik::after{content:"";position:absolute;left:10px;right:10px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:#ffffff22}
+.sch-ik::after{right:auto;width:calc((100% - 20px) * var(--k));background:linear-gradient(90deg,#f2c14e,#ffe9a0)}
+.sch-ic{position:relative;z-index:1;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#1b2146;box-shadow:0 0 0 1.2px #ffffff26}
+.sch-ic svg{width:72%;height:72%;display:block}
+.sch-ic.an{background:radial-gradient(circle at 50% 40%,#5a4a2a,#2a2346);box-shadow:0 0 0 1.6px #f2c14e,0 0 8px #f2c14e88}
+.sch-ic.bereit{background:#2a2f5a;box-shadow:0 0 0 1.6px #f2c14e}
+.sch-ic.laeuft{width:28px;height:28px;background:conic-gradient(#ffe08a calc(var(--p)*1%),#ffffff26 0);box-shadow:0 0 10px #f2c14e44}
+.sch-ic.laeuft::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#20265a}
+.sch-ic.laeuft svg{position:relative;width:62%;height:62%}
+.sch-ic.zu{background:#151a38;box-shadow:0 0 0 1px #ffffff1c}.sch-ic.zu svg{filter:grayscale(1) brightness(.75);opacity:.45}
+.sch-ic-m{position:absolute;right:-4px;top:-4px;width:11px;height:11px;border-radius:50%;display:grid;place-items:center;font:900 .46rem/1 system-ui;font-style:normal;border:1px solid #0e1226}
+.sch-ic-m.ok{background:#2e8f68;color:#fff}.sch-ic-m.uhr{background:#f2c14e;color:#1b2a55}.sch-ic-m svg{width:9px;height:9px}
+.sch-z{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:9px;align-items:center;padding:5px 9px;border-radius:11px;background:#ffffff08}
+.sch-z .sch-ic{width:28px;height:28px}.sch-z .sch-ic.laeuft{width:30px;height:30px}
+.sch-z-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sch-z-t>b{font-size:.8rem;font-weight:600;color:#c8d0ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch-z.an .sch-z-t>b,.sch-z.bereit .sch-z-t>b{color:#fff}.sch-z.zu .sch-z-t>b{color:#7f88b0}
+.sch-z>em{display:flex;flex-direction:column;align-items:flex-end;font-style:normal;font-size:.7rem;font-weight:700;color:#8f98c0;white-space:nowrap;line-height:1.2}
+.sch-z>em small{font-size:.62rem;font-weight:600;color:#b8c0d8}
+.sch-z>em svg{width:10px;height:10px;vertical-align:-1px}.sch-z.zu>em{flex-direction:row;gap:4px;align-items:center;font-weight:600}
+.sch-z.an>em{color:#5fe08a}.sch-z.bereit>em{color:#ffe08a}
+.sch-z.laeuft{background:#f2c14e14;box-shadow:0 0 0 1.5px #f2c14e88 inset;padding:7px 9px}
+.sch-z.laeuft>em{color:#fff;font-size:.78rem}.sch-z.laeuft>em b{font-size:.95rem;color:#ffe08a}
+.sch-z-bar{display:block;height:7px;border-radius:5px;background:#ffffff1c;overflow:hidden}.sch-z-bar>i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#f2c14e,#ffe9a0)}
+@media (prefers-reduced-motion:no-preference){.sch-ik .sch-ic.laeuft{animation:schIcPuls 2.2s ease-in-out infinite}.sch-karte.freude:not(.hoch) .sch-ik .laeuft,.sch-karte.freude.hoch .sch-ik .letzt{animation:schIcBlitz .55s ease-out 3}}
+@keyframes schIcPuls{50%{box-shadow:0 0 14px #f2c14e99}}@keyframes schIcBlitz{0%{transform:scale(1.25);filter:brightness(1.8)}100%{transform:none;filter:none}}
 </style>
 </head>
 <body>
