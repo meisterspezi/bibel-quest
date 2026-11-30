@@ -582,7 +582,9 @@ function schDetails() {
     <div class="sch-det-k"><span class="sch-med gross" style="--p:${pct}">${schStern(st)}<i class="sch-st">${st}/${SCH_STUFEN.length}</i></span>
       <span><b>Bethlehem schmücken</b><small><b class="sch-det-n">${s.toLocaleString("de-DE")}</b> gemeinsam${eigen ? ` · ${eigen} von dir` : ""}</small></span></div>
     <div class="sch-det-l">${liste}</div>
-    <div class="sch-det-fakten"><span><b>${preis.toLocaleString("de-DE")} T</b>je Stück</span><span><b>${Math.min(h, SCH_TAG_MAX)}/${SCH_TAG_MAX}</b>heute du</span><span class="${ziel ? "ok" : ""}"><b>${Math.min(W.ht, 99)}/${SCH_ZIEL_TAG}</b>${ziel ? "✓ +1 Manna" : "Ziel: +1 Manna"}</span></div>
+    ${laeuft ? `<div class="sch-tz${ziel ? " ok" : ""}"><div class="sch-tz-k"><span>Gemeinsames Tagesziel</span><b>${Math.min(W.ht, 99)} / ${SCH_ZIEL_TAG}${ziel ? " ✓" : ""}</b></div>
+      <i class="sch-tz-bar"><i style="width:${Math.min(100, Math.round(W.ht / SCH_ZIEL_TAG * 100))}%"></i></i><small>${ziel ? "Geschafft! +1 Manna für alle Spender" : `Ab ${SCH_ZIEL_TAG}: +1 Manna für alle Spender`}</small></div>
+    <div class="sch-du-h"><span>Deine Spenden heute</span><b>${Array.from({ length: SCH_TAG_MAX }, (_, i) => `<i class="${i < h ? "an" : ""}"></i>`).join("")} ${Math.min(h, SCH_TAG_MAX)} von ${SCH_TAG_MAX}</b></div>` : ""}
     ${laeuft ? `<button class="btn primary" id="schDLos"${h >= SCH_TAG_MAX ? " disabled" : ""}>${h >= SCH_TAG_MAX ? `Heute fertig ✓ – morgen wieder` : `Schmuckstück spenden · ${preis.toLocaleString("de-DE")} T`}</button>`
       : `<div class="sch-det-start">${W.vorStart ? "Los geht's am 1. Advent" : "Danke fürs Mitschmücken!"}</div>`}
     ${test ? `<div class="ad-test">Vorschau Schmuck: <button class="btn ghost mini" id="schMinus">−50</button><button class="btn ghost mini" id="schPlus">+50</button><button class="btn ghost mini" id="schHPlus">heute +4</button></div>` : ""}
