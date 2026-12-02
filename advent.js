@@ -293,6 +293,8 @@ const AD_GR = `<defs><linearGradient id="adG" x1="0" y1="0" x2="0" y2="1"><stop 
 <linearGradient id="adKerze" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a6a"/><stop offset=".45" stop-color="#d8283a"/><stop offset="1" stop-color="#8a1222"/></linearGradient>
 <radialGradient id="adFl" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#ffd24a"/><stop offset="1" stop-color="#ff8a2a"/></radialGradient>
 <radialGradient id="adSchein" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
+<linearGradient id="adKerzeAus" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4a55"/><stop offset=".45" stop-color="#53303a"/><stop offset="1" stop-color="#2e1820"/></linearGradient>
+<radialGradient id="adGlut" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe08a" stop-opacity=".75"/><stop offset=".5" stop-color="#ffb347" stop-opacity=".3"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
 <linearGradient id="adHolz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c48a4a"/><stop offset="1" stop-color="#7a4a22"/></linearGradient></defs>`;
 const adSpark = (x, y, s = 1) => `<path d="M${x} ${y - 5 * s}l${1.4 * s} ${3.6 * s} ${3.6 * s} ${1.4 * s}-${3.6 * s} ${1.4 * s}-${1.4 * s} ${3.6 * s}-${1.4 * s}-${3.6 * s}-${3.6 * s}-${1.4 * s} ${3.6 * s}-${1.4 * s}z" fill="#fff"/>`;
 const adFlamme = (x, y, s = 1) => `<ellipse cx="${x}" cy="${y - 2 * s}" rx="${6 * s}" ry="${7 * s}" fill="url(#adSchein)"/><path d="M${x} ${y - 9 * s}q${3.4 * s} ${4.6 * s} ${2.2 * s} ${7.4 * s}q-1 ${2 * s} -${2.2 * s} ${2 * s}q-${2.2 * s} 0 -${2.4 * s} -${2.2 * s}q-${.2 * s} -${3.4 * s} ${2.4 * s} -${7.2 * s}z" fill="url(#adFl)"/>`;
@@ -306,12 +308,26 @@ ICONS["av-adv-krippe"] = `<svg viewBox="0 0 64 64" class="wr wr-avatar">${AD_GR}
   <ellipse cx="32" cy="37" rx="12" ry="5.6" fill="#fffaf0" stroke="#d8ccb8" stroke-width=".8"/><path d="M24 37q8 4 14 -1M27 34q6 3 10 0" stroke="#d8ccb8" stroke-width=".8" fill="none"/>
   <circle cx="41" cy="34" r="4.6" fill="#f2c9a0"/><path d="M37 33q4 -5 8 0" fill="#fffaf0" stroke="#d8ccb8" stroke-width=".6"/>
   <circle cx="41" cy="34" r="8" fill="none" stroke="#fff3b0" stroke-width="1.2" opacity=".8"/>${adSpark(12, 14, .8)}${adSpark(53, 20, .6)}</svg>`;
+/* 10.101: Kranz-Rahmen klarer – brennende Kerzen groß mit Lichtschein und Flackern, nicht brennende dunkel-matt mit Docht */
 function adRahmenKranz(n) {
-  const gold = n >= 5;
-  const zw = Array.from({ length: 30 }, (_, i) => { const a = i / 30 * Math.PI * 2, x = 50 + Math.cos(a) * 41, y = 50 + Math.sin(a) * 41; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="6.6" ry="3.2" fill="${gold ? "url(#adG)" : "url(#adTanne)"}" transform="rotate(${(a * 57.3 + 90 + (i % 2 ? 25 : -25)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join("");
-  const be = Array.from({ length: 8 }, (_, i) => { const a = (i + .5) / 8 * Math.PI * 2; return `<circle cx="${(50 + Math.cos(a) * 43).toFixed(1)}" cy="${(50 + Math.sin(a) * 43).toFixed(1)}" r="2.4" fill="#e8344a"/>`; }).join("");
-  const kz = [-90, 0, 90, 180].map((w, i) => { const a = w / 57.3, x = 50 + Math.cos(a) * 43, y = 50 + Math.sin(a) * 43; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-3" y="-9" width="6" height="11" rx="1.2" fill="url(#adKerze)" stroke="#5a0a14" stroke-width=".6"/>${i < Math.min(4, n) ? adFlamme(0, -10, .62) : ""}</g>`; }).join("");
-  return `<svg class="av-fr" viewBox="0 0 100 100" aria-hidden="true">${AD_GR}${zw}${be}${kz}${gold ? adSpark(88, 8, 1.1) + adSpark(12, 90, .8) : ""}</svg>`;
+  const gold = n >= 5, an = i => i < Math.min(4, n);
+  const W = [-90, 0, 90, 180];
+  const pos = w => { const a = w / 57.3; return [50 + Math.cos(a) * 41, 50 + Math.sin(a) * 41]; };
+  /* Grund: dunkler Ring für Tiefe, darauf zwei Lagen Tannenzweige */
+  const grund = `<circle cx="50" cy="50" r="41" fill="none" stroke="#06140c" stroke-width="13" opacity=".85"/><circle cx="50" cy="50" r="41" fill="none" stroke="${gold ? "#7a5a14" : "#123d22"}" stroke-width="10"/>`;
+  const lage = (zahl, r, rx, ry, f, dreh) => Array.from({ length: zahl }, (_, i) => { const a = (i + dreh) / zahl * Math.PI * 2, x = 50 + Math.cos(a) * r, y = 50 + Math.sin(a) * r; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" fill="${f}" transform="rotate(${(a * 57.3 + 90 + (i % 2 ? 28 : -28)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join("");
+  const zw = lage(34, 43.5, 6.4, 2.6, gold ? "#b8862a" : "#1f6a34", 0) + lage(30, 39, 6, 2.6, gold ? "url(#adG)" : "url(#adTanne)", .5);
+  /* Goldband als feine Linie */
+  const band = `<circle cx="50" cy="50" r="41" fill="none" stroke="#f2c14e" stroke-width=".9" stroke-dasharray="3 4.5" opacity=".75"/>`;
+  /* warmes Licht auf dem Kranz um jede brennende Kerze */
+  const glut = W.map((w, i) => { if (!an(i)) return ""; const [x, y] = pos(w); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="url(#adGlut)"/>`; }).join("");
+  const be = Array.from({ length: 8 }, (_, i) => { const a = (i + .5) / 8 * Math.PI * 2, x = 50 + Math.cos(a) * 43, y = 50 + Math.sin(a) * 43; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="#e8344a" stroke="#6a0a16" stroke-width=".5"/><circle cx="${(x - .8).toFixed(1)}" cy="${(y - .8).toFixed(1)}" r=".8" fill="#fff" opacity=".8"/>`; }).join("");
+  const kz = W.map((w, i) => { const [x, y] = pos(w), b = an(i);
+    const kerze = b
+      ? `<rect x="-4.2" y="-13" width="8.4" height="15" rx="1.6" fill="url(#adKerze)" stroke="#fff0c0" stroke-width=".7"/><path d="M-4.2 -11.4q1.6 2.6 2.4 0t2.6 3q1.2 -3.2 3.4 -1.6v-1.4h-8.4z" fill="#ff9a9a" opacity=".85"/><path d="M-2.6 -11v11" stroke="#fff" stroke-width="1.1" opacity=".45" stroke-linecap="round"/><path d="M0 -13v-2.2" stroke="#2a1608" stroke-width=".9"/><g class="adv-fl">${adFlamme(0, -14.4, 1)}</g>`
+      : `<rect x="-4.2" y="-13" width="8.4" height="15" rx="1.6" fill="url(#adKerzeAus)" stroke="#1a0a10" stroke-width=".7"/><path d="M-2.6 -11v11" stroke="#fff" stroke-width=".8" opacity=".12" stroke-linecap="round"/><path d="M0 -13q.9 -1.4 -.2 -2.8" stroke="#111" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+    return `<g transform="translate(${x.toFixed(1)} ${(y + 3).toFixed(1)})"${b ? "" : ' opacity=".9"'}>${kerze}</g>`; }).join("");
+  return `<svg class="av-fr adv-kr" viewBox="0 0 100 100" aria-hidden="true">${AD_GR}${grund}${glut}${zw}${band}${be}${kz}${gold ? adSpark(88, 8, 1.1) + adSpark(12, 90, .8) : ""}</svg>`;
 }
 function adRahmenSterne(gold) {
   const c = gold ? "#f2c14e" : "#cfd8ee";
