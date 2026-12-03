@@ -193,12 +193,39 @@ if (!configured) {
     LB.szErgebnisSetzen = async (wk, e) => { await LB.signIn(); const b = fs.writeBatch(db); b.set(ref("schaetzergebnis", wk), { ...e, z: fs.serverTimestamp() }); b.set(ref("schaetzfrage", wk), { fertig: fs.serverTimestamp() }, { merge: true }); await b.commit(); };
     LB.betaHolen = async () => { const d = await fs.getDoc(ref("einstellungen", "beta")); return d.exists() && Array.isArray(d.data().pids) ? d.data().pids : []; };
     LB.betaSetzen = async (pids) => { await LB.signIn(); await fs.setDoc(ref("einstellungen", "beta"), { pids: [...new Set(pids)].slice(0, 300), updated: fs.serverTimestamp() }); };
-    LB.feedbackListe = async () => {
-      const s = await fs.getDocs(fs.query(fs.collection(db, "feedback"), fs.orderBy("zeit", "desc"), fs.limit(200)));
-      return s.docs.map(d => { const x = d.data(); return { id: d.id, ...x, zeit: x.zeit && x.zeit.toMillis ? x.zeit.toMillis() : Date.parse(x.geschrieben || "") || 0 }; });
+    // 10.104: Listen auf dem Gerät merken und nur Neues nachladen („inkrementell“). Ohne Neuigkeit kostet ein Abruf 1 Lesezugriff statt bis zu 200/400.
+    //   Neues = zeit > (neueste bekannte − 2 Min.; Überlappung, weil Server-Zeitstempel gleichzeitiger Schreibvorgänge nicht streng geordnet sind), doppelte IDs fallen weg.
+    //   Ganz neu geholt wird nur alle 7 Tage oder mit frisch = true (dann verschwinden z. B. auf einem anderen Gerät gelöschte Einträge).
+    //   Eigene Änderungen (erledigt, löschen) ändern nur die gemerkte Liste – kein neuer Abruf.
+    const INK_VOLL = 7 * 864e5, INK_UEBER = 2 * 60000;
+    const inkListe = (key, lade, max) => {
+      const lesen = () => { try { const c = JSON.parse(localStorage.getItem(key) || "null"); return c && Array.isArray(c.d) ? c : null; } catch (e) { return null; } };
+      const merken = (c) => { try { localStorage.setItem(key, JSON.stringify(c)); } catch (e) {} };
+      const f = async (frisch) => {
+        const c = lesen(), voll = frisch || !c || Date.now() - (c.v || 0) > INK_VOLL;
+        let d;
+        if (voll) d = await lade(0);
+        else {
+          const seit = Math.max(0, Math.max(0, ...c.d.map(x => x.zeit || 0)) - INK_UEBER), neu = await lade(seit), ids = new Set(neu.map(x => x.id));
+          d = neu.concat(c.d.filter(x => !ids.has(x.id)));
+        }
+        d = d.sort((a, b) => (b.zeit || 0) - (a.zeit || 0)).slice(0, max);
+        merken({ v: voll ? Date.now() : c.v, d });
+        return d;
+      };
+      f.aendern = (fn) => { const c = lesen(); if (c) { c.d = fn(c.d); merken(c); } };
+      f.leeren = () => { try { localStorage.removeItem(key); } catch (e) {} };
+      return f;
     };
-    LB.feedbackErledigt = async (id, wert) => { await fs.updateDoc(ref("feedback", id), { erledigt: !!wert }); };
-    LB.feedbackLoeschen = async (id) => { await fs.deleteDoc(ref("feedback", id)); };
+    const fbZeile = d => { const x = d.data(); return { id: d.id, ...x, zeit: x.zeit && x.zeit.toMillis ? x.zeit.toMillis() : Date.parse(x.geschrieben || "") || 0 }; };
+    const fbInk = inkListe("bq-fbliste", async (seit) => {
+      const q = seit ? fs.query(fs.collection(db, "feedback"), fs.where("zeit", ">", fs.Timestamp.fromMillis(seit)), fs.orderBy("zeit", "desc"), fs.limit(200))
+                     : fs.query(fs.collection(db, "feedback"), fs.orderBy("zeit", "desc"), fs.limit(200));
+      return (await fs.getDocs(q)).docs.map(fbZeile);
+    }, 200);
+    LB.feedbackListe = fbInk;
+    LB.feedbackErledigt = async (id, wert) => { await fs.updateDoc(ref("feedback", id), { erledigt: !!wert }); fbInk.aendern(l => l.map(f => f.id === id ? { ...f, erledigt: !!wert } : f)); };
+    LB.feedbackLoeschen = async (id) => { await fs.deleteDoc(ref("feedback", id)); fbInk.aendern(l => l.filter(f => f.id !== id)); };
 
     LB.holeSpieler = async (pid) => { const d = await fs.getDoc(ref("spieler", pid)); return d.exists() ? { id: d.id, ...d.data() } : null; };
 
@@ -463,12 +490,18 @@ if (!configured) {
     // 9.11 Gespräche zwischen Verwalter und einzelnen Spielern (Sammlung dialoge): von = "dev" (Verwalter) oder "spieler"
     const dlgZeile = d => { const x = d.data(); return { id: d.id, pid: x.pid, name: x.name || "", von: x.von, text: x.text || "", zeit: x.zeit && x.zeit.toMillis ? x.zeit.toMillis() : 0 }; };
     LB.dialogHolen = async (pid) => (await fs.getDocs(fs.query(fs.collection(db, "dialoge"), fs.where("pid", "==", pid), fs.limit(200)))).docs.map(dlgZeile).sort((a, b) => a.zeit - b.zeit);
-    LB.dialogAlle = async () => (await fs.getDocs(fs.query(fs.collection(db, "dialoge"), fs.limit(400)))).docs.map(dlgZeile).sort((a, b) => a.zeit - b.zeit);
+    // 10.104: alle Gespräche (nur Verwalter) inkrementell wie das Feedback – vorher bis zu 400 Lesezugriffe bei jedem Start
+    const dlgInk = inkListe("bq-dlgliste", async (seit) => {
+      const q = seit ? fs.query(fs.collection(db, "dialoge"), fs.where("zeit", ">", fs.Timestamp.fromMillis(seit)), fs.orderBy("zeit", "desc"), fs.limit(400))
+                     : fs.query(fs.collection(db, "dialoge"), fs.limit(400));
+      return (await fs.getDocs(q)).docs.map(dlgZeile);
+    }, 400);
+    LB.dialogAlle = async (frisch) => (await dlgInk(frisch)).slice().sort((a, b) => a.zeit - b.zeit);
     LB.dialogSenden = async (pid, name, von, text) => { await LB.signIn(); const r = await fs.addDoc(fs.collection(db, "dialoge"), { pid, name: String(name || "").slice(0, 20), von, text: String(text).slice(0, 1000), zeit: fs.serverTimestamp() }); if (von === "spieler") anstupsen("dialog", r.id); };
     // 10.36 Live-Beobachtung des eigenen Gesprächs: kostet beim Öffnen so viel wie ein Abruf, danach nur 1 Lesezugriff je neuer Nachricht
     LB.dialogBeobachten = (pid, cb, fehler) => fs.onSnapshot(fs.query(fs.collection(db, "dialoge"), fs.where("pid", "==", pid), fs.limit(200)),
       snap => cb(snap.docs.map(dlgZeile).sort((a, b) => a.zeit - b.zeit)), e => { if (fehler) fehler(e); });
-    LB.dialogLoeschen = async (id) => { await LB.signIn(); await fs.deleteDoc(ref("dialoge", id)); };
+    LB.dialogLoeschen = async (id) => { await LB.signIn(); await fs.deleteDoc(ref("dialoge", id)); dlgInk.aendern(l => l.filter(m => m.id !== id)); };
     LB.gemLoeschen = async (id) => { await LB.signIn(); await fs.deleteDoc(ref("gemeinden", id)); };
 
     // 9.7 Nachrichten des Entwicklers an die Spieler (Patchnotes u. Ä.): nur der Verwalter schreibt, angemeldete Spieler lesen
@@ -513,21 +546,29 @@ if (!configured) {
     };
     // Spielerliste 30 Min. (9.53; daraus auch Gegnerliste und alle Ranglisten), Gemeinden/Mitglieder/Nachrichten 60 Min., Advent 15 Min., Verwalter-Listen 30 Min. (nicht zeitkritisch)
     Object.entries({ alleSpieler: 30, alleSpielerVoll: 30, mitgliedListe: 60, gemListe: 60, nachrichtenListe: 60, bethListe: 15,
-      feedbackListe: 30, antragListe: 30, dialogAlle: 30, xpListe: 30 }).forEach(([n, m]) => zwischen(n, m * MIN));
+      antragListe: 30, xpListe: 30 }) /* 10.104: feedbackListe/dialogAlle laden selbst nur Neues (inkListe) */.forEach(([n, m]) => zwischen(n, m * MIN));
     // Nach eigenen Änderungen die betroffene Liste neu holen, damit man sie sofort sieht
     const nachher = (name, ...listen) => { const f = LB[name]; if (!f) return; LB[name] = async (...a) => { const r = await f(...a); zsWeg(...listen); return r; }; };
-    nachher("feedbackErledigt", "feedbackListe"); nachher("feedbackLoeschen", "feedbackListe");
     nachher("antragSenden", "antragListe"); nachher("antragAblehnen", "antragListe"); nachher("antragLoeschen", "antragListe");
     nachher("freigabeSetzen", "antragListe", "mitgliedListe"); nachher("freigabeEntfernen", "mitgliedListe");
     nachher("gemSetzen", "mitgliedListe"); nachher("gemAnlegen", "gemListe"); nachher("gemLoeschen", "gemListe", "mitgliedListe");
-    nachher("dialogSenden", "dialogAlle"); nachher("dialogLoeschen", "dialogAlle");
     nachher("nachrichtSenden", "nachrichtenListe"); nachher("nachrichtLoeschen", "nachrichtenListe"); ["nachrichtSenden", "nachrichtLoeschen"].forEach(n => { const f = LB[n]; LB[n] = async (...x) => { const r = await f(...x); try { localStorage.removeItem(NACH_KEY); } catch (e) {} return r; }; });
     nachher("bibWocheSetzen", "rl:bibWoche"); nachher("verwalterZusammenfuehren", "alleSpieler", "rl:"); /* „alleSpieler“ trifft auch alleSpielerVoll (gleicher Anfang) */
     // 9.56: Gemeinde-Zuordnungen kommen aus der Sammel-Rangliste (kein eigener Abruf); „frisch“ (Verwalter) und ohne Sammel-Rangliste direkt
+    // 10.104: Auch der Verwalter nimmt die Zuordnungen aus der Sammel-Rangliste (vorher las jede Verwalter-Seite die ganze Sammlung mitglied).
+    //   Damit eigene Zuordnungen sofort sichtbar sind, obwohl die Sammel-Rangliste bis ~1 Std. alt ist, merkt sich das Gerät sie 3 Std. (bq-gemlokal)
+    //   und legt sie über die Liste.
+    const GEM_LOKAL = "bq-gemlokal", GEM_LOKAL_MS = 3 * 36e5;
+    const gemLokal = () => { try { const o = JSON.parse(localStorage.getItem(GEM_LOKAL) || "{}") || {}; Object.keys(o).forEach(k => { if (!(Date.now() - (o[k].t || 0) < GEM_LOKAL_MS)) delete o[k]; }); return o; } catch (e) { return {}; } };
+    const gemSetzen0 = LB.gemSetzen;
+    LB.gemSetzen = async (pid, name, g, durch) => { const r = await gemSetzen0(pid, name, g, durch); try { const o = gemLokal(); o[pid] = { g, t: Date.now() }; localStorage.setItem(GEM_LOKAL, JSON.stringify(o)); } catch (e) {} return r; };
     const mitglied0 = LB.mitgliedListe;
     LB.mitgliedListe = async (frisch) => {
-      if (!frisch) { try { const alle = await LB.alleSpieler(); if (LB.sammel) return alle.filter(r => r.g).map(r => ({ id: r.id, g: r.g })); } catch (e) {} }
-      return mitglied0(frisch);
+      let l = null;
+      if (!frisch) { try { const alle = await LB.alleSpieler(); if (LB.sammel) l = alle.filter(r => r.g).map(r => ({ id: r.id, g: r.g })); } catch (e) {} }
+      if (!l) return mitglied0(frisch);
+      const o = gemLokal(), ids = Object.keys(o); if (!ids.length) return l;
+      return l.filter(x => !o[x.id]).concat(ids.map(id => ({ id, g: o[id].g })));
     };
     // Gegnerliste = die 150 Spieler mit den meisten XP aus der gemeinsamen Spielerliste (keine eigene Abfrage mehr)
     LB.gegnerListe = async (frisch) => (await LB.alleSpieler(frisch)).slice().sort((a, b) => (b.xp || 0) - (a.xp || 0)).slice(0, 150);
