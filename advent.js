@@ -450,16 +450,17 @@ function adAblauf() {
 /* 10.59: Stufen je 25 Schmuckstücke (gesamt 200), Tagesziel 8 (≈ 200 ÷ 26 Tage); 10.58: gleich große Stufen und frühestes Datum je Stufe (ab) → Bethlehem wird gleichmäßig bis Heiligabend festlich;
    was früher gespendet wird, liegt als „Vorrat“ bereit. Höchstens 2 am Tag (2. Stück kostet doppelt), gemeinsames Tagesziel 12 → +1 Manna für alle Spender des Tages.
    10.90 (Michaels Wahl „Vorschlag 2“): jedes Stück kostet gleich viel (1 × Level), höchstens 3 am Tag, Stufen je 30 (Finale 240), Tagesziel 10.
-   10.94 (29.11.2026, Michaels Wunsch): höchstens 2 am Tag, Gesamtzahl entsprechend gesenkt – Stufen je 20 (Finale 160), Tagesziel 7. */
+   10.94 (29.11.2026, Michaels Wunsch): höchstens 2 am Tag, Gesamtzahl entsprechend gesenkt – Stufen je 20 (Finale 160), Tagesziel 7.
+   10.103 (03.12.2026, Michaels Wahl „A moderat“): Spenden liefen zu schnell – ab Hirtenfeuer größere Stufen 40/50/60/70 (Finale 300), Tagesziel bleibt 7. */
 const SCH_STUFEN = [
   { n: 20, ab: "2026-12-2", name: "Öllampen in den Fenstern", kurz: "Öllampen", vers: "Matthäus 5,16" },
   { n: 40, ab: "2026-12-5", name: "Palmzweige an den Türen", kurz: "Palmzweige", vers: "Johannes 12,13" },
   { n: 60, ab: "2026-12-8", name: "Festtücher über den Gassen", kurz: "Festtücher", vers: "Psalm 118,24" },
   { n: 80, ab: "2026-12-11", name: "Laterne und Stroh am Stall", kurz: "Laterne", vers: "Lukas 2,7" },
-  { n: 100, ab: "2026-12-14", name: "Hirtenfeuer und Herde", kurz: "Hirtenfeuer", vers: "Lukas 2,8" },
-  { n: 120, ab: "2026-12-17", name: "Sternenglanz über der Stadt", kurz: "Sternenglanz", vers: "Matthäus 2,9" },
-  { n: 140, ab: "2026-12-20", name: "Engel über dem Hirtenfeld", kurz: "Engel", vers: "Lukas 2,13" },
-  { n: 160, ab: "2026-12-24", name: "Der Engelchor singt", kurz: "Engelchor", vers: "Lukas 2,14" }];
+  { n: 120, ab: "2026-12-14", name: "Hirtenfeuer und Herde", kurz: "Hirtenfeuer", vers: "Lukas 2,8" },
+  { n: 170, ab: "2026-12-17", name: "Sternenglanz über der Stadt", kurz: "Sternenglanz", vers: "Matthäus 2,9" },
+  { n: 230, ab: "2026-12-20", name: "Engel über dem Hirtenfeld", kurz: "Engel", vers: "Lukas 2,13" },
+  { n: 300, ab: "2026-12-24", name: "Der Engelchor singt", kurz: "Engelchor", vers: "Lukas 2,14" }];
 const SCH_TAG_MAX = 2, SCH_ZIEL_TAG = 7, SCH_ENDE = "2026-12-24";
 const schPreis = () => Math.max(1, levelOf(S.xp)); /* 10.90: jedes Stück gleich teuer = 1 × Level */
 const schAbTag = x => dayNum(x.ab);
