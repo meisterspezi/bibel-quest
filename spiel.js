@@ -3571,7 +3571,7 @@ async function gemLaden(neu) {
   if (gemGeladen && !neu && Date.now() - gemZeit < 3600000) return false; /* 9.52: 60 Minuten (Lesekontingent) */ /* 9.30: nach 10 Minuten neu holen, damit Beitritte/Freischaltungen in langen Sitzungen ankommen */
   try {
     /* 9.56: die Zuordnungen aller Spieler frisch (= direkt aus der Datenbank) holt nur der Verwalter; alle anderen nehmen sie aus der Sammel-Rangliste */
-    const [g, m] = await Promise.all([L.gemListe(!!neu), L.mitgliedListe(!!neu && entwickler)]);
+    const [g, m] = await Promise.all([L.gemListe(!!neu), L.mitgliedListe(neu === "voll" && entwickler) /* 10.104: auch für den Verwalter aus der Sammel-Rangliste; „voll“ liest direkt */]);
     const liste = g.filter(x => x.name).sort((a, b) => (a.ord | 0) - (b.ord | 0) || String(a.name).localeCompare(String(b.name), "de"));
     const f = liste.find(x => x.id === GEM_STANDARD);
     if (f) { f.logo = f.logo || GEM_FBG.logo; f.pw = f.pw || GEM_FBG.pw; } else liste.unshift(Object.assign({}, GEM_FBG));
@@ -3721,7 +3721,7 @@ function logoLesen(file) {
 VIEWS.gemverwaltung = () => {
   const L = window.LB; if (!entwickler || !L || !L.ok) { go("home"); return; }
   screen.innerHTML = `${backBtn("postfach", "Postkasten")}<h1>Gemeinden</h1><div id="gvBox"><p class="muted">Lade …</p></div>`;
-  Promise.all([gemLaden(true), (L.alleSpielerVoll || L.alleSpieler)().catch(() => [])]).then(([, spieler]) => {
+  Promise.all([gemLaden(true), L.alleSpieler().catch(() => [])]).then(([, spieler]) => { /* 10.104: Namen/Zahlen aus der Sammel-Rangliste, volle Profile nur beim Einschalten der Freischaltung */
     if (current !== "gemverwaltung") return;
     const zahl = id => spieler.filter(r => gemVon(r.id) === id).length, logos = {};
     const fehler = t => toast(`${svg("nein")}<div>${t}</div>`);
@@ -3784,6 +3784,7 @@ function freischaltungEinschalten(g, idx, spieler, pw) {
     if (a !== "ja") return;
     const t = toast(`${svg("people")}<div>Bestand wird übernommen …</div>`);
     try {
+      if (L.alleSpielerVoll) try { spieler = await L.alleSpielerVoll(); } catch (e) {} /* 10.104: Geräte (owners) stehen nur in den vollen Profilen */
       const mit = spieler.filter(r => gemVon(r.id) === g.id);
       /* 9.11.2: Die Gemeinde muss in Firestore existieren, bevor Spieler ihr zugeordnet werden (Regel exists) – zuerst ohne Freischaltung anlegen */
       await L.gemAnlegen(g.id, g.name, idx, { pw: pw || gemPw(g), logo: g.logo && g.logo.startsWith("data:") ? g.logo : "" });
@@ -4642,7 +4643,7 @@ function duAblehnenFrage(d, spielen) {
    (Arena/Biblionär 2 Min., Startseite 10 Min., Rückkehr in die App 5 Min.). Neu gezeichnet wird nur bei einer Änderung. */
 const DU_FRISCH_REITER = 2 * 60000, DU_FRISCH_START = 10 * 60000, DU_FRISCH_ZURUECK = 5 * 60000, DU_GES_MAX = 150, DU_AUFLOES_MAX = 5, DU_LOHN_TAGE = 14;
 let duGeladen = 0, duFrischLaeuft = false;
-const DU_FENSTER_TAGE = 4, DU_MERK_MAX = 40; /* 10.84: 4 statt 8 Tage – offene Duelle laufen höchstens 3 Tage, ältere Ergebnisse merkt sich das Gerät */
+const DU_FENSTER_TAGE = 3.25, DU_MERK_MAX = 40; /* 10.104: 3¼ statt 4 Tage (offene Duelle laufen genau 3 Tage ab Anlegen, + 6 Std. Puffer). 10.84: 4 statt 8 Tage – offene Duelle laufen höchstens 3 Tage, ältere Ergebnisse merkt sich das Gerät */
 function duMerkLesen() { try { const l = JSON.parse(localStorage.getItem(LS + ":dufertig") || "[]"); return Array.isArray(l) ? l.filter(d => d && d.id && d.vonErg && d.anErg && d.status === "fertig") : []; } catch (e) { return []; } }
 function duMerkSchreiben(l) { try { localStorage.setItem(LS + ":dufertig", JSON.stringify(l.map(d => ({ id: d.id, v: d.v, art: d.art, k: d.k, modus: d.modus, von: d.von, an: d.an, vonName: d.vonName, anName: d.anName, vonErg: d.vonErg, anErg: d.anErg, seed: d.seed, opt: d.opt, status: d.status, erstellt: d.erstellt, ablauf: d.ablauf, fertig: d.fertig })))); } catch (e) {} }
 const duSig = () => (duListe || []).map(d => d.id + ":" + d.status).join("|");
@@ -6035,48 +6036,8 @@ const pkIn = (f, k) => k === "alle" ? true : k === "neu" ? pkIstNeu(f) : k === "
 function pkTodoSetzen(id, an) { const t = pkTodoIds(); if (an) t[id] = 1; else delete t[id]; save(); }
 /* Profil-ID des Verwalters (einstellungen/entwickler) – sein Rang heißt für alle „Entwickler“ */
 let ENTW_PID = null;
-/* Doppelte Namen automatisch zusammenführen.
-   Läuft auf dem Gerät des Verwalters (Entwickler) höchstens einmal am Tag.
-   Sicher: Automatisch zusammengeführt werden nur Einträge OHNE Geräte-Verknüpfung (alte App-Versionen).
-   Gibt es denselben Namen mehrfach MIT eigenen Geräten, sind es vermutlich verschiedene Personen –
-   dann kommt nur ein Hinweis ins Postfach. Punkte (XP) werden addiert, Bestwerte übernommen. */
+/* 10.104: automatische Prüfung „Doppelte Namen“ entfernt (Michaels Wahl) – sie las täglich alle Spieler-Profile voll. nameSchluessel bleibt für die Suche. */
 const nameSchluessel = n => String(n || "").trim().toLowerCase().replace(/\s+/g, " ");
-let doppelteGeprueft = 0;
-async function doppelteZusammenfuehren(erzwingen) {
-  const L = window.LB; if (!L || !L.alleSpieler || !L.verwalterZusammenfuehren) return [];
-  if (!erzwingen && S.dupCheck === today()) return [];
-  const alle = (await (L.alleSpielerVoll || L.alleSpieler)()).filter(r => r.name); /* 9.56: mit Geräte-/Abzeichen-Listen */
-  doppelteGeprueft = alle.length;
-  const gruppen = {}; alle.forEach(r => { (gruppen[nameSchluessel(r.name)] = gruppen[nameSchluessel(r.name)] || []).push(r); });
-  const verknuepft = r => Array.isArray(r.owners) && r.owners.length > 0;
-  const berichte = [];
-  for (const g of Object.values(gruppen)) {
-    if (g.length < 2) continue;
-    const mitGeraet = g.filter(verknuepft);
-    const ziel = mitGeraet.length ? mitGeraet.slice().sort((a, b) => (b.xp || 0) - (a.xp || 0))[0] : g.slice().sort((a, b) => (b.xp || 0) - (a.xp || 0))[0];
-    const dups = g.filter(r => r.id !== ziel.id && !verknuepft(r));
-    if (mitGeraet.length > 1) berichte.push(`Bitte prüfen: „${g[0].name}“ gibt es ${mitGeraet.length}× mit eigenen Geräten – vermutlich verschiedene Personen, darum nicht automatisch zusammengeführt.`);
-    if (!dups.length) continue;
-    const wk = weekKey(), teil = [ziel, ...dups];
-    const mx = k => Math.max(0, ...teil.map(r => +r[k] || 0));
-    const xp = teil.reduce((a, r) => a + (+r.xp || 0), 0);
-    const ids = [...new Set(teil.flatMap(r => Array.isArray(r.badgeIds) ? r.badgeIds : []))].slice(0, 80);
-    const tl = [...new Set(teil.flatMap(r => Array.isArray(r.tl) ? r.tl : []))].sort((a, b) => a - b).slice(-31);
-    const werte = { xp, level: levelOf(xp), week: wk, weekXp: teil.filter(r => r.week === wk).reduce((a, r) => a + (+r.weekXp || 0), 0),
-      bestChain: Math.min(mx("bestChain"), 65), chainAT: Math.min(mx("chainAT"), 38), chainNT: Math.min(mx("chainNT"), 26), chainRueck: Math.min(mx("chainRueck"), 65),
-      stars: Math.min(mx("stars"), 24), badges: Math.max(mx("badges"), ids.length), streak: mx("streak"), bestStreak: mx("bestStreak"),
-      blitz: mx("blitz"), combo: Math.min(mx("combo"), 1000), armor: Math.min(mx("armor"), 6), atP: Math.min(mx("atP"), 100), ntP: Math.min(mx("ntP"), 100), bew: Math.min(mx("bew"), 16) };
-    if (ids.length) werte.badgeIds = ids;
-    if (tl.length) { werte.tl = tl; werte.t28 = Math.min(tage28(tl), 31); }
-    try {
-      await L.verwalterZusammenfuehren(ziel.id, dups.map(r => r.id), werte);
-      berichte.push(`Automatisch zusammengeführt: „${ziel.name}“ – ${teil.length} Einträge zu einem (jetzt ${xp.toLocaleString("de-DE")} XP, Level ${werte.level}).`);
-    } catch (e) { berichte.push(`„${ziel.name}“ konnte nicht zusammengeführt werden (${e && e.code ? e.code : "Fehler"}${e && e.message ? ": " + String(e.message).slice(0, 120) : ""}).`); }
-  }
-  S.dupCheck = today(); save();
-  for (const text of berichte) await postkastenMelden("datenbank", text, "dup-" + today() + "-" + text.slice(0, 30));
-  return berichte;
-}
 /* 10.84 Lese-Zähler (nur Verwalter): was dieses Gerät heute bzw. in 7 Tagen aus der Datenbank gelesen und geschrieben hat – reine Gerätezählung,
    kein Datenbank-Zugriff. Regel-Lesezugriffe beim Speichern zählt Firebase zusätzlich (meist +1 je Schreibzugriff). */
 let lzZeitraum = "heute";
@@ -6110,13 +6071,12 @@ async function entwicklerPruefen() {
     if (BETA) betaPruefen(true).catch(() => {}); /* 9.60: in der Beta bei jedem Start prüfen, ob dieser Spieler (noch) testen darf */
     entwickler = !!pid && pid === S.pid;
     if (!entwickler) { renderHud(); return; }
-    await doppelteZusammenfuehren();
     await statusBerichte();
     await xpBerichte();
     const liste = await L.feedbackListe(); postfachNeu = liste.filter(pkIstNeu).length;
     try { antragOffen = L.antragListe ? (await L.antragListe()).filter(a => a.status === "offen").length : 0; } catch (e) { antragOffen = 0; }
     try { if (L.dialogAlle) DLG_ALLE = await L.dialogAlle(); } catch (e) {}
-    pkOffenPruef = liste.filter(f => pkIstNeu(f) && (pkIstXp(f) || pkIstDup(f))).length + antragOffen + dlgNeuDev(); renderHud();
+    pkOffenPruef = liste.filter(f => pkIstNeu(f) && pkIstXp(f)).length + antragOffen + dlgNeuDev(); renderHud();
     if (["home", "profil"].includes(current) && !document.querySelector(".modal")) go(current);
   } catch (e) { entwickler = false; }
 }
@@ -6210,7 +6170,7 @@ async function statusBerichte() {
   const L = window.LB; if (!entwickler || !L || !L.alleSpieler) return;
   if (S.pkVersion !== APP_VERSION) { await postkastenMelden("status", `App-Version ${APP_VERSION} ist aktiv${S.pkVersion ? ` (vorher ${S.pkVersion})` : ""}.`, "version-" + APP_VERSION); S.pkVersion = APP_VERSION; save();
     /* 9.53: nur die neueste Versionsmeldung behalten */
-    try { const l = await L.feedbackListe(true); for (const f of pkAlteVersionen(l)) await L.feedbackLoeschen(f.id).catch(() => {}); } catch (e) {} }
+    try { const l = await L.feedbackListe(); for (const f of pkAlteVersionen(l)) await L.feedbackLoeschen(f.id).catch(() => {}); } catch (e) {} }
   const wk = weekKey(); if (S.pkWoche === wk) return;
   try {
     const alle = await L.alleSpieler(), vorher = S.pkWoche;
@@ -6231,17 +6191,16 @@ const pkIstXp = f => /^XP-Prüfung:/.test(f.text || "");
 /* 9.53: Versionsmeldungen („App-Version x ist aktiv“) – nur die neueste wird gezeigt, ältere können auf einmal gelöscht werden */
 const pkIstVersion = f => pkKat(f) === "status" && /^App-Version /.test(f.text || "");
 const pkAlteVersionen = liste => liste.filter(pkIstVersion).sort((a, b) => (b.zeit || 0) - (a.zeit || 0)).slice(1);
-const pkIstDup = f => pkKat(f) === "datenbank" && /^(Bitte prüfen: „|Automatisch zusammengeführt: „|„.+“ konnte nicht zusammengeführt)/.test(f.text || "");
 const pkDatum = z => z ? new Date(z).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
 VIEWS.postfach = (kat) => {
   const L = window.LB; if (kat && PK_KAT.some(k => k[0] === kat)) pkKategorie = kat;
-  const heute = today(), xpTag = S.xpPruef, dupTag = S.dupCheck;
+  const heute = today(), xpTag = S.xpPruef;
   const tagText = t => t === heute ? "heute geprüft" : t ? "geprüft " + xqDatum(t) : "noch nicht geprüft";
   const zeile = (id, ic, titel, tag, attr) => `<button class="pk-pin" id="${id}" data-ampel="grau" ${attr}><span class="pk-ampel" aria-hidden="true"></span><span class="pk-pt"><b>${svg(ic)} ${titel}</b><span class="small muted" data-pkinfo>${tagText(tag)}</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button>`;
   screen.innerHTML = `${backBtn("home", "Start")}<div class="pk-kopf"><h1>Postkasten</h1><span class="pk-ikonen">
     <button class="iconbtn" id="pkLupe" aria-label="Suchen" aria-pressed="${pkSuchOffen}"><span aria-hidden="true">🔍</span></button>
     <button class="iconbtn" id="pkWahl" aria-label="Auswählen" aria-pressed="${pkAuswahl}">☑</button></span></div>
-  <div class="pk-pins" aria-label="Prüfungen">${zeile("pkXp", "medal", "XP-Prüfung", xpTag, 'data-go="xppruefung"')}${zeile("pkDup", "people", "Doppelte Namen", dupTag, 'id2="x"')}<button class="pk-pin" id="pkBeta" data-go="betatester"><span class="pk-ampel" aria-hidden="true"></span><span class="pk-pt"><b>${svg("star")} Beta-Tester</b><span class="small muted" data-pkinfo>Wer neue Funktionen vorab testet</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkLz" data-go="lesezaehler"><span class="pk-pt"><b>${svg("scroll")} Lese-Zähler</b><span class="small muted">Datenbank-Zugriffe dieses Geräts</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkRbLink" data-go="rblink"><span class="pk-ampel" aria-hidden="true"></span><span class="pk-pt"><b>${svg("link") || svg("star")} Bibeljahr-Link</b><span class="small muted" data-pkinfo>Wer über den geteilten Link kam</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkAnt" data-go="antraege"><span class="pk-ampel" aria-hidden="true"></span><span class="pk-pt"><b>${svg("people")} Beitrittsanträge</b><span class="small muted" data-pkinfo>${antragOffen ? antragOffen + " offen" : "Freischaltung für neue Mitglieder"}</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkDlg" data-go="dialoge"><span class="pk-ampel" aria-hidden="true"></span><span class="pk-pt"><b>${svg("chat")} Gespräche mit Spielern</b><span class="small muted" data-pkinfo>${dlgNeuDev() ? dlgNeuDev() + " neue Antwort" + (dlgNeuDev() === 1 ? "" : "en") : "Einzelne Spieler anschreiben"}</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkGemLog" data-go="gemprotokoll"><span class="pk-pt"><b>${svg("scroll")} Gemeinde-Protokoll</b><span class="small muted">Wer wann beigetreten oder ausgetreten ist</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkGem" data-go="gemverwaltung"><span class="pk-pt"><b>${svg("people")} Gemeinden</b><span class="small muted">Gemeinden anlegen, Spieler zuordnen</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkNach" data-go="nachrichten"><span class="pk-pt"><b>${svg("chat")} Nachricht an Spieler</b><span class="small muted">Patchnotes und Mitteilungen senden</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button></div>
+  <div class="pk-pins" aria-label="Prüfungen">${zeile("pkXp", "medal", "XP-Prüfung", xpTag, 'data-go="xppruefung"')}<button class="pk-pin" id="pkBeta" data-go="betatester"><span class="pk-ampel" aria-hidden="true"></span><span class="pk-pt"><b>${svg("star")} Beta-Tester</b><span class="small muted" data-pkinfo>Wer neue Funktionen vorab testet</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkLz" data-go="lesezaehler"><span class="pk-pt"><b>${svg("scroll")} Lese-Zähler</b><span class="small muted">Datenbank-Zugriffe dieses Geräts</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkRbLink" data-go="rblink"><span class="pk-ampel" aria-hidden="true"></span><span class="pk-pt"><b>${svg("link") || svg("star")} Bibeljahr-Link</b><span class="small muted" data-pkinfo>Wer über den geteilten Link kam</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkAnt" data-go="antraege"><span class="pk-ampel" aria-hidden="true"></span><span class="pk-pt"><b>${svg("people")} Beitrittsanträge</b><span class="small muted" data-pkinfo>${antragOffen ? antragOffen + " offen" : "Freischaltung für neue Mitglieder"}</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkDlg" data-go="dialoge"><span class="pk-ampel" aria-hidden="true"></span><span class="pk-pt"><b>${svg("chat")} Gespräche mit Spielern</b><span class="small muted" data-pkinfo>${dlgNeuDev() ? dlgNeuDev() + " neue Antwort" + (dlgNeuDev() === 1 ? "" : "en") : "Einzelne Spieler anschreiben"}</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkGemLog" data-go="gemprotokoll"><span class="pk-pt"><b>${svg("scroll")} Gemeinde-Protokoll</b><span class="small muted">Wer wann beigetreten oder ausgetreten ist</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkGem" data-go="gemverwaltung"><span class="pk-pt"><b>${svg("people")} Gemeinden</b><span class="small muted">Gemeinden anlegen, Spieler zuordnen</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button><button class="pk-pin" id="pkNach" data-go="nachrichten"><span class="pk-pt"><b>${svg("chat")} Nachricht an Spieler</b><span class="small muted">Patchnotes und Mitteilungen senden</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button></div>
   <div class="card rk-liste" style="margin-top:10px">
     <div class="pk-suchzeile" ${pkSuchOffen ? "" : "hidden"}><input type="search" id="pkSuche" placeholder="Suchen (Text, Name, Version)" value="${esc(pkSuche)}" aria-label="Post durchsuchen" autocomplete="off"></div>
     <div class="pk-filter"><div class="rk-var" role="group" aria-label="Filter">${[["neu", "Neu"], ["todo", "ToDo"], ["alle", "Alle"], ["erledigt", "Erledigt"]].map(([k, n]) => `<button data-pf="${k}" aria-pressed="${k === postfachFilter}">${n}<i class="pk-n" data-pfn="${k}"></i></button>`).join("")}</div>
@@ -6255,23 +6214,14 @@ VIEWS.postfach = (kat) => {
   $("pkKat").onchange = e => { SFX.tap(); pkGew.clear(); go("postfach", e.target.value); };
   $("pkLupe").onclick = () => { SFX.tap(); pkSuchOffen = !pkSuchOffen; if (!pkSuchOffen) pkSuche = ""; go("postfach"); if (pkSuchOffen) setTimeout(() => { const i = $("pkSuche"); if (i) i.focus(); }, 30); };
   $("pkWahl").onclick = () => { SFX.tap(); pkAuswahl = !pkAuswahl; pkGew.clear(); go("postfach"); };
-  const dupLauf = async () => {
-    SFX.tap(); const k = $("pkDup"), info = k.querySelector("[data-pkinfo]"); k.disabled = true; info.textContent = "Prüfe …";
-    try {
-      const b = await doppelteZusammenfuehren(true);
-      modal(`<div class="label">Doppelte Namen</div><h2>${b.length ? "Ergebnis" : "Alles in Ordnung"}</h2>${b.length ? `<ul class="hinweisliste">${b.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p class="muted">${doppelteGeprueft} Einträge geprüft – kein Name kommt doppelt vor.</p>`}<button class="btn primary" data-close>OK</button>`, () => go("postfach"));
-    } catch (e) { modal(`<h2>Prüfung fehlgeschlagen</h2><p class="muted small">${esc((e && e.code) || "")} ${esc(String((e && e.message) || e).slice(0, 200))}</p><button class="btn primary" data-close>OK</button>`, () => go("postfach")); }
-  };
-  $("pkDup").onclick = dupLauf;
   if (!entwickler || !L || !L.ok) { $("pfListe").innerHTML = `<p class="muted">Der Postkasten braucht Internet.</p>`; return; }
   let liste = [];
   const passt = f => (pkKategorie === "alle" || pkKat(f) === pkKategorie) && (!pkSuche.trim() || [f.text, f.name, f.ver, f.geraet, f.art].some(s => String(s || "").toLowerCase().includes(pkSuche.trim().toLowerCase())));
   const zeichne = () => {
     postfachNeu = liste.filter(pkIstNeu).length; renderHud();
-    const xpOff = liste.filter(f => pkIstNeu(f) && pkIstXp(f)).length, dupOff = liste.filter(f => pkIstNeu(f) && pkIstDup(f)).length;
-    pkOffenPruef = xpOff + dupOff + antragOffen; renderHud();
+    const xpOff = liste.filter(f => pkIstNeu(f) && pkIstXp(f)).length;
+    pkOffenPruef = xpOff + antragOffen; renderHud();
     ampel("pkXp", xpOff ? "orange" : xpTag ? "gruen" : "grau", xpOff ? `${xpOff} offen · ${tagText(xpTag)}` : "");
-    ampel("pkDup", dupOff ? "orange" : dupTag ? "gruen" : "grau", dupOff ? `${dupOff} offen · ${tagText(dupTag)}` : "");
     const altV = pkAlteVersionen(liste), altIds = new Set(altV.map(f => f.id));
     if ($("pkVerBox")) { $("pkVerBox").innerHTML = altV.length ? `<button class="btn ghost mini" id="pkVerWeg" style="margin:6px 0 0">${svg("nein")} ${altV.length} alte Versionsmeldungen löschen</button>` : "";
       if ($("pkVerWeg")) $("pkVerWeg").onclick = () => { SFX.tap(); modal(`<h2>${altV.length} alte Versionsmeldungen löschen?</h2><p class="muted small">Die neueste Versionsmeldung bleibt. Das lässt sich nicht rückgängig machen.</p><button class="btn primary" data-close="ja">Löschen</button><button class="btn ghost" data-close>Abbrechen</button>`, async a => {

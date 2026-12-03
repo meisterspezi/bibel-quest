@@ -1494,7 +1494,7 @@ VIEWS.rblink = () => {
   const L = window.LB; if (!entwickler || !L || !L.ok || !L.linkStat) { go("home"); return; }
   screen.innerHTML = `${backBtn("postfach", "Postkasten")}<h1>Bibeljahr-Link</h1><p class="small muted" style="margin:0 0 8px">Wer den Jahresrückblick geteilt hat und wer darüber in die App kam. Neue Spieler zählen erst, wenn sie ein Profil anlegen.</p><div id="rlInhalt"><p class="small muted">Lade …</p></div>`;
   wireGo();
-  Promise.all([L.linkStat(), (L.alleSpielerVoll || L.alleSpieler)().catch(() => [])]).then(([st, spieler]) => {
+  Promise.all([L.linkStat(), L.alleSpieler().catch(() => [])]) /* 10.104: Namen reichen – Sammel-Rangliste statt aller vollen Profile */.then(([st, spieler]) => {
     if (current !== "rblink") return;
     const nameVon = pid => { const r = (spieler || []).find(x => x.id === pid); return r ? r.name : pid ? "(gelöscht)" : "–"; };
     const codeName = {}; (spieler || []).forEach(r => { if (r && r.id) codeName[rbCode(r.id)] = r.name; });
