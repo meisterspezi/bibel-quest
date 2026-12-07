@@ -5172,7 +5172,7 @@ async function duEnde() {
   if (D.gleichF < 1 && !fehler && !weg) zeile += `<br><span class="small">${Math.round(D.gleichF * 100)} % der Belohnung: ${viele ? "gegen einige von ihnen" : "gegen " + esc(D.gegner)} heute schon ${DU_GLEICH_VOLL}× oder öfter gespielt.</span>`;
   const typ = D.art === "kette" ? "kette-" + D.k : D.art, ich = { r: D.r, n };
   const extra = D.art === "kette" && D.r === D.fragen.length ? " · ganze Kette!"
-    : D.art === "quiz" ? (D.p >= BIB_LEITER[14] ? " · Biblionär!" : D.raus ? " · ausgestiegen" : "") : "";
+    : D.art === "quiz" ? (D.p >= BIB_LEITER[14] ? " · Biblionär!" : D.zeitUm ? " · Zeit um – Punkte mitgenommen" : D.raus ? " · ausgestiegen" : "") : "";
   const gegnerSpalte = `<div class="du-vs-sp offen"><span>${esc(D.gegner)}</span><b>?</b><small>${viele ? "sind dran" : "ist dran"}</small></div>`;
   function xpGeben(ms) { if (D.xpGegeben) return; D.xpGegeben = true; duXpTagZaehlen(); setTimeout(() => { addXp(xp, null, ziele.some(z => eigenePid(z.id)) ? "duelleigen" : "duell", { t0: D.t0, f: D.r, fm: n, tk: D.art === "kette" && TKETTEN[D.k] ? 1 : 0, gs: D.art === "quiz" ? 10 / 15 : 0, d: `${(DU_TYPEN[typ] && DU_TYPEN[typ].name) || D.art} · ${D.neu ? "Herausforderung" : "angenommen"}${D.gleichF < 1 ? " · gleicher Gegner ×" + (Math.round(D.gleichF * 100) / 100) : ""}` }); if (tal) addTal(tal); checkBadges(); lbSync(); }, ms); }
   /* 6.62: Gegenspieler – Auflösung im Siegelbruch-Stil; Titel, Belohnung und Knöpfe erst danach */
@@ -5392,7 +5392,7 @@ function bibZeige(G) {
         timers.push(setTimeout(() => { bibLeiterZeigen(G, 1500); timers.push(setTimeout(() => bibZeige(G), 1550)); }, 900));
       } else {
         SFX.wrong(); vibrate([40, 30, 40]); shakeScreen();
-        if (j == null) toast(`${svg("sun", "var(--muted)")}<div>Die Zeit ist um!</div>`);
+        if (j == null) toast(`${svg("sun", "var(--muted)")}<div>Die Zeit ist um!${G.modus === "duell" ? `<div class="small muted">Du nimmst ${pkt(G.gewonnen || 0)} Punkte mit – wie beim Aussteigen.</div>` : ""}</div>`);
         G.letzte = f; timers.push(setTimeout(() => bibFertig(G, j == null ? "zeit" : "falsch"), 1800));
       }
     }, el ? (f.st === 3 ? 1700 : 1100) : 300));
@@ -5452,9 +5452,11 @@ function bibZeige(G) {
 /* Ende: richtige Antworten, Punkte nach Leiter/Sicherheitsstufe */
 function bibFertig(G, grund) {
   if (G.fertigGrund) return; G.fertigGrund = grund;
-  const punkte = grund === "biblionaer" ? BIB_LEITER[14] : grund === "raus" ? G.gewonnen : bibGesichert(G.i);
+  /* 10.105: im Duell zählt abgelaufene Zeit wie Aussteigen auf der erreichten Gewinnstufe (nicht Rückfall auf die Sicherheitsstufe) */
+  const wieRaus = grund === "raus" || (grund === "zeit" && G.modus === "duell");
+  const punkte = grund === "biblionaer" ? BIB_LEITER[14] : wieRaus ? (G.gewonnen || 0) : bibGesichert(G.i);
   document.querySelectorAll(".bib-leiter-modal").forEach(m => m.remove());
-  if (G.modus === "duell") { G.p = punkte; G.raus = grund === "raus"; bibErgebnis(G, punkte); G.abgeschlossen = true; duEnde(); return; }
+  if (G.modus === "duell") { G.p = punkte; G.raus = wieRaus; G.zeitUm = grund === "zeit"; bibErgebnis(G, punkte); G.abgeschlossen = true; duEnde(); return; }
   bibEnde(G, punkte);
 }
 /* Rekord, Wochenrunde, Zähler (für alle Wege gleich) */
