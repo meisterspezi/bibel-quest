@@ -3311,6 +3311,7 @@ function zusammenfuehren(r) {
   if (r.szV && typeof r.szV === "object") { const v = Object.assign({}, S.szV || {}); Object.entries(r.szV).forEach(([k, t]) => { if (+t > 0) v[k] = v[k] ? Math.min(+v[k], +t) : +t; }); S.szV = v; }
   if (r.szZ && typeof r.szZ === "object") S.szZ = Object.assign({}, r.szZ, S.szZ || {});
   if (r.szOffen && r.szOffen.wk && !S.szOffen) S.szOffen = r.szOffen;
+  if (r.szEntwurf && r.szEntwurf.wk && !S.szEntwurf) S.szEntwurf = r.szEntwurf;
   S.duArten = [...new Set([...(S.duArten || []), ...(Array.isArray(r.duArten) ? r.duArten : [])])]; S.duKetteVoll = !!(S.duKetteVoll || r.duKetteVoll);
   S.duGes = [...new Set([...(S.duGes || []), ...(Array.isArray(r.duGes) ? r.duGes : [])])].slice(-150);
   ["aufgefrischt", "eingeladen", "fischerDabei", "menschenfischer"].forEach(k => { S[k] = !!(S[k] || r[k]); });

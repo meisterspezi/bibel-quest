@@ -6,6 +6,7 @@
    - Preise: Platz 1/2/3 Gold-/Silber-/Bronzekrug (S.szPreise → smPreisZahl) + 30/20/10 Talente, Platz 1 eine Woche Titel „Schätzmeister“;
      +2 Manna fürs Mitmachen, +3 Manna innerhalb von 10 %. Testfragen (Beta) ohne Preise.
    - 10.106: 20-Sekunden-Uhr ab dem Aufdecken der Frage (ein Versuch, ohne Abgabe ungültig); Statusseite „abgegeben · Auflösung in …“.
+   - 10.107: Eingetippte Zahl (S.szEntwurf) zählt bei Zeitablauf automatisch, auch wenn die App zwischendurch verlassen wurde.
    - Live ab Mo 7.12.2026 07:00 (SZ_START), Beta sofort. Ankündigung „Infografik“ einmal je Spieler, NEU an der Kachel bis 20.12. */
 const SZ_START = Date.UTC(2026, 11, 7, 6, 0, 0), SZ_NEU_BIS = Date.UTC(2026, 11, 20, 19, 0, 0);
 const SZ_TALENTE = [0, 30, 20, 10], SZ_MANNA_DABEI = 2, SZ_MANNA_NAH = 3, SZ_NAH = 0.1;
@@ -217,7 +218,7 @@ async function szSeiteFuellen() {
     if (meine != null) { szWartenZeigen(f, meine, n); return; }
     const off = szOffen(f.wk); if (off) { szNachsendenZeigen(f, off, n); return; }
     const st = szVersuch(f.wk);
-    if (st && Date.now() > st + SZ_SEK * 1000 + SZ_GNADE) { szUngueltigZeigen(f, n); return; }
+    if (st && Date.now() > st + SZ_SEK * 1000 + SZ_GNADE) { const o = szEntwurfNehmen(f); if (o) { szNachsendenZeigen(f, o, n); szAbgeben(f, o.v); return; } szUngueltigZeigen(f, n); return; }
     if (st) { szFrageZeigen(f, n, st); return; }
     szBereitZeigen(f, n);
     return;
@@ -239,8 +240,11 @@ const SZ_SEK = 20, SZ_GNADE = 400;
 let szUhrT = null;
 const szUhrStopp = () => { if (szUhrT) { clearInterval(szUhrT); szUhrT = null; } };
 function szVersuch(wk) { return +((S.szV || {})[wk]) || 0; }
-function szVerpasst(wk) { const st = szVersuch(wk); return !!st && !szOffen(wk) && (szS()[wk] == null) && Date.now() > st + SZ_SEK * 1000 + SZ_GNADE; }
+function szVerpasst(wk) { const st = szVersuch(wk); return !!st && !szOffen(wk) && !szEntwurf(wk) && (szS()[wk] == null) && Date.now() > st + SZ_SEK * 1000 + SZ_GNADE; }
 function szOffen(wk) { return S.szOffen && S.szOffen.wk === wk ? S.szOffen : null; }
+/* 10.107: eingetippte Zahl (Entwurf) zählt auch ohne „Abgeben“ – gilt, wenn sie innerhalb der 20 Sekunden getippt wurde */
+function szEntwurf(wk) { const e = S.szEntwurf, st = szVersuch(wk); return e && e.wk === wk && Number.isFinite(+e.v) && st && +e.z <= st + SZ_SEK * 1000 + SZ_GNADE ? e : null; }
+function szEntwurfNehmen(f) { const e = szEntwurf(f.wk); if (!e) return null; S.szOffen = { wk: f.wk, v: +e.v, z: +e.z, auto: true }; S.szEntwurf = null; save(); return S.szOffen; }
 async function szAbgeben(f, v) {
   const L = window.LB; if (!L || !L.ok || !L.szAbgeben || gesperrt) { if (current === "schaetz") szSeiteFuellen().catch(() => {}); return; }
   if (Date.now() >= f.ende) { S.szOffen = null; save(); toast(`<div>Die Schätzfrage ist schon beendet.</div>`); go("schaetz"); return; }
@@ -268,7 +272,7 @@ function szBereitZeigen(f, n) {
       <div class="sz-regeln">
         <div style="--c:#ff9f5a"><span>⏱</span><p><b>${SZ_SEK} Sekunden</b> für deine Zahl – die Uhr startet, sobald die Frage aufgedeckt ist.</p></div>
         <div style="--c:#7fc8ff"><span>1×</span><p><b>Ein Versuch</b> pro Woche. Deine Zahl kannst du danach nicht mehr ändern.</p></div>
-        <div style="--c:#ff6b7a"><span>✕</span><p><b>Keine Abgabe = ungültig.</b> Dann zählt diese Woche nichts.</p></div>
+        <div style="--c:#ff6b7a"><span>✕</span><p><b>Eingetippt zählt!</b> Auch ohne „Abgeben“ gilt deine Zahl, wenn die Zeit um ist. Ohne Zahl ist die Runde ungültig.</p></div>
       </div>
       <button class="btn primary sz-los sz-aufdecken" id="szAuf">Frage aufdecken · Uhr startet</button>
     </div>${szWer(n, f)}`;
@@ -289,22 +293,26 @@ function szFrageZeigen(f, n, st) {
       <div class="sz-tz"><span class="sz-tz-p" id="szTzP">⏱ <b id="szSek">${SZ_SEK}</b> Sek.</span><span class="sz-tz-bar"><i id="szTzBar"></i></span></div>
       <div class="sz-frage">${esc(f.f)}</div><span class="sz-einh">in ${esc(f.e)}</span>
       <label class="sz-feld"><input id="szWert" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Deine Schätzung in ${esc(f.e)}"><i>${esc(f.e)}</i></label>
-      <button class="btn primary sz-los" id="szLos" disabled>Schätzung abgeben</button><p class="sz-hinw">Einmal abgeben – danach nicht mehr änderbar.</p></div>`;
+      <button class="btn primary sz-los" id="szLos" disabled>Schätzung abgeben</button><p class="sz-hinw">Bei Zeitablauf zählt die eingetippte Zahl automatisch.</p></div>`;
   const inp = $("szWert"), los = $("szLos"), karte = $("szLauf");
   const lesen = () => { const z = String(inp.value).replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 10); return z ? Math.min(1e9, +z) : null; };
-  inp.oninput = () => { const v = lesen(); inp.value = v == null ? "" : szZahl(v); los.disabled = v == null; };
+  inp.oninput = () => { const v = lesen(); inp.value = v == null ? "" : szZahl(v); los.disabled = v == null;
+    if (!fertig && Date.now() <= bis + SZ_GNADE) { S.szEntwurf = v == null ? null : { wk: f.wk, v, z: Date.now() }; save(); } };
   inp.onkeydown = ev => { if (ev.key === "Enter" && !los.disabled) los.click(); };
   let fertig = false, zuletzt = -1;
+  const alt = szEntwurf(f.wk); if (alt) { inp.value = szZahl(alt.v); los.disabled = false; }
   const ablauf = () => {
-    if (fertig) return; fertig = true; szUhrStopp();
-    try { SFX.wrong(); } catch (e) {} try { inp.blur(); } catch (e) {}
+    if (fertig) return; fertig = true; szUhrStopp(); try { inp.blur(); } catch (e) {}
+    const o = szEntwurfNehmen(f);
+    if (o) { inp.disabled = true; los.disabled = true; los.textContent = "Zeit um – deine Zahl wird gesendet …"; szAbgeben(f, o.v); return; }
+    try { SFX.wrong(); } catch (e) {}
     szUngueltigZeigen(f, n, true);
   };
   los.onclick = () => {
     const v = lesen(); if (v == null || fertig) return;
     if (Date.now() > bis + SZ_GNADE) { ablauf(); return; }
     fertig = true; szUhrStopp(); los.disabled = true; los.textContent = "Wird gesendet …"; inp.disabled = true;
-    S.szOffen = { wk: f.wk, v, z: Date.now() }; save();
+    S.szOffen = { wk: f.wk, v, z: Date.now() }; S.szEntwurf = null; save();
     szAbgeben(f, v);
   };
   const tick = () => {
@@ -323,7 +331,7 @@ function szFrageZeigen(f, n, st) {
 function szNachsendenZeigen(f, off, n) {
   szUhrStopp();
   $("szInhalt").innerHTML = `<div class="card sz-karte"><div class="sz-frage">${esc(f.f)}</div>
-      <div class="sz-deine"><small>Deine Schätzung (rechtzeitig getippt)</small><b>${szZahl(off.v)}</b><i>${esc(f.e)}</i></div>
+      <div class="sz-deine"><small>Deine Schätzung (rechtzeitig getippt${off.auto ? " · zählt automatisch" : ""})</small><b>${szZahl(off.v)}</b><i>${esc(f.e)}</i></div>
       <button class="btn primary sz-los" id="szNach">Jetzt senden</button><p class="sz-hinw">Sie ist noch nicht angekommen – bitte mit dem Internet verbinden.</p></div>${szWer(n, f)}`;
   $("szNach").onclick = () => { const b = $("szNach"); b.disabled = true; b.textContent = "Wird gesendet …"; szAbgeben(f, off.v); };
 }
@@ -331,7 +339,7 @@ function szNachsendenZeigen(f, off, n) {
 function szUngueltigZeigen(f, n, eben) {
   szUhrStopp();
   $("szInhalt").innerHTML = `<div class="sz-band aus${eben ? " frisch" : ""}"><span class="sz-band-ic">⏱</span><div><b>Zeit abgelaufen</b><small>Runde ungültig – diese Woche keine Schätzung</small></div></div>
-    <div class="card sz-karte sz-ung"><div class="sz-frage">${esc(f.f)}</div><p class="sz-hinw">Es wurde kein Wert abgegeben. Ein neuer Versuch ist erst mit der nächsten Frage möglich.</p></div>
+    <div class="card sz-karte sz-ung"><div class="sz-frage">${esc(f.f)}</div><p class="sz-hinw">Es wurde keine Zahl eingetippt. Ein neuer Versuch ist erst mit der nächsten Frage möglich.</p></div>
     ${szUhrKarte(f, "Die Auflösung kannst du trotzdem ansehen")}${szWer(n, f)}`;
   szCountdownStarten(f);
 }
@@ -398,7 +406,7 @@ function szAnkuendigen(versuch = 0) {
     const z = (c, ic, t, p) => `<div class="sz-iz" style="--c:${c}"><span class="sz-iic">${ic}</span><div><b>${t}</b><p>${p}</p></div></div>`;
     const m = modal(`<div class="sz-info"><small class="sz-i-neu">NEU · jede Woche</small>${SZ_SYM(92)}<h2>Schätzfrage der Woche</h2>
       <div class="sz-izl">${z("#ff9f5a", "📅", "Jeden Montag eine Frage", "Eine Zahl aus der Bibel oder mit Bibelbezug – nur schätzen, nicht nachschlagen.")}
-      ${z("#7fc8ff", "🔒", "20 Sekunden – ein Versuch", "Wenn du die Frage aufdeckst, läuft die Uhr. Ohne Abgabe ist die Runde ungültig. Bis Sonntag 20 Uhr.")}
+      ${z("#7fc8ff", "🔒", "20 Sekunden – ein Versuch", "Wenn du die Frage aufdeckst, läuft die Uhr. Eingetippt zählt auch ohne „Abgeben“. Bis Sonntag 20 Uhr.")}
       ${z("#f2c14e", "🏆", "Auflösung mit Preisen", "Platz 1–3: Gold-, Silber- und Bronzekrug plus Talente, Platz 1 wird <em>Schätzmeister</em>. Mitmachen bringt Manna.")}
       ${z("#5fe0b0", "◆", "Gemeinde-Schätzung", "Wie nah liegt die Mitte aller Schätzungen? Oft erstaunlich nah – zusammen sind wir gut!")}</div>
       <p class="sz-i-vers">„Wer von euch, der einen Turm bauen will, setzt sich nicht zuvor hin und überschlägt die Kosten?“<small>Lukas 14,28</small></p>
