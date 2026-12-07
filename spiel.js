@@ -5392,7 +5392,7 @@ function bibZeige(G) {
         timers.push(setTimeout(() => { bibLeiterZeigen(G, 1500); timers.push(setTimeout(() => bibZeige(G), 1550)); }, 900));
       } else {
         SFX.wrong(); vibrate([40, 30, 40]); shakeScreen();
-        if (j == null) toast(`${svg("sun", "var(--muted)")}<div>Die Zeit ist um!${G.modus === "duell" ? `<div class="small muted">Du nimmst ${pkt(G.gewonnen || 0)} Punkte mit – wie beim Aussteigen.</div>` : ""}</div>`);
+        if (j == null) toast(`${svg("sun", "var(--muted)")}<div>Die Zeit ist um!<div class="small muted">Du nimmst ${pkt(G.gewonnen || 0)} Punkte mit – wie beim Aussteigen.</div></div>`);
         G.letzte = f; timers.push(setTimeout(() => bibFertig(G, j == null ? "zeit" : "falsch"), 1800));
       }
     }, el ? (f.st === 3 ? 1700 : 1100) : 300));
@@ -5452,8 +5452,8 @@ function bibZeige(G) {
 /* Ende: richtige Antworten, Punkte nach Leiter/Sicherheitsstufe */
 function bibFertig(G, grund) {
   if (G.fertigGrund) return; G.fertigGrund = grund;
-  /* 10.105: im Duell zählt abgelaufene Zeit wie Aussteigen auf der erreichten Gewinnstufe (nicht Rückfall auf die Sicherheitsstufe) */
-  const wieRaus = grund === "raus" || (grund === "zeit" && G.modus === "duell");
+  /* 10.105: abgelaufene Zeit zählt überall (Solo, Woche, Duell) wie Aussteigen auf der erreichten Gewinnstufe – kein Rückfall auf die Sicherheitsstufe */
+  const wieRaus = grund === "raus" || grund === "zeit";
   const punkte = grund === "biblionaer" ? BIB_LEITER[14] : wieRaus ? (G.gewonnen || 0) : bibGesichert(G.i);
   document.querySelectorAll(".bib-leiter-modal").forEach(m => m.remove());
   if (G.modus === "duell") { G.p = punkte; G.raus = wieRaus; G.zeitUm = grund === "zeit"; bibErgebnis(G, punkte); G.abgeschlossen = true; duEnde(); return; }
@@ -5479,7 +5479,7 @@ function bibEnde(G, punkte) {
   const tal = G.vorschau ? 0 : wdhMal(Math.floor(G.r / 3) + (million ? 25 : 0) + (G.rekord && !woche ? 3 : 0), W) + (woche ? BIB_WOCHE_TAL : 0) + (adv ? ED_BIB_TAL : 0);
   if (!G.belohnt) { G.belohnt = true; if (!G.vorschau) { richtig(G.r); quest("runde", 1); } save(); }
   const titel = million ? "Biblionär!" : grund === "raus" ? "Klug ausgestiegen!" : grund === "zeit" ? "Die Zeit ist um" : "Leider falsch";
-  const zeile = million ? "Alle 15 Fragen richtig – du hast die Million!" : grund === "raus" ? `Du nimmst ${pkt(punkte)} Punkte mit.` : `Du fällst auf die Sicherheitsstufe zurück: ${pkt(punkte)} Punkte.`;
+  const zeile = million ? "Alle 15 Fragen richtig – du hast die Million!" : grund === "raus" || grund === "zeit" ? `Du nimmst ${pkt(punkte)} Punkte mit – wie beim Aussteigen.` : `Du fällst auf die Sicherheitsstufe zurück: ${pkt(punkte)} Punkte.`;
   const f = G.letzte;
   edDeko(G.ed || null);
   screen.innerHTML = `<div class="vl vl-ende bib-ende">
