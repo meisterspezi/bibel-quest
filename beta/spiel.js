@@ -3307,6 +3307,10 @@ function zusammenfuehren(r) {
   if (typeof r.bwRv === "string" && r.bwRv > (S.bwRv || "")) S.bwRv = r.bwRv; /* 10.54 Biblionär-Auflösung gesehen */
   if (r.siegelZu && typeof r.siegelZu === "object") S.siegelZu = Object.assign({}, r.siegelZu, S.siegelZu || {}); /* 10.55 */
   if (r.sz && typeof r.sz === "object") S.sz = Object.assign({}, r.sz, S.sz || {});
+  /* 10.106 Schätzfrage-Uhr: frühester Start je Woche gilt (kein zweiter Versuch über ein anderes Gerät), Abgabezeiten und wartende Abgabe übernehmen */
+  if (r.szV && typeof r.szV === "object") { const v = Object.assign({}, S.szV || {}); Object.entries(r.szV).forEach(([k, t]) => { if (+t > 0) v[k] = v[k] ? Math.min(+v[k], +t) : +t; }); S.szV = v; }
+  if (r.szZ && typeof r.szZ === "object") S.szZ = Object.assign({}, r.szZ, S.szZ || {});
+  if (r.szOffen && r.szOffen.wk && !S.szOffen) S.szOffen = r.szOffen;
   S.duArten = [...new Set([...(S.duArten || []), ...(Array.isArray(r.duArten) ? r.duArten : [])])]; S.duKetteVoll = !!(S.duKetteVoll || r.duKetteVoll);
   S.duGes = [...new Set([...(S.duGes || []), ...(Array.isArray(r.duGes) ? r.duGes : [])])].slice(-150);
   ["aufgefrischt", "eingeladen", "fischerDabei", "menschenfischer"].forEach(k => { S[k] = !!(S[k] || r[k]); });
