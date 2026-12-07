@@ -2964,6 +2964,48 @@ body.ed-an:not(.weih-an) .bib-ende .bib-gross b{text-shadow:0 0 18px var(--edc)}
 @keyframes dwDreh{to{transform:rotate(360deg)}}
 @keyframes dwSchimmer{from{background-position:120% 0}to{background-position:-120% 0}}
 @media (prefers-reduced-motion:reduce){.dw-med,.dw-r1,.dw-slot,.dw-kr,.dw-sch.sieger,.dw-glanz::after,.dw.aus .dw-strahl,.sb-ende h1.dw-gold{animation:none!important}}
+/* 10.106 Schätzfrage: 20-Sekunden-Uhr, Statusseiten */
+.sz-bereit{text-align:center;padding:16px 14px}.sz-bereit h2{margin:8px 0 12px}
+.sz-b-uhr{position:relative;width:92px;height:92px;margin:0 auto;display:grid;place-items:center;align-content:center}
+.sz-b-uhr svg{position:absolute;inset:0;transform:rotate(-90deg)}.sz-b-uhr circle{fill:none;stroke-width:8}.sz-b-uhr .bg{stroke:#ffffff14}
+.sz-b-uhr .fg{stroke:#ff9f5a;stroke-linecap:round;filter:drop-shadow(0 0 6px #ff9f5a88)}
+.sz-b-uhr b{font:800 2.1rem var(--display);color:#ffb978;line-height:1}.sz-b-uhr small{color:var(--muted);font-size:11px}
+.sz-regeln{display:flex;flex-direction:column;gap:7px;text-align:left}
+.sz-regeln>div{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--c) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:12px;padding:7px 10px}
+.sz-regeln span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 24%,transparent);color:var(--c);font-weight:800;font-size:14px}
+.sz-regeln p{margin:0;font-size:12.5px;line-height:1.35;color:#dfe3ff}.sz-regeln b{color:var(--c)}
+.sz-aufdecken{margin-top:14px;background:linear-gradient(180deg,#ffb978,#ff8f45)!important;color:#2a1300!important}
+.sz-tz{display:flex;align-items:center;gap:10px;margin:-2px 0 10px}
+.sz-tz-p{flex:none;display:inline-flex;align-items:baseline;gap:4px;padding:3px 11px;border-radius:99px;background:color-mix(in srgb,#5fe0b0 22%,transparent);color:#bff5df;font-size:13px;font-weight:700;transition:background .3s,color .3s}
+.sz-tz-p b{font:800 1.25rem var(--display);min-width:1.4em;text-align:right}
+.sz-tz-bar{flex:1;height:10px;border-radius:6px;background:#ffffff12;overflow:hidden}.sz-tz-bar i{display:block;height:100%;width:100%;border-radius:6px;background:linear-gradient(90deg,#3fcf9a,#5fe0b0);transition:width .1s linear,background .3s}
+.sz-lauf{border:1.5px solid #5fe0b066;transition:border-color .3s,box-shadow .3s}
+.sz-lauf.knapp{border-color:#ffb54a;box-shadow:0 0 22px -8px #ffb54a}.sz-lauf.knapp .sz-tz-p{background:color-mix(in srgb,#ffb54a 26%,transparent);color:#ffe2b0}.sz-lauf.knapp .sz-tz-bar i{background:linear-gradient(90deg,#ff9f3a,#ffc65a)}
+.sz-lauf.eng{border-color:#ff4d5e;box-shadow:0 0 26px -6px #ff4d5e}.sz-lauf.eng .sz-tz-p{background:#ff4d5e;color:#fff}.sz-lauf.eng .sz-tz-bar i{background:linear-gradient(90deg,#d6283a,#ff4d5e)}
+@media (prefers-reduced-motion:no-preference){.sz-lauf.eng .sz-tz-p{animation:szPuls .5s ease-in-out infinite alternate}@keyframes szPuls{to{transform:scale(1.08)}}}
+.sz-band{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px;margin:0 0 10px;color:#fff}
+.sz-band b{display:block;font:800 1.15rem var(--display);letter-spacing:.01em}.sz-band small{display:block;font-size:12.5px;opacity:.92}
+.sz-band-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:900;background:#ffffff2a;border:2px solid #ffffff66}
+.sz-band.ja{background:linear-gradient(135deg,#1f9e6e,#2e8f68 55%,#1d6f57);box-shadow:0 8px 26px -10px #2fd08f;border:1px solid #6ff0bd77}
+.sz-band.aus{background:linear-gradient(135deg,#a8283a,#7a2134 60%,#4a1a33);box-shadow:0 8px 26px -10px #ff4d5e;border:1px solid #ff8a9577}
+@media (prefers-reduced-motion:no-preference){.sz-band.ja .sz-band-ic,.sz-band.frisch .sz-band-ic{animation:szStempel .55s cubic-bezier(.3,1.6,.5,1) both}@keyframes szStempel{from{transform:scale(2.2) rotate(-20deg);opacity:0}}}
+.sz-warten{border:1.5px solid #5fe0b055}.sz-warten .sz-deine b{color:#7ef0c0;text-shadow:0 0 18px #5fe0b055}
+.sz-ung{opacity:.8}.sz-ung .sz-frage{color:var(--muted)}
+.sz-auf{margin:10px 0 0;border-radius:18px;padding:12px 14px 10px;background:radial-gradient(120% 90% at 50% 0%,#4a3416,#2a2142 55%,#1b2146);border:1.5px solid #f2c14e88;box-shadow:0 0 24px -10px #f2c14e}
+.sz-auf-k{display:flex;align-items:center;gap:10px}.sz-auf-ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:#f2c14e2e;border:1.5px solid #f2c14e}
+.sz-auf-k small{display:block;color:#ffe7a8;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}.sz-auf-k b{font:800 1.2rem var(--display);color:var(--accent)}
+.sz-cd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 10px}
+.sz-cd span{text-align:center;background:#0b0f22cc;border:1px solid #f2c14e44;border-radius:12px;padding:6px 0 4px}
+.sz-cd b{display:block;font:800 1.75rem var(--display);color:#ffe7a8;line-height:1.05;font-variant-numeric:tabular-nums}.sz-cd small{font-size:11px;color:var(--muted)}
+.sz-wb{height:8px;border-radius:5px;background:#ffffff14;overflow:hidden}.sz-wb i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ff9f5a,#f2c14e)}
+.sz-wb-l{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
+.sz-auf-u{margin:6px 0 0;font-size:12px;color:#ffd2b0;text-align:center}
+.sz-weg{display:flex;align-items:flex-start;justify-content:center;margin:14px 0 2px}
+.sz-weg span{flex:none;width:54px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:17px}
+.sz-weg small{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.2}
+.sz-weg i{flex:1;height:2px;margin-top:16px;background:#ffffff22;min-width:8px}
+.sz-weg span.ok{color:#fff}.sz-weg span.ok small{color:#7ef0c0;font-weight:700}
+.sz-weg span.jetzt small{color:#ffd2b0;font-weight:700}
 </style>
 <!-- CI-Stylesheet (Farben, Schriften, Bausteine) – nach dem App-Stil, damit seine Werte gelten -->
 <link rel="stylesheet" href="ci/ci.css">
