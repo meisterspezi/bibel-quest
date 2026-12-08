@@ -1592,17 +1592,19 @@ function bwPreisHtml(art) {
 /* Übergabe: Vollbild mit Strahlen, Krone, einfliegendem Krug und Band „Dein Preis“. vorschau = Testlabor (kein Preis) */
 function bibPreisUebergabe(vw, punkte, vorschau, versuch, platz) {
   platz = [1, 2, 3].includes(+platz) ? +platz : 1;
-  if (document.querySelector(".bwp")) return;
-  if ((document.querySelector(".modal") || document.querySelector(".sm-ov") || document.querySelector(".rv-ov")) && (versuch | 0) < 40) { setTimeout(() => bibPreisUebergabe(vw, punkte, vorschau, (versuch | 0) + 1, platz), 1500); return; }
+  if (document.querySelector(".bwp") && (versuch | 0) >= 40) return;
+  if ((document.querySelector(".modal") || document.querySelector(".sm-ov") || document.querySelector(".rv-ov") || document.querySelector(".bwp")) && (versuch | 0) < 40) { /* 10.108: zweite Übergabe wartet, bis die erste zu ist */ setTimeout(() => bibPreisUebergabe(vw, punkte, vorschau, (versuch | 0) + 1, platz), 1500); return; }
   const rm = smRm(), kw = String(vw || weekKey()).split("-W")[1], ov = document.createElement("div");
+  const ed = typeof edAusKurz === "function" ? edAusKurz(vw) : null; /* 10.108: Runde einer Sonderedition (z. B. w2026-1 = 1. Advent) */
+  const kopf = ed ? `${EDITIONEN[ed.id].adj}-Biblionär der Woche` : "Biblionär der Woche", wann = ed ? `in der Runde „${edRundeName(ed.id, ed.r)}“` : `in der ${esc(kw)}. KW`;
   const st = ["gold", "silber", "bronze"][platz - 1], typ = ["ggold", "geschenk", "gbronze"][platz - 1], name = { gold: "Goldkrug", silber: "Silberkrug", bronze: "Bronzekrug" }[st];
   const vorteil = { gold: "1 Goldkarte sicher, doppelte Gold-Chance", silber: "1 Silberkarte sicher, doppelte Silber-Chance", bronze: "zusätzlich zu deinen Krügen am Tag" }[st];
   const kannAuf = !vorschau && smGeschenkBereit() && smGeschenkArten()[typ] > 0;
-  ov.className = "bwp p" + platz + (rm ? " ruhig" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", `Biblionär der Woche – Platz ${platz} – dein Preis`);
+  ov.className = "bwp p" + platz + (rm ? " ruhig" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", `${kopf} – Platz ${platz} – dein Preis`);
   ov.innerHTML = `<div class="bwp-strahlen"></div><div class="bwp-in">
     <div class="bwp-krone">${platz === 1 ? svg("crown") : `<span class="bwp-med">${platz}</span>`}</div>
-    <div class="bwp-t">Biblionär der Woche</div>
-    <div class="bwp-sub">Platz ${platz} in der ${esc(kw)}. KW${punkte ? ` · ${pkt(punkte)} Punkte` : ""}</div>
+    <div class="bwp-t">${esc(kopf)}</div>
+    <div class="bwp-sub">Platz ${platz} ${esc(wann)}${punkte ? ` · ${pkt(punkte)} Punkte` : ""}</div>
     <div class="bwp-buehne"><div class="bwp-halo"></div><div class="bwp-krug">${smKrugGross(st)}</div>
       ${[1, 2, 3, 4, 5, 6].map(i => `<i class="bw-st s${i}"></i>`).join("")}<div class="bwp-band"><span>Dein Preis</span></div></div>
     <div class="bwp-tx"><b>Ein ${name} für dich!</b><span>${SM_KRUG_KARTEN} Karten für dein Sammelalbum – ${vorteil}. Herzlichen Glückwunsch – die ganze Gemeinde sieht dich auf dem Podest.</span></div>

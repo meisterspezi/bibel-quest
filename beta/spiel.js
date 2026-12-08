@@ -3207,6 +3207,7 @@ function lbSync(now) {
     const opts = {}; if (!S.ownersSet && eigenePid(S.pid)) opts.owners = [L.uid];
     try { if (typeof smGlanzSenden === "function") smGlanzSenden(L); } catch (e) {} /* 9.85: Glanz-Karten in eigener Sammlung „album“ */
     try { ruestSenden(L); } catch (e) {} /* 10.96: Veredelung der Waffenrüstung */
+    try { if (typeof edSenden === "function") edSenden(L); } catch (e) {} /* 10.108: Runden der Sondereditionen (Weihnachts-Biblionär der Woche) */
     const ok = () => { if (opts.owners) { S.ownersSet = true; lsSchreiben(); geraetSpeichern(); } };
     /* Übergang 6.40: Solange die neuen Firebase-Regeln (Biblionär-Felder) noch nicht veröffentlicht sind, ohne diese Felder speichern */
     const ohneBib = () => { const d = lbPayload(); delete d.bib; return d; };
@@ -3470,6 +3471,7 @@ async function lbStart() {
         if (["spielen", "duelle", "home"].includes(current) && !document.querySelector(".modal") && !duSpiel) go(current);
       });
       bibSiegerPruefen();
+      setTimeout(() => { try { if (typeof edSiegerPruefen === "function") edSiegerPruefen(); } catch (e) {} }, 7000); /* 10.108 */
     }
   } catch (e) {}
 }
@@ -3540,6 +3542,8 @@ const RANK_TABS = {
   bibSpiele: { label: "Gespielt", val: r => (r.bwK === BIB_GESAMT ? r.p || 0 : 0), unit: "Spiele", titel: "Biblionär-Spiele" },
   bibWoche: { label: "Woche", val: r => (r.bwK === (typeof bwAnzeigeWoche === "function" ? bwAnzeigeWoche() : weekKey()) ? r.bwP || 0 : 0), unit: "Punkte", titel: "Biblionär der Woche" },
   bibRekord: { label: "Rekord", val: r => r.bib || 0, unit: "Punkte", titel: "Biblionär-Rekord" },
+  /* 10.108: Biblionär der Woche einer Sonderedition (Weihnachten …) – Reiter nur, solange die Edition läuft */
+  bibEd: { label: "Weihnachten", val: r => (r.bwK === (typeof edRangWk === "function" ? edRangWk() : "") ? r.bwP || 0 : 0), unit: "Punkte", get titel() { return typeof edRangTitel === "function" ? edRangTitel() : "Biblionär der Woche"; } },
   /* 10.2: Sammelalbum – Bronze 1, Silber 2, Gold 3 Punkte (höchstens 198); Woche = Zuwachs seit Montag (Stand vom Sammel-Job) */
   album: { label: "Gesamt", val: r => (typeof albumPunkte === "function" ? albumPunkte(r) : 0), unit: "Punkte", titel: "Sammelalbum" },
   albumWoche: { label: "Diese Woche", val: r => (typeof albumWoche === "function" ? albumWoche(r) : 0), unit: "Punkte", titel: "Album diese Woche" }
@@ -4044,14 +4048,23 @@ function rankWert(r) {
   return RANK_TABS[rankTab].val(r);
 }
 const BIB_GESAMT = "gesamt"; /* Woche-Schlüssel für die Gesamtzahl der Biblionär-Spiele in der Sammlung biblionaer */
-const istBibTab = t => t === "bibSpiele" || t === "bibWoche" || t === "bibRekord";
-function rankKind() { if (rankTab === "bibSpiele") return "bibWoche"; return rankTab === "kette" ? "kette_" + ketteSub : rankTab === "blitz" ? (blitzSub === "folge" ? "combo" : "blitz") : rankTab; }
+const istBibTab = t => t === "bibSpiele" || t === "bibWoche" || t === "bibRekord" || t === "bibEd";
+function rankKind() { if (rankTab === "bibSpiele" || rankTab === "bibEd") return "bibWoche"; return rankTab === "kette" ? "kette_" + ketteSub : rankTab === "blitz" ? (blitzSub === "folge" ? "combo" : "blitz") : rankTab; }
 /* 10.85: kompaktes Mini-Avatar-Raster für geteilte Podestplätze (alle Spieler sichtbar, eigener Avatar zuerst) */
 function gkGitter(g, me, o) { o = o || {};
   const sub = o.sub || (() => "");
   return `<div class="gk-gitter${o.gross ? " gross" : ""}">${g.filter(r => r.id === me).concat(g.filter(r => r.id !== me)).map(r => `<button data-pid="${esc(r.id)}" class="gk-gp${r.id === me ? " me" : ""}">${avatarLv(r, o.sz || 40)}<b>${esc(r.name)}</b>${sub(r)}</button>`).join("")}</div>`; }
+/* 10.108: Reiter der Sonderedition nur, solange sie nach Datum läuft (Beschriftung = Name der Edition) */
+function edRangTabs() {
+  const id = typeof edRangId === "function" ? edRangId() : null, k = RANK_KAT.find(x => x.id === "biblionaer");
+  k.tabs = id ? ["bibSpiele", "bibWoche", "bibEd", "bibRekord"] : ["bibSpiele", "bibWoche", "bibRekord"];
+  if (id) TAB_LABEL.bibEd = EDITIONEN[id].name;
+  TAB_LABEL.bibWoche = id ? "Woche" : "Diese Woche"; /* vier Knöpfe: kürzer, damit alle Namen ganz lesbar bleiben */
+  return id;
+}
 VIEWS.rank = (tab) => {
   if (tab && RANK_TABS[tab]) rankTab = tab;
+  if (!edRangTabs() && rankTab === "bibEd") rankTab = "bibWoche";
   if (katVon(rankTab).id === "album" && !albumKatFrei()) rankTab = "woche";
   const L = window.LB;
   /* 6.58: Kopf im Arena-Stil – Ring = eigener Platz in der gewählten Liste, Tafel Level/Abzeichen/Spieler (nach dem Laden nachgetragen) */
@@ -4075,7 +4088,8 @@ VIEWS.rank = (tab) => {
     ${rkSchalterHtml(scope)}
     <nav class="kb-tabs rk-nav${rankKats().length > 6 ? " sieben" : ""}" aria-label="Ranglisten" style="grid-template-columns:repeat(${rankKats().length},minmax(0,1fr))">${rankKats().map(k => `<button data-kat="${k.id}" aria-pressed="${k.id === kat.id}" aria-selected="${k.id === kat.id}">${katSvg(k.icon)}<span>${k.name}</span></button>`).join("")}</nav>
     <div class="card rk-liste">
-      <div class="rk-kopf ${istBibTab(rankTab) ? "rk-bib" : ""}"><div><b>${esc(titel)}</b><span class="small muted" id="rcount">${rankTab === "woche" || rankTab === "bibWoche" || rankTab === "albumWoche" ? weekKey().split("-W")[1] + ". Kalenderwoche" : istBibTab(rankTab) ? "Gemeinde" : ""}</span></div>${varianten ? `<div class="rk-var" role="group" aria-label="Variante">${varianten}</div>` : ""}</div>
+      <div class="rk-kopf ${istBibTab(rankTab) ? "rk-bib" : ""}${kat.tabs.length > 3 ? " vier" : ""}"><div><b>${esc(titel)}</b><span class="small muted" id="rcount">${rankTab === "bibEd" ? esc(edRangUnter()) : rankTab === "woche" || rankTab === "bibWoche" || rankTab === "albumWoche" ? weekKey().split("-W")[1] + ". Kalenderwoche" : istBibTab(rankTab) ? "Gemeinde" : ""}</span></div>${varianten ? `<div class="rk-var" role="group" aria-label="Variante">${varianten}</div>` : ""}</div>
+      ${rankTab === "bibEd" ? edRundenSchalter() : ""}
       <div id="rbody"><p class="muted" style="margin:0">Lade Rangliste …</p></div>
     </div>
     <div class="du-bar" id="rme"></div>
@@ -4087,10 +4101,12 @@ VIEWS.rank = (tab) => {
   screen.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => { SFX.tap(); ketteSub = b.dataset.sub; go("rank", "kette"); });
   screen.querySelectorAll("[data-bsub]").forEach(b => b.onclick = () => { SFX.tap(); blitzSub = b.dataset.bsub; go("rank", "blitz"); });
   const bwVerdrahten = () => { const b = $("bwLos"); if (b) b.onclick = () => { SFX.tap(); bibWocheStarten(); }; };
+  if (rankTab === "bibEd") { edRangVerdrahten(() => go("rank", "bibEd")); edSiegerPruefen(); }
   if (rankTab === "bibWoche") { bwVerdrahten(); bibSiegerPruefen().then(() => (bibVorwocheListe ? bibVorwocheListe : bibVorwocheLaden())).then(() => { const box = $("bwBox"); if (box && current === "rank" && rankTab === "bibWoche") { box.innerHTML = bibInfoLeiste(); bwVerdrahten(); } }); }
   const me = S.pid || L.uid; const wk = rankTab === "bibWoche" ? bwAnzeigeWoche() : weekKey(); let zeilen = [];
-  lbUnsub.push(L.watch(rankKind(), rankTab === "bibSpiele" ? BIB_GESAMT : wk, rows => {
+  lbUnsub.push(L.watch(rankKind(), rankTab === "bibSpiele" ? BIB_GESAMT : rankTab === "bibEd" ? edRangWk() : wk, rows => {
     if (current !== "rank") return;
+    if (rankTab === "bibEd") rows = edRangEigen(rows.slice());
     rows = rows.filter(r => (scope !== "gemeinde" || gemVon(r.id) === meineGem()) && (rankWert(r) > 0 || r.id === me)).sort((a, b) => rankWert(b) - rankWert(a) || String(a.name).localeCompare(String(b.name)));
     zeilen = rows;
     const myIdx = rows.findIndex(r => r.id === me);
@@ -4115,14 +4131,14 @@ VIEWS.rank = (tab) => {
       const gl = () => ""; /* 10.16: Goldkarten nur noch in der Rangliste „Album“ (dort am Namen) */
       const ext = r => (istAlb ? albumBalken(r) : rankTab === "bewaehrt" ? siegelReihe(r) : ruestungHtml(r.armor, true, rsVon(r))) + gl(r);
       const person = (r, sz) => `<button class="gk-p ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${avatarLv(r, sz)}<b>${esc(r.name)}</b>${ext(r)}</button>`;
-      const gold = `<div class="gk-gold${g1.length === 1 ? " einzel" : ""}">${rankTab === "bibWoche" && typeof bwPreisHtml === "function" ? bwPreisHtml("band") : ""}<span class="pod-krone">${svg("crown")}</span>
+      const gold = `<div class="gk-gold${g1.length === 1 ? " einzel" : ""}">${(rankTab === "bibWoche" || rankTab === "bibEd") && typeof bwPreisHtml === "function" ? bwPreisHtml("band") : ""}<span class="pod-krone">${svg("crown")}</span>
         <div class="gk-t">${voll ? vollText : `Platz 1 · ${pkt(wert1)} ${esc(unit)}`}${g1.length > 1 ? `<small>${g1.length} Spieler teilen sich Platz 1</small>` : voll ? `<small>${wert1} ${esc(unit)}</small>` : ""}</div>
         ${g1.length > 1 ? gkGitter(g1, me, { sz: 46, gross: true }) : `<div class="gk-leute">${g1.map(r => person(r, 50)).join("")}</div>`}</div>`;
       /* 10.85: Plätze 2 und 3 mit mehreren Spielern als Mini-Avatar-Raster über die volle Breite (alle sichtbar, Michaels Wahl „B“) */
       const raster = g2.length > 1 || g3.length > 1;
-      const rasterK = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht gk-raster"><div class="gk-h"><span class="gk-med">${n}</span><span class="gk-rz"><b>${pkt(rankWert(g[0]))} ${esc(unit)}</b>${g.length > 1 ? `<small>${g.length} Spieler</small>` : ""}</span>${rankTab === "bibWoche" && typeof bwPreisHtml === "function" ? bwPreisHtml("raster" + n) : ""}</div>
+      const rasterK = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht gk-raster"><div class="gk-h"><span class="gk-med">${n}</span><span class="gk-rz"><b>${pkt(rankWert(g[0]))} ${esc(unit)}</b>${g.length > 1 ? `<small>${g.length} Spieler</small>` : ""}</span>${(rankTab === "bibWoche" || rankTab === "bibEd") && typeof bwPreisHtml === "function" ? bwPreisHtml("raster" + n) : ""}</div>
         ${gkGitter(g, me)}</div>` : "";
-      const klein = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht${g.length === 1 ? " einzel" : ""}"><div class="gk-h"><span class="gk-med">${n}</span>${rankTab === "bibWoche" && typeof bwPreisHtml === "function" ? bwPreisHtml("klein" + n) : ""}<span>${pkt(rankWert(g[0]))} ${esc(unit)}</span></div>
+      const klein = (n, g) => g.length ? `<div class="gk-k gk-k${n} gk-licht${g.length === 1 ? " einzel" : ""}"><div class="gk-h"><span class="gk-med">${n}</span>${(rankTab === "bibWoche" || rankTab === "bibEd") && typeof bwPreisHtml === "function" ? bwPreisHtml("klein" + n) : ""}<span>${pkt(rankWert(g[0]))} ${esc(unit)}</span></div>
         <div class="gk-stapel">${g.slice(0, 5).map(r => `<button data-pid="${esc(r.id)}" class="${r.id === me ? "me" : ""}">${avatarLv(r, 36)}</button>`).join("")}${g.length > 5 ? `<span class="gk-mehr">+${g.length - 5}</span>` : ""}</div>
         <div class="gk-wer">${g.slice(0, 3).map(r => `<div class="${r.id === me ? "me" : ""}"><b>${esc(r.name)}</b>${ext(r)}</div>`).join("")}${g.length > 3 ? `<div class="small muted">+${g.length - 3} weitere</div>` : ""}</div></div>` : "";
       /* 10.7: Album-Rangliste mit eigenem Podest (Stufen-Leiste, geteilte Plätze laufen durch), ohne Titel unter dem Namen */
@@ -4132,16 +4148,17 @@ VIEWS.rank = (tab) => {
       const rest = rows.map((r, i) => [r, platz[i]]).filter(([, p]) => p > 3).slice(0, 80).map(([r, p], k, arr) => istAlb
         ? `<button class="rrow ap-row ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}"><div class="rk">${k && arr[k - 1][1] === p ? "" : p}</div>${avatarLv(r, 38)}<div class="who"><span class="ap-nz"><b>${esc(r.name)}${glanzHtml(r)}${r.id === me ? '<span class="you">DU</span>' : ""}</b><small class="ap-zz">${albumPunkteHtml(r, albWo)}</small></span>${albumBalken(r, albWo)}</div><div class="val">${pkt(rankWert(r))}</div></button>`
         : `<button class="rrow ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}"><div class="rk">${k && arr[k - 1][1] === p ? "" : p}</div>${avatarLv(r, 38)}<div class="who"><b>${esc(r.name)}${gl(r)}${r.id === me ? '<span class="you">DU</span>' : ""}</b><span>${esc(rangVon(r))}</span>${rankTab === "bewaehrt" ? siegelReihe(r) : ruestungHtml(r.armor, true, rsVon(r))}</div><div class="val">${pkt(rankWert(r))}</div></button>`).join("");
-      if ($("rcount")) $("rcount").textContent = (rankTab === "woche" || rankTab === "bibWoche" || rankTab === "albumWoche" ? wk.split("-W")[1] + ". KW · " : istBibTab(rankTab) ? "Gemeinde · " : "") + rows.length + " Spieler";
+      if ($("rcount")) $("rcount").textContent = (rankTab === "bibEd" ? edRangUnter() + " · " : rankTab === "woche" || rankTab === "bibWoche" || rankTab === "albumWoche" ? wk.split("-W")[1] + ". KW · " : istBibTab(rankTab) ? "Gemeinde · " : "") + rows.length + " Spieler";
       /* 10.8: Leiste der Wochenrunde/des Rekords unter dem Podest – so steht das Podest in allen Ranglisten an derselben Stelle */
       const bw = istBibTab(rankTab) ? bibInfoLeiste() : "";
       body.innerHTML = `${pod}${bw ? `<div id="bwBox" class="rk-bw">${bw}</div>` : ""}${rest ? `<div class="rlist">${rest}</div>` : ""}`;
       if (rankTab === "bibWoche") bwVerdrahten();
+      if (rankTab === "bibEd") edRangVerdrahten(() => go("rank", "bibEd"));
       if (istAlb) albumRotieren(body); else if (typeof albumRotieren === "function") clearInterval(albRotTimer);
       body.querySelectorAll("[data-pid]").forEach(b => b.onclick = () => { SFX.tap(); const r = rows.find(x => x.id === b.dataset.pid);
         /* 10.2: kein Lesevorgang beim Antippen – die Werte stehen in der Sammel-Rangliste (zwischengespeichert).
            Biblionär-Woche: Zeilen kommen aus der eigenen Sammlung → mit der Sammel-Zeile ergänzen. Abzeichen lädt erst der Reiter „Abzeichen“. */
-        if ((rankTab === "bibWoche" || rankTab === "bibSpiele") && L.alleSpieler) L.alleSpieler().then(a => profilVergleich(Object.assign({}, r, a.find(x => x.id === r.id) || {}))).catch(() => profilVergleich(r)); else profilVergleich(r); });
+        if ((rankTab === "bibWoche" || rankTab === "bibSpiele" || rankTab === "bibEd") && L.alleSpieler) L.alleSpieler().then(a => profilVergleich(Object.assign({}, r, a.find(x => x.id === r.id) || {}))).catch(() => profilVergleich(r)); else profilVergleich(r); });
     }
     const mv = myIdx > -1 ? rankWert(rows[myIdx]) : 0;
     const vor = myIdx > -1 && meinPlatz > 1 ? rows.filter((_, i) => platz[i] === meinPlatz - 1) : [];
@@ -5474,6 +5491,7 @@ function bibErgebnis(G, punkte) {
   if (G.modus === "woche") { S.bwP = punkte; S.bwFertig = true; }
   if (G.modus === "edwoche") S.edBib = Object.assign({}, S.edBib, { [G.edKey]: punkte });
   save();
+  if (G.modus === "edwoche") setTimeout(() => lbSync(true), 600); /* 10.108: gleich in die Rangliste der Runde */
 }
 function bibEnde(G, punkte) {
   bibErgebnis(G, punkte);
@@ -5592,6 +5610,7 @@ function bibInfoLeiste() {
   const leiste = (ic, titel, unter, rechts) => `<div class="bi-leiste">${svg(ic)}<span class="bi-tx"><b>${titel}</b><small>${unter}</small></span>${rechts}</div>`;
   const wert = w => `<b class="bi-wert">${w}</b>`;
   if (rankTab === "bibSpiele") return ""; /* 10.8: „Deine Spiele“ entfernt */
+  if (rankTab === "bibEd") return typeof edInfoLeiste === "function" ? edInfoLeiste() : "";
   if (rankTab === "bibRekord") return ""; /* 10.8: „Dein Rekord“ entfernt (Michaels Wahl) */
   const v = bibVorwocheListe && bibVorwocheListe.wk === bwAufloesWoche() ? bibVorwocheListe.rows : null;
   const sieger = v && v.length ? v.filter(r => r.p === v[0].p) : [];
@@ -5924,7 +5943,7 @@ VIEWS.bib = () => {
   /* 6.57: Biblionär der Woche als goldener Kasten mit Kronen-Medaillon und Resttage-Marke */
   const eA = edGewaehlt(), ER = eA ? edRunde(eA) : null, eGesp = edWocheGespielt(ER), eN = eA ? EDITIONEN[eA] : null;
   const woche = eA
-    ? (ER ? `<button class="bq4-woche weih ed-${eA}" id="bqWoche" aria-label="${esc(eN.adj)}-Biblionär der Woche – ${edRundeName(eA, ER.r)}"><span class="bq4-kr">${eA === "weihnachten" ? svg("kerze") : eN.sym}</span><span><b>Biblionär der Woche</b><small>${eGesp ? `${esc(eN.name)} · deine Runde ${pkt(edWochePunkte(ER))} Punkte` : `${esc(eN.name)} · ${edRundeName(eA, ER.r)} · 1 Versuch`}</small></span>${eGesp ? `<span class="bq4-uhr">${svg("check")}<small>gespielt</small></span>` : `<span class="bq4-uhr">${svg("play")}<small>Start</small></span>`}</button>`
+    ? (ER ? `<button class="bq4-woche weih ed-${eA}${!ER.vorschau && typeof bwPreisAn === "function" && bwPreisAn() ? " mit-preis" : ""}" id="bqWoche" aria-label="${esc(eN.adj)}-Biblionär der Woche – ${edRundeName(eA, ER.r)}"><span class="bq4-kr">${eA === "weihnachten" ? svg("kerze") : eN.sym}</span><span><b>Biblionär der Woche</b><small>${ER.pause ? `aufgelöst · neue Runde Mo 7 Uhr` : eGesp ? `${esc(eN.name)} · deine Runde ${pkt(edWochePunkte(ER))} Punkte` : `${esc(eN.name)} · ${edRundeName(eA, ER.r)} · 1 Versuch`}</small></span>${!ER.vorschau && typeof bwPreisHtml === "function" ? bwPreisHtml("marke") : ""}${ER.pause ? `<span class="bq4-uhr">${svg("crown")}<small>Sieger</small></span>` : eGesp ? `<span class="bq4-uhr">${svg("trophy")}<small>Liste</small></span>` : `<span class="bq4-uhr">${svg("play")}<small>Start</small></span>`}</button>`
         : `<div class="bq4-woche aus"><span class="bq4-kr">${eN.sym}</span><span><b>Biblionär der Woche</b><small>die Runden sind vorbei</small></span><span></span></div>`)
     : !wocheAn
     ? `<div class="bq4-woche aus"><span class="bq4-kr">${svg("crown")}</span><span><b>Biblionär der Woche</b><small>nur mit Eintrag in der Rangliste</small></span><span></span></div>`
