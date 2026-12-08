@@ -267,11 +267,39 @@ function edHaube(id) {
 })();
 
 /* ---------- Biblionär der Woche in einer Edition (eine Runde je Woche des Zeitraums, für alle dieselben Fragen) ---------- */
+/* 10.108 (Michaels Vorgabe): Takt wie die klassische Wochenrunde – eine Runde ist bis Sonntag 20 Uhr spielbar, dann wird sie aufgelöst,
+   die nächste beginnt Montag 7 Uhr (dazwischen Pause). Gerechnet in Stunden der deutschen Wanduhr: Tag * 24 + Stunde.
+   Die erste Runde beginnt wie bisher am ersten Tag des Zeitraums (1. Advent). Schlüssel und Fragen der Runden bleiben unverändert. */
+function edJetztH() { let h = 12; try { h = BQ_UHR.kalDatum().getHours(); } catch (e) {} return edTag() * 24 + h; }
+function edRundeBei(id, z, H) {
+  const E = EDITIONEN[id], k = Math.floor(H / 24) - z.von, h = ((H % 24) + 24) % 24, w = Math.floor(k / 7), wt = ((k % 7) + 7) % 7;
+  let r = w + 1, pause = false;
+  if (w >= 1 && wt === 0) { r = w; pause = h >= 20; }            /* Sonntag: noch die alte Runde, ab 20 Uhr aufgelöst */
+  else if (w >= 1 && wt === 1 && h < 7) { r = w; pause = true; }  /* Montag bis 7 Uhr: Pause */
+  if (E.runden && r > E.runden) { r = E.runden; pause = false; }
+  return { r, pause };
+}
+/* Ende einer Runde (Stunden): Sonntag 20 Uhr der Woche, höchstens Ende des Zeitraums. Nachgereichte Runden: Stichtag (ED_NACHREICH) */
+/* 10.108: 1. Advent 2026 – Punkte lagen nur auf den Geräten, Preise erst ab Fr 11.12. 7 Uhr. Als Funktion: dayNum kommt erst mit spiel.js */
+const ED_NACHREICH_TAG = { "w2026-1": ["2026-12-11", 7] };
+const edNachreich = wk => { const x = ED_NACHREICH_TAG[wk]; return x ? dayNum(x[0]) * 24 + x[1] : 0; };
+const edKurz = (id, jahr, r) => EDITIONEN[id].ges + jahr + "-" + r; /* Woche-Schlüssel in der Sammlung biblionaer (höchstens 10 Zeichen) */
+function edRundeEnde(id, z, r) { const wk = edKurz(id, z.jahr, r); return Math.max(Math.min((z.von + 7 * r) * 24 + 20, (z.bis + 1) * 24), edNachreich(wk)); }
 function edRunde(id) {
   const t = edTag(), z = edFensterBei(id, t);
   if (!z) return edVorschau(id) ? { r: 1, key: "vorschau", start: t, vorschau: true } : null;
-  const r = edRundeNr(id, z, t);
-  return { r, key: `${id}-${z.jahr}-${r}`, start: z.von + 7 * (r - 1), vorschau: typeof testDatumAktiv === "function" && testDatumAktiv() }; /* 9.93: Testdatum (Beta) = nur Vorschau, zählt nicht */
+  const { r, pause } = edRundeBei(id, z, edJetztH());
+  return { r, pause, id, key: `${id}-${z.jahr}-${r}`, wk: edKurz(id, z.jahr, r), ende: edRundeEnde(id, z, r), jahr: z.jahr, start: z.von + 7 * (r - 1), vorschau: typeof testDatumAktiv === "function" && testDatumAktiv() }; /* 9.93: Testdatum (Beta) = nur Vorschau, zählt nicht */
+}
+/* Runde aus dem Schlüssel im Spielstand ("weihnachten-2026-1") bzw. aus dem kurzen Schlüssel ("w2026-1") */
+function edAusSchluessel(k) {
+  const m = /^([a-z]+)-(\d{4})-(\d+)$/.exec(String(k || "")); if (!m || !EDITIONEN[m[1]]) return null;
+  const id = m[1], jahr = +m[2], r = +m[3], z = edZeitraum(id, jahr); if (!z) return null;
+  return { id, jahr, r, key: k, wk: edKurz(id, jahr, r), ende: edRundeEnde(id, z, r) };
+}
+function edAusKurz(wk) {
+  const m = /^([a-z])(\d{4})-(\d+)$/.exec(String(wk || "")); if (!m) return null;
+  const id = ED_REIHE.find(e => EDITIONEN[e].ges === m[1]); return id ? edAusSchluessel(`${id}-${m[2]}-${m[3]}`) : null;
 }
 function edRundeName(id, r) {
   if (id === "weihnachten") return r <= 4 ? `${r}. Advent` : r === 5 ? "Weihnachtswoche" : "Epiphanias";
@@ -283,13 +311,16 @@ const edWochePunkte = R => R ? (S.edBib || {})[R.key] | 0 : 0;
 function edWocheStarten(id) {
   const E = EDITIONEN[id], R = edRunde(id);
   if (!R) { toast(`${svg("biblionaer")}<div><b>Die ${esc(E.adj)}-Runden sind vorbei</b></div>`); return; }
-  if (edWocheGespielt(R)) { toast(`${E.sym}<div><b>Diese Woche schon gespielt</b><div class="small muted">Nächste Woche gibt es neue Fragen.</div></div>`); return; }
+  if (R.pause) { toast(`${E.sym}<div><b>Die Runde ist aufgelöst</b><div class="small muted">Hier sind die Besten – neue Fragen gibt es ab Montag 7 Uhr.</div></div>`); go("rank", "bibEd"); return; }
+  if (edWocheGespielt(R)) { go("rank", "bibEd"); return; } /* 10.108: gespielt → Rangliste der Runde */
+  const preis = !R.vorschau && typeof bwPreisAn === "function" && bwPreisAn();
   modal(`<div class="label">${esc(E.adj)}-Biblionär der Woche</div><h2 style="margin:0">${esc(edRundeName(id, R.r))}</h2>
-    <p class="muted">15 Fragen rund um ${esc(E.thema)} – für alle in der Gemeinde dieselben. Du hast <b>einen Versuch pro Woche</b>; wer abbricht, bekommt 0 Punkte. Zusätzlich gibt es ${ED_BIB_TAL} Talente.${R.vorschau ? " <b>(Vorschau: ohne Belohnung)</b>" : ""}</p>
+    <p class="muted">15 Fragen rund um ${esc(E.thema)} – für alle in der Gemeinde dieselben. Du hast <b>einen Versuch pro Woche</b>; wer abbricht, bekommt 0 Punkte. Spielbar bis Sonntag 20 Uhr${preis ? " – die besten drei bekommen einen Krug" : ""}. Zusätzlich gibt es ${ED_BIB_TAL} Talente.${R.vorschau ? " <b>(Vorschau: ohne Belohnung)</b>" : ""}</p>
+    ${preis && typeof bwPreisHtml === "function" ? bwPreisHtml("gross") : ""}
     <button class="btn primary" data-close="los">${svg("biblionaer")} Los geht's</button><button class="btn ghost" data-close>Später</button>`, x => { if (x === "los") edWocheLos(id); });
 }
 function edWocheLos(id) {
-  const R = edRunde(id); if (!R || edWocheGespielt(R)) return;
+  const R = edRunde(id); if (!R || R.pause || edWocheGespielt(R)) return;
   if (!R.vorschau) { S.edBib = Object.assign({}, S.edBib, { [R.key]: 0 }); save(); }
   go("biblionaer");
   const pool = edPool(id, datumVon(R.start).getTime());
@@ -301,6 +332,88 @@ function edWocheLos(id) {
 function edMischen(r) {
   const a = S.edBib = Object.assign({}, S.edBib || {});
   Object.entries((r && r.edBib) || {}).forEach(([k, v]) => { a[k] = Math.max(a[k] | 0, v | 0); });
+  S.edGeprueft = [...new Set([...(S.edGeprueft || []), ...(Array.isArray(r && r.edGeprueft) ? r.edGeprueft : [])])].slice(-40); /* 10.108 */
+}
+
+/* ---------- 10.108: Rangliste und Preise der Sondereditionen (wie „Biblionär der Woche“) ----------
+   Ergebnisse stehen als biblionaer/<w2026-1>_<pid> in derselben Sammlung wie die klassische Wochenrunde (Regeln unverändert).
+   Bis 10.107 lagen sie nur auf dem Gerät – deshalb sendet jedes Gerät auch ältere Runden (bis 60 Tage nach Rundenende) nach.
+   Preise: Platz 1/2/3 (mind. 3 Teilnehmer) Gold-/Silber-/Bronzekrug, Platz 1 zusätzlich Krone – gemerkt wie klassisch in S.bwPreise/S.bwSiege. */
+const ED_NACH_STD = 60 * 24;
+function edSenden(L) {
+  if (!L || !L.bibWocheSetzen || !S.pid || !S.lbName) return;
+  const H = edJetztH();
+  Object.entries(S.edBib || {}).forEach(([k, v]) => {
+    const x = edAusSchluessel(k), p = Math.min(v | 0, 1000000); if (!x || p <= 0 || H > x.ende + ED_NACH_STD) return;
+    if ((S.edSync || {})[x.wk] === p) return;
+    L.bibWocheSetzen({ pid: S.pid, wk: x.wk, p, name: S.lbName, av: S.avatar, fr: S.frame, lv: levelOf(S.xp) })
+      .then(() => { S.edSync = Object.assign({}, S.edSync, { [x.wk]: p }); save(); }).catch(e => dbFehler("Sonderedition-Runde speichern", e));
+  });
+}
+let edPruefLaeuft = false;
+async function edSiegerPruefen() {
+  const L = window.LB; if (edPruefLaeuft || !L || !L.ok || !L.bibWoche || !S.pid || !S.lbName || S.offlineOnly) return;
+  if (typeof testDatumAktiv === "function" && testDatumAktiv()) return;
+  edPruefLaeuft = true;
+  try {
+    const H = edJetztH(); if (!Array.isArray(S.edGeprueft)) S.edGeprueft = [];
+    for (const [k, v] of Object.entries(S.edBib || {})) {
+      const x = edAusSchluessel(k), p = v | 0;
+      if (!x || p <= 0 || S.edGeprueft.includes(x.wk) || H < x.ende || H > x.ende + ED_NACH_STD) continue;
+      if ((S.edSync || {})[x.wk] !== Math.min(p, 1000000)) continue; /* erst die eigenen Punkte senden, dann prüfen */
+      let rows; try { rows = (await L.bibWoche(x.wk)).filter(r => r.p > 0).sort((a, b) => b.p - a.p); } catch (e) { continue; }
+      S.edGeprueft = [...S.edGeprueft, x.wk].slice(-40);
+      const stufen = [...new Set(rows.map(r => r.p))].slice(0, 3), ich = rows.find(r => r.id === S.pid), platz = ich ? stufen.indexOf(ich.p) + 1 : 0;
+      if (!Array.isArray(S.bwPreise)) S.bwPreise = [];
+      const schon = S.bwPreise.some(s => String(s).startsWith(x.wk + ":"));
+      if (rows.length >= 3 && platz >= 1 && ich.p > 0 && !schon) {
+        if (platz === 1) S.bwSiege = [...(S.bwSiege || []), x.wk].slice(-60);
+        S.bwPreise = [...S.bwPreise, x.wk + ":" + platz].slice(-80); save(); renderHud(); if (typeof smHud === "function") smHud(0);
+        const pk = ich.p, wk = x.wk;
+        setTimeout(() => { if (typeof bibPreisUebergabe === "function" && typeof bwPreisAn === "function" && bwPreisAn()) bibPreisUebergabe(wk, pk, false, 0, platz); }, 800);
+        checkBadges(); lbSync();
+      }
+      save();
+    }
+  } finally { edPruefLaeuft = false; }
+}
+/* Rangliste: Reiter „Weihnachten“ (rankTab "bibEd") in der Kategorie Biblionär, solange eine Edition nach Datum läuft */
+const edRangId = () => ED_REIHE.find(edAktivDatum) || null;
+let edRangVor = false; /* false = laufende bzw. gerade aufgelöste Runde, true = Runde davor */
+function edRangRunde() {
+  const id = edRangId(); if (!id) return null; const R = edRunde(id); if (!R || !R.wk) return null;
+  if (edRangVor && R.r > 1) return Object.assign(edAusSchluessel(`${id}-${R.jahr}-${R.r - 1}`) || {}, { vor: true });
+  return { id, jahr: R.jahr, r: R.r, key: R.key, wk: R.wk, ende: R.ende, pause: R.pause, laufend: true };
+}
+const edRangWk = () => { const x = edRangRunde(); return x ? x.wk : ""; };
+/* eigene Punkte sofort zeigen (die Liste ist bis 15 Min. zwischengespeichert) */
+function edRangEigen(rows) {
+  const x = edRangRunde(); if (!x || !S.pid || !S.lbName) return rows;
+  const p = (S.edBib || {})[x.key] | 0; if (p <= 0) return rows;
+  const e = rows.find(r => r.id === S.pid); if (e) { e.p = e.bwP = Math.max(e.p | 0, p); return rows; }
+  return rows.concat([{ id: S.pid, name: S.lbName, avatar: S.avatar, frame: S.frame, level: levelOf(S.xp), bwK: x.wk, bwP: p, p }]);
+}
+function edRangTitel() { const x = edRangRunde(); return x ? `${EDITIONEN[x.id].adj}-Biblionär der Woche` : "Biblionär der Woche"; }
+const edRangUnter = () => { const x = edRangRunde(); return x ? edRundeName(x.id, x.r) : ""; };
+function edRundenSchalter() {
+  const id = edRangId(), R = id ? edRunde(id) : null; if (!R || !R.wk || R.r < 2) return "";
+  return `<div class="rk-var rk-edr" role="group" aria-label="Runde"><button data-edr="vor" aria-pressed="${edRangVor}">${esc(edRundeName(id, R.r - 1))}</button><button data-edr="jetzt" aria-pressed="${!edRangVor}">${esc(edRundeName(id, R.r))}</button></div>`;
+}
+const edStundeText = H => { const d = datumVon(Math.floor(H / 24)), h = H % 24; return `${["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}. ${h} Uhr`; };
+/* Leiste unter dem Podest (gleicher Aufbau wie bei der klassischen Wochenrunde) */
+function edInfoLeiste() {
+  const x = edRangRunde(); if (!x) return "";
+  const E = EDITIONEN[x.id], H = edJetztH(), p = (S.edBib || {})[x.key], gesp = p !== undefined, preis = typeof bwPreisAn === "function" && bwPreisAn();
+  const leiste = (titel, unter, rechts) => `<div class="bi-leiste">${E.sym}<span class="bi-tx"><b>${titel}</b><small>${unter}</small></span>${rechts}</div>`;
+  const wert = w => `<b class="bi-wert">${w}</b>`;
+  const offen = H < x.ende, nachreich = !!edNachreich(x.wk);
+  const lohn = offen ? (preis ? `Preise ab ${nachreich ? edStundeText(x.ende) : "So 20 Uhr"}` : `Spielbar bis So 20 Uhr`) : (S.edGeprueft || []).includes(x.wk) || !gesp ? "Aufgelöst · Preise für Platz 1–3" : "Aufgelöst · Preise werden geprüft";
+  if (x.laufend && !x.pause && offen && !gesp) return leiste(`${esc(edRundeName(x.id, x.r))}`, `1 Versuch · bis So 20 Uhr`, `<button class="bi-los" id="edLos">${svg("biblionaer")}Spielen</button>`);
+  return leiste(gesp ? "Deine Runde" : esc(edRundeName(x.id, x.r)), lohn, gesp ? wert(pkt(p | 0)) : "");
+}
+function edRangVerdrahten(neu) {
+  const b = $("edLos"); if (b) b.onclick = () => { SFX.tap(); const id = edRangId(); if (id) edWocheStarten(id); };
+  screen.querySelectorAll("[data-edr]").forEach(k => k.onclick = () => { SFX.tap(); edRangVor = k.dataset.edr === "vor"; neu(); });
 }
 
 /* ---------- Postkasten (nur Entwickler): Editionen vorab einschalten ---------- */

@@ -1404,6 +1404,12 @@ body[data-acc="saphir"]::after{-webkit-mask:linear-gradient(transparent 38%,#000
 .rk-bib{flex-wrap:wrap}.rk-bib>div:first-child{min-width:0}.rk-bib b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .rk-bib #rcount{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk-bib .rk-var{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row}
+/* 10.108: vierter Reiter (Sonderedition) und Runden-Umschalter */
+.rk-bib.vier .rk-var{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.45fr) minmax(0,.9fr)}
+.rk-bib.vier .rk-var button{font-size:.72rem;padding:0 2px}
+.rk-edr{margin:0 0 10px;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important}
+.rk-edr button[aria-pressed="true"]{background:linear-gradient(180deg,#ff8a9a,#e0485e);color:#fff}
+.bi-leiste>svg.ed-fl{width:28px;height:28px}
 .bi-leiste{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;height:56px;box-sizing:border-box;margin:0 0 12px;padding:0 12px;border-radius:16px;border:1px solid #7be04a55;background:linear-gradient(90deg,#7be04a1f,transparent 70%),var(--surface2)}
 .bi-leiste>svg{width:28px;height:28px}
 .bi-tx{display:flex;flex-direction:column;min-width:0}
