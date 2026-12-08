@@ -3,7 +3,8 @@
    CI-Stylesheet Bibelbuch-Quest · Freie Baptisten Eichstätt
    Farbe „Nacht, Gold und Kreuzrot“ · Schriften Cinzel / Lexend / Source Serif 4
    Stand 13.11.2026, Fassung 4 – Standard „Nacht“ und dunklerer Modus „Tiefnacht“.
-   Noch nicht in die App eingebunden.
+   Seit 9.67 in die App eingebunden (index.html lädt es nach dem App-Stil);
+   die Bereichsfarben der App (--ar-…) bleiben bewusst bestehen.
 
    Einbinden:  <link rel="stylesheet" href="ci/ci.css">
                <html class="ci">   (Seitengrund und Grundschrift)

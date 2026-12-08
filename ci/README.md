@@ -2,7 +2,7 @@
 
 Gewählt am 13.11.2026: Farbe **„Nacht, Gold und Kreuzrot“** mit den Schriften **Cinzel / Lexend / Source Serif 4**.
 `ci.css` ist in **Fassung 4**: Standard ist der nachtblaue Look der App („Nacht“), der Dunkelmodus („Tiefnacht“) ist noch dunkler und schaltet sich automatisch nach der Geräte-Einstellung ein. Einen weißen Modus gibt es nicht.
-Das Stylesheet ist noch **nicht** in die App eingebunden.
+**Seit Version 9.67 (13.11.2026) ist das Stylesheet in die App eingebunden:** `index.html` lädt `ci/ci.css` direkt nach dem App-Stil. Die Bereichsfarben der App (`--ar-…`: Solo Violett, Arena Koralle, Biblionär Grün, Laden Türkis) bleiben bewusst bestehen – so von Michael bestätigt am 08.12.2026. „Tiefnacht“ ist ein Schalter je Gerät (Standard aus, `localStorage bq-dunkel` → `data-theme`). Seit 10.109 sind Zähler und NEU-Marken einheitlich Kreuzrot (`--ci-farbe-signal`).
 
 ## Einbinden
 
@@ -151,7 +151,7 @@ Alle Texte erreichen AA (4,5:1), alle Bedien-Ränder 3:1. `--ci-farbe-linie` ist
 `--display`, `--body`, `--serif`, `--ar`, `--ar-lernen/-spielen/-gemeinde/-lohn`, `--fs-s/-m/-l`, `--tap`
 zeigen auf die CI-Werte. Sie wirken nur, wenn `ci.css` **nach** dem `<style>` der App geladen wird.
 
-## Beim Einbau in die App beachten
+## Beim Einbau in die App beachten (erledigt mit 9.67, zur Nachverfolgung)
 
 1. Standard „Nacht“ entspricht dem heutigen Look. Wer das Gerät auf dunkel stellt, bekommt automatisch „Tiefnacht“; soll die App vorerst immer gleich aussehen: `<html data-theme="light">` setzen.
 2. Bereichsfarben weichen ab: In `index.html` ist Spielen Violett und Gemeinde Koralle, die CI legt Bernstein und Grün fest.
