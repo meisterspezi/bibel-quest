@@ -45,7 +45,9 @@ else addEventListener("orientationchange",function(){setTimeout(neu,80)});
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Lexend:wght@400;500;600;700;800;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,700;1,8..60,500;1,8..60,600&display=swap">
 <style>
-:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* 10.110: Android (Chrome ab 135, randlos) meldet den unteren Rand dynamisch – je nach Zustand der Systemleiste 0 oder deren Hoehe.
+   Dadurch sprang die Fussleiste. --sab nimmt immer den groessten Wert (safe-area-max-inset-bottom), iPhone/aeltere Browser wie bisher. */
+:root{--sab:max(env(safe-area-inset-bottom,0px),env(safe-area-max-inset-bottom,0px));padding-top:env(safe-area-inset-top,0px);padding-bottom:var(--sab)}
 body{margin:0}
 [hidden]{display:none!important}
 img{max-width:100%}
@@ -222,7 +224,7 @@ h2{font-family:var(--display);font-weight:800;font-size:1.3rem;margin:0 0 4px;te
 /* Overlays */
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 .float{position:fixed;z-index:41;pointer-events:none;font-weight:900;font-size:1.2rem;color:var(--accent);text-shadow:0 2px 8px #000a;animation:floatUp 1s ease-out forwards}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:45;background:var(--surface2);border:1px solid var(--accent);border-radius:16px;padding:12px 16px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 10px 30px #000a;animation:toastIn .35s cubic-bezier(.2,.9,.3,1.3)}
+.toast{position:fixed;left:50%;bottom:calc(20px + var(--sab));transform:translateX(-50%);z-index:45;background:var(--surface2);border:1px solid var(--accent);border-radius:16px;padding:12px 16px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 10px 30px #000a;animation:toastIn .35s cubic-bezier(.2,.9,.3,1.3)}
 .toast svg{width:30px;height:30px;flex:0 0 auto}
 .modal{position:fixed;inset:0;z-index:50;background:#05071acc;display:grid;place-items:center;padding:24px;backdrop-filter:blur(4px)}
 .modal .card{max-width:360px;width:100%;text-align:center;animation:pop .4s cubic-bezier(.2,.9,.3,1.4)}
@@ -576,14 +578,14 @@ textarea.field{resize:vertical;min-height:110px;font:inherit}.fb-name{display:fl
 .rk-var{display:flex;gap:2px;background:var(--bg2);border-radius:999px;padding:3px}
 .rk-var button{border:0;background:none;color:var(--muted);font:800 .76rem var(--body);padding:6px 9px;border-radius:999px;cursor:pointer}
 .rk-var button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.du-bar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--surface2) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--accent);border-radius:16px;padding:8px 12px;box-shadow:0 8px 24px #0009}
+.du-bar{position:sticky;bottom:calc(10px + var(--sab));z-index:5;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--surface2) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--accent);border-radius:16px;padding:8px 12px;box-shadow:0 8px 24px #0009}
 .du-bar:empty{display:none}
 .du-tx{flex:1;display:flex;flex-direction:column;min-width:0}.du-tx b{font-size:.95rem}.du-tx span{font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .du-krone svg{width:28px;height:28px;display:block}
 
 /* ===== Design 7: „Klar & geführt“ – Menüleiste unten, Weiter-Karte, Glas-Karten ===== */
 body{background:radial-gradient(130% 55% at 50% -12%,#2a3a8c 0%,#17205a 30%,transparent 62%) fixed,var(--bg)}
-.app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.app{padding-bottom:calc(104px + var(--sab))}
 body.spiel-laeuft .app,body[data-tab=""] .app{padding-bottom:40px}
 /* Glas-Optik für Karten */
 .card,.bereich,.lek,.kette-karte,.weiter-karte,.heute2,.mini-karte,.ich-kachel,.vers-zeile .vers{background:linear-gradient(160deg,#ffffff12,#ffffff04 60%),var(--surface);border:1px solid #ffffff1c;box-shadow:inset 0 1px 0 #ffffff1f,0 16px 32px -20px #000d}
@@ -721,7 +723,7 @@ body.spiel-laeuft .app,body[data-tab=""] .app{padding-bottom:40px}
 .btn.primary:active{box-shadow:inset 0 1px 0 #fff,0 1px 0 #8a5d10}
 body:not([data-acc="gold"]):not([data-acc=""]) .btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 55%,#fff),var(--accent) 50%,color-mix(in srgb,var(--accent) 75%,#000));color:var(--accent-ink);box-shadow:inset 0 1px 0 #fff8,0 4px 0 color-mix(in srgb,var(--accent) 45%,#000)}
 /* Menüleiste unten */
-.tabbar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(500px,calc(100% - 20px));height:68px;
+.tabbar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));width:min(500px,calc(100% - 20px));height:68px;
  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;border-radius:24px;background:linear-gradient(180deg,#232a5ceb,#121738f5);border:1px solid #ffffff21;
  box-shadow:0 -6px 30px #0009,inset 0 1px 0 #ffffff26;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 body.spiel-laeuft .tabbar,body[data-tab=""] .tabbar,body:not([data-tab]) .tabbar{display:none}
@@ -733,8 +735,8 @@ body.spiel-laeuft .tabbar,body[data-tab=""] .tabbar,body:not([data-tab]) .tabbar
 .tabbar button.an .tb-ic svg{filter:drop-shadow(0 0 8px var(--ar))}
 .tabbar button.an::before{content:"";position:absolute;top:-1px;width:34px;height:4px;border-radius:0 0 4px 4px;background:var(--ar);box-shadow:0 0 14px 2px var(--ar)}
 .tabbar [data-tab="home"]{--ar:#f2c14e}.tabbar [data-tab="lernen"]{--ar:var(--ar-lernen)}.tabbar [data-tab="spielen"]{--ar:var(--ar-spielen)}.tabbar [data-tab="rank"]{--ar:var(--ar-gemeinde)}.tabbar [data-tab="duelle"]{--ar:#ff8a5c}.tabbar [data-tab="bib"]{--ar:#7be04a}.tabbar [data-tab="ich"]{--ar:var(--ar-lohn)}
-.toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
-body.spiel-laeuft .toast,body[data-tab=""] .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+.toast{bottom:calc(92px + var(--sab))!important}
+body.spiel-laeuft .toast,body[data-tab=""] .toast{bottom:calc(16px + var(--sab))!important}
 
 /* ===== Schatztruhe: Kachel und Öffnen-Animation ===== */
 button.tq-preis{font:inherit;color:inherit;cursor:pointer}
@@ -1054,7 +1056,7 @@ body[data-acc="perle"]::after{-webkit-mask:none;mask:none;background:url("data:i
 .vl-hilfen{display:flex;gap:8px;flex-wrap:wrap}
 .lv-btn.hoert{background:color-mix(in srgb,var(--bad) 25%,transparent);border-color:var(--bad)}
 .vl-anfang{font:700 1rem/1.5 var(--body);letter-spacing:.06em;color:var(--muted);padding:8px 12px;border-radius:12px;background:#ffffff08}
-.vl-fuss{margin-top:auto;position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.vl-fuss{margin-top:auto;position:sticky;bottom:calc(8px + var(--sab))}
 .vl-fuss>.btn.breit{margin-top:0}
 .btn:disabled{opacity:.45;cursor:default;filter:grayscale(.6)}
 .vl-urteil{border-radius:18px;padding:14px 14px 12px;box-shadow:0 -6px 26px #0008;animation:vlHoch .25s ease-out}
@@ -1646,15 +1648,15 @@ body[data-acc="saphir"]::after{-webkit-mask:linear-gradient(transparent 38%,#000
 .sb-knoepfe{display:grid;gap:8px;width:100%}
 .btn.puls{animation:sbPuls 1.6s ease-in-out infinite}
 @keyframes sbPuls{50%{box-shadow:0 0 0 6px #f2c14e33}}
-.sb-ov{position:fixed;inset:0;z-index:35;overflow:auto;background:radial-gradient(120% 70% at 50% 0%,#1f2a62 0%,var(--bg) 60%);padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}
+.sb-ov{position:fixed;inset:0;z-index:35;overflow:auto;background:radial-gradient(120% 70% at 50% 0%,#1f2a62 0%,var(--bg) 60%);padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + var(--sab));display:flex;justify-content:center}
 .sb-ov .sb-ende{max-width:420px;width:100%}
 .du-verdeckt{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.sb-k,.sb-krone,.sb-spaet{transition:none}.btn.puls{animation:none}}
 /* 6.66 Hinweis „App installieren“ – Heimkehr-Karte über der Fußleiste */
-.ah{position:fixed;z-index:19;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(500px,calc(100% - 20px));border-radius:20px;padding:12px;background:linear-gradient(170deg,#24306a,#161b3d);border:1px solid #7fc8ff55;box-shadow:0 12px 28px #000b,0 0 26px #7fc8ff2a;display:grid;gap:10px;animation:ahRein .5s cubic-bezier(.2,.9,.3,1.2)}
+.ah{position:fixed;z-index:19;left:50%;transform:translateX(-50%);bottom:calc(88px + var(--sab));width:min(500px,calc(100% - 20px));border-radius:20px;padding:12px;background:linear-gradient(170deg,#24306a,#161b3d);border:1px solid #7fc8ff55;box-shadow:0 12px 28px #000b,0 0 26px #7fc8ff2a;display:grid;gap:10px;animation:ahRein .5s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes ahRein{from{opacity:0;transform:translate(-50%,24px)}}
 body.spiel-laeuft .ah,body[data-tab=""] .ah{display:none}
-body.mit-app-hinweis .app{padding-bottom:calc(290px + env(safe-area-inset-bottom,0px))}
+body.mit-app-hinweis .app{padding-bottom:calc(290px + var(--sab))}
 .ah-oben{display:flex;gap:10px;align-items:center;min-width:0}
 .ah-mini{width:84px;flex:none;border-radius:14px;padding:6px;background:#0b0f22;border:1px solid #ffffff1a;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .ah-mini i{display:block;aspect-ratio:1;border-radius:6px;background:#ffffff14}
@@ -2327,7 +2329,7 @@ body[data-tab="rank"]{--ar-gemeinde:#5fe0b0;--ar:#5fe0b0}
 .tk-knoepfe{flex-wrap:wrap}.tk-knoepfe .btn.fertig{flex-basis:100%}
 
 /* ===== 9.26: Start-Bild – ruhiges Standbild (wie das System-Startbild: Logo auf Dunkelblau) + Balken mit den 66 Büchern ===== */
-#splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:#0e1226;transition:opacity .45s ease,visibility 0s .45s;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom)}
+#splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:#0e1226;transition:opacity .45s ease,visibility 0s .45s;padding:env(safe-area-inset-top) 20px var(--sab)}
 #splash.weg{opacity:0;visibility:hidden;pointer-events:none}
 #splash .sp-logo{width:min(46vw,190px);aspect-ratio:1;margin-top:-6vh}
 #splash .sp-logo img{width:100%;height:100%;display:block;border-radius:22%;box-shadow:0 0 0 2px rgba(255,226,160,.45),0 14px 40px rgba(0,0,0,.55)}
@@ -2525,8 +2527,8 @@ body[data-tab="rank"]{--ar-gemeinde:#5fe0b0;--ar:#5fe0b0}
 /* Schriftstufen: 12 px klein · 14 px Text · 16 px Betonung */
 :root{--fs-s:.75rem;--fs-m:.875rem;--fs-l:1rem;--tap:44px}
 /* 1) Install-Hinweis: schmale Zeile über der Fußleiste, Seitenrand wie die Karten (16 px) */
-.ah{width:min(520px,calc(100% - 32px));bottom:calc(104px + env(safe-area-inset-bottom,0px));padding:8px 8px 8px 10px;border-radius:16px;display:flex;align-items:center;gap:10px;grid-template-columns:none;box-shadow:0 8px 20px #000a}
-body.mit-app-hinweis .app{padding-bottom:calc(176px + env(safe-area-inset-bottom,0px))}
+.ah{width:min(520px,calc(100% - 32px));bottom:calc(104px + var(--sab));padding:8px 8px 8px 10px;border-radius:16px;display:flex;align-items:center;gap:10px;grid-template-columns:none;box-shadow:0 8px 20px #000a}
+body.mit-app-hinweis .app{padding-bottom:calc(176px + var(--sab))}
 .ah-mini{width:40px;height:40px;padding:0;border-radius:10px;display:block;background:none;border:0}
 .ah-mini i.ah-app{width:40px;height:40px;animation:none}
 .ah-tx{flex:1}
@@ -3048,7 +3050,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
   .tabbar button{padding-bottom:8px;font-size:.7rem}
   .tabbar .tb-ic{width:36px;height:36px}.tabbar .tb-ic svg{width:34px;height:34px}
   .tabbar button.an::after{bottom:4px}.tabbar::after{bottom:5px}
-  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  .toast{bottom:calc(84px + var(--sab))!important}
 }
 @media (max-height:660px){.start8{gap:4px}.kt-grid{--kl:30px}}
 /* Sehr schmale Handys (320–359 px): Fußleisten-Text darf nicht abgeschnitten werden */
