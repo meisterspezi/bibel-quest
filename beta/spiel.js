@@ -3748,9 +3748,9 @@ VIEWS.gemverwaltung = () => {
         <select class="du-suche" id="gvZiel">${GEM.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("")}<option value="gast">Gast</option></select><button class="btn" id="gvZu">Zuordnen</button></div>
       <div class="card stack" style="margin-top:12px"><b>Telefonjoker-Schlüssel</b><p class="small muted" style="margin:0" id="jkStatus">Prüfe …</p>
         <input class="du-suche" id="jkNeu" placeholder="Schlüssel einfügen (aus joker-schluessel.txt)" maxlength="120" autocomplete="off" spellcheck="false"><button class="btn" id="jkSet">Schlüssel speichern</button></div>`;
-    L.jokerSchluessel().then(k => { const e = $("jkStatus"); if (e) e.textContent = k ? "Gespeichert – freigeschaltete Mitglieder können Willi und Aaron anrufen." : "Noch kein Schlüssel gespeichert – alle sehen nur den Gastprediger."; }).catch(() => { const e = $("jkStatus"); if (e) e.textContent = "Nicht lesbar (Firebase-Regeln von 9.11 eingespielt?)."; });
+    L.jokerSchluessel().then(k => { const e = $("jkStatus"); if (e) e.textContent = k ? `Gespeichert – freigeschaltete Mitglieder können ${aaronWeg() ? "Willi" : "Willi und Aaron"} anrufen.` : "Noch kein Schlüssel gespeichert – alle sehen nur den Gastprediger."; }).catch(() => { const e = $("jkStatus"); if (e) e.textContent = "Nicht lesbar (Firebase-Regeln von 9.11 eingespielt?)."; });
     $("jkSet").onclick = () => { const k = $("jkNeu").value.trim(); if (!/^[A-Za-z0-9+/]{43}=$/.test(k)) { fehler("Das sieht nicht wie der Schlüssel aus (44 Zeichen, endet mit =)."); return; }
-      L.jokerSchluesselSetzen(k).then(() => { SFX.coin(); $("jkNeu").value = ""; toast(`${svg("check")}<div>Schlüssel gespeichert.</div>`); const e = $("jkStatus"); if (e) e.textContent = "Gespeichert – freigeschaltete Mitglieder können Willi und Aaron anrufen."; }).catch(() => fehler("Das hat nicht geklappt (Firebase-Regeln von 9.11 eingespielt?).")); };
+      L.jokerSchluesselSetzen(k).then(() => { SFX.coin(); $("jkNeu").value = ""; toast(`${svg("check")}<div>Schlüssel gespeichert.</div>`); const e = $("jkStatus"); if (e) e.textContent = `Gespeichert – freigeschaltete Mitglieder können ${aaronWeg() ? "Willi" : "Willi und Aaron"} anrufen.`; }).catch(() => fehler("Das hat nicht geklappt (Firebase-Regeln von 9.11 eingespielt?).")); };
     const eigenesLogo = g => (g.logo && g.logo.startsWith("data:") ? g.logo : "");
     const fehlerText = e => `Das hat nicht geklappt (Firebase-Regeln von Version 9.7 eingespielt?).`;
     const logoWahl = (inp, id) => { inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; logoLesen(f).then(d => { logos[id] = d; toast(`${svg("check")}<div>Logo bereit – bitte speichern.</div>`); }).catch(() => fehler("Das Bild konnte nicht gelesen werden.")); }; };
@@ -5784,7 +5784,13 @@ async function jokerEntschluesseln(k) {
   const klar = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12));
   const M = new Function(new TextDecoder().decode(klar))();
   Object.assign(PASTOREN, M.PASTOREN); Object.assign(WEIH_PASTOREN, M.ADV_PASTOREN); jokerGeladen = true;
+  aaronEntfernen();
 }
+/* 10.111: Pastor Aaron ist ab 1. Januar 2027 (0 Uhr deutscher Zeit) kein Telefonjoker mehr – dann ruft man nur noch Willi an.
+   Date.now() ist dank uhr.js Serverzeit, Umstellen der Handy-Uhr bringt ihn nicht zurück. */
+const AARON_ENDE = Date.UTC(2026, 11, 31, 23, 0, 0);
+const aaronWeg = () => Date.now() >= AARON_ENDE;
+function aaronEntfernen() { if (aaronWeg()) { delete PASTOREN.aaron; delete WEIH_PASTOREN.aaron; } }
 function jokerLaden(neu) {
   if (meineGem() !== GEM_STANDARD) return Promise.resolve(false);
   if (jokerGeladen && !neu) return Promise.resolve(true);
@@ -5802,9 +5808,14 @@ function jokerLaden(neu) {
   return jokerVersuch;
 }
 /* Wer steht beim Telefonjoker zur Wahl? Freigeschaltete Mitglieder: Willi und Aaron – alle anderen: der Gastprediger */
-const jokerKontakte = () => jokerGeladen && meineGem() === GEM_STANDARD && PASTOREN.willi && PASTOREN.aaron ? ["willi", "aaron"] : ["gast"];
+const jokerKontakte = () => {
+  if (!(jokerGeladen && meineGem() === GEM_STANDARD && PASTOREN.willi)) return ["gast"];
+  aaronEntfernen(); /* auch wenn die App über Silvester offen bleibt */
+  return PASTOREN.aaron ? ["willi", "aaron"] : ["willi"];
+};
+const jokerNamen = () => aaronWeg() ? "Willi" : "Willi oder Aaron";
 const jokerErwartet = () => meineGem() === GEM_STANDARD && (jokerGeladen || (() => { try { return !!localStorage.getItem(JK_KEY); } catch (e) { return false; } })());
-const jokerBeschreibung = () => jokerErwartet() ? "Willi oder Aaron" : (meineGem() === "gast" ? "Gastprediger" : "Pastor");
+const jokerBeschreibung = () => jokerErwartet() ? jokerNamen() : (meineGem() === "gast" ? "Gastprediger" : "Pastor");
 /* Abwechslung (6.51): Sätze, die auf diesem Gerät kürzlich schon kamen, werden übersprungen. Der Tipp selbst
    (richtig/falsch, Sicherheit) hängt weiter nur vom Startwert ab – fair im Duell und in der Wochenrunde.
    Jede Auswahl verbraucht genau einen Zufallswert, egal ob übersprungen wird. */
