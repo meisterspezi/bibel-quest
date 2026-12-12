@@ -43,7 +43,8 @@ else addEventListener("orientationchange",function(){setTimeout(neu,80)});
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Lexend:wght@400;500;600;700;800;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,700;1,8..60,500;1,8..60,600&display=swap">
+<!-- 10.112: Schriften blockieren den Start nicht mehr (laden nebenbei, bis dahin Ersatzschrift) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Lexend:wght@400;500;600;700;800;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,700;1,8..60,500;1,8..60,600&display=swap" media="print" onload="this.media='all'">
 <style>
 /* 10.110: Android (Chrome ab 135, randlos) meldet den unteren Rand dynamisch – je nach Zustand der Systemleiste 0 oder deren Hoehe.
    Dadurch sprang die Fussleiste. --sab nimmt immer den groessten Wert (safe-area-max-inset-bottom), iPhone/aeltere Browser wie bisher. */
@@ -2329,7 +2330,7 @@ body[data-tab="rank"]{--ar-gemeinde:#5fe0b0;--ar:#5fe0b0}
 .tk-knoepfe{flex-wrap:wrap}.tk-knoepfe .btn.fertig{flex-basis:100%}
 
 /* ===== 9.26: Start-Bild – ruhiges Standbild (wie das System-Startbild: Logo auf Dunkelblau) + Balken mit den 66 Büchern ===== */
-#splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:#0e1226;transition:opacity .45s ease,visibility 0s .45s;padding:env(safe-area-inset-top) 20px var(--sab)}
+#splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:#0e1226;transition:opacity .25s ease,visibility 0s .25s;padding:env(safe-area-inset-top) 20px var(--sab)}
 #splash.weg{opacity:0;visibility:hidden;pointer-events:none}
 #splash .sp-logo{width:min(46vw,190px);aspect-ratio:1;margin-top:-6vh}
 #splash .sp-logo img{width:100%;height:100%;display:block;border-radius:22%;box-shadow:0 0 0 2px rgba(255,226,160,.45),0 14px 40px rgba(0,0,0,.55)}
@@ -4221,13 +4222,59 @@ section.lv.lvd.eigen .lv-kopf .lv-ic{border-color:#7fc8ff;box-shadow:0 0 12px #7
 /* 10.109: Zähler und NEU-Marken einheitlich in Kreuzrot (CI „Gold führt, Kreuzrot meldet“), Schrift reinweiß */
 .pk-zahl,.ez-zahl,.sp-zahl,.arb-n,.nach-neu,.sz-i-neu,.ad2-neu{background:var(--ci-farbe-signal,#e8141b)!important;color:#fff!important}
 .ev-zahl{background:linear-gradient(180deg,#ff3a41,var(--ci-farbe-signal,#e8141b))!important;color:#fff!important}
+/* ===== 10.112 Flüssiger: Dauer-Animationen nur noch mit transform/opacity (läuft auf dem Grafikchip).
+   Vorher liefen Leucht-Puls (box-shadow), Glanz-Streifen (left) und Leuchten (filter) Bild für Bild über den Hauptprozessor –
+   auf Start, Biblionär, Arena, Album, Advent und Lernversen war das Handy dadurch dauernd zu 50–100 % beschäftigt.
+   Gleicher Look: Der Schein liegt fest auf einem ::before/::after, nur dessen Deckkraft pulsiert. Neue Dauer-Animationen bitte genauso bauen. */
+@keyframes glPuls{0%,100%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  .ev-m:not(.grau) .ev-ring{animation:none;position:relative}
+  .ev-m:not(.grau) .ev-ring::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 22px 0 var(--c);opacity:0;pointer-events:none;animation:glPuls 3s ease-in-out infinite}
+  .arb-ring{animation:none}
+  .arb-ring::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 40px 0 #ff6b4a;opacity:0;pointer-events:none;animation:glPuls 2.4s ease-in-out infinite}
+  .smt-krug.geschenk{animation:none}
+  .smt-krug.geschenk::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 22px #dcebffaa;opacity:0;pointer-events:none;animation:glPuls 1.8s ease-in-out infinite}
+  .sch-ik .sch-ic.laeuft{animation:none}
+  .sch-ik .sch-ic.laeuft::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 14px #f2c14e99;opacity:0;pointer-events:none;animation:glPuls 2.2s ease-in-out infinite}
+  .sch-plus{animation:none}
+  .sch-plus::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 22px #f2c14eaa;opacity:0;pointer-events:none;animation:glPuls 2.6s ease-in-out infinite}
+  /* Glanz-Streifen: verschieben statt „left“ (Strecke in eigener Breite: 190 % / 40 % = 475 %, 160 % / 34 % ≈ 471 %) */
+  .lv-btn.gold:after{animation:lvKnopfGlanzT 5s ease-in-out infinite}
+  .lv:before{animation:lvGlanzT 8s ease-in-out infinite}
+  .dw-sch.sieger .dw-glanz::after{animation:dwGlanzT 2.8s ease-in-out .5s infinite}
+  /* Schweben und Leuchten nicht ineinander verschachteln (sonst fällt beides auf den Hauptprozessor zurück) */
+  .bk-med.bild{animation:none}
+  .bk-med.bild img{animation:bkSchweb 3.4s ease-in-out infinite}
+}
+@keyframes lvKnopfGlanzT{0%,60%{transform:translateX(0) skewX(-20deg);opacity:0}64%{opacity:1}84%{transform:translateX(475%) skewX(-20deg);opacity:1}85%,100%{transform:translateX(475%) skewX(-20deg);opacity:0}}
+@keyframes lvGlanzT{0%,58%{transform:translateX(0) skewX(-18deg);opacity:0}62%{opacity:1}82%{transform:translateX(471%) skewX(-18deg);opacity:1}83%,100%{transform:translateX(471%) skewX(-18deg);opacity:0}}
+@keyframes dwGlanzT{0%{transform:translateX(0) skewX(-12deg);opacity:1}45%,100%{transform:translateX(475%) skewX(-12deg);opacity:1}}
+@keyframes bkSchweb{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes arSchweb{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:no-preference){
+  /* Advent: Leuchten des heutigen Feldes fest statt pulsierend (Filter-Animation auf SVG kostete dauernd ~75 % Rechenzeit) */
+  .bl-t.jetzt path,.bl-t.so.jetzt>path:not([fill="transparent"]){animation:none;filter:drop-shadow(0 0 5px #fff3b0)}
+}
+/* 10.112: Weitere Dauer-Leuchten, die nicht auf dem Grafikchip laufen können, pulsieren nur noch ein paar Mal und bleiben dann ruhig stehen
+   (lenken weiter den Blick darauf, belasten das Handy aber nicht dauerhaft). */
+html .tq-preis.bereit,html .am-logo,html .ar-karte,html .btn.puls,html .tk-t.ziel .tk-bild,html .lv-stufe i.an:not(:has(~ .an)),html .sm-mark b,
+html .tor::after,html .sf::after,html .weiter-karte .btn.gold::after{animation-iteration-count:4}
+html .sm-alb-p.ziel{animation-iteration-count:12}
+@media (prefers-reduced-motion:no-preference){
+  /* Fußleiste (auf jeder Seite sichtbar): Punkt-Puls über Deckkraft, Weihnachts-Funkeln ohne Filter-Animation */
+  html .tabbar .tb-punkt{animation:none}
+  html .tabbar .tb-punkt::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 2px #151a3d,0 0 2px #f2c14e;opacity:0;pointer-events:none;animation:glPuls 2.4s ease-in-out infinite}
+  html .vl-loch.jetzt{animation:lvLochO 1.8s ease-in-out infinite}
+}
+@keyframes tbEdFunkel{0%,100%{transform:none}50%{transform:scale(1.25) rotate(18deg)}}
+@keyframes lvLochO{0%,100%{opacity:1}50%{opacity:.72}}
 </style>
 </head>
 <body>
 <div id="drehHinweis" role="alertdialog" aria-label="Bitte Gerät drehen"><svg viewBox="0 0 64 64" aria-hidden="true"><g class="dh-handy"><rect x="20" y="6" width="24" height="52" rx="5" fill="#1b2146" stroke="#f2c14e" stroke-width="3"/><circle cx="32" cy="51" r="2.5" fill="#f2c14e"/></g></svg><b>Bitte Handy drehen</b><p>Bibelbuch-Quest ist fürs Hochformat gemacht – so passt alles auf einen Blick.</p><button type="button" onclick="document.documentElement.classList.add('quer-ok');try{sessionStorage.setItem('bq-quer-ok','1')}catch(e){}">Trotzdem quer weiter</button></div>
 <script>try{if(sessionStorage.getItem("bq-quer-ok")==="1")document.documentElement.classList.add("quer-ok")}catch(e){}</script>
 <div id="splash" role="status" aria-live="polite" aria-label="Bibelbuch-Quest wird geladen" style="--p:0">
-  <div class="sp-logo"><img src="icons/icon-512.png" alt="" width="190" height="190" decoding="async"></div>
+  <div class="sp-logo"><img src="icons/splash.webp" alt="" width="190" height="190" decoding="async" fetchpriority="high"></div>
   <h1 class="sp-titel">Bibelbuch-Quest</h1>
   <p class="sp-sub">Die 66 Bücher der Bibel</p>
   <div class="sp-bar"><div class="sp-fill"></div></div>
@@ -4240,22 +4287,22 @@ section.lv.lvd.eigen .lv-kopf .lv-ic{border-color:#7fc8ff;box-shadow:0 0 12px #7
   var el = document.getElementById("splash"), txt = document.getElementById("spTxt"), zahl = document.getElementById("spZahl");
   var BUECHER = ["1. Mose","2. Mose","3. Mose","4. Mose","5. Mose","Josua","Richter","Rut","1. Samuel","2. Samuel","1. Könige","2. Könige","1. Chronik","2. Chronik","Esra","Nehemia","Ester","Hiob","Psalmen","Sprüche","Prediger","Hohelied","Jesaja","Jeremia","Klagelieder","Hesekiel","Daniel","Hosea","Joel","Amos","Obadja","Jona","Micha","Nahum","Habakuk","Zephanja","Haggai","Sacharja","Maleachi","Matthäus","Markus","Lukas","Johannes","Apostelgeschichte","Römer","1. Korinther","2. Korinther","Galater","Epheser","Philipper","Kolosser","1. Thessalonicher","2. Thessalonicher","1. Timotheus","2. Timotheus","Titus","Philemon","Hebräer","Jakobus","1. Petrus","2. Petrus","1. Johannes","2. Johannes","3. Johannes","Judas","Offenbarung"];
   var reduziert = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var MIN = reduziert ? 400 : 1400, t0 = performance.now(), ziel = 0.05, ist = 0, fertig = false, weg = false;
+  var MIN = reduziert ? 150 : 600, /* 10.112: kürzer (vorher 1,4 s Mindestzeit) */ t0 = performance.now(), ziel = 0.05, ist = 0, fertig = false, weg = false;
   function aus() { if (weg) return; weg = true; el.classList.add("weg"); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 700); }
   function takt() {
     if (weg) return;
     var zeit = Math.min(1, (performance.now() - t0) / MIN);
     var soll = Math.min(ziel, zeit);
     if (!fertig) soll = Math.min(soll, 65 / 66);
-    ist += (soll - ist) * 0.2; if (soll - ist < 0.002) ist = soll;
+    ist += (soll - ist) * (fertig ? 0.45 : 0.2); if (soll - ist < 0.002) ist = soll;
     var n = Math.min(66, Math.round(ist * 66));
     el.style.setProperty("--p", (n / 66).toFixed(4));
     var z = n + " <small>/ 66</small>", t = n > 0 ? BUECHER[n - 1] : BUECHER[0];
     if (zahl.innerHTML !== z) zahl.innerHTML = z; if (txt.textContent !== t) txt.textContent = t;
-    if (fertig && n >= 66 && zeit >= 1) { setTimeout(aus, 250); return; }
+    if (fertig && n >= 66 && zeit >= 1) { aus(); return; }
     requestAnimationFrame(takt);
   }
-  window.SPL = { set: function (p) { if (p > ziel) ziel = p; }, done: function () { fertig = true; ziel = 1; } };
+  window.SPL = { set: function (p) { if (p > ziel) ziel = p; }, done: function () { fertig = true; ziel = 1; if (performance.now() - t0 < 900) aus(); } }; /* 10.112: kommt die App schnell aus dem Offline-Speicher, Startbild sofort weg */
   requestAnimationFrame(takt);
   setTimeout(function () { window.SPL.done(); }, 9000); /* Notausgang: nie hängen bleiben */
   setTimeout(aus, 14000);
