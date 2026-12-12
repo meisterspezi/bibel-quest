@@ -7,7 +7,7 @@ auf einem Mac von GitHub (Workflow `.github/workflows/ios.yml`). Ein eigener Mac
 | Datei | Zweck |
 |---|---|
 | `ios-app/www-bauen.mjs` | bereitet den App-Inhalt vor: **live** (lädt `https://meisterspezi.github.io/bibel-quest/`) oder **eingebaut** (Dateien aus `sw.js` in der App) |
-| `ios-app/ios/` | Xcode-Projekt (von `npx cap add ios`, angepasst: nur iPhone, nur Hochformat, Icon/Startbild, Deutsch) |
+| `ios-app/ios/` | Xcode-Projekt (von `npx cap add ios`, angepasst: iPhone (Hochformat) und iPad (alle Ausrichtungen, die Web-App vergrößert sich dort seit 9.77), Icon/Startbild, Deutsch) |
 | `ios-app/ANLEITUNG-IOS.md` | diese Anleitung |
 | `.github/workflows/ios.yml` | baut auf `macos-26`; ohne Apple-Secrets nur Probe-Build für den Simulator |
 
@@ -84,7 +84,7 @@ Hinweis: Die iPhone-App hat ihren eigenen Speicher, wie ein neues Gerät. Wer di
 Home-Bildschirm hatte, meldet sich dort wie auf einem neuen Gerät an.
 
 ## Später: Einreichen im App Store
-- Screenshots iPhone 6,9" (1320 × 2868) – mind. 3, besser echte vom iPhone.
+- Screenshots iPhone 6,9" (1320 × 2868) und iPad 13" (2064 × 2752) – je mind. 3, besser echte vom Gerät.
 - Beschreibung, Stichwörter, Support-URL, **Datenschutz-URL** `https://meisterspezi.github.io/bibel-quest/datenschutz.html`.
 - Altersfreigabe-Fragebogen, „App-Datenschutz“-Angaben (wie bei Google: anonyme Anmeldung, Spielername, Spielstand, Feedback).
 - Prüfnotiz für Apple: kurz erklären, was die App kann (Lernpfad, Duelle, Rangliste, Profil löschen unter Profil, Spitznamen melden).
