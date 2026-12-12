@@ -765,7 +765,7 @@ function smNeuBanner(neu) {
 }
 
 /* ---------- Teilen-Bilder (Rückblick und Album) ---------- */
-function smLink() { const basis = "https://meisterspezi.github.io/bibel-quest/"; return basis + (S.lbName && S.pid ? "?von=" + encodeURIComponent(S.pid) : ""); }
+function smLink() { return APP_BASIS + (S.lbName && S.pid ? "?von=" + encodeURIComponent(S.pid) : ""); }
 function smBild(src) { return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
 async function smQr(url) { try { const q = qrcode(0, "M"); q.addData(url); q.make(); return await smBild(q.createDataURL(10, 2)); } catch (e) { return null; } }
 function smRund(cx, x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
@@ -1238,7 +1238,7 @@ const rbLinkKurz = () => String(smLink()).replace(/^https?:\/\//, "").replace(/[
 /* 10.73: kurzer Bibeljahr-Link ?j=<Code>. Der Code (≤ 7 Zeichen) wird aus der Spieler-Kennung berechnet; die App des neuen Spielers findet daraus
    über die Spielerliste den Einlader (Menschenfischer). „j“ = Jahresrückblick → Herkunft wird gezählt (linkauf/herkunft, Auswertung im Postkasten). */
 const rbCode = pid => hash("bq|" + pid).toString(36);
-const rbLink = () => "https://meisterspezi.github.io/bibel-quest/?j=" + (S.lbName && S.pid ? rbCode(S.pid) : "x");
+const rbLink = () => APP_BASIS + "?j=" + (S.lbName && S.pid ? rbCode(S.pid) : "x");
 const rbTextMitLink = () => rbLink(); /* 10.72: nur der Link */
 const RB_QUELLE = "bq-quelle";
 (function rbQuelleMerken() {

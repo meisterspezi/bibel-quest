@@ -116,6 +116,9 @@ export async function sammeln(db, opt = {}) {
     sp.docs.forEach(d => { const x = d.data(), vor = karte.get(d.id); if (x.zu) karte.delete(d.id); else karte.set(d.id, zeile(d.id, { ...x, gl: vor ? vor[iGl] : "", ab: vor ? vor[iAb] : "" }, vor ? vor[iG] : "")); });
     mi.docs.forEach(d => { const z = karte.get(d.id); if (z) z[iG] = String(d.data().g || ""); });
     al.docs.forEach(d => { const a = d.data(), sk = albumSk(a), z = karte.get(d.id); if (sk) skMap[d.id] = sk; if (z) { z[iGl] = glanz(a); if (sk) z[iAb] = abVon(sk); } });
+    /* 10.113: Gelöschte Profile (loeschung/{pid}.fertig, vom Worker gesetzt) sofort entfernen – nicht erst im täglichen Voll-Lauf */
+    const lo = await db.collection("loeschung").where("fertig", ">", seit).get().catch(() => ({ docs: [], size: 0 }));
+    gelesen += lo.size; lo.docs.forEach(d => karte.delete(d.id));
   }
   for (const id of Object.keys(skMap)) if (!karte.has(id)) delete skMap[id];  // gelöschte/zusammengeführte Spieler
   // 10.44 Bethlehem schmücken: schmuck/{pid} = { n } – Summe aller Schmuckstücke; Stand je Spieler in jobstand (nur Geänderte lesen, täglich alles)

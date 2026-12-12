@@ -97,7 +97,7 @@ export function klartext(ev) {
 }
 
 /* ---------- App → Slack ---------- */
-const ART = { idee: ["bulb", "Idee"], fehler: ["beetle", "Fehler"], lob: ["heart", "Lob"], frage: ["question", "Frage"], info: ["information_source", "Meldung"] };
+const ART = { idee: ["bulb", "Idee"], fehler: ["beetle", "Fehler"], lob: ["heart", "Lob"], frage: ["question", "Frage"], info: ["information_source", "Meldung"], melden: ["triangular_flag_on_post", "Spitzname gemeldet"] };
 // Kategorie → Kanal (ohne eigenen Kanal: #user-feedback)
 const kanalFuer = (env, art) => ({ idee: env.K_IDEE, fehler: env.K_FEHLER, lob: env.K_LOB, frage: env.K_FRAGE })[art] || env.K_FEEDBACK;
 const feedbackKanaele = env => [env.K_FEEDBACK, env.K_IDEE, env.K_FEHLER, env.K_LOB, env.K_FRAGE].filter(Boolean);
@@ -141,7 +141,56 @@ async function nachsenden(env) {
   const seit = new Date(Date.now() - 2 * 36e5); let n = 0;
   for (const f of await fsSuche(env, "feedback", "zeit", "GREATER_THAN", seit)) try { if (await feedbackSenden(env, f)) n++; } catch (e) { console.log("feedback", f.id, e.message); }
   for (const d of await fsSuche(env, "dialoge", "zeit", "GREATER_THAN", seit)) try { if (await dialogSenden(env, d)) n++; } catch (e) { console.log("dialog", d.id, e.message); }
+  /* 10.113: Löschwünsche der letzten 30 Tage, die noch nicht (oder nach einem neuen Wunsch nicht wieder) fertig sind */
+  for (const l of await fsSuche(env, "loeschung", "z", "GREATER_THAN", new Date(Date.now() - 30 * TAG)).catch(() => [])) try { if (await loeschungBearbeiten(env, l)) n++; } catch (e) { console.log("loeschung", l.id, e.message); }
   return n;
+}
+
+/* ---------- 10.113: Profil und Daten löschen ----------
+   Die App legt loeschung/{pid} = {pid, name, z} an (die Regel prüft, dass das Gerät das Profil besitzt) und stupst /neu an.
+   Der Worker löscht dann mit dem Dienstkonto alles, was zu diesem Profil gehört – auch das, was die App selbst nicht löschen darf
+   (XP-Protokoll, Schatztruhen, Biblionär-Versuche …). In fertigen Duellen anderer Spieler bleibt nur „Gelöschter Spieler“ stehen.
+   Arbeit in Häppchen (je Sammlung höchstens 200 Dokumente je Durchgang); was übrig bleibt, erledigt der nächste Durchgang
+   (Nachsenden alle 15 Minuten). Erst wenn nichts mehr da ist, bekommt loeschung/{pid} den Vermerk „fertig“ (ohne Namen) –
+   daran erkennt der Sammel-Job, dass die Zeile sofort aus der Sammel-Rangliste muss. */
+const LOESCH_ID = ["spieler", "spielstand", "xpquellen", "album", "ruestung", "schmuck", "mitglied", "antraege", "bethlehem", "herkunft", "slackfaden", "stiftshuette", "talente", "abgleich"];
+const LOESCH_FELD = ["xpprotokoll", "tagestruhe", "bibversuch", "biblionaer", "schaetzung", "feedback", "dialoge", "gemlog", "kopplung"];
+const LOESCH_MAX = 200, GELOESCHT = "Gelöschter Spieler";
+const dokName = (env, pfad) => `projects/${env.PROJEKT}/databases/(default)/documents/${pfad}`;
+async function namenSuchen(env, sammlung, feld, op, w) {
+  const l = await fs(env, ":runQuery", { method: "POST", body: { structuredQuery: { from: [{ collectionId: sammlung }], where: { fieldFilter: { field: { fieldPath: feld }, op, value: wert(w) } }, limit: LOESCH_MAX } } });
+  return (l || []).filter(x => x.document).map(x => x.document);
+}
+async function schreibPakete(env, writes) {
+  for (let i = 0; i < writes.length; i += 400) await fs(env, ":commit", { method: "POST", body: { writes: writes.slice(i, i + 400) } });
+}
+export async function profilLoeschen(env, pid) {
+  if (!/^[A-Za-z0-9-]{4,64}$/.test(String(pid || ""))) return { fertig: false, n: 0 };
+  const writes = LOESCH_ID.map(c => ({ delete: dokName(env, c + "/" + pid) }));
+  let mehr = false, n = 0;
+  const treffer = await Promise.all(LOESCH_FELD.map(c => namenSuchen(env, c, "pid", "EQUAL", pid)));
+  treffer.forEach((l, i) => { if (l.length >= LOESCH_MAX) mehr = true; n += l.length;
+    l.forEach(d => { writes.push({ delete: d.name });
+      if (LOESCH_FELD[i] === "schaetzung") writes.push({ delete: d.name.replace("/schaetzung/", "/schaetzteil/") }); }); });
+  // Duelle: offene löschen, fertige behalten (gehören auch dem Gegner) – nur den Namen ersetzen
+  const du = await namenSuchen(env, "duelle", "teil", "ARRAY_CONTAINS", pid);
+  for (const d of du) {
+    const x = dok(d);
+    if (x.status === "offen") { writes.push({ delete: d.name }); n++; continue; }
+    const namen = x.namen && typeof x.namen === "object" ? x.namen : {};
+    if (namen[pid] === GELOESCHT) continue;
+    writes.push({ update: { name: d.name, fields: felder({ namen: { ...namen, [pid]: GELOESCHT } }) }, updateMask: { fieldPaths: ["namen"] } }); n++;
+  }
+  if (du.length >= LOESCH_MAX) mehr = true;
+  await schreibPakete(env, writes);
+  if (!mehr) await fsSetzen(env, "loeschung/" + pid, { name: undefined, fertig: new Date(), n });  // Name entfernen, „fertig“ vermerken
+  return { fertig: !mehr, n };
+}
+async function loeschungBearbeiten(env, l) {
+  if (!l || !l.pid || (l.fertig && (!l.z || l.fertig >= l.z))) return false;
+  const r = await profilLoeschen(env, l.pid);
+  if (r.fertig && env.K_STATUS) await sagen(env, env.K_STATUS, `:wastebasket: Ein Spieler hat sein Profil gelöscht (${r.n} Einträge entfernt).`).catch(() => {});
+  return r.fertig;
 }
 
 /* ---------- Slack → App ---------- */
@@ -241,8 +290,10 @@ export default {
       if (anfrage.method === "POST" && url.pathname === "/neu") {
         if (zuViel(anfrage.headers.get("cf-connecting-ip") || "?")) return antwort({ ok: false, grund: "zu viele" }, 429);
         let j = {}; try { j = JSON.parse(await anfrage.text()); } catch (e) {}
-        if (!/^[A-Za-z0-9]{10,40}$/.test(String(j.id || "")) || !["feedback", "dialog"].includes(j.art)) return antwort({ ok: false }, 400);
-        const arbeit = j.art === "feedback" ? fsHolen(env, "feedback/" + j.id).then(f => feedbackSenden(env, f)) : fsHolen(env, "dialoge/" + j.id).then(d => dialogSenden(env, d));
+        if (j.art === "loeschung" ? !/^[A-Za-z0-9-]{4,64}$/.test(String(j.id || "")) : (!/^[A-Za-z0-9]{10,40}$/.test(String(j.id || "")) || !["feedback", "dialog"].includes(j.art))) return antwort({ ok: false }, 400);
+        // 10.113 Löschen: nur, wenn die App vorher loeschung/{pid} anlegen durfte (Regel prüft den Besitz) – sonst passiert nichts
+        const arbeit = j.art === "loeschung" ? fsHolen(env, "loeschung/" + j.id).then(l => loeschungBearbeiten(env, l))
+          : j.art === "feedback" ? fsHolen(env, "feedback/" + j.id).then(f => feedbackSenden(env, f)) : fsHolen(env, "dialoge/" + j.id).then(d => dialogSenden(env, d));
         ctx.waitUntil(arbeit.catch(e => console.log("neu", j.art, j.id, e.message)));
         return antwort({ ok: true });
       }

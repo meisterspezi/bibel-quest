@@ -1716,7 +1716,7 @@ const heimName = fb => HEIM_NAME[heimAnsicht(fb)];
 function go(name, arg) {
   if (current && HAUPT_ANSICHTEN.includes(current)) ursprung = current;
   VL = null; applyTheme(); clearTimers(); vorlesenStop(); lbUnsub.forEach(u => { try { u(); } catch (e) {} }); lbUnsub = [];
-  if (!S.lbName && name !== "name") name = "name";
+  if (!S.lbName && name !== "name" && name !== "recht") name = "name"; /* 10.113: Datenschutz auch ohne Namen lesbar */
   if (name !== current) lvAnsicht = null; /* 9.47: Startseite zeigt wieder den Vers des laufenden Monats */
   current = name; window.scrollTo(0, 0); document.body.classList.remove("spiel-laeuft");
   try { weihDeko(false); } catch (e) {} /* 9.61: Schnee nur dort, wo die Ansicht ihn einschaltet */
@@ -3099,6 +3099,8 @@ VIEWS.profil = () => {
     <button class="pf2-zeile pf2-k pf3-z gs-schalter" id="dmSchalterP" aria-pressed="${dunkelAn()}"><span class="pf2-ic">${svg("star")}</span><span class="pf2-tx"><b>Dunkelmodus</b></span><small class="pf3-w">${dunkelAn() ? "an" : "aus"}</small><i class="gs-knopf"></i></button>
     <button class="pf2-zeile pf2-k pf3-z gs-schalter pf-gross" id="gsSchalterP" aria-pressed="${grossAn()}"><span class="pf2-ic">${svg("eye")}</span><span class="pf2-tx"><b>Große Schrift</b></span><small class="pf3-w">${grossAn() ? "an" : "aus"}</small><i class="gs-knopf"></i></button>
     ${entwickler && online ? kennungHtml("kennProfil") : ""}
+    ${zeile("recht", "lock", "Datenschutz · Impressum", "")}
+    ${S.lbName || S.xp > 0 ? `<button class="pf2-zeile pf2-k pf3-z pf-loeschen" id="pfLoeschen"><span class="pf2-ic">${svg("nein")}</span><span class="pf2-tx"><b>Profil und Daten löschen</b></span>${PF_IC.pfeil}</button>` : ""}
     <p class="small muted pf3-fuss">Bibelverse: ${VERS_QUELLE} © Genfer Bibelgesellschaft.</p>
     <button class="fb-karte" id="fbLink2" aria-label="Feedback an den Entwickler"><span class="fb-bild">${FB_BILD}</span><span class="fb-tx"><b>Feedback an den Entwickler</b><small>Idee, Lob oder Fehler? Schreib mir!</small></span></button></div>`;
   wireGo(); pfGemVerdrahten();
@@ -3111,6 +3113,7 @@ VIEWS.profil = () => {
   $("dmSchalterP").onclick = () => { SFX.tap(); const b = $("dmSchalterP"); dunkelSetzen(!dunkelAn()); b.setAttribute("aria-pressed", dunkelAn()); b.querySelector("small").textContent = dunkelAn() ? "an" : "aus"; };
   $("gsSchalterP").onclick = () => { SFX.tap(); const b = $("gsSchalterP"); grossSetzen(!grossAn()); b.setAttribute("aria-pressed", grossAn()); b.querySelector("small").textContent = grossAn() ? "an" : "aus"; };
   $("fbLink2").onclick = () => { SFX.tap(); feedbackOeffnen(); };
+  if ($("pfLoeschen")) $("pfLoeschen").onclick = () => { SFX.tap(); loeschenFrage(); };
   if ($("pfInstall")) $("pfInstall").onclick = () => { SFX.tap(); deferredInstall.prompt(); deferredInstall.userChoice.catch(() => {}).then(() => { deferredInstall = null; }); };
   if ($("edVorschauBtn")) $("edVorschauBtn").onclick = () => { SFX.tap(); edVorschauModal(); };
   kennungKopierenVerdrahten(screen);
@@ -3129,6 +3132,79 @@ function pfGemVerdrahten() {
   if ($("gemBeitritt")) $("gemBeitritt").onclick = () => { SFX.tap(); gemBeitreten(); };
   if ($("gemWeg")) $("gemWeg").onclick = () => { SFX.tap(); gemVerlassen(); };
   if ($("antragWeg")) $("antragWeg").onclick = () => { SFX.tap(); const L = window.LB; if (!L || !L.ok || !L.antragLoeschen) return; L.antragLoeschen(S.pid).then(() => { ANTRAG = null; gemNeuZeichnen(); }).catch(() => toast(`${svg("nein")}<div>Das hat nicht geklappt.</div>`)); };
+}
+
+/* ---------- 10.113 Datenschutz und Impressum (Text in rechtliches.js, gleich wie datenschutz.html) ---------- */
+VIEWS.recht = (von) => {
+  const zurueck = von === "name" ? "name" : "profil";
+  screen.innerHTML = `${backBtn(zurueck, zurueck === "name" ? "Zurück" : "Profil")}<div class="recht">${typeof rechtHtml === "function" ? rechtHtml() : `<p>Der Text konnte nicht geladen werden. Du findest ihn unter <a href="datenschutz.html">datenschutz.html</a>.</p>`}</div>`;
+  wireGo();
+};
+
+/* ---------- 10.113 Profil und Daten löschen ----------
+   Mit Ranglisten-Profil: Wunsch an den Server (LB.loeschAntrag) – die Slack-Brücke löscht dann alles zum Profil, auch auf den Servern.
+   Klappt das nicht (kein Internet, alte Regeln), bleibt alles, wie es ist. Danach (oder ohne Profil gleich) wird der Spieler auf diesem
+   Gerät entfernt und die App startet neu – mit dem nächsten Spieler des Geräts oder mit „Willkommen!“. */
+function loeschenFrage() {
+  const name = S.lbName || "", L = window.LB, mitServer = !!(S.pid && S.lbName), online = !!(L && L.ok && L.loeschAntrag);
+  const m = modal(`<div class="label">Profil und Daten löschen</div>${avatarHtml({ avatar: S.avatar, frame: S.frame, name: name || "Du" }, 56)}
+    <h2 style="margin:0">${esc(name || "Dieses Profil")} endgültig löschen?</h2>
+    <ul class="small loe-liste"><li>Fortschritt, XP, Abzeichen, Sammelalbum und Talente</li>${mitServer ? `<li>Eintrag in allen Ranglisten und die Online-Sicherung – auch auf deinen anderen Geräten</li><li>Feedback, Nachrichten und offene Duelle; in fertigen Duellen steht dann „Gelöschter Spieler“</li>` : ""}</ul>
+    <p class="small loe-warn" style="margin:0">Das lässt sich nicht rückgängig machen.</p>
+    ${name ? `<label class="small" for="loeName" style="margin:0">Tippe zur Bestätigung deinen Namen ein:</label><input class="field" id="loeName" maxlength="20" autocomplete="off" placeholder="${esc(name)}">` : ""}
+    <div class="small" id="loeErr" aria-live="polite"></div>
+    <button class="btn loe-btn" id="loeJa" ${name ? "disabled" : ""}>Endgültig löschen</button><button class="btn ghost" data-close>Abbrechen</button>`);
+  const ok = () => !name || ($("loeName").value.trim().toLowerCase() === name.trim().toLowerCase());
+  if ($("loeName")) { $("loeName").oninput = () => { $("loeJa").disabled = !ok(); }; setTimeout(() => $("loeName") && $("loeName").focus(), 50); }
+  $("loeJa").onclick = async () => {
+    if (!ok()) return;
+    const fehler = t => { $("loeErr").style.color = "var(--bad)"; $("loeErr").textContent = t; SFX.wrong(); $("loeJa").disabled = false; $("loeJa").textContent = "Endgültig löschen"; };
+    if (mitServer && !online) return fehler("Zum Löschen brauchst du Internet – sonst bliebe dein Profil auf dem Server.");
+    $("loeJa").disabled = true; $("loeJa").textContent = "Lösche …";
+    if (mitServer) { try { await L.loeschAntrag(S.pid, S.lbName); } catch (e) { return fehler("Das hat nicht geklappt (" + ((e && e.code) || "Fehler") + "). Bitte später noch einmal versuchen."); } }
+    m.remove(); spielerLokalLoeschen();
+  };
+}
+function spielerLokalLoeschen() {
+  gesperrt = true; /* ab jetzt nichts mehr speichern oder senden */
+  const weg = GERAET.aktiv, pid = S.pid || "", L0 = lsKey(weg);
+  try {
+    const ks = []; for (let i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i));
+    ks.forEach(k => { if (!k) return;
+      const eigen = k === L0 || (k.startsWith(L0 + ":") && !(weg === "haupt" && /^bibelquest-v1:s[a-z0-9]{5}(:|$)/.test(k)));
+      if (eigen || (pid && k.includes(pid))) localStorage.removeItem(k); });
+  } catch (e) {}
+  let naechster = "haupt";
+  geraetSchreiben(g => { g.liste = g.liste.filter(p => p.key !== weg); const z = g.liste.find(p => p.name); naechster = z ? z.key : "haupt"; g.aktiv = naechster; });
+  try { sessionStorage.setItem("bq-aktiv", naechster); sessionStorage.removeItem("bq-gewaehlt"); sessionStorage.setItem("bq-geloescht", "1"); } catch (e) {}
+  location.reload();
+}
+try { if (sessionStorage.getItem("bq-geloescht")) { sessionStorage.removeItem("bq-geloescht"); setTimeout(() => toast(`${svg("check", "var(--good)")}<div><b>Profil gelöscht</b><div class="small muted">Deine Daten werden jetzt auch auf dem Server entfernt.</div></div>`), 1200); } } catch (e) {}
+
+/* ---------- 10.113 Spitznamen melden (Profil eines anderen Spielers) ----------
+   Geht als Feedback der Art „melden“ an den Entwickler (Slack). Alte Firebase-Regeln kennen „melden“ noch nicht → dann als Meldung („info“). */
+function namenMelden(r) {
+  const gruende = [["anstoessig", "anstößig oder unpassend"], ["beleidigend", "beleidigend"], ["fremd", "gibt sich als jemand anderes aus"], ["sonst", "etwas anderes"]];
+  modal(`<div class="label">Spitzname melden</div><h2 style="margin:0">„${esc(r.name || "?")}“ melden?</h2>
+    <p class="small muted" style="margin:0">Die Meldung geht nur an den Entwickler. Er kann den Namen ändern oder das Profil entfernen. ${esc(r.name || "Der Spieler")} erfährt nicht, wer gemeldet hat.</p>
+    <div class="fb-arten loe-gruende" role="radiogroup">${gruende.map(([k, n], i) => `<label><input type="radio" name="meGrund" value="${k}" ${i === 0 ? "checked" : ""}><span>${n}</span></label>`).join("")}</div>
+    <textarea class="field" id="meText" rows="2" maxlength="300" placeholder="Magst du kurz sagen, warum? (freiwillig)"></textarea>
+    <button class="btn primary" id="meSenden">Melden</button><button class="btn ghost" data-close>Abbrechen</button>`);
+  $("meSenden").onclick = async () => {
+    const g = (document.querySelector('input[name="meGrund"]:checked') || {}).value || "sonst", gt = (gruende.find(x => x[0] === g) || [, "?"])[1];
+    const extra = $("meText").value.trim().slice(0, 300);
+    const text = `Spitzname „${r.name || "?"}“ gemeldet (Profil ${r.id || "?"}) – Grund: ${gt}${extra ? " – " + extra : ""}`;
+    const f = { text, art: "melden", ver: VERSION_TEXT, geraet: geraetBeschreibung(), name: S.lbName || "ohne Namen", pid: S.pid || "", wann: new Date().toISOString() };
+    $("meSenden").disabled = true; $("meSenden").textContent = "Sende …";
+    const L = window.LB; let gesendet = false;
+    if (L && L.ok && L.feedback) {
+      try { await L.feedback(f); gesendet = true; }
+      catch (e) { try { await L.feedback(Object.assign({}, f, { art: "info", geraet: ("meldung · " + geraetBeschreibung()).slice(0, 80) })); gesendet = true; } catch (e2) {} }
+    }
+    if (!gesendet) { const q = feedbackWarteschlange(); q.push(Object.assign({}, f, { art: "info", geraet: ("meldung · " + geraetBeschreibung()).slice(0, 80) })); try { localStorage.setItem(FB_KEY, JSON.stringify(q.slice(-10))); } catch (e) {} }
+    document.querySelectorAll(".modal").forEach(x => x.remove()); SFX.coin();
+    toast(`${svg("check", "var(--good)")}<div><b>Danke für deine Meldung!</b><div class="small muted">${gesendet ? "Der Entwickler sieht sie sich an." : "Gerade ist kein Internet da – sie wird automatisch nachgesendet."}</div></div>`);
+  };
 }
 
 /* ---------- Errungenschaften und Statistik (9.10) ---------- */
@@ -4190,7 +4266,8 @@ function beitrittAnzeigen(html, modus = "") {
     screen.innerHTML = html + `<div class="card stack">
       <p class="muted" style="margin:0">${S.xp > 0 ? `Damit dein Fortschritt (${Math.round(S.xp)} XP) einen Namen bekommt:` : "Wer spielt? Jeder Spieler braucht einen Namen – damit sieht dich auch die Gemeinde in der Rangliste."}</p>
       <button class="bereich klein" id="bNeu"><span class="b-ic">${svg("user")}</span><span class="b-tx"><b>Ich bin neu</b><span>Einen Spitznamen wählen</span></span></button>
-      <button class="bereich klein" id="bAlt"><span class="b-ic">${svg("people")}</span><span class="b-tx"><b>Ich spiele schon mit</b><span id="bAltSub">${online ? "Meinen Namen aus der Rangliste auswählen" : "Braucht Internet"}</span></span></button></div>`;
+      <button class="bereich klein" id="bAlt"><span class="b-ic">${svg("people")}</span><span class="b-tx"><b>Ich spiele schon mit</b><span id="bAltSub">${online ? "Meinen Namen aus der Rangliste auswählen" : "Braucht Internet"}</span></span></button></div>
+      <button class="recht-link" data-go="recht" data-arg="name">Datenschutz · Impressum</button>`;
     wireGo();
     $("bNeu").onclick = () => { SFX.tap(); beitrittAnzeigen(html, "neu"); };
     $("bAlt").onclick = () => { SFX.tap(); if (!jetztOnline()) { toast(`<div><b>Keine Verbindung</b><div class="small muted">Um deinen Namen aus der Rangliste zu wählen, brauchst du Internet. Du kannst auch „Ich bin neu“ wählen – sobald Internet da ist, fragt die App, ob du schon mitspielst.</div></div>`); return; } beitrittAnzeigen(html, "alt"); };
@@ -4387,8 +4464,8 @@ function pvVerdrahten(m, r, istIch) {
 function profilVergleich(r) {
   if (!r) return;
   const istIch = r.id === S.pid;
-  const m = modal(`<div class="vergleich pv">${pvKopfHtml(r)}${pvTeilHtml(istIch)}</div>${!istIch && duOk() ? `<button class="btn du-fordern" data-close="duell">${svg("bolt")} In die Arena fordern</button>` : ""}<button class="btn primary" data-close>Schließen</button>`,
-    x => { if (x === "duell") duTypWahl({ id: r.id, name: r.name }, null); });
+  const m = modal(`<div class="vergleich pv">${pvKopfHtml(r)}${pvTeilHtml(istIch)}</div>${!istIch && duOk() ? `<button class="btn du-fordern" data-close="duell">${svg("bolt")} In die Arena fordern</button>` : ""}<button class="btn primary" data-close>Schließen</button>${!istIch && r.name ? `<button class="pv-melden" data-close="melden">Spitzname melden</button>` : ""}`,
+    x => { if (x === "duell") duTypWahl({ id: r.id, name: r.name }, null); else if (x === "melden") namenMelden(r); });
   m.dataset.frei = "1"; m.classList.add("weit");
   pvVerdrahten(m, r, istIch);
 }
@@ -6171,7 +6248,7 @@ VIEWS.betatester = () => {
     $("btSuche").oninput = zeichne; zeichne();
   }).catch(() => { const e = $("btZahl"); if (e) e.textContent = "Die Liste konnte nicht geladen werden."; });
 };
-const ART_NAME = { idee: "Idee", fehler: "Fehler", lob: "Lob", frage: "Frage", info: "Datenbank", datenbank: "Datenbank", status: "Status" };
+const ART_NAME = { idee: "Idee", fehler: "Fehler", lob: "Lob", frage: "Frage", melden: "Meldung", info: "Datenbank", datenbank: "Datenbank", status: "Status" };
 /* Postkasten des Verwalters: Feedback der Spieler, Statusberichte und Datenbankmeldungen.
    Status und Datenbank werden als Art „info“ gespeichert; „geraet“ beginnt mit „status“ oder „datenbank“. */
 /* 9.62: „XP-Zählung nachgeholt“ ist ein gelungener Abgleich, kein Fehler → Status (auch für ältere Meldungen, die noch als „datenbank“ gespeichert sind) */
@@ -6633,8 +6710,7 @@ VIEWS.xppruefung = () => {
 
 /* ---------- Teilen ---------- */
 VIEWS.share = () => {
-  const basis = location.origin + location.pathname.replace(/index\.html$/, "");
-  const url = basis + (S.lbName && S.pid ? "?von=" + encodeURIComponent(S.pid) : "");
+  const url = APP_BASIS + /* 10.113 feste Adresse (vorher die aktuelle Seite – in der Beta zeigte der Link auf beta/) */ (S.lbName && S.pid ? "?von=" + encodeURIComponent(S.pid) : "");
   let qr = ""; try { const q = qrcode(0, "M"); q.addData(url); q.make(); qr = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); } catch (e) { qr = '<p style="color:#000">QR-Code konnte nicht erzeugt werden.</p>'; }
   screen.innerHTML = `${backBtn("home", "Start")}<h1>Mit Freunden teilen</h1>
   <div class="stack">
