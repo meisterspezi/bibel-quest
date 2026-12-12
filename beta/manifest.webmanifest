@@ -1,18 +1,63 @@
 {
+  "id": "./",
   "name": "Bibelbuch-Quest",
   "short_name": "Bibel-Quest",
-  "description": "Lerne alle 66 Bücher der Bibel (Schlachter 2000) spielerisch in der richtigen Reihenfolge.",
+  "description": "Lerne alle 66 Bücher der Bibel (Schlachter 2000) spielerisch in der richtigen Reihenfolge – mit Lektionen, Ketten, Blitz-Runden, „Wer wird Biblionär?“, Duellen und Gemeinde-Rangliste. Kostenlos und ohne Werbung, von den Freien Baptisten Eichstätt.",
   "lang": "de",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0e1226",
   "theme_color": "#0e1226",
-  "categories": ["education", "games"],
+  "categories": [
+    "education",
+    "games",
+    "books"
+  ],
+  "prefer_related_applications": false,
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/screenshots/1-home.webp",
+      "sizes": "1080x2160",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Startseite mit Lernvers und Tagesaufgaben"
+    },
+    {
+      "src": "icons/screenshots/2-lernen.webp",
+      "sizes": "1080x2160",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Lektionen zu allen 66 Büchern"
+    },
+    {
+      "src": "icons/screenshots/3-bib.webp",
+      "sizes": "1080x2160",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Wer wird Biblionär? – allein oder im Duell"
+    }
   ]
 }

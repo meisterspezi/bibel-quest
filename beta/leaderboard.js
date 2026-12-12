@@ -159,6 +159,17 @@ if (!configured) {
     // oder bei einem Fehler passiert nichts; die Brücke holt Liegengebliebenes alle 15 Minuten selbst ab.
     const anstupsen = (art, id) => { try { const u = typeof BRUECKE_URL === "string" ? BRUECKE_URL.replace(/\/+$/, "") : ""; if (!u || !id) return;
       fetch(u + "/neu", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ art, id }), keepalive: true }).catch(() => {}); } catch (e) {} };
+    // 10.113 „Profil und Daten löschen“: Wunsch hinterlegen (Regel prüft den Besitz), Slack-Brücke anstupsen – sie löscht alles mit dem
+    // Dienstkonto. Danach löscht das Gerät selbst, was es darf (Ranglisten-Eintrag, Spielstand), damit das Profil sofort verschwindet.
+    // Wirft, wenn der Wunsch nicht gespeichert werden konnte (z. B. alte Regeln, kein Netz) – dann bleibt alles, wie es ist.
+    LB.loeschAntrag = async (pid, name) => {
+      await LB.signIn();
+      await fs.setDoc(ref("loeschung", pid), { pid, name: String(name || "").slice(0, 20), z: fs.serverTimestamp() });
+      anstupsen("loeschung", pid);
+      try { await fs.deleteDoc(ref("spielstand", pid)); } catch (e) {}
+      try { await fs.deleteDoc(ref("spieler", pid)); } catch (e) {}
+      return true;
+    };
     LB.feedback = async (f) => {
       await LB.signIn();
       const d = { text: String(f.text).slice(0, 2000), art: f.art, ver: f.ver, geraet: f.geraet, uid: LB.uid, zeit: fs.serverTimestamp() };
