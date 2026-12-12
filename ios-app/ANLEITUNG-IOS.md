@@ -16,14 +16,25 @@ App-Kennung (Bundle ID): **`de.freiebaptisten.bibelquest`**. Sie lässt sich bis
 
 ## Einmalig: Was nur Michael erledigen kann
 
-### 1. Apple-Entwicklerprogramm beitreten (99 €/Jahr)
-1. Auf dem iPhone oder PC eine Apple-ID mit **Zwei-Faktor-Authentifizierung** bereithalten.
-2. Am einfachsten in der App **„Apple Developer“** auf dem iPhone: Konto → „Jetzt registrieren“. Alternativ
-   <https://developer.apple.com/programs/enroll/>.
-3. Als **Einzelperson** (schnell, im Store steht dein Name als Anbieter) oder als **Organisation**
-   (im Store steht „Freie Baptistengemeinde Eichstätt e. V.“; braucht eine kostenlose D-U-N-S-Nummer für den Verein,
-   dauert 1–2 Wochen, und eine Webseite des Vereins).
-4. Bezahlen. Die Freischaltung dauert meist 1–2 Tage, du bekommst eine E-Mail.
+### 1. Apple-Entwicklerprogramm als Verein beitreten (99 €/Jahr)
+Entscheidung 12.12.2026: Anmeldung als **Organisation** – im Store steht dann „Freie Baptistengemeinde Eichstätt e. V.“
+als Anbieter, passend zum Impressum.
+
+**a) D-U-N-S-Nummer des Vereins (kostenlos)**
+1. <https://developer.apple.com/enroll/duns-lookup/> öffnen, mit deiner Apple-ID anmelden.
+2. Vereinsdaten genau wie im Vereinsregister eintragen: „Freie Baptistengemeinde Eichstätt e. V.“, Sollnau 23,
+   85072 Eichstätt, Deutschland; Ansprechpartner du.
+3. Hat der Verein schon eine Nummer, zeigt Apple sie an. Sonst „Neue Nummer beantragen“ – Dun & Bradstreet meldet
+   sich ggf. per E-Mail oder Telefon. Dauer meist bis zu 5 Werktage, danach noch bis zu 2 Werktage, bis Apple sie kennt.
+4. Die Nummer gut aufheben – sie hilft später auch bei Google Play (Organisationskonto ohne Pflicht-Test mit 12 Testern).
+
+**b) Beitreten**
+1. Apple-ID mit **Zwei-Faktor-Authentifizierung**; am besten eine Vereins-Adresse, z. B. `…@freie-baptisten-eichstaett.de`
+   (Apple will eine E-Mail mit der Domain des Vereins sehen).
+2. <https://developer.apple.com/programs/enroll/> oder App **„Apple Developer“** → „Jetzt registrieren“ → **Organisation**.
+3. Rechtlicher Name, D-U-N-S-Nummer, Webseite des Vereins angeben. Du musst den Verein vertreten dürfen
+   (laut Impressum vertrittst du ihn). Apple ruft oft kurz an, um das zu bestätigen.
+4. Bezahlen. Nach der Prüfung (meist wenige Tage) kommt eine E-Mail.
 
 ### 2. Team-ID notieren
 <https://developer.apple.com/account> → **Mitgliedschaftsdetails** → „Team-ID“ (10 Zeichen, z. B. `AB12CD34EF`).
