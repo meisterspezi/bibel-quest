@@ -1,0 +1,17 @@
+{
+  "appId": "de.freiebaptisten.bibelquest",
+  "appName": "Bibelbuch-Quest",
+  "webDir": "www",
+  "backgroundColor": "#0e1226",
+  "appendUserAgent": "BibelQuestApp-iOS",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0e1226",
+    "scrollEnabled": true,
+    "allowsLinkPreview": false
+  },
+  "server": {
+    "url": "https://meisterspezi.github.io/bibel-quest/",
+    "errorPath": "offline.html"
+  }
+}
