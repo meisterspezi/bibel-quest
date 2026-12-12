@@ -4,7 +4,7 @@
    Angaben in RECHT ändern, wenn sich Anschrift oder Kontakt ändern. Platzhalter in [eckigen Klammern] werden gelb markiert. */
 const RECHT = {
   name: "Freie Baptistengemeinde Eichstätt e. V.",
-  register: "Vereinsregister: VR 200959",
+  register: "Registergericht: Amtsgericht Ingolstadt, Registernummer: VR 200959",
   vertreten: "Vertreten durch: Michael Kauselmann",
   strasse: "Sollnau 23",
   ort: "85072 Eichstätt",
