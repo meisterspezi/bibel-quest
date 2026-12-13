@@ -1604,6 +1604,23 @@ function hudZahl(n) {
 }
 /* 10.37: Briefsymbol oben rechts, solange Post vom Entwickler ungelesen ist */
 const BRIEF_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="brG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbea"/><stop offset="1" stop-color="#f2c14e"/></linearGradient></defs><rect x="2.5" y="5.5" width="19" height="13.5" rx="2.4" fill="url(#brG)" stroke="#1b2a55" stroke-width="1.5"/><path d="M3.6 7.2l8.4 6.3 8.4-6.3" fill="none" stroke="#1b2a55" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 8.2l4 3" stroke="#fff" stroke-width="1" opacity=".7" stroke-linecap="round"/></svg>`;
+/* 10.114: Kopfzeile der Startseite springt nicht mehr. Die Event-Ringe (Advent, Schätzfrage, Biblionär …) kommen erst nach und nach
+   (Module, Datenbank) – bisher stand die Truhe bei jedem Neuzeichnen der Startseite erst breit da und schrumpfte dann wieder, die Ringe
+   sortierten sich neu. Jetzt steht die Leiste sofort im zuletzt bekannten Zustand da (je Spieler gemerkt) und wird an Ort und Stelle aktualisiert. */
+const EV_STAND_KEY = "bq-evstand";
+let evStand = null;
+function evVorab() {
+  const k = screen.querySelector(".start-aufg"); if (!k || screen.querySelector(".ev-reihe")) return;
+  let st = evStand; if (!st) try { st = evStand = JSON.parse(localStorage.getItem(EV_STAND_KEY) || "null"); } catch (e) {}
+  if (!st || st.pid !== (S.pid || "") || !Array.isArray(st.h) || !st.h.length) return;
+  const r = document.createElement("div"); r.className = "ev-reihe"; r.setAttribute("aria-label", "Aktionen");
+  r.innerHTML = st.h.join(""); r.querySelectorAll(".ev-m").forEach(b => { b.dataset.alt = "1"; });
+  k.appendChild(r); k.classList.add("ev-da"); k.dataset.n = Math.min(5, r.children.length);
+}
+function evStandMerken(r) {
+  const h = [...r.children].filter(x => x.classList.contains("ev-m")).map(x => { const c = x.cloneNode(true); delete c.dataset.alt; return c.outerHTML; });
+  evStand = { pid: S.pid || "", h }; try { localStorage.setItem(EV_STAND_KEY, JSON.stringify(evStand)); } catch (e) {}
+}
 function renderHud() {
   const n = levelOf(S.xp), lo = cum(n), hi = cum(n + 1);
   $("hLvl").textContent = n; if ($("hGem")) $("hGem").innerHTML = gemLogoHtml(meineGem() === "gast" ? null : gemInfo(meineGem()), 22); $("hAvatar").innerHTML = avatarHtml({ avatar: S.avatar, frame: S.frame, name: S.lbName || "?" }, 44);
@@ -1617,9 +1634,9 @@ function renderHud() {
   { const pz = Math.max(0, Math.min(100, (S.xp - lo) / (hi - lo) * 100)); const lt = $("hLvlT"); lt.style.setProperty("--lp", pz.toFixed(1) + "%"); lt.title = `Level ${n}: ${Math.round(S.xp) - lo} von ${hi - lo} XP (noch ${Math.max(0, hi - Math.round(S.xp))} bis Level ${n + 1})`; }
   hudNameAnpassen();
   try { if (typeof smHud === "function") { smHud(0); smHudPlatz(); } } catch (e) {}
-  { const br = $("briefBtn"); if (br) { let n = 0; try { n = typeof dlgNeuSpieler === "function" ? dlgNeuSpieler() : 0; } catch (e) {} br.hidden = !n;
+  { const br = $("briefBtn"); if (br) { let n = 0; try { dlgListeLaden(); } catch (e) {} /* 10.114: gemerkte Post sofort – der Brief erscheint nicht erst nach dem Datenbank-Start und schiebt die Symbole */ try { n = typeof dlgNeuSpieler === "function" ? dlgNeuSpieler() : 0; } catch (e) {} br.hidden = !n;
     br.innerHTML = `${BRIEF_SVG}${n > 1 ? `<span class="pk-zahl">${n > 9 ? "9+" : n}</span>` : ""}`; br.setAttribute("aria-label", n ? `Post vom Entwickler, ${n} neu` : "Post vom Entwickler"); } }
-  const pk = $("pkBtn"); if (pk) { pk.hidden = !entwickler; pk.innerHTML = `${svg("post")}${pkOffenPruef ? `<i class="pk-ap" aria-hidden="true"></i>` : ""}${postfachNeu ? `<span class="pk-zahl">${postfachNeu > 99 ? "99+" : postfachNeu}</span>` : ""}`; pk.setAttribute("aria-label", `Postkasten${postfachNeu ? ", " + postfachNeu + " neu" : ""}`); }
+  const pk = $("pkBtn"); if (pk) { pk.hidden = !entwickler && !pkVorab(); pk.innerHTML = `${svg("post")}${pkOffenPruef ? `<i class="pk-ap" aria-hidden="true"></i>` : ""}${postfachNeu ? `<span class="pk-zahl">${postfachNeu > 99 ? "99+" : postfachNeu}</span>` : ""}`; pk.setAttribute("aria-label", `Postkasten${postfachNeu ? ", " + postfachNeu + " neu" : ""}`); }
 }
 /* Was ist im Laden gerade kaufbar? (je Kategorie, Reihenfolge-Regeln wie im Laden) */
 function kaufbarIn(kat) {
@@ -2067,6 +2084,7 @@ VIEWS.home = () => {
     <div class="fb-abstand" aria-hidden="true"></div>
     <button class="fb-karte" id="fbLinkStart" aria-label="Feedback an den Entwickler"><span class="fb-bild">${FB_BILD}</span><span class="fb-tx"><b>Feedback an den Entwickler</b><small>Idee, Lob oder Fehler? Schreib mir!</small></span></button>
   </div>`;
+  evVorab();
   wireGo();
   $("fbLinkStart").onclick = () => { SFX.tap(); feedbackOeffnen(); };
   screen.querySelectorAll("[data-siegelzu]").forEach(b => b.onclick = ev => { ev.stopPropagation(); SFX.tap(); S.siegelZu = Object.assign({}, S.siegelZu, { [b.dataset.siegelzu]: b.dataset.zukey }); save(); const w = b.closest(".erinnerung-w"); if (w) w.remove(); });
@@ -6137,6 +6155,10 @@ function feedbackOeffnen() {
 
 /* ---------- Feedback-Postfach (nur für den Entwickler) ---------- */
 let entwickler = false, postfachNeu = 0;
+/* 10.114: Der Postkasten-Knopf des Verwalters erschien erst nach der Datenbank-Prüfung und schob die Symbole oben nach links.
+   Jetzt steht er gleich da, wenn dieses Gerät beim letzten Mal Verwalter war (nur die Sichtbarkeit – Rechte erst nach der Prüfung). */
+let entwGeprueft = false;
+function pkVorab() { if (entwGeprueft) return false; try { return !!S.pid && localStorage.getItem("bq-pkhud") === S.pid; } catch (e) { return false; } }
 /* 9.44: ToDo im Postkasten – Einträge, die der Verwalter später bearbeitet. Sie zählen nicht als neu (kein Punkt, keine Zahl) und bleiben dort,
    bis er sie auf „Erledigt“ setzt. Die Ids liegen im eigenen Spielstand (S.pkTodo), also ohne Änderung der Firebase-Regeln. */
 /* 10.30: Feedback beantworten – beantwortete Einträge merkt sich das Verwalter-Gerät im Spielstand */
@@ -6183,7 +6205,8 @@ async function entwicklerPruefen() {
     if (pid !== ENTW_PID) { ENTW_PID = pid || null; if (current === "rank" && !document.querySelector(".modal")) go("rank"); }
     if (!S.pid) return;
     if (BETA) betaPruefen(true).catch(() => {}); /* 9.60: in der Beta bei jedem Start prüfen, ob dieser Spieler (noch) testen darf */
-    entwickler = !!pid && pid === S.pid;
+    entwickler = !!pid && pid === S.pid; entwGeprueft = true;
+    try { if (entwickler) localStorage.setItem("bq-pkhud", S.pid); else localStorage.removeItem("bq-pkhud"); } catch (e) {}
     if (!entwickler) { renderHud(); return; }
     await statusBerichte();
     await xpBerichte();
@@ -6192,7 +6215,7 @@ async function entwicklerPruefen() {
     try { if (L.dialogAlle) DLG_ALLE = await L.dialogAlle(); } catch (e) {}
     pkOffenPruef = liste.filter(f => pkIstNeu(f) && pkIstXp(f)).length + antragOffen + dlgNeuDev(); renderHud();
     if (["home", "profil"].includes(current) && !document.querySelector(".modal")) go(current);
-  } catch (e) { entwickler = false; }
+  } catch (e) { entwickler = false; entwGeprueft = true; }
 }
 /* ---------- 9.60 Beta-Kanal ----------
    Die App liegt zweimal online: Live und – im Unterordner beta/ – die Beta mit neuen Funktionen und Designs. Beide teilen sich Spielstand und
@@ -6795,7 +6818,8 @@ $("hTalBtn").onclick = () => { SFX.tap(); go("ich"); };
 /* 9.0: Bestehende Spieler gehören zu den Freien Baptisten Eichstätt */
 if (!S.gem) { if (S.lbName || S.xp > 0) { S.gem = GEM_STANDARD; S.gemGesendet = GEM_STANDARD; } else { S.gem = "gast"; S.gemNeu = false; S.nachAb = Date.now(); } } /* 9.7: neue Spieler sind Gast und treten mit dem Passwort bei */
 neuerTag(); applyTheme(); renderMute(); renderHud(); checkBadges(); geraetSpeichern(); go("home");
-if (window.SPL) SPL.done(); /* 9.25: Start-Bild beenden, sobald die Startseite steht */
+/* 10.114: Start-Bild endet erst, wenn auch sammel.js/advent.js/schaetz.js geladen sind (index.html) – vorher sah man die Kopfleiste
+   ohne Album-Kapsel und die Symbole rutschten beim Nachladen zur Seite. */
 /* Mehrere Spieler auf dem Gerät? Dann beim Start fragen, wer spielt */
 /* 6.83 (E): Auf gemeinsamen Geräten beim Start und nach mehr als 10 Minuten Pause fragen, wer spielt – mit einem Knopf je Spieler,
    damit niemand unbemerkt im Profil des anderen weiterspielt. */
