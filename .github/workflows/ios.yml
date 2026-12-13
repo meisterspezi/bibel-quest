@@ -1,0 +1,124 @@
+# iPhone-App (Capacitor-Hülle in ios-app/) auf einem Mac von GitHub bauen und zu App Store Connect / TestFlight hochladen.
+# Anleitung: ios-app/ANLEITUNG-IOS.md
+#
+# Ohne Apple-Secrets (oder mit „hochladen“ = aus) wird nur zur Probe für den Simulator gebaut – so sieht man, ob alles kompiliert.
+# Mit Secrets: Xcode signiert automatisch über den App-Store-Connect-API-Schlüssel (Zertifikat + Profil verwaltet Apple selbst).
+# Secrets: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (Inhalt der .p8-Datei, alles inkl. BEGIN/END-Zeilen).
+name: iPhone-App bauen
+on:
+  workflow_dispatch:
+    inputs:
+      modus:
+        description: "live = lädt die Webseite (Updates ohne neue Store-Version), eingebaut = Dateien in der App"
+        type: choice
+        options: [live, eingebaut]
+        default: live
+      version:
+        description: "Versionsnummer im App Store (z. B. 1.0.0) – nur erhöhen, wenn eine neue Store-Version eingereicht wird"
+        type: string
+        default: "1.0.0"
+      hochladen:
+        description: "Zu App Store Connect / TestFlight hochladen"
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths: ["ios-app/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios-app/**", ".github/workflows/ios.yml"]
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  bauen:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      MODUS: ${{ inputs.modus || 'live' }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Xcode
+        run: xcodebuild -version
+      - name: Abhängigkeiten
+        working-directory: ios-app
+        run: npm ci --no-audit --no-fund
+      - name: App-Inhalt vorbereiten (${{ env.MODUS }})
+        working-directory: ios-app
+        run: node www-bauen.mjs && npx cap sync ios
+
+      - name: Hochladen oder nur Probe?
+        id: art
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.hochladen }}" = "true" ]; then
+            for s in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+              if [ -z "${!s}" ]; then echo "::error::Secret $s fehlt – siehe ios-app/ANLEITUNG-IOS.md, Schritt 5"; exit 1; fi
+            done
+            echo "hoch=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "hoch=nein" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Probe-Build für den Simulator (ohne Signatur)
+        if: steps.art.outputs.hoch == 'nein'
+        working-directory: ios-app/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -40
+
+      - name: Archiv bauen und signieren
+        if: steps.art.outputs.hoch == 'ja'
+        working-directory: ios-app/ios/App
+        run: |
+          set -o pipefail
+          KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          # Build-Nummer muss bei jedem Upload steigen → Laufnummer dieses Workflows
+          BUILD=$(( ${{ github.run_number }} + 100 ))
+          echo "Version ${{ inputs.version }} (Build $BUILD), Modus $MODUS"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="${{ inputs.version }}" CURRENT_PROJECT_VERSION="$BUILD" \
+            archive | tail -60
+
+      - name: Zu App Store Connect hochladen
+        if: steps.art.outputs.hoch == 'ja'
+        run: |
+          set -o pipefail
+          KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -40
+          echo "### Hochgeladen ✅" >> "$GITHUB_STEP_SUMMARY"
+          echo "Version ${{ inputs.version }}, Modus $MODUS. In App Store Connect → TestFlight erscheint der Build nach 5–30 Minuten." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
