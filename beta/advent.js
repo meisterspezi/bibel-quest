@@ -393,7 +393,7 @@ function adZeigen(nr, lohn) {
 
 /* ---------- Startseite: Banner + einmalige Ankündigung ---------- */
 function adBanner() {
-  if (!adSichtbar() || current !== "home" || screen.querySelector(".ad-banner,[data-ev=advent]")) return;
+  if (!adSichtbar() || current !== "home" || screen.querySelector(".ad-banner,[data-ev=advent]:not([data-alt])")) return;
   const h = adHeuteNr(), wartet = h >= 0 && !adOffen(h), nach = Array.from({ length: Math.max(0, h) }, (_, i) => i).filter(i => !adOffen(i)).length;
   const sub = adNachEnde() ? "Bilder und Verse ansehen" : h < 0 ? (adJetzt() < adTag(0) ? "Beta-Vorschau · Start So 29.11." : "Bis zum nächsten Advent!") : wartet ? `${h === 0 ? "Tür „1. Advent“" : h === 24 ? "Heiligabend" : "Tür " + h} wartet auf dich` : nach ? `${nach} ${nach === 1 ? "Tür" : "Türen"} zum Nachholen` : "Heute schon geöffnet ✓";
   /* 10.53: Medaillon in der Reihe unter den Tagesaufgaben (Michaels Wahl „C · Medaillons“) */
