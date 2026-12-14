@@ -4450,7 +4450,13 @@ function pvInhalt(r, ich, istIch, reiter) {
     <button class="btn ghost mini" id="pvAlle" style="margin-top:8px">Alle Abzeichen zeigen</button><div id="pvWand"></div>`;
 }
 let pvReiterIch = "ueber";
-const pvKopfHtml = r => `<div class="vg-kopf">${avatarLv(r, 64)}<div><h2 style="margin:0">${esc(r.name)}</h2><div class="muted small">${esc(ENTW_PID && r.id === ENTW_PID ? "Level " + (r.level || 1) + " · " + ENTW_RANG : titelName(r.title) || "Level " + (r.level || 1) + " · " + titleOf(r.level || 1))}</div><div class="small"><span class="tag at">AT</span> ${esc(AT_TITEL[titelIndex(AT_TITEL, r.atP || 0)][1])} · <span class="tag nt">NT</span> ${esc(NT_TITEL[titelIndex(NT_TITEL, r.ntP || 0)][1])}</div>${ruestungHtml(r.armor, false, rsVon(r))}</div></div>`;
+/* 10.118: Gemeinde statt AT/NT-Titel im Profil-Fenster – andere sehen, aus welcher Gemeinde der Spieler ist */
+const pvGemZeile = r => { const id = gemVon(r.id || S.pid);
+  if (id === "?") return ""; /* Gemeinden noch nicht geladen → lieber nichts als etwas Falsches */
+  const g = id === "gast" ? null : gemInfo(id);
+  if (id !== "gast" && !g) return "";
+  return `<div class="pv-gem small">${gemLogoHtml(g, 18)}<span>${esc(id === "gast" ? "Gast · noch keine Gemeinde" : g.name)}</span></div>`; };
+const pvKopfHtml = r => `<div class="vg-kopf">${avatarLv(r, 64)}<div><h2 style="margin:0">${esc(r.name)}</h2><div class="muted small">${esc(ENTW_PID && r.id === ENTW_PID ? "Level " + (r.level || 1) + " · " + ENTW_RANG : titelName(r.title) || "Level " + (r.level || 1) + " · " + titleOf(r.level || 1))}</div>${pvGemZeile(r)}${ruestungHtml(r.armor, false, rsVon(r))}</div></div>`;
 const pvReiterListe = () => [["ueber", "Überblick", "star"], ["spielen", "Spielen", "bolt"]].concat(typeof smFrei === "function" && smFrei() && typeof albumPunkte === "function" ? [["album", "Album", "album"]] : []).concat([["abz", "Abzeichen", "medal"]]);
 /* Reiter + Inhalt als HTML (gleich für das Fenster eines anderen Spielers und die eigene Profilseite) */
 function pvTeilHtml(istIch) {
