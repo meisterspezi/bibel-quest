@@ -28,7 +28,7 @@ const SZ_FRAGEN = {
 };
 const SZ_SYM = (g = 54) => `<svg class="sz-sym" viewBox="0 0 64 64" width="${g}" height="${g}" aria-hidden="true"><defs><radialGradient id="szG${g}" cx=".4" cy=".35"><stop offset="0" stop-color="#fff6dc"/><stop offset=".6" stop-color="#f2c14e"/><stop offset="1" stop-color="#b9822a"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="#1b2a55"/><circle cx="32" cy="32" r="25" fill="url(#szG${g})" stroke="#1b2a55" stroke-width="2"/><circle cx="32" cy="32" r="17" fill="#ff9f5a" stroke="#1b2a55" stroke-width="2"/><circle cx="32" cy="32" r="9" fill="url(#szG${g})" stroke="#1b2a55" stroke-width="2"/><circle cx="32" cy="32" r="3" fill="#1b2a55"/><path d="M44 8l-10 21" stroke="#1b2a55" stroke-width="4" stroke-linecap="round"/><path d="M44 8l-10 21" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M42 5l6 1 1 6-5-1z" fill="#fff" stroke="#1b2a55" stroke-width="1.5"/><path d="M14 20q3-6 9-8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/></svg>`;
 const szZahl = n => (n == null || !Number.isFinite(+n) ? "–" : Math.round(+n).toLocaleString("de-DE"));
-const szIni = n => String(n || "?").trim().split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase() || "?";
+const szIni = n => String(n || "?").replace(/[^\p{L}\p{N}\s]/gu, "").trim().split(/\s+/).map(w => Array.from(w)[0] || "").join("").slice(0, 2).toUpperCase() || "?";  /* 10.117: Emojis im Namen nicht als halbes Zeichen („�“) */
 const SZ_FARBEN = ["#7a5cc8", "#3c8ac8", "#c85c7a", "#4ab08a", "#c8a24a", "#4ab0c8", "#8a7ac8", "#c87a4a", "#5c8ac8", "#a85cc8"];
 const szFarbe = id => SZ_FARBEN[Math.abs(typeof hash === "function" ? hash(String(id)) : String(id).length) % SZ_FARBEN.length];
 const SZ_TAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
@@ -408,9 +408,11 @@ function szAufloesungHtml(e) {
   const av = (x, gr) => `<span class="sz-av${x.pid === S.pid ? " ich" : ""}" style="--c:${szFarbe(x.pid)}${gr ? ";width:" + gr + "px;height:" + gr + "px" : ""}">${esc(szIni(x.name))}</span>`;
   const preis = p => e.t ? "Test – ohne Preise" : p === 1 ? `Goldkrug · ${SZ_TALENTE[1]} T<br>Titel „Schätzmeister“` : p === 2 ? `Silberkrug · ${SZ_TALENTE[2]} T` : `Bronzekrug · ${SZ_TALENTE[3]} T`;
   const platz = p => { const g = plN(p); if (!g.length) return `<div class="sz-p sz-p${p} leer"><div class="sz-r">${p}</div><div class="sz-w">–</div></div>`;
-    const namen = g.length > 2 ? `${esc(g[0].name)} u. ${g.length - 1} weitere` : g.map(x => esc(x.name)).join(" &amp; ");
-    return `<div class="sz-p sz-p${p}"><div class="sz-avs">${g.slice(0, 3).map(x => av(x, g.length > 1 ? 30 : 34)).join("")}</div><div class="sz-r">${p}</div><div class="sz-n">${namen}</div>
-      <div class="sz-w">${g.length > 1 ? g.map(x => szZahl(x.w)).slice(0, 3).join(" / ") + " · je" : szZahl(g[0].w) + " ·"} ± ${szZahl(g[0].d)}</div><div class="sz-krug">${preis(p)}</div></div>`; };
+    /* 10.117 (Michaels Vorgabe): bei Gleichstand ALLE Namen auf dem Podest, kein „u. 3 weitere“ */
+    const namen = g.map(x => `<span${x.pid === S.pid ? ' class="ich"' : ""}>${esc(x.name)}</span>`).join("");
+    const werte = [...new Set(g.map(x => x.w))].map(szZahl).join(" / ");
+    return `<div class="sz-p sz-p${p}"><div class="sz-avs${g.length > 3 ? " viele" : ""}">${g.map(x => av(x, g.length > 3 ? 24 : g.length > 1 ? 30 : 34)).join("")}</div><div class="sz-r">${p}</div><div class="sz-n">${namen}</div>
+      <div class="sz-w">${werte} · ${g.length > 1 ? "je " : ""}± ${szZahl(g[0].d)}</div><div class="sz-krug">${preis(p)}</div></div>`; };
   const dG = e.med == null ? null : Math.abs(e.med - e.a);
   const zeilen = l.map(x => { const med = x.pl <= 3 ? ["🥇", "🥈", "🥉"][x.pl - 1] : x.pl, bw = Math.max(4, 100 - (e.a ? Math.min(100, x.d / Math.max(1, e.a) * 100) : x.d ? 100 : 0));
     return `<div class="sz-li${x.pid === S.pid ? " ich" : ""}"><span class="sz-pl">${med}</span><span><b>${esc(x.name)}</b><span class="sz-bar"><i style="width:${bw}%${x.pl <= 3 ? ";background:#f2c14e" : ""}"></i></span></span><span class="sz-wt">${szZahl(x.w)}</span><span class="sz-ab">${x.d ? "± " + szZahl(x.d) : "genau!"}</span></div>`; });
@@ -516,8 +518,10 @@ const rvRuhig = () => { try { return matchMedia("(prefers-reduced-motion: reduce
 function rvPodest(gruppen, wert) {
   /* gruppen[0..2] = Spieler auf Platz 1..3 (je Liste) */
   const sp = p => { const g = gruppen[p - 1] || []; if (!g.length) return `<div class="rv-p rv-p${p} leer"><div class="rv-sockel"><b>${p}</b></div></div>`;
-    const namen = g.length > 2 ? `${esc(g[0].name)} +${g.length - 1}` : g.map(x => esc(x.name)).join(" &amp; ");
-    return `<div class="rv-p rv-p${p}"><div class="rv-wer">${p === 1 ? `<span class="rv-krone">👑</span>` : ""}<div class="rv-avs">${g.slice(0, 3).map(x => `<span class="sz-av${x.pid === S.pid ? " ich" : ""}" style="--c:${szFarbe(x.pid)}">${esc(szIni(x.name))}</span>`).join("")}</div><b>${namen}</b><small>${wert(g[0])}</small></div><div class="rv-sockel"><b>${p}</b></div></div>`; };
+    /* 10.117: alle Namen bei Gleichstand (auch Biblionär der Woche) */
+    const namen = g.map(x => `<span${x.pid === S.pid ? ' class="ich"' : ""}>${esc(x.name)}</span>`).join("");
+    const gr = g.length > 3 ? ";width:24px;height:24px;font-size:10px" : "";
+    return `<div class="rv-p rv-p${p}"><div class="rv-wer">${p === 1 ? `<span class="rv-krone">👑</span>` : ""}<div class="rv-avs">${g.map(x => `<span class="sz-av${x.pid === S.pid ? " ich" : ""}" style="--c:${szFarbe(x.pid)}${gr}">${esc(szIni(x.name))}</span>`).join("")}</div><b class="rv-namen">${namen}</b><small>${wert(g[0])}</small></div><div class="rv-sockel"><b>${p}</b></div></div>`; };
   return `<div class="rv-pod">${sp(2)}${sp(1)}${sp(3)}</div>`;
 }
 function rvZeigen(html, fertig, ablauf) {
