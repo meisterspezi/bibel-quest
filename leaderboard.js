@@ -189,7 +189,7 @@ if (!configured) {
     // 9.60 Beta-Kanal: einstellungen/beta = {pids: [Profile, die die Beta-Version nutzen dürfen]} – lesen jeder Angemeldete (einzeln), schreiben nur der Verwalter
     // 10.52: Schätzfrage der Woche
     const szFr = d => { const x = d.data(); return { wk: d.id, f: x.f || "", e: x.e || "", t: !!x.t, start: zeitMs(x.start), ende: zeitMs(x.ende), fertig: zeitMs(x.fertig) }; };
-    LB.szListe = async (abMs) => { const s = await fs.getDocs(fs.query(fs.collection(db, "schaetzfrage"), fs.where("ende", ">", fs.Timestamp.fromMillis(abMs)), fs.orderBy("ende"), fs.limit(8))); return s.docs.map(szFr); };
+    LB.szListe = async (abMs) => { const s = await fs.getDocs(fs.query(fs.collection(db, "schaetzfrage"), fs.where("ende", ">", fs.Timestamp.fromMillis(abMs)), fs.orderBy("ende"), fs.limit(16))); return s.docs.map(szFr); };  // 10.116: 16 statt 8, die Vorwoche bleibt 9 Tage in der Liste
     LB.szAbgeben = async (wk, pid, name, w) => { await LB.signIn(); const b = fs.writeBatch(db); b.set(ref("schaetzung", wk + "_" + pid), { wk, pid, name, w, z: fs.serverTimestamp() }); b.set(ref("schaetzteil", wk + "_" + pid), { wk, name }); await b.commit(); };
     LB.szMeine = async (wk, pid) => { await LB.signIn(); try { const d = await fs.getDoc(ref("schaetzung", wk + "_" + pid)); return d.exists() ? d.data().w : null; } catch (e) { if (e && e.code === "permission-denied") return null; throw e; } };
     LB.szAnzahl = async wk => (await fs.getCountFromServer(fs.query(fs.collection(db, "schaetzteil"), fs.where("wk", "==", wk)))).data().count;

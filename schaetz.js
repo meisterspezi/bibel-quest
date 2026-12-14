@@ -7,6 +7,8 @@
      +2 Manna fürs Mitmachen, +3 Manna innerhalb von 10 %. Testfragen (Beta) ohne Preise.
    - 10.106: 20-Sekunden-Uhr ab dem Aufdecken der Frage (ein Versuch, ohne Abgabe ungültig); Statusseite „abgegeben · Auflösung in …“.
    - 10.107: Eingetippte Zahl (S.szEntwurf) zählt bei Zeitablauf automatisch, auch wenn die App zwischendurch verlassen wurde.
+   - 10.116: Auflösung der Vorwoche bleibt sichtbar, wenn montags schon die neue Frage läuft (Karte „Letzte Woche“ unter der neuen Frage,
+     Animation + Preise beim ersten Öffnen, „!“ am Event-Ring). Vorher sah man sie nur So 20 Uhr bis Mo 7 Uhr.
    - Live ab Mo 7.12.2026 07:00 (SZ_START), Beta sofort. Ankündigung „Infografik“ einmal je Spieler, NEU an der Kachel bis 20.12. */
 const SZ_START = Date.UTC(2026, 11, 7, 6, 0, 0), SZ_NEU_BIS = Date.UTC(2026, 11, 20, 19, 0, 0);
 const SZ_TALENTE = [0, 30, 20, 10], SZ_MANNA_DABEI = 2, SZ_MANNA_NAH = 3, SZ_NAH = 0.1;
@@ -61,19 +63,21 @@ const SZ_LS = "bq-sz";
 function szLs(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(SZ_LS + k) || "null"); localStorage.setItem(SZ_LS + k, JSON.stringify(v)); } catch (e) { return null; } }
 function szS() { if (!S.sz || typeof S.sz !== "object") S.sz = {}; return S.sz; }  /* S.sz = { wk: Schätzung } */
 let szLaedt = null;
+const SZ_VOR_TAGE = 9;  /* 10.116: so lange bleibt die Auflösung der Vorwoche erreichbar (Ende So 20 Uhr + ganze neue Woche) */
 async function szListeHolen(frisch) {
   const c = szLs("-liste"); if (!frisch && c && Date.now() - c.t < 20 * 60000) return c.l;
   const L = window.LB; if (!L || !L.ok || !L.szListe) return c ? c.l : [];
   if (szLaedt) return szLaedt;
-  szLaedt = L.szListe(Date.now() - 4 * 864e5).then(l => { szLs("-liste", { t: Date.now(), l }); return l; }).catch(() => (c ? c.l : [])).finally(() => { szLaedt = null; });
+  szLaedt = L.szListe(Date.now() - SZ_VOR_TAGE * 864e5).then(l => { szLs("-liste", { t: Date.now(), l }); return l; }).catch(() => (c ? c.l : [])).finally(() => { szLaedt = null; });
   return szLaedt;
 }
 /* aktuelle Frage (läuft) bzw. zuletzt beendete – Testfragen nur in der Beta */
 function szWahl(l) {
   const j = Date.now(), ok = (l || []).filter(f => f && (!f.t || szTestErlaubt()) && (f.t || f.start >= SZ_START || szTestErlaubt()));
   const lauf = ok.filter(f => f.start <= j && j < f.ende).sort((a, b) => a.ende - b.ende)[0];
-  if (lauf) return { f: lauf, lauf: true };
   const fertig = ok.filter(f => f.ende <= j).sort((a, b) => b.ende - a.ende)[0];
+  /* 10.116: läuft schon die neue Frage, bleibt die zuletzt beendete als „vor“ erreichbar (Testfragen nur, wenn die laufende auch eine ist) */
+  if (lauf) { const v = ok.filter(f => f.ende <= j && j - f.ende < SZ_VOR_TAGE * 864e5 && !!f.t === !!lauf.t).sort((a, b) => b.ende - a.ende)[0]; return { f: lauf, lauf: true, vor: v || null }; }
   return fertig ? { f: fertig, lauf: false } : null;
 }
 async function szAnzahlHolen(wk, frisch) {
@@ -186,11 +190,15 @@ async function szKachel() {
   if (!w.lauf && Date.now() - f.ende > 3 * 864e5) return;  /* alte Auflösung nur 3 Tage zeigen */
   const n = w.lauf ? await szAnzahlHolen(f.wk) : null;
   if (current !== "home" || screen.querySelector(".sz-kachel")) return;
+  /* 10.116: Auflösung der Vorwoche – Preise auch dann vergeben, wenn die neue Frage schon läuft, und „!“ zeigen, solange sie ungesehen ist */
+  let vorNeu = false;
+  if (w.lauf && w.vor) { const ev = await szErgebnisHolen(w.vor.wk); if (ev) { szLohnPruefen(w.vor.wk, ev); vorNeu = !(S.szGesehen || []).includes(w.vor.wk); } }
+  if (current !== "home" || screen.querySelector(".sz-kachel")) return;
   const ich = e ? szListe(e).find(x => x.pid === S.pid) : null, neu = (BETA || Date.now() < SZ_NEU_BIS);
   /* 10.53: als Medaillon */
-  { const verpasst = w.lauf && meine == null && szVerpasst(f.wk), wartet = w.lauf ? meine == null && !verpasst : !!(e && !(S.szGesehen || []).includes(f.wk));
+  { const verpasst = w.lauf && meine == null && szVerpasst(f.wk), offen = w.lauf && meine == null && !verpasst, wartet = w.lauf ? offen || vorNeu : !!(e && !(S.szGesehen || []).includes(f.wk));
     evSetzen("sz", { ord: 2, farbe: "#ff9f5a", sym: SZ_SYM(46), titel: "Schätzfrage",
-      sub: w.lauf ? (verpasst ? "Zeit abgelaufen" : meine == null ? szRestText(f.ende) : "abgegeben ✓") : e ? (wartet ? "Auflösung!" : ich ? `Platz ${ich.pl} ✓` : "der Woche ✓") : "wird ausgewertet",
+      sub: w.lauf && vorNeu && !offen ? "Auflösung!" : w.lauf ? (verpasst ? "Zeit abgelaufen" : meine == null ? szRestText(f.ende) : "abgegeben ✓") : e ? (wartet ? "Auflösung!" : ich ? `Platz ${ich.pl} ✓` : "der Woche ✓") : "wird ausgewertet",
       zahl: wartet ? "!" : "", grau: !wartet, neu, klick: () => go("schaetz") });
     return; }
   const b = document.createElement("button"); b.className = "sz-kachel" + (w.lauf && meine == null ? " offen" : !w.lauf && e ? " gold" : "");
@@ -218,12 +226,8 @@ async function szSeiteFuellen() {
   if (w.lauf) {
     $("szSub").textContent = `${kw} · Auflösung ${szZeitText(f.ende)}`;
     const meine = await szMeineHolen(f.wk), n = await szAnzahlHolen(f.wk, true); if (current !== "schaetz") return;
-    if (meine != null) { szWartenZeigen(f, meine, n); return; }
-    const off = szOffen(f.wk); if (off) { szNachsendenZeigen(f, off, n); return; }
-    const st = szVersuch(f.wk);
-    if (st && Date.now() > st + SZ_SEK * 1000 + SZ_GNADE) { const o = szEntwurfNehmen(f); if (o) { szNachsendenZeigen(f, o, n); szAbgeben(f, o.v); return; } szUngueltigZeigen(f, n); return; }
-    if (st) { szFrageZeigen(f, n, st); return; }
-    szBereitZeigen(f, n);
+    const uhr = szLaufZeigen(f, meine, n);
+    if (w.vor && !uhr) szVorwocheZeigen(w.vor).catch(() => {});
     return;
   }
   $("szSub").textContent = `${kw} · aufgelöst ${szZeitText(f.ende)}`;
@@ -234,6 +238,29 @@ async function szSeiteFuellen() {
   else szLohnPruefen(f.wk, e);
   $("szSub").textContent = `${kw} · aufgelöst ${szZeitText(f.ende)} · ${e.n} ${e.n === 1 ? "Schätzung" : "Schätzungen"}`;
   $("szInhalt").innerHTML = szAufloesungHtml(e);
+}
+/* laufende Frage: richtige Stufe zeigen; true = die 20-Sekunden-Uhr läuft gerade (dann nichts ablenkendes darunter) */
+function szLaufZeigen(f, meine, n) {
+  if (meine != null) { szWartenZeigen(f, meine, n); return false; }
+  const off = szOffen(f.wk); if (off) { szNachsendenZeigen(f, off, n); return false; }
+  const st = szVersuch(f.wk);
+  if (st && Date.now() > st + SZ_SEK * 1000 + SZ_GNADE) { const o = szEntwurfNehmen(f); if (o) { szNachsendenZeigen(f, o, n); szAbgeben(f, o.v); return true; } szUngueltigZeigen(f, n); return false; }
+  if (st) { szFrageZeigen(f, n, st); return true; }
+  szBereitZeigen(f, n); return false;
+}
+/* 10.116: Auflösung der Vorwoche unter der neuen Frage (aufklappbar); beim ersten Mal mit Animation und Preisen */
+async function szVorwocheZeigen(vf) {
+  const e = await szErgebnisHolen(vf.wk), box = $("szInhalt");
+  if (current !== "schaetz" || !box || $("szLauf") || box.querySelector(".sz-vw")) return;
+  const kw = vf.t ? "Testfrage" : "KW " + (+String(vf.wk).slice(6) || ""), ersteMal = !!e && !(S.szGesehen || []).includes(vf.wk);
+  const ich = e ? szListe(e).find(x => x.pid === S.pid) : null;
+  const unter = !e ? "" : ich ? `Du: Platz ${ich.pl}${ich.pl <= 3 ? " " + ["🥇", "🥈", "🥉"][ich.pl - 1] : ""} · ${szZahl(ich.w)} geschätzt` : `${e.n} ${e.n === 1 ? "Schätzung" : "Schätzungen"} · du warst nicht dabei`;
+  box.insertAdjacentHTML("beforeend", `<div class="sz-vw"><div class="sz-lt">Letzte Woche · ${kw}</div>${e
+    ? `<details class="sz-vw-k"${ersteMal ? " open" : ""}><summary><span class="sz-vw-ic">🏆</span><span class="sz-vw-t"><small>${esc(e.f)}</small><b>Antwort: ${szZahl(e.a)} ${esc(e.e)}</b><small>${unter}</small></span><span class="sz-vw-pf" aria-hidden="true">›</span></summary><div class="sz-vw-in">${szAufloesungHtml(e)}</div></details>`
+    : `<div class="card small muted">Die Auflösung von ${kw} wird gerade ausgewertet – spätestens in einer halben Stunde ist sie da.</div>`}</div>`);
+  if (!e) return;
+  if (ersteMal && !document.querySelector(".modal, .sm-ov, .rv-ov")) { S.szGesehen = [...(S.szGesehen || []), vf.wk].slice(-30); save(); rvSchaetz(vf, e, () => szLohnPruefen(vf.wk, e)); }
+  else szLohnPruefen(vf.wk, e);
 }
 /* ---------- 10.106: 20-Sekunden-Uhr (Michaels Vorgabe 7.12.2026) ----------
    „Frage aufdecken“ startet die Uhr (S.szV[wk] = Startzeit, wird sofort in den Spielstand geschrieben). In 20 Sekunden muss die Zahl
