@@ -468,6 +468,10 @@ const schDatum = x => { const t = x.ab.split("-"); return `${t[2]}.${t[1]}.`; };
 function schEcht() { if (!S.sch || typeof S.sch !== "object") S.sch = {}; const m = S.sch; ["g", "t", "h", "s", "gs", "vt"].forEach(k => { m[k] = Math.max(0, +m[k] || 0); }); if (!Array.isArray(m.log)) m.log = []; if (!Array.isArray(m.zt)) m.zt = []; return m; }
 function schTest() { try { return JSON.parse(sessionStorage.getItem("bq-sch-test") || "null") || { g: 0, h: 0, t: 0, extra: 0 }; } catch (e) { return { g: 0, h: 0, t: 0, extra: 0 }; } }
 const schLaeuft = () => adJetzt() >= adTag(0) && adJetzt() <= dayNum(SCH_ENDE);
+/* 10.120 (15.12.2026, Michaels Wunsch): Spendenziel (letzte Stufe) erreicht → Spenden beenden und Danke sagen.
+   Die restlichen Stufen leuchten weiter an ihrem Datum auf. */
+const SCH_ZIEL = SCH_STUFEN[SCH_STUFEN.length - 1].n;
+const schVoll = () => schSumme() >= SCH_ZIEL;
 function schServer() { try { return JSON.parse(localStorage.getItem("bq-schmuck") || "null") || { s: 0, sp: 0, t: 0, h: 0, d: 0, hg: 0 }; } catch (e) { return { s: 0, sp: 0, t: 0, h: 0, d: 0, hg: 0 }; } }
 /* Summe = Server + eigene Spenden, die der Job noch nicht gezählt hat (Testmodus: plus Vorschau-Spenden) */
 function schSumme() { const sv = schServer(), m = schEcht(); let s = sv.s + m.log.filter(z => z > (sv.t || 0)).length; if (adTest()) { const t = schTest(); s += t.g + t.extra; } return Math.max(0, s); }
@@ -507,6 +511,7 @@ async function schSenden() {
 function schSpenden() {
   const test = adTest(), preis = schPreis();
   if (!schLaeuft()) { toast(`<div>Geschmückt wird vom 1. Advent bis Heiligabend.</div>`); return; }
+  if (schVoll()) { toast(`${svg("star", "#f2c14e")}<div><b>Spendenziel erreicht!</b><div class="small muted">Bethlehem ist komplett geschmückt – danke für alle Spenden!</div></div>`); if (current === "advent") VIEWS.advent(); return; }
   if (schHeute() >= SCH_TAG_MAX) { toast(`<div>Heute hast du schon ${SCH_TAG_MAX} Schmuckstücke gespendet – morgen wieder!</div>`); return; }
   if (!test && (S.tal | 0) < preis) { SFX.wrong(); toast(`<div>Dafür brauchst du ${preis.toLocaleString("de-DE")} Talente.</div>`); return; }
   if (!test && typeof BQ_UHR !== "undefined" && !BQ_UHR.gesichert() && !BQ_UHR.lokal) { toast("<div>Zum Schmücken kurz mit dem Internet verbinden.</div>"); return; }
@@ -532,8 +537,9 @@ let schFreude = null; /* nach dem Spenden: nächste (bzw. neu erreichte) Lampe l
 function schWerte() {
   const s = schSumme(), st = schStufe(s), nx = SCH_STUFEN[st], vor = st ? SCH_STUFEN[st - 1].n : 0, test = adTest();
   const wartet = !!nx && s >= nx.n; /* genug Schmuck, Stufe kommt erst an ihrem Datum */
-  return { s, st, nx, vor, wartet, vorrat: nx ? Math.max(0, s - nx.n) : 0, ht: schHeuteAlle(), pct: nx ? Math.max(0, Math.min(100, Math.round((s - vor) / (nx.n - vor) * 100))) : 100,
-    laeuft: schLaeuft(), h: schHeute(), preis: schPreis(), test, sv: schServer(), eigen: test ? schTest().g : schEcht().g, vorStart: adJetzt() < adTag(0) };
+  const voll = !test && s >= SCH_ZIEL;
+  return { s, st, nx, vor, wartet, voll, vorrat: nx ? Math.max(0, s - nx.n) : 0, ht: schHeuteAlle(), pct: nx ? Math.max(0, Math.min(100, Math.round((s - vor) / (nx.n - vor) * 100))) : 100,
+    laeuft: schLaeuft() && !voll, h: schHeute(), preis: schPreis(), test, sv: schServer(), eigen: test ? schTest().g : schEcht().g, vorStart: adJetzt() < adTag(0) };
 }
 /* 10.98 (Michaels Wahl „A im Banner, C im Popup“): Symbol je Schmuckstück und klarer Zustand je Stufe
    an = geschmückt · bereit = genug gespendet, leuchtet ab Datum · laeuft = hier wird gerade gesammelt (Ring/Balken) · zu = noch gesperrt */
@@ -569,21 +575,21 @@ function schStern(st) {
 }
 /* 10.91: Karte und Details aufs Wesentliche gekürzt (Michaels Wunsch: weniger Text) */
 function schHtml() {
-  const W = schWerte(), { s, st, nx, pct, laeuft, h, preis, eigen } = W;
+  const W = schWerte(), { s, st, nx, pct, laeuft, h, preis, eigen, voll } = W;
   const Z = schZustaende(s, st), lf = Z.find(o => o.z === "laeuft"), br = Z.find(o => o.z === "bereit");
-  const zeile = !nx ? `<em>Alles geschmückt!</em>` : lf ? `<em>${esc(lf.x.kurz)}</em> <b>${lf.hat}/${lf.gr}</b>${br ? ` · ${esc(br.x.kurz)} ab ${schDatum(br.x)}` : ` · noch ${lf.gr - lf.hat}`}`
+  const zeile = voll ? `<em>Spendenziel erreicht – danke!</em>` : !nx ? `<em>Alles geschmückt!</em>` : lf ? `<em>${esc(lf.x.kurz)}</em> <b>${lf.hat}/${lf.gr}</b>${br ? ` · ${esc(br.x.kurz)} ab ${schDatum(br.x)}` : ` · noch ${lf.gr - lf.hat}`}`
     : `<em>${esc(br.x.kurz)}</em> leuchtet ab ${schDatum(br.x)}`;
   const fr = schFreude && Date.now() - schFreude.t < 3000 ? schFreude : null; schFreude = null;
   const rechts = laeuft ? (h >= SCH_TAG_MAX ? `<span class="sch-fertig">✓<small>${Math.min(h, SCH_TAG_MAX)}/${SCH_TAG_MAX}</small></span>`
       : `<button class="sch-plus" id="schLos" aria-label="1 Schmuckstück spenden für ${preis} Talente"><b>+1</b><small>${preis.toLocaleString("de-DE")} T</small></button>`)
     : `<span class="sch-chip">${W.vorStart ? "ab<b>29.11.</b>" : "Danke<b>♥</b>"}</span>`;
-  return `<div class="sch-karte${fr ? " freude" + (fr.hoch ? " hoch" : "") : ""}" id="schKarte" role="button" tabindex="0" aria-label="Bethlehem schmücken – Details">
+  return `<div class="sch-karte${fr ? " freude" + (fr.hoch ? " hoch" : "") : ""}${voll ? " voll" : ""}" id="schKarte" role="button" tabindex="0" aria-label="Bethlehem schmücken – Details">
     <span class="sch-med" style="--p:${pct}">${schStern(st)}<i class="sch-st">${st}/${SCH_STUFEN.length}</i>${eigen ? `<i class="sch-du">Du ${eigen}</i>` : ""}</span>
     <span class="sch-mitte"><b>Bethlehem schmücken</b>${schKette(s, st)}<small>${zeile}</small></span>
     ${rechts}${fr ? `<i class="sch-flug">+1</i>` : ""}</div>`;
 }
 function schDetails() {
-  const W = schWerte(), { s, st, nx, pct, laeuft, h, preis, eigen, test } = W;
+  const W = schWerte(), { s, st, nx, pct, laeuft, h, preis, eigen, test, voll } = W;
   const liste = schZustaende(s, st).map(o => { const d = schDatum(o.x);
     const re = o.z === "an" ? `<em>✓ ${d}</em>` : o.z === "bereit" ? `<em>bereit ✓<small>ab ${d}</small></em>`
       : o.z === "laeuft" ? `<em><span><b>${o.hat}</b>/${o.gr}</span><small>noch ${o.gr - o.hat}</small></em>` : `<em>${SCH_SCHLOSS} ab ${d}</em>`;
@@ -597,7 +603,7 @@ function schDetails() {
       <i class="sch-tz-bar"><i style="width:${Math.min(100, Math.round(W.ht / SCH_ZIEL_TAG * 100))}%"></i></i><small>${ziel ? "Geschafft! +1 Manna für alle Spender" : `Ab ${SCH_ZIEL_TAG}: +1 Manna für alle Spender`}</small></div>
     <div class="sch-du-h"><span>Deine Spenden heute</span><b>${Array.from({ length: SCH_TAG_MAX }, (_, i) => `<i class="${i < h ? "an" : ""}"></i>`).join("")} ${Math.min(h, SCH_TAG_MAX)} von ${SCH_TAG_MAX}</b></div>` : ""}
     ${laeuft ? `<button class="btn primary" id="schDLos"${h >= SCH_TAG_MAX ? " disabled" : ""}>${h >= SCH_TAG_MAX ? `Heute fertig ✓<span class="sch-mw"> – morgen wieder</span>` : `Schmuckstück spenden · ${preis.toLocaleString("de-DE")} T`}</button>`
-      : `<div class="sch-det-start">${W.vorStart ? "Los geht's am 1. Advent" : "Danke fürs Mitschmücken!"}</div>`}
+      : voll ? schDankHtml(W) : `<div class="sch-det-start">${W.vorStart ? "Los geht's am 1. Advent" : "Danke fürs Mitschmücken!"}</div>`}
     ${test ? `<div class="ad-test">Vorschau Schmuck: <button class="btn ghost mini" id="schMinus">−50</button><button class="btn ghost mini" id="schPlus">+50</button><button class="btn ghost mini" id="schHPlus">heute +4</button></div>` : ""}
   </div>`);
   m.dataset.frei = "1";
@@ -606,6 +612,14 @@ function schDetails() {
   const v = d => { const t = schTest(); t.extra = Math.max(0, (t.extra | 0) + d); sessionStorage.setItem("bq-sch-test", JSON.stringify(t)); zu(); VIEWS.advent(); schDetails(); };
   if (m.querySelector("#schPlus")) { m.querySelector("#schPlus").onclick = () => v(50); m.querySelector("#schMinus").onclick = () => v(-50);
     m.querySelector("#schHPlus").onclick = () => { const t = schTest(); t.extraH = (t.extraH | 0) + 4; t.extra = (t.extra | 0) + 4; sessionStorage.setItem("bq-sch-test", JSON.stringify(t)); zu(); VIEWS.advent(); schDetails(); }; }
+}
+/* 10.120: Dank, sobald das Spendenziel erreicht ist (statt Spenden-Knopf) */
+function schDankHtml(W) {
+  const sp = +W.sv.sp || 0, offen = schZustaende(W.s, W.st).filter(o => o.z === "bereit");
+  return `<div class="sch-dank">${schStern(SCH_STUFEN.length)}<b>Spendenziel erreicht!</b>
+    <p>Gemeinsam habt ihr <b>${SCH_ZIEL.toLocaleString("de-DE")} Schmuckstücke</b> für Bethlehem gespendet${sp > 1 ? ` – <b>${sp} Spender</b>` : ""}. Herzlichen Dank an alle, die mitgeschmückt haben!</p>
+    ${W.eigen ? `<small class="sch-dank-du">Du warst mit <b>${W.eigen}</b> ${W.eigen === 1 ? "Schmuckstück" : "Schmuckstücken"} dabei ♥</small>` : ""}
+    ${offen.length ? `<small>Spenden ist beendet. ${offen.length === 1 ? `„${esc(offen[0].x.kurz)}“ leuchtet` : "Die letzten Stufen leuchten"} an ${offen.length === 1 ? "seinem" : "ihrem"} Tag auf – zuletzt der Engelchor an Heiligabend.</small>` : `<small>Spenden ist beendet – Bethlehem leuchtet in vollem Glanz.</small>`}</div>`;
 }
 function schVerdrahten() {
   if ($("schLos")) $("schLos").onclick = e => { e.stopPropagation(); schSpenden(); };
