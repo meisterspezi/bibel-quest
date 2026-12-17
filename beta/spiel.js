@@ -6365,6 +6365,7 @@ VIEWS.postfach = (kat) => {
     const xpOff = liste.filter(f => pkIstNeu(f) && pkIstXp(f)).length;
     pkOffenPruef = xpOff + antragOffen; renderHud();
     ampel("pkXp", xpOff ? "orange" : xpTag ? "gruen" : "grau", xpOff ? `${xpOff} offen · ${tagText(xpTag)}` : "");
+    if (!$("pfListe")) return; /* 10.121: Postkasten schon verlassen (Liste kam erst danach) */
     const altV = pkAlteVersionen(liste), altIds = new Set(altV.map(f => f.id));
     if ($("pkVerBox")) { $("pkVerBox").innerHTML = altV.length ? `<button class="btn ghost mini" id="pkVerWeg" style="margin:6px 0 0">${svg("nein")} ${altV.length} alte Versionsmeldungen löschen</button>` : "";
       if ($("pkVerWeg")) $("pkVerWeg").onclick = () => { SFX.tap(); modal(`<h2>${altV.length} alte Versionsmeldungen löschen?</h2><p class="muted small">Die neueste Versionsmeldung bleibt. Das lässt sich nicht rückgängig machen.</p><button class="btn primary" data-close="ja">Löschen</button><button class="btn ghost" data-close>Abbrechen</button>`, async a => {
@@ -6406,7 +6407,7 @@ VIEWS.postfach = (kat) => {
       for (const f of ziel) { try { await L.feedbackLoeschen(f.id); pkTodoSetzen(f.id, false); liste = liste.filter(x => x.id !== f.id); } catch (e) { fehler++; } }
       pkGew.clear(); zeichne(); if (fehler) toast(`<div>${fehler} Einträge konnten nicht gelöscht werden.</div>`); }); };
   $("pkTodo").onclick = () => { SFX.tap(); const ziel = liste.filter(f => pkGew.has(f.id)); if (!ziel.length) return; const an = postfachFilter !== "todo"; ziel.forEach(f => { if (!f.erledigt) pkTodoSetzen(f.id, an); }); pkGew.clear(); zeichne(); };
-  L.feedbackListe().then(l => { liste = l; if (l.length < 200) { const t = pkTodoIds(); let ch = false; Object.keys(t).forEach(id => { if (!l.some(x => x.id === id)) { delete t[id]; ch = true; } }); if (ch) save(); } zeichne(); }).catch(() => { $("pfListe").innerHTML = `<p class="muted">Postkasten konnte nicht geladen werden.</p>`; });
+  L.feedbackListe().then(l => { liste = l; if (l.length < 200) { const t = pkTodoIds(); let ch = false; Object.keys(t).forEach(id => { if (!l.some(x => x.id === id)) { delete t[id]; ch = true; } }); if (ch) save(); } zeichne(); }).catch(() => { if ($("pfListe")) $("pfListe").innerHTML = `<p class="muted">Postkasten konnte nicht geladen werden.</p>`; });
 };
 
 /* ---------- XP-Prüfung (6.73, ausgebaut in 6.75) ----------
@@ -6661,6 +6662,7 @@ VIEWS.xppruefung = () => {
   const zahl = v => (+v || 0).toLocaleString("de-DE");
   xpPruefDaten({ seit: Date.now() - 7 * 864e5, limit: 1500 }) /* 9.52: 7 statt 30 Tage */.then(z => {
    const zeichnen = () => {
+    if (!$("xpListe")) return; /* 10.121: Seite schon verlassen */
     const ohne = !!S.xqOhneAlt;   // 6.80: „Vor der Zählung“ ausblenden → nur gezählte XP, danach sortiert
     z.sort((a, b) => (b.level - a.level) || (b.xp - a.xp) || String(a.name).localeCompare(String(b.name), "de"));   // 7.2: höchstes Level oben, bei gleichem Level mehr XP zuerst
     const auffaellig = z.filter(r => r.flags.some(f => f.hart));
@@ -6734,7 +6736,7 @@ VIEWS.xppruefung = () => {
    };
    zeichnen();
    if ($("xqOhneAlt")) $("xqOhneAlt").onchange = e => { S.xqOhneAlt = e.target.checked; save(); zeichnen(); };
-  }).catch(e => { $("xpListe").innerHTML = `<p class="muted">Konnte nicht geladen werden (${esc((e && e.code) || "Fehler")}). Sind die neuen Firebase-Regeln veröffentlicht?</p>`; });
+  }).catch(e => { if ($("xpListe")) $("xpListe").innerHTML = `<p class="muted">Konnte nicht geladen werden (${esc((e && e.code) || "Fehler")}). Sind die neuen Firebase-Regeln veröffentlicht?</p>`; });
 };
 
 /* ---------- Teilen ---------- */
