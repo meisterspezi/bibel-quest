@@ -1171,9 +1171,13 @@ VIEWS.rueckblick = () => {
     <div class="rbx-wo rb-an" style="--d:380ms"><i>Schätzfrage der Woche</i>${med(D.wo.sz)}<em>${D.wo.szAnz === 1 ? "1 Woche" : D.wo.szAnz + " Wochen"} mitgeschätzt</em></div>
     <p class="rbx-fuss rb-an" style="--d:700ms">${D.wo.summe ? `${D.wo.summe}× auf dem Podest – stark!` : `Noch kein Podestplatz – ${D.jahr + 1} ist deine Chance!`}</p>`); /* 10.123 */
   /* 10.123: Album nach höchster Stufe (wie die Rangliste seit 10.122) */
-  k("album", "#f2c14e", `<small class="rb-an">Sammelalbum</small>${D.aSt[0] >= 66 ? `<div class="rbx-gross rb-an" style="--d:150ms">${RB_ZAHL(66)}<span>Karten in Gold – alle!</span></div>` : `<div class="rbx-kacheln">
-    ${[[D.aSt[0], "in Gold"], [D.aSt[1], "in Silber"], [D.aSt[2], "in Bronze"], [D.album, "von 66 gefunden"]].map(([z, t], i) => `<span class="rb-an" style="--d:${150 + i * 110}ms">${RB_ZAHL(z)}<i>${t}</i></span>`).join("")}</div>`}
-    <p class="rb-an" style="--d:600ms">${D.gold} Manna liegen bereit – ${D.gold >= SM_KRUG_PREIS ? "genug für einen Krug!" : "spiel ein paar Runden für den nächsten Krug."}</p>`);
+  /* 10.125: Album schöner – Stufen-Leiste über 66 Bücher und drei Metall-Medaillons (MiDo) */
+  const [ag, as, ab] = D.aSt, af = 66 - D.album;
+  k("album", "#f2c14e", `<small class="rb-an">Sammelalbum</small>
+    <div class="rbx-alb rb-an" style="--d:120ms"><div class="rbx-alb-bar" aria-hidden="true">${[["g", ag], ["s", as], ["b", ab], ["f", af]].filter(x => x[1] > 0).map(([c, n]) => `<i class="${c}" style="flex:${n}"></i>`).join("")}</div>
+      <div class="rbx-alb-st">${[["g", ag, "Gold"], ["s", as, "Silber"], ["b", ab, "Bronze"]].map(([c, n, t], i) => `<span class="${c} rb-an" style="--d:${260 + i * 130}ms"><b class="rbx-alb-m">${RB_ZAHL(n)}</b><i>${t}</i></span>`).join("")}</div>
+      <em class="rb-an" style="--d:700ms">${ag >= 66 ? "Alle 66 Karten in Gold – großartig!" : D.album >= 66 ? "Alle 66 Bücher gefunden" : `${D.album} von 66 Büchern gefunden`}</em></div>
+    <p class="rb-an" style="--d:850ms">${D.gold} Manna liegen bereit – ${D.gold >= SM_KRUG_PREIS ? "genug für einen Krug!" : "spiel ein paar Runden für den nächsten Krug."}</p>`);
   /* 10.123: Advent in Bethlehem */
   const A = D.adv;
   k("advent", "#ffd27a", `<small class="rb-an">Advent in Bethlehem</small><div class="rbx-gross rb-an" style="--d:150ms">${RB_ZAHL(A.tueren)}<span>von ${A.von} Türchen geöffnet</span></div>
@@ -1185,7 +1189,6 @@ VIEWS.rueckblick = () => {
   seiten.push({ id: "teilen", html: `<div class="rb-k rb-teil rbx rbx-teil" style="--rc:#f2c14e"><span class="rbx-licht" aria-hidden="true"></span>
       <small>Teilen</small><h3 class="rbx-teil-t">Dein Jahr als Bild</h3>
       <div class="rbx-rahmen"><div class="rb-vorschau" id="rbVorschau"><span class="muted small">Bild wird erstellt …</span></div></div>
-      ${fav ? `<label class="rbx-schalter"><input type="checkbox" id="rbGeg" ${rbGegZeigen ? "checked" : ""}><span aria-hidden="true"></span>Lieblings-Gegner auf dem Bild zeigen</label>` : ""}
       <button class="btn primary rbv-knopf" id="rbVideo"><i class="rbv-play" aria-hidden="true"></i> Als Video teilen${m.rb.g === D.jahr ? "" : " · +5 Manna"}</button>
       <button class="btn" id="rbTeilen">${svg("share") || ""} Als Bild teilen</button>
       <p class="rbx-fuss">Wer über deinen Link einsteigt, zählt für dein Menschenfischer-Abzeichen.<br>${esc(rbLink())}</p></div>` });
@@ -1225,6 +1228,12 @@ function rbRingKarte(cx, F, karte, x, y, bw, bh, titel, farbe, liste, mitte, mit
   cx.textAlign = "left"; sl.forEach((e, i) => { const [nm, , f] = rbArt(e[0]), ly = y + 118 + i * 58; cx.fillStyle = f; cx.beginPath(); cx.arc(x + 268, ly - 8, 9, 0, Math.PI * 2); cx.fill();
     cx.fillStyle = "#fff"; F(700, 24); cx.fillText(nm.length > 11 ? nm.slice(0, 10) + "…" : nm, x + 286, ly); cx.fillStyle = f; F(800, 24); cx.fillText(e[2] + " %", x + 286, ly + 26); });
 }
+/* 10.125: drei Album-Zahlen nebeneinander in Gold, Silber, Bronze (Teilen-Bild und Video) */
+function rbStufenZahlen(cx, z, x, w, y, px) {
+  const farbe = ["#f2c14e", "#dfe5f2", "#e0995e"]; cx.save(); cx.textAlign = "center"; cx.font = `900 ${px}px Lexend, sans-serif`;
+  z.forEach((n, i) => { const mx = x + w * (i + .5) / 3; cx.fillStyle = farbe[i]; cx.shadowColor = farbe[i] + "88"; cx.shadowBlur = px * .35; cx.fillText(pkt(n), mx, y); });
+  cx.shadowBlur = 0; cx.fillStyle = "#ffffff33"; [1, 2].forEach(i => cx.fillRect(x + w * i / 3 - 1, y - px * .75, 2, px * .8)); cx.restore();
+}
 /* 10.66: Teilen-Bild mit Grafiken – Zahlen-Kacheln, Solo-Ring (Spielarten), Duell-Bilanz-Balken, Lieblings-Gegner (abschaltbar), Vers */
 async function rbBild(D, format) {
   const name = S.lbName || ""; /* 9.86: Name immer aufs Bild */
@@ -1234,10 +1243,10 @@ async function rbBild(D, format) {
     const karte = (x, y, w, h, farbe) => { cx.fillStyle = "#151b48"; smRund(cx, x, y, w, h, 30); cx.fill(); cx.strokeStyle = farbe + "88"; cx.lineWidth = 3; cx.stroke();
       const g = cx.createLinearGradient(x, y, x, y + 90); g.addColorStop(0, farbe + "33"); g.addColorStop(1, farbe + "00"); cx.fillStyle = g; smRund(cx, x, y, w, Math.min(h, 90), 30); cx.fill(); };
     /* A: vier Zahlen-Kacheln */
-    const z = [[pkt(D.right), "richtige Antworten", "#7fc8ff"], [D.serie + " Tage", "längste Serie", "#ff9f5a"], [D.buecher + " / 66", "Bücher gelernt", "#5fe0b0"], D.aSt[0] ? [D.aSt[0] + " / 66", "Karten in Gold", "#f2c14e"] : [D.album + " / 66", "Album-Karten", "#f2c14e"]]; /* 10.123: Goldkarten */
+    const z = [[pkt(D.right), "richtige Antworten", "#7fc8ff"], [D.serie + " Tage", "längste Serie", "#ff9f5a"], [D.buecher + " / 66", "Bücher gelernt", "#5fe0b0"], [D.aSt, "Gold · Silber · Bronze", "#f2c14e"]]; /* 10.125: Album mit allen drei Stufen */
     const kw = (B - 30) / 2, kh = q ? 120 : 150;
     z.forEach(([w, t, f], k) => { const x = L + (k % 2) * (kw + 30), y = y0 + Math.floor(k / 2) * (kh + 24); karte(x, y, kw, kh, f);
-      cx.textAlign = "center"; cx.fillStyle = "#fff"; F(900, q ? 60 : 74); cx.fillText(w, x + kw / 2, y + kh * .55); cx.fillStyle = f; F(700, q ? 28 : 32); cx.fillText(t, x + kw / 2, y + kh * .55 + (q ? 40 : 50)); });
+      cx.textAlign = "center"; if (Array.isArray(w)) rbStufenZahlen(cx, w, x, kw, y + kh * .55, q ? 50 : 62); else { cx.fillStyle = "#fff"; F(900, q ? 60 : 74); cx.fillText(w, x + kw / 2, y + kh * .55); } cx.fillStyle = f; F(700, q ? 28 : 32); cx.fillText(t, x + kw / 2, y + kh * .55 + (q ? 40 : 50)); });
     let y = y0 + 2 * (kh + 24) + 16;
     if (q) return;
     /* B: Solo- und Duell-Ring nebeneinander (10.68: Duelle im gleichen Stil, ohne Siege/Niederlagen) */
@@ -1270,7 +1279,6 @@ async function rbTeilenSeite(D) {
     const v = $("rbVorschau"); if (v) { v.innerHTML = ""; cv.className = "rb-bild " + rbFormat; v.appendChild(cv); } return cv; };
   let cv = await zeichnen(); if (!cv) return;
   if (rbDu === null || rbDuLaedt) return; /* Duelle laden noch – nach dem Laden wird die Seite neu gezeichnet */
-  const g = $("rbGeg"); if (g) g.onchange = async () => { rbGegZeigen = g.checked; SFX.tap(); cv = await zeichnen() || cv; };
   const h = $("rbHeraus"); if (h && fav) h.onclick = () => { SFX.tap(); const r = (rbSpieler || []).find(x => x.id === fav.pid) || { id: fav.pid, name: fav.name }; if (typeof duTypWahl === "function") duTypWahl(r); };
   const v = $("rbVideo"); if (v) v.onclick = () => { SFX.tap(); rbVideoStart(); };
   $("rbTeilen").onclick = async () => { SFX.tap();
@@ -1344,12 +1352,12 @@ const RB_SZENE = {
   zahlen(cx, V, t, R) {
     rbKopfZ(cx, V, R); const D = V.D;
     cx.textAlign = "center"; cx.fillStyle = "#7fc8ff"; cx.font = "800 62px Cinzel, Georgia, serif"; cx.fillText("Mein Jahr in Zahlen", 540, 430);
-    [[D.right, "richtige Antworten", "#7fc8ff"], [D.serie, "Tage längste Serie", "#ff9f5a"], [D.buecher, "von 66 Büchern gelernt", "#5fe0b0"], D.aSt[0] ? [D.aSt[0], "Album-Karten in Gold", "#f2c14e"] : [D.album, "von 66 Album-Karten", "#f2c14e"]].forEach(([z, txt, f], k) => {
+    [[D.right, "richtige Antworten", "#7fc8ff"], [D.serie, "Tage längste Serie", "#ff9f5a"], [D.buecher, "von 66 Büchern gelernt", "#5fe0b0"], [D.aSt, "Album: Gold · Silber · Bronze", "#f2c14e"]].forEach(([z, txt, f], k) => {
       const e = rbEase((t - .15 - k * .18) / .7), x = 70 + (k % 2) * 485, y = 520 + Math.floor(k / 2) * 400 + (1 - e) * 80, w = 455, h = 360;
       cx.save(); cx.globalAlpha *= e; cx.fillStyle = "#151b48"; smRund(cx, x, y, w, h, 36); cx.fill(); cx.strokeStyle = f + "aa"; cx.lineWidth = 4; cx.stroke();
       const g = cx.createLinearGradient(x, y, x, y + 140); g.addColorStop(0, f + "40"); g.addColorStop(1, f + "00"); cx.fillStyle = g; smRund(cx, x, y, w, 140, 36); cx.fill();
-      const n = Math.round((+z || 0) * rbEase((t - .3 - k * .18) / 1.3)); cx.fillStyle = "#fff"; cx.font = "900 120px Lexend, sans-serif"; cx.fillText(pkt(n), x + w / 2, y + 205);
-      cx.fillStyle = f; cx.font = "700 36px Lexend, sans-serif"; cx.fillText(txt, x + w / 2, y + 285); cx.restore(); });
+      const p = rbEase((t - .3 - k * .18) / 1.3); if (Array.isArray(z)) rbStufenZahlen(cx, z.map(v => Math.round(v * p)), x, w, y + 200, 96); else { cx.fillStyle = "#fff"; cx.font = "900 120px Lexend, sans-serif"; cx.fillText(pkt(Math.round((+z || 0) * p)), x + w / 2, y + 205); }
+      cx.fillStyle = f; cx.font = `700 ${Array.isArray(z) ? 30 : 36}px Lexend, sans-serif`; cx.fillText(txt, x + w / 2, y + 285); cx.restore(); });
   },
   solo(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Solo", "#c49bff", V.solo.liste, V.solo.summe, V.solo.summe === 1 ? "Spiel" : "Spiele", "Mein Lieblingsspiel", "Noch keine Solo-Spiele"); },
   duell(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Duelle", "#ff8a5c", V.du.arten, V.du.summe, V.du.summe === 1 ? "Duell" : "Duelle", "Meine liebste Duell-Art", "Noch keine Duelle"); },
@@ -1500,7 +1508,7 @@ async function rbVideoErzeugen(V, plan, dauer, R, cx, onProg, abgebrochen, vcode
 function rbIdb() { return new Promise((res, rej) => { try { const r = indexedDB.open("bq-rbvideo", 1); r.onupgradeneeded = () => r.result.createObjectStore("v"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
 async function rbVideoHolen(k) { try { const db = await rbIdb(); return await new Promise(res => { const q = db.transaction("v").objectStore("v").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
 async function rbVideoMerken(k, o) { try { const db = await rbIdb(); await new Promise(res => { const tx = db.transaction("v", "readwrite"), st = tx.objectStore("v"); st.clear(); st.put(o, k); tx.oncomplete = res; tx.onerror = res; tx.onabort = res; }); } catch (e) {} }
-const rbVideoSchluessel = () => `${S.pid || "x"}|${today()}|${rbGegZeigen ? 1 : 0}`;
+const rbVideoSchluessel = () => `${S.pid || "x"}|${today()}|${APP_VERSION}`; /* 10.125: Lieblings-Gegner immer drauf (kein Schalter), neue Version = neues Video */
 async function rbVideoStart() {
   if (document.querySelector(".rbv-ov")) return;
   const V = rbVideoDaten(), plan = rbPlan(V), dauer = plan.reduce((a, x) => a + x[1], 0); V.vollIntro = true;
