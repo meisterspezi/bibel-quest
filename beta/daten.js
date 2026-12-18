@@ -1,4 +1,4 @@
-const APP_VERSION = "10.130";
+const APP_VERSION = "10.133";
 /* 9.60 Beta-Kanal: Die App liegt zweimal online – Live (…/bibel-quest/) und Beta (…/bibel-quest/beta/). Beide nutzen denselben Spielstand
    und dieselbe Datenbank. BETA ist wahr, wenn diese Kopie aus dem Ordner beta/ läuft; VERSION_TEXT steht in Feedback und Meldungen. */
 const BETA = location.pathname.includes("/beta/");
@@ -100,8 +100,24 @@ const VERS_QUELLE = "Schlachter 2000";
 const MONATSVERSE = {
   "2026-10": ["Seid in allem dankbar; denn das ist der Wille Gottes in Christus Jesus für euch.", "1. Thessalonicher 5,18"],
   "2026-11": ["Ob ihr nun esst oder trinkt oder sonst etwas tut — tut alles zur Ehre Gottes!", "1. Korinther 10,31"],
-  "2026-12": ["Und wenn ich hingehe und euch eine Stätte bereite, so komme ich wieder und werde euch zu mir nehmen, damit auch ihr seid, wo ich bin.", "Johannes 14,3"]
+  "2026-12": ["Und wenn ich hingehe und euch eine Stätte bereite, so komme ich wieder und werde euch zu mir nehmen, damit auch ihr seid, wo ich bin.", "Johannes 14,3"],
+  /* 10.133: Jahresmotto 2027 „MITeinander“ (Gemeinde-Heft). Drittes Feld = Monatsthema; alle Texte am 18.12.2026 mit Schlachter 2000 verglichen.
+     Heft-Fehler korrigiert: Dezember ist Hebräer 10,24 (nicht 11,24). */
+  "2027-01": ["Ein neues Gebot gebe ich euch, dass ihr einander lieben sollt, damit, wie ich euch geliebt habe, auch ihr einander liebt.", "Johannes 13,34", "Liebt einander"],
+  "2027-02": ["Darum nehmt einander an, gleichwie auch Christus uns angenommen hat, zur Ehre Gottes!", "Römer 15,7", "Nehmt einander an"],
+  "2027-03": ["Bekennt einander die Übertretungen und betet füreinander, damit ihr geheilt werdet! Das Gebet eines Gerechten vermag viel, wenn es ernstlich ist.", "Jakobus 5,16", "Betet füreinander"],
+  "2027-04": ["… redet zueinander mit Psalmen und Lobgesängen und geistlichen Liedern; singt und spielt dem Herrn in eurem Herzen …", "Epheser 5,19", "Singt einander zu"],
+  "2027-05": ["Einer trage des anderen Lasten, und so sollt ihr das Gesetz des Christus erfüllen!", "Galater 6,2", "Tragt einander die Lasten"],
+  "2027-06": ["… damit es keinen Zwiespalt im Leib gebe, sondern die Glieder gleichermaßen füreinander sorgen.", "1. Korinther 12,25", "Sorgt füreinander"],
+  "2027-07": ["Vor allem aber habt innige Liebe untereinander; denn die Liebe wird eine Menge von Sünden zudecken. Seid gegeneinander gastfreundlich ohne Murren!", "1. Petrus 4,8–9", "Seid gastfrei gegeneinander"],
+  "2027-08": ["Denn ihr seid zur Freiheit berufen, Brüder; nur macht die Freiheit nicht zu einem Vorwand für das Fleisch, sondern dient einander durch die Liebe.", "Galater 5,13", "Dient einander"],
+  "2027-09": ["Darum ermahnt einander und erbaut einer den anderen, wie ihr es auch tut!", "1. Thessalonicher 5,11", "Ermutigt einander"],
+  "2027-10": ["Besser Zurechtweisung, die aufdeckt, als Liebe, die verheimlicht.", "Sprüche 27,5", "Ermahnt einander"],
+  "2027-11": ["Seid aber gegeneinander freundlich und barmherzig und vergebt einander, gleichwie auch Gott euch vergeben hat in Christus.", "Epheser 4,32", "Vergebt einander"],
+  "2027-12": ["… und lasst uns aufeinander achtgeben, damit wir uns gegenseitig anspornen zur Liebe und zu guten Werken …", "Hebräer 10,24", "Einander anspornen"]
 };
+/* 10.133: Jahresmotto der Gemeinde – Lernvers-Karte zeigt das Monatsthema, das Archiv den Jahresring, Abzeichen für alle 12 Verse */
+const JAHRESMOTTO = { "2027": { name: "MITeinander", zeile: "1 Jahr · 1 Herr · 1 Gemeinde" } };
 /* Wechselnder „Vers des Tages“ – das einzige Bibelzitat auf der Startseite */
 const VERS_DES_TAGES = ["leuchte", "herz", "honig", "lust", "josua", "kind", "nuetze", "brot", "ewig", "lebendig", "lieder"];
 
@@ -330,6 +346,7 @@ const BADGES = [
   { id: "learn", kat: "lernen", alt: true, name: "Spickzettel", d: "Alle Bücher einmal verdeckt geprüft", ic: "eye", ok: s => s.peeked },
   { id: "song", kat: "lernen", name: "Mit Psalmen und Liedern", d: "Alle 8 Strophen des Liedes angehört", ic: "music", tal: 10, ok: s => (s.songHeard || []).length >= 8 },
   { id: "lueckenlos", kat: "lernen", name: "Lückenlos", d: "Lied-Lückenquiz über das ganze Lied ohne Fehler", ic: "check", tal: 15, ok: s => s.gapPerfect },
+  { id: "miteinander", kat: "lernen", name: "MITeinander", d: "Alle 12 Lernverse des Jahresmottos 2027 gemeistert", ic: "people", tal: 50, ok: s => Object.keys(MONATSVERSE).filter(k => k.startsWith("2027-")).every(k => s.lv && s.lv[k] && s.lv[k].b) },
   { id: "versbewahrt", kat: "lernen", name: "Vers gemeistert", d: "Einen Lernvers in der Prüfung auswendig gewusst", ic: "siegel", tal: 25, ok: s => Object.entries(s.lv || {}).some(([k, x]) => x && x.b && !k.startsWith("e-")) }, /* 10.86: eigene Verse zählen nicht */
 
   { id: "chain39", kat: "koennen", name: "Bis Maleachi", d: "Ganze-Bibel-Kette bis zum Ende des AT", ic: "scroll", ok: s => s.bestChain >= 38 },

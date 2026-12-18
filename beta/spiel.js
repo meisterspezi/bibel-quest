@@ -177,7 +177,8 @@ const LV_XP = 30, LV_XP_RICHTIG = 48; /* XP je Lektion + je Aufgabe, die beim er
 const LV_STUFEN_PRO_TAG = 1;       /* neue Stufen pro Tag – danach wird „gefestigt“ (XP, Übungstag) */
 const LV_PRUEF_QUOTE = 0.9;        /* Prüfung: so viel vom Vers muss stimmen */
 const LV_FREI_QUOTE = 0.85;        /* freies Aufsagen in den Lektionen */
-const monatKey = (d = BQ_UHR.kalDatum()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+/* 10.133: In der Beta gilt das Testdatum aus dem Testlabor auch für den Lernvers des Monats (z. B. Lernverse 2027 vorab testen) */
+const monatKey = d => { if (!d) { const t = typeof testDatum === "function" ? testDatum() : ""; if (t) { const [y, m] = t.split("-"); return y + "-" + String(+m).padStart(2, "0"); } d = BQ_UHR.kalDatum(); } return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
 const monatName = k => MONATE[+k.slice(5) - 1] + (k.slice(0, 4) !== String(BQ_UHR.kalDatum().getFullYear()) ? " " + k.slice(0, 4) : "");
 /* Umzug: bis Version 6.29 gab es 3 Stufen (Wörter im Kopf aufsagen) → auf die neuen 5 Stufen umrechnen */
 function lvMig(v) { if (!v || v.v === 2) return v; const alt = [0, 2, 3, 5][Math.min(3, v.st || 0)]; return Object.assign({}, v, { st: alt, v: 2 }); }
@@ -327,7 +328,7 @@ function lvSchwer(a) {
 
 /* ----- Lektion (eigene Ansicht, eine Aufgabe pro Bildschirm) ----- */
 let VL = null;
-const LV_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const LV_SR = null; /* 10.133: Spracheingabe beim Lernvers abgeschaltet (Michael 18.12.: funktioniert nicht zuverlässig) – Code bleibt für später */
 function vlStart(arg) {
   const [k0, art] = String(arg || "").split("|"), k = lvV(k0) ? k0 : monatKey();
   if (!lvV(k)) { go("lernverse"); return; }
@@ -632,6 +633,55 @@ function vlEnde() {
 const LV_SZENE = `<svg class="lvd-szene" viewBox="0 0 358 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="lvdS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3270"/><stop offset="1" stop-color="#171c44"/></linearGradient><radialGradient id="lvdG" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#ffe49a" stop-opacity=".55"/><stop offset=".5" stop-color="#f2c14e" stop-opacity=".14"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient></defs><rect width="358" height="190" fill="url(#lvdS)"/><rect width="358" height="190" fill="url(#lvdG)"/><g fill="#ffe9a8" opacity=".12"><path d="M179 -6 L40 190 L90 190Z"/><path d="M179 -6 L150 190 L205 190Z"/><path d="M179 -6 L268 190 L318 190Z"/><path d="M179 -6 L358 120 L358 160Z"/><path d="M179 -6 L0 110 L0 150Z"/></g><g fill="#fff" opacity=".7"><circle cx="30" cy="20" r="1.3"/><circle cx="90" cy="40" r="1"/><circle cx="300" cy="22" r="1.4"/><circle cx="240" cy="12" r="1"/></g></svg>`;
 const LV_KREUZ = `<span class="lvd-kreuz" aria-hidden="true"><svg viewBox="0 0 96 100"><defs><radialGradient id="lvdH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe49a" stop-opacity=".4"/><stop offset="1" stop-color="#ffe49a" stop-opacity="0"/></radialGradient></defs><circle cx="69" cy="34" r="30" fill="url(#lvdH)"/><path d="M0 100C20 98 40 66 58 53C68 47 78 47 86 52C91 55 94 59 96 62V100Z" fill="#0d1030"/><path d="M0 100C20 98 40 66 58 53C68 47 78 47 86 52C91 55 94 59 96 62" fill="none" stroke="#f2c14e" stroke-opacity=".35" stroke-width="1"/><g class="lvd-kr"><rect x="66" y="6" width="6" height="46" rx="1.2" fill="#0a0c26"/><rect x="56" y="17" width="26" height="6" rx="1.2" fill="#0a0c26"/></g></svg></span>`;
 const LV_BUCH = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6.5C9.8 5 6.6 4.6 3.5 5.4v12c3.1-.8 6.3-.4 8.5 1.1 2.2-1.5 5.4-1.9 8.5-1.1v-12c-3.1-.8-6.3-.4-8.5 1.1Z" fill="#fff3d0" stroke="#e8c36a" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 6.5v12" stroke="#c99a3a" stroke-width="1.2"/></svg>`;
+/* 10.133: Jahresmotto der Gemeinde (2027 „MITeinander“) – Monatsthema mit „einander“ in Schreibschrift wie im Gemeinde-Heft,
+   im Archiv der Jahresring: 12 Punkte um das Gemeindelogo, gemeisterte Monate leuchten gold. Nur Spielstand, keine Datenbank. */
+const lvMotto = k => (typeof JAHRESMOTTO !== "undefined" && JAHRESMOTTO[String(k).slice(0, 4)]) || null;
+const lvThemaHtml = t => esc(t).replace(/(\p{L}*?)(einander)/iu, (_, vor, e) => `${vor}<i class="lvt-ein">${e.toLowerCase()}</i>`);
+const lvMottoHtml = m => `<b>${esc(m.name.replace(/^(\p{Lu}+).*/u, "$1"))}</b><i class="lvt-ein">${esc(m.name.replace(/^\p{Lu}+/u, ""))}</i>`;
+function lvJahresring(jahr) {
+  const m = JAHRESMOTTO[jahr], jetzt = monatKey(), c = 150, r = 114, nr = 19;
+  const ks = MONATE.map((_, i) => `${jahr}-${String(i + 1).padStart(2, "0")}`);
+  const p = ks.map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 6; return [+(c + r * Math.cos(a)).toFixed(1), +(c + r * Math.sin(a)).toFixed(1)]; });
+  let netz = "", speichen = "", knoten = "", n = 0;
+  for (let i = 0; i < 12; i++) for (let j = i + 2; j < 12; j++) if ((j - i) % 3 === 0 || j - i === 5) netz += `<line x1="${p[i][0]}" y1="${p[i][1]}" x2="${p[j][0]}" y2="${p[j][1]}"/>`;
+  ks.forEach((k, i) => {
+    const [x, y] = p[i], da = !!MONATSVERSE[k] && k <= jetzt, s = lvStand(k);
+    const st = !da ? "spaeter" : s.b ? "ok" : k === jetzt ? "jetzt" : s.st ? "geuebt" : "offen";
+    if (st === "ok") n++;
+    const was = { ok: "gemeistert", jetzt: "aktueller Monat", geuebt: "geübt", offen: "noch offen", spaeter: "kommt noch" }[st];
+    speichen += `<line class="${st === "ok" ? "an" : ""}" x1="${c}" y1="${c}" x2="${x}" y2="${y}"/>`;
+    knoten += `<g class="lvj-k ${st}"${da ? ` data-lvring="${k}" role="button" tabindex="0"` : ""} aria-label="${MONATE[i]}: ${esc((MONATSVERSE[k] || [])[2] || "")}, ${was}">`
+      + `<circle class="hit" cx="${x}" cy="${y}" r="24"/>${st === "ok" || st === "jetzt" ? `<circle class="halo" cx="${x}" cy="${y}" r="${nr + 5}"/>` : ""}`
+      + `<circle class="kr" cx="${x}" cy="${y}" r="${nr}"/><text x="${x}" y="${(y + 4.6).toFixed(1)}">${MONATE[i].slice(0, 3)}</text></g>`;
+  });
+  const da = ks.filter(k => MONATSVERSE[k] && k <= jetzt).length;
+  /* 10.133: die 12 „einander“-Aufträge des Jahres als Kacheln (Michael 18.12.) – gleiche Farben wie die Punkte im Ring */
+  const liste = ks.map((k, i) => {
+    const v = MONATSVERSE[k]; if (!v || !v[2]) return "";
+    const offen = k <= jetzt, s = lvStand(k), st = !offen ? "spaeter" : s.b ? "ok" : k === jetzt ? "jetzt" : s.st ? "geuebt" : "offen";
+    return `<${offen ? `button type="button" data-lvring="${k}"` : "div"} class="lvj-a ${st}"><span class="lvj-am">${MONATE[i]}${st === "ok" ? `<i class="lvj-ok" aria-label="gemeistert">✓</i>` : ""}</span><span class="lvj-at">${lvThemaHtml(v[2])}</span></${offen ? "button" : "div"}>`;
+  }).join("");
+  return `<section class="lvj" aria-label="Jahresmotto ${jahr}: ${esc(m.name)}">
+    <div class="lvj-kopf"><span class="lvj-name">${lvMottoHtml(m)}</span> <span class="lvj-jahr">${jahr}</span></div>
+    <div class="lvj-zeile">${esc(m.zeile)}</div>
+    <div class="lvj-auftraege" aria-label="Die 12 einander-Aufträge ${jahr}">${liste}</div>
+    <svg class="lvj-rad" viewBox="0 0 300 300" role="group"><defs><radialGradient id="lvjG" cx=".4" cy=".3"><stop offset="0" stop-color="#fff2c0"/><stop offset=".6" stop-color="#f2c14e"/><stop offset="1" stop-color="#c9902a"/></radialGradient><clipPath id="lvjC"><circle cx="${c}" cy="${c}" r="27"/></clipPath></defs>
+      <circle class="lvj-kreis" cx="${c}" cy="${c}" r="${r}"/><g class="lvj-netz">${netz}</g><g class="lvj-sp">${speichen}</g>
+      <circle class="lvj-mitte" cx="${c}" cy="${c}" r="31"/><image href="${GEM_FBG.logo}" x="${c - 26}" y="${c - 26}" width="52" height="52" clip-path="url(#lvjC)"/>
+      ${knoten}</svg>
+    <div class="lvj-fuss"><b>${n}</b> von 12 Versen gemeistert${da ? " · antippen öffnet den Vers" : ""}</div></section>`;
+}
+function lvJahresringVerdrahten() {
+  screen.querySelectorAll("[data-lvring]").forEach(g => {
+    const los = () => {
+      SFX.tap(); const el = screen.querySelector(`.lv-archiv [data-lvk="${g.dataset.lvring}"]`); if (!el) return;
+      let ruhig = false; try { ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+      el.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "center" });
+      el.classList.remove("lvj-ziel"); void el.offsetWidth; el.classList.add("lvj-ziel"); setTimeout(() => el.classList.remove("lvj-ziel"), 1800);
+    };
+    g.onclick = los; g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); los(); } };
+  });
+}
 function lvKarte(k, ort = "home") {
   const v = lvV(k); if (!v) return "";
   const eigen = istEigenVers(k);
@@ -658,7 +708,9 @@ function lvKarte(k, ort = "home") {
   return `<section class="lv lvd ${ort === "home" ? "kompakt" : ""} ${s.b ? "bewahrt" : ""}${eigen ? " eigen" : ""}" data-lvk="${k}" aria-label="${esc(lvName(k))}">
     ${LV_SZENE}${LV_KREUZ}
     <div class="lv-kopf"><span class="lv-ic">${LV_BUCH}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${stand}</div>
+    ${v[2] ? `<div class="lv-thema">${lvThemaHtml(v[2])}</div>` : ""}
     <div class="lvd-rolle"><div class="lv-text">${esc(v[0])}</div><div class="lv-ref"><i></i><span>${esc(v[1])}${ort === "home" || eigen ? "" : ` · ${VERS_QUELLE}`}</span></div></div>
+    ${v[2] && ort === "home" && lvMotto(k) ? `<div class="lv-motto">${lvMottoHtml(lvMotto(k))} · ${esc(lvMotto(k).zeile)}</div>` : ""}
     ${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
     <div class="lv-fuss">${fuss}</div></section>`;
 }
@@ -2155,10 +2207,11 @@ VIEWS.lernverse = (zurueck) => {
     ? `<p class="small muted lv-intro">Lerne Verse, die dir wichtig sind – auf demselben Weg wie den Lernvers: fünf Stufen in deinem Tempo – ohne Wartetage –, dann die Prüfung. Deine Verse sieht nur du.</p>
       ${neuKnopf}
       <div class="stack lv-archiv">${ev.map(v => lvKarte(v.k, "archiv")).join("") || `<div class="mv-leer">${svg("scroll")}<p>Noch keine eigenen Verse.<br><small>Tipp: Kopiere den Text aus deiner Bibel-App (Schlachter 2000) und gib die Bibelstelle dazu an.</small></p></div>`}</div>`
-    : `<p class="small muted lv-intro">Alle Lernverse der Gemeinde. Jeden Monat kommt einer dazu: Lerne ihn in fünf Stufen – in deinem Tempo, ohne Wartetage – und sag ihn dann in der Prüfung auswendig auf – dann ist er gemeistert. Frühere Verse tauchen in den Lektionen zur Wiederholung auf.</p>
+    : `<!-- 10.133: Beschreibung entfernt (Michael 18.12.) -->
+      ${lvMotto(jetzt) && MONATSVERSE[jetzt.slice(0, 4) + "-01"] && jetzt >= jetzt.slice(0, 4) + "-01" ? lvJahresring(jetzt.slice(0, 4)) : ""}
       <div class="stack lv-archiv">${keys.map(k => lvKarte(k, "archiv")).join("")}</div>`;
   screen.innerHTML = `${backBtn(zurueck === "home" ? "home" : "lernen")}${seitenKopf("Lernverse", eigen ? `${evFertig}/${ev.length} gemeistert` : `${fertig}/${keys.length} gemeistert`)}${reiter}${inhalt}`;
-  wireGo(); lvVerdrahten();
+  wireGo(); lvVerdrahten(); lvJahresringVerdrahten();
   screen.querySelectorAll("[data-lvtab]").forEach(b => b.onclick = () => { if (b.dataset.lvtab === lvTab) return; SFX.tap(); lvTab = b.dataset.lvtab; VIEWS.lernverse(zurueck); });
   if ($("evNeu")) $("evNeu").onclick = () => { SFX.tap(); evFormular(); };
 };
@@ -6983,4 +7036,10 @@ function plAnkuendigen(versuch = 0) {
       w => { if (w === "los") { go("spielen"); countdown(() => playThemenKette("plagen"), cdSolo("kette-plagen")); } }).dataset.frei = "1";
   }, versuch ? 2500 : 3200);
 }
+/* 10.133: Am ersten Start im neuen Monat kurz das neue Monatsthema zeigen (nur Monate mit Thema, je Gerät einmal) */
+(function lvNeuStart() { const alt = VIEWS.home; VIEWS.home = function (a) { alt(a); try {
+  const k = monatKey(), v = MONATSVERSE[k]; if (!v || !v[2] || localStorage.getItem("bq-lvneu") === k) return;
+  localStorage.setItem("bq-lvneu", k);
+  setTimeout(() => toast(`${svg("scroll", "var(--gold)")}<div><b>Neuer Lernvers im ${MONATE[+k.slice(5) - 1]}</b><br><span class="lvt-toast">${lvThemaHtml(v[2])}</span> · ${esc(v[1])}</div>`), 1400);
+} catch (e) {} }; })();
 (function plStart() { const alt = VIEWS.home; VIEWS.home = function (a) { alt(a); plAnkuendigen(); }; })();
