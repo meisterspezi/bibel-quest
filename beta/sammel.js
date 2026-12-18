@@ -1202,7 +1202,7 @@ VIEWS.rueckblick = () => {
   const weiter = d => { const n = rbSeite + d; if (n < 0 || n >= seiten.length) return; rbSeite = n; SFX.tap(); VIEWS.rueckblick(); };
   $("rbWeiter").onclick = () => weiter(1); $("rbZur").onclick = () => weiter(-1);
   $("rbTeilKurz").onclick = () => { SFX.tap(); rbVideoStart(); }; /* 10.75: Teilen auf jeder Folie */
-  $("rbBuehne").onclick = e => { if (e.target.closest("button,input,label")) return; weiter(1); };
+  $("rbBuehne").onclick = e => { if (e.target.closest("button,input,label")) return; const r = e.currentTarget.getBoundingClientRect(); weiter(e.clientX < r.left + r.width * .35 ? -1 : 1); }; /* 10.127: links tippen = zurück, sonst weiter (MiDo) */
   let x0 = null; $("rbBuehne").ontouchstart = e => { x0 = e.touches[0].clientX; }; $("rbBuehne").ontouchend = e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) weiter(dx < 0 ? 1 : -1); x0 = null; };
   rbAnimieren(neu);
   if (rbSeite === seiten.length - 1) rbTeilenSeite(D);
