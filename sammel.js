@@ -1126,6 +1126,8 @@ function rbDuStat(jahr) {
   return { summe, s, u, n, arten, gegner };
 }
 const RB_ZAHL = (z, txt = pkt(z)) => `<b class="rb-cnt" data-z="${+z || 0}">${txt}</b>`;
+/* 10.128: Kachel mit Symbol-Medaillon und eigener Farbe */
+const rbKachel = (z, t, ic, f, d) => `<span class="rb-an" style="--kc:${f};--d:${d}ms"><span class="rbx-kic">${svg(ic) || ""}</span>${RB_ZAHL(z)}<i>${t}</i></span>`;
 function rbBalken(liste) {
   return `<div class="rbx-bars">${liste.slice(0, 7).map(([k, v, p], i) => { const [name, ic, farbe] = rbArt(k);
     return `<div class="rbx-bar rb-an" style="--c:${farbe};--d:${200 + i * 90}ms"><span class="rbx-ic">${svg(ic) || ""}</span><span class="rbx-bn">${esc(name)}</span><span class="rbx-track"><i style="--p:${Math.max(3, p)}%"></i></span><b>${p} %</b></div>`; }).join("")}
@@ -1144,9 +1146,11 @@ VIEWS.rueckblick = () => {
   const k = (id, farbe, html, kl = "") => seiten.push({ id, html: `<div class="rb-k rbx ${kl}" style="--rc:${farbe}"><span class="rbx-licht" aria-hidden="true"></span>${html}</div>` });
   k("intro", "#f2c14e", `<span class="rbx-emblem rb-an" style="--d:80ms">${SM_ALBUM_SVG}</span><small class="rb-an" style="--d:200ms">Bibelbuch-Quest</small>
     <h2 class="rbx-titel rb-an" style="--d:320ms">Dein Bibeljahr<span>${D.jahr}</span></h2><p class="rb-an" style="--d:520ms">Schön, dass du dabei warst, ${esc(name)}!</p><em class="rbx-tipp rb-an" style="--d:900ms">Tippe, um dein Jahr zu sehen ›</em>`, "rbx-intro");
-  k("zahlen", "#7fc8ff", `<small class="rb-an">Dein Jahr in Zahlen</small><div class="rbx-kacheln">
-    ${[[D.right, "richtige Antworten"], [D.xp, "XP gesammelt"], [D.level, "Level erreicht", "Level"], [D.buecher, "von 66 Büchern gelernt"], [D.manna, "Manna gesammelt"]].map(([z, t], i) => `<span class="rb-an${i === 4 ? " breit" : ""}" style="--d:${150 + i * 110}ms">${RB_ZAHL(z)}<i>${t}</i></span>`).join("")}</div>`); /* 10.126: Manna gesammelt (MiDo) */
-  k("treue", "#ff9f5a", `<small class="rb-an">Treue</small><div class="rbx-gross rb-an" style="--d:150ms">${RB_ZAHL(D.serie)}<span>${D.serie === 1 ? "Tag" : "Tage"} in Folge</span></div><p class="rb-an" style="--d:450ms">So lange war deine längste Serie. Dranbleiben lohnt sich – auch ${D.jahr + 1}!</p>`);
+  /* 10.128: Zahlen-Folie bunt mit Symbolen, Treue (längste Serie) gehört jetzt hierher (MiDo) */
+  k("zahlen", "#7fc8ff", `<small class="rb-an">Dein Jahr in Zahlen</small><div class="rbx-kacheln bunt">
+    ${[[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#b38cff"], [D.level, "Level erreicht", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern gelernt", "book", "#5fe0b0"],
+      [D.manna, "Manna gesammelt", "manna", "#ffd27a"], [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"]].map(([z, t, ic, f], i) => rbKachel(z, t, ic, f, 150 + i * 100)).join("")}</div>`);
+  /* 10.128: eigene Treue-Folie entfällt – Serie steht in den Zahlen */
   const sTop = solo.liste[0];
   k("solo", "#c49bff", `<small class="rb-an">Solo · Deine Spielarten</small>${sTop ? `<div class="rbx-top rb-an" style="--d:120ms;--c:${rbArt(sTop[0])[2]}"><span class="rbx-ic gross">${svg(rbArt(sTop[0])[1]) || ""}</span><span><i>Dein Lieblingsspiel</i><b>${esc(rbArt(sTop[0])[0])}</b></span></div>${rbBalken(solo.liste)}
     <p class="rbx-fuss rb-an" style="--d:1000ms">${solo.nachXp ? "Anteile nach gesammelten XP" : `${pkt(solo.summe)} Solo-Spiele gespielt`}</p>` : `<p class="rb-an">Noch keine Solo-Runden – ${D.jahr + 1} ist dein Jahr!</p>`}`);
@@ -1163,8 +1167,8 @@ VIEWS.rueckblick = () => {
       <p class="rbx-fuss rb-an" style="--d:900ms">${du.gegner.length} verschiedene Gegner · „Eisen schärft Eisen“ (nach Sprüche 27,17)</p>`);
   } else k("gegner", "#ff7fa8", `<small class="rb-an">Dein Lieblings-Gegner</small>${rbDu === null || rbDuLaedt ? `<p class="rbx-laedt">Deine Duelle werden geladen …</p>`
     : `<p class="rb-an" style="--d:150ms">Noch kein Lieblings-Gegner – ${D.jahr + 1} wartet die Arena auf dich!</p><p class="rbx-fuss rb-an" style="--d:400ms">„Eisen schärft Eisen“ (nach Sprüche 27,17)</p>`}`); /* 10.66: Seite immer da, sonst verschieben sich die Seiten, wenn die Duelle nachladen */
-  k("rekorde", "#66e0d0", `<small class="rb-an">Deine Rekorde</small><div class="rbx-kacheln">
-    ${[[D.kette, "Bücher in der Kette"], [D.blitz, "Blitz-Rekord"], [D.bib, "Biblionär-Punkte"], [D.siege, "Duell-Siege"]].map(([z, t], i) => `<span class="rb-an" style="--d:${150 + i * 110}ms">${RB_ZAHL(z)}<i>${t}</i></span>`).join("")}</div>`);
+  k("rekorde", "#66e0d0", `<small class="rb-an">Deine Rekorde</small><div class="rbx-kacheln bunt">
+    ${[[D.kette, "Bücher in der Kette", "kette-bibel", "#ffb54a"], [D.blitz, "Blitz-Rekord", "bolt", "#ff8a5c"], [D.bib, "Biblionär-Punkte", "biblionaer", "#7be04a"], [D.siege, "Duell-Siege", "trophy", "#ff7fa8"]].map(([z, t, ic, f], i) => rbKachel(z, t, ic, f, 150 + i * 110)).join("")}</div>`); /* 10.128: bunt mit Symbolen */
   const med = (l, t) => `<div class="rbx-med">${l.map((n, i) => `<span class="p${i + 1}${n ? "" : " aus"}"><b>${n}×</b>Platz ${i + 1}</span>`).join("")}</div>`;
   k("woche", "#7be04a", `<small class="rb-an">Wochenspiele</small>
     <div class="rbx-wo rb-an" style="--d:150ms"><i>Biblionär der Woche</i>${med(D.wo.bw)}</div>
