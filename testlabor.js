@@ -1,6 +1,6 @@
 /* Bibelbuch-Quest – 9.93: Testlabor (nur in der Beta)
    Zum Ausprobieren neuer Events und des Sammelalbums ohne Vorteile für Live:
-   - Testdatum (sessionStorage „bq-ed-datum“, gilt bis die App geschlossen wird): Editionen und Rückblick nach diesem Datum.
+   - Testdatum (sessionStorage „bq-ed-datum“, gilt bis die App geschlossen wird): Editionen, Rückblick und (10.133) Lernvers des Monats nach diesem Datum.
      Mit Testdatum sind Biblionär-Runden der Editionen Vorschau-Runden (keine XP, keine Zähler, keine Ranglisten-Einträge).
    - Sammelalbum der Beta liegt getrennt unter S.smBeta (Live nutzt S.sm2) – Manna, Karten und Krüge hier zählen nur in der Beta,
      Gruppen-Talente werden in der Beta nicht gutgeschrieben, die Goldkarten-Zahl geht nicht in die Rangliste. */
@@ -19,7 +19,8 @@ if (typeof BETA !== "undefined" && BETA) addEventListener("DOMContentLoaded", ()
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function daten() { const j = jahr(), a = advent1(j), vor = new Date(a); vor.setDate(a.getDate() - 1);
     return [["", "Echtes Datum"], [iso(vor), "Tag vor dem 1. Advent"], [iso(a), "1. Advent – Start Weihnachts-Ausgabe"], [`${j}-12-24`, "Heiligabend"],
-      [`${j}-12-27`, "27.12. – Jahresrückblick"], [`${j + 1}-01-06`, "6.1. – letzter Tag"], [`${j + 1}-01-07`, "7.1. – alles vorbei"]]; }
+      [`${j}-12-27`, "27.12. – Jahresrückblick"], [`${j + 1}-01-06`, "6.1. – letzter Tag"], [`${j + 1}-01-07`, "7.1. – alles vorbei"],
+      ["2027-01-10", "Lernvers Januar 2027 (MITeinander)"], ["2027-05-10", "Lernvers Mai 2027"], ["2027-12-10", "Lernvers Dezember 2027"]]; } /* 10.133 */
   const ALBUM_STAND = {
     leer: () => Array(66).fill(0),
     anfang: () => Array.from({ length: 66 }, (_, i) => (i * 37 % 66) < 12 ? 1 : 0),

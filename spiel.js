@@ -177,7 +177,8 @@ const LV_XP = 30, LV_XP_RICHTIG = 48; /* XP je Lektion + je Aufgabe, die beim er
 const LV_STUFEN_PRO_TAG = 1;       /* neue Stufen pro Tag – danach wird „gefestigt“ (XP, Übungstag) */
 const LV_PRUEF_QUOTE = 0.9;        /* Prüfung: so viel vom Vers muss stimmen */
 const LV_FREI_QUOTE = 0.85;        /* freies Aufsagen in den Lektionen */
-const monatKey = (d = BQ_UHR.kalDatum()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+/* 10.133: In der Beta gilt das Testdatum aus dem Testlabor auch für den Lernvers des Monats (z. B. Lernverse 2027 vorab testen) */
+const monatKey = d => { if (!d) { const t = typeof testDatum === "function" ? testDatum() : ""; if (t) { const [y, m] = t.split("-"); return y + "-" + String(+m).padStart(2, "0"); } d = BQ_UHR.kalDatum(); } return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
 const monatName = k => MONATE[+k.slice(5) - 1] + (k.slice(0, 4) !== String(BQ_UHR.kalDatum().getFullYear()) ? " " + k.slice(0, 4) : "");
 /* Umzug: bis Version 6.29 gab es 3 Stufen (Wörter im Kopf aufsagen) → auf die neuen 5 Stufen umrechnen */
 function lvMig(v) { if (!v || v.v === 2) return v; const alt = [0, 2, 3, 5][Math.min(3, v.st || 0)]; return Object.assign({}, v, { st: alt, v: 2 }); }
