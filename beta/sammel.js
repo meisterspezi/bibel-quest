@@ -1147,10 +1147,10 @@ VIEWS.rueckblick = () => {
   /* 10.131: Startfolie hochwertiger – Gemeinde, Strahlenkranz, drei Vorgeschmack-Zahlen, Vers (MiDo) */
   { const gid = meineGem(), gi = gid === "gast" ? null : gemInfo(gid);
     k("intro", "#f2c14e", `<div class="rbx-gemchip rb-an" style="--d:60ms">${gemLogoHtml(gi, 26)}<b>${gi ? esc(gi.name) : "Bibelbuch-Quest"}</b></div>
-    <span class="rbx-emblem rb-an" style="--d:160ms"><i class="rbx-kranz" aria-hidden="true"></i>${SM_ALBUM_SVG}</span>
+    <span class="rbx-emblem rb-an" style="--d:160ms"><i class="rbx-kranz" aria-hidden="true"></i><img src="icons/icon-192.png" alt=""></span>
     <h2 class="rbx-titel rb-an" style="--d:320ms">Dein Bibeljahr<span>${D.jahr}</span></h2>
     <p class="rbx-hallo rb-an" style="--d:480ms">Schön, dass du dabei warst, <b>${esc(name)}</b>!</p>
-    <div class="rbx-vorab rb-an" style="--d:620ms"><span><b>${pkt(D.level)}</b>Level</span><span><b>${pkt(D.buecher)}</b>Bücher</span><span><b>${pkt(D.serie)}</b>${D.serie === 1 ? "Tag" : "Tage"} in Folge</span></div>
+    <div class="rbx-vorab rb-an" style="--d:620ms"><span style="--kc:#f2c14e"><b>${pkt(D.level)}</b>Level</span><span style="--kc:#5fe0b0"><b>${pkt(D.buecher)}</b>Bücher</span><span style="--kc:#ff9f5a"><b>${pkt(D.serie)}</b>${D.serie === 1 ? "Tag" : "Tage"} in Folge</span></div>
     <p class="rbx-introvers rb-an" style="--d:760ms">„Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.“<i>Psalm 119,105</i></p>
     <em class="rbx-tipp rb-an" style="--d:1000ms">Tippe, um dein Jahr zu sehen ›</em>`, "rbx-intro"); }
   /* 10.128: Zahlen-Folie bunt mit Symbolen, Treue (längste Serie) gehört jetzt hierher (MiDo) */
@@ -1264,7 +1264,50 @@ function rbStufenZahlen(cx, z, x, w, y, px) {
   cx.shadowBlur = 0; cx.fillStyle = "#ffffff33"; [1, 2].forEach(i => cx.fillRect(x + w * i / 3 - 1, y - px * .75, 2, px * .8)); cx.restore();
 }
 /* 10.66: Teilen-Bild mit Grafiken – Zahlen-Kacheln, Solo-Ring (Spielarten), Duell-Bilanz-Balken, Lieblings-Gegner (abschaltbar), Vers */
+/* 10.134: Teilen-Bild (Hochformat) im Stil des Videos – Hintergrund mit Strahlen, bunte Kacheln mit Glanz-Symbolen, Album-Medaillons, Ringe, Lieblings-Gegner, QR im Regenbogen-Rahmen (MiDo: Video ist die Referenz) */
+async function rbBildNeu(D) {
+  try { await document.fonts.ready; } catch (e) {}
+  const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d");
+  const V = rbVideoDaten(); V.D = D; const R = await rbVideoRes(V), solo = V.solo, du = V.du, fav = V.fav;
+  rbHintergrund(cx, 0, "#f2c14e");
+  if (R.icon) { cx.save(); cx.shadowColor = "#f2c14e"; cx.shadowBlur = 30; cx.drawImage(R.icon, 70, 80, 140, 140); cx.restore(); }
+  cx.textAlign = "left"; { const g = cx.createLinearGradient(0, 100, 0, 180); g.addColorStop(0, "#fff6dc"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g; cx.shadowColor = "#f2c14e88"; cx.shadowBlur = 24; cx.font = "800 72px Cinzel, Georgia, serif"; cx.fillText(`Mein Bibeljahr ${D.jahr}`, 240, 160); cx.shadowBlur = 0; }
+  cx.fillStyle = "#c9d1ff"; cx.font = "600 38px Lexend, sans-serif"; cx.fillText(`${S.lbName || ""}${S.lbName ? " · " : ""}${V.gem.gast ? "Bibelbuch-Quest" : V.gem.name}`.slice(0, 44), 242, 212);
+  /* A: sechs Kacheln */
+  [[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#b38cff"], [D.level, "Level", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern", "book", "#5fe0b0"],
+    [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"], [D.manna, "Manna gesammelt", "manna", "#ffd27a"]].forEach(([z, t, ic, f], k) =>
+    rbKachelV(cx, 70 + (k % 3) * 320, 270 + Math.floor(k / 3) * 280, 300, 260, f, R.ic[ic], z, t, 1, 1));
+  let y = 830;
+  /* B: Album mit drei Metall-Medaillons */
+  { const F = "#f2c14e"; rbKarte(cx, 70, y, 940, 170, F, 34); cx.textAlign = "left"; cx.fillStyle = F; cx.font = "800 32px Lexend, sans-serif"; cx.fillText("MEIN ALBUM", 110, y + 62); cx.fillStyle = "#fff"; cx.font = "900 64px Lexend, sans-serif"; cx.fillText(`${D.album}/66`, 110, y + 135);
+    [[D.aSt[0], ["#fff6c0", "#f2c14e", "#a8741a"]], [D.aSt[1], ["#ffffff", "#c9d0dc", "#7a8496"]], [D.aSt[2], ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, [c1, c2, c3]], k) => { const mx = 520 + k * 165, my = y + 85;
+      cx.save(); cx.shadowColor = c2; cx.shadowBlur = 26; const g = cx.createRadialGradient(mx - 18, my - 24, 4, mx, my, 70); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, 64, 0, Math.PI * 2); cx.fill(); cx.restore();
+      cx.strokeStyle = c1; cx.lineWidth = 3; cx.beginPath(); cx.arc(mx, my, 53, 0, Math.PI * 2); cx.stroke(); cx.textAlign = "center"; cx.fillStyle = "#1a1430"; cx.font = "900 50px Lexend, sans-serif"; cx.fillText(pkt(n), mx, my + 17); }); }
+  y += 200;
+  /* C: Solo- und Duell-Ring */
+  const F2 = (gew, px) => { cx.font = `${gew} ${px}px Lexend, sans-serif`; }, karte = (x, yy, w, h, f) => rbKarte(cx, x, yy, w, h, f, 30), bw = 455, bh = 380;
+  rbRingKarte(cx, F2, karte, 70, y, bw, bh, "SOLO", "#c49bff", solo.liste, pkt(solo.summe), solo.summe === 1 ? "Spiel" : "Spiele", "Noch keine Runden");
+  rbRingKarte(cx, F2, karte, 555, y, bw, bh, "DUELLE", "#ff8a5c", du.arten, pkt(du.summe), du.summe === 1 ? "Duell" : "Duelle", "Noch keine Duelle");
+  y += bh + 30;
+  /* D: Lieblings-Gegner */
+  if (fav) { const F = "#ff7fa8", ch = 170; rbKarte(cx, 70, y, 940, ch, F, 34); rbAvKreis(cx, 165, y + ch / 2, 62, F, fav.name, R.av[fav.pid]);
+    cx.textAlign = "left"; cx.fillStyle = F; cx.font = "800 30px Lexend, sans-serif"; cx.fillText("MEIN LIEBLINGS-GEGNER", 260, y + 55);
+    cx.fillStyle = "#fff"; let fs = 58; do { cx.font = `900 ${fs}px Lexend, sans-serif`; } while (cx.measureText(fav.name).width > 700 && --fs > 30); cx.fillText(fav.name, 260, y + 115);
+    cx.fillStyle = "#ffd6e2"; cx.font = "700 30px Lexend, sans-serif"; cx.fillText(`${fav.n} ${fav.n === 1 ? "Duell" : "Duelle"} gegeneinander`, 260, y + 152); y += ch + 26; }
+  /* E: Vers fürs neue Jahr, wenn Platz */
+  const fy = 1600, frei = fy - 30 - y; if (frei > 110) { let fs = 40; cx.font = `italic 600 ${fs}px 'Source Serif 4', Georgia, serif`;
+    const lines = () => { cx.font = `italic 600 ${fs}px 'Source Serif 4', Georgia, serif`; return Math.ceil(cx.measureText("„" + D.vers[0] + "“").width / 900) + .5; }; while (lines() * fs * 1.35 + 40 > frei && fs > 26) fs -= 2;
+    const h = lines() * fs * 1.35 + 40; rbVers(cx, "„" + D.vers[0] + "“", D.vers[1], y + (frei - h) / 2 + fs, "#f2c14e", fs, 900); }
+  /* F: Fuß – QR im Regenbogen-Rahmen + Einladung */
+  cx.save(); const rg = cx.createLinearGradient(70, fy, 340, fy + 270); ["#f2c14e", "#fff6dc", "#ff7fa8", "#c49bff", "#7fc8ff", "#f2c14e"].forEach((f, i) => rg.addColorStop(i / 5, f)); cx.shadowColor = "#f2c14e"; cx.shadowBlur = 40; cx.fillStyle = rg; smRund(cx, 70, fy, 270, 270, 32); cx.fill(); cx.restore();
+  cx.fillStyle = "#fff"; smRund(cx, 82, fy + 12, 246, 246, 24); cx.fill(); if (R.qr) cx.drawImage(R.qr, 95, fy + 25, 220, 220);
+  cx.textAlign = "left"; cx.fillStyle = "#fff1c2"; cx.font = "800 50px Lexend, sans-serif"; cx.fillText("Lerne die 66 Bücher", 380, fy + 80); cx.fillText("der Bibel – spiel mit!", 380, fy + 142);
+  const lk = rbLinkKurz(); cx.font = "800 30px Lexend, sans-serif"; const lw = Math.min(620, cx.measureText(lk).width + 50); const pg = cx.createLinearGradient(0, fy + 180, 0, fy + 248); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#e0a83a");
+  cx.fillStyle = pg; smRund(cx, 380, fy + 182, lw, 64, 32); cx.fill(); cx.fillStyle = "#2a1a00"; cx.textAlign = "center"; cx.fillText(lk, 380 + lw / 2, fy + 225);
+  return cv;
+}
 async function rbBild(D, format) {
+  if (format !== "quadrat") try { return await rbBildNeu(D); } catch (e) { console.warn("Teilen-Bild:", e); }
   const name = S.lbName || ""; /* 9.86: Name immer aufs Bild */
   const solo = rbSolo(), du = rbDuStat(D.jahr), fav = rbGegZeigen ? du.gegner[0] : null;
   return smZeichnen(format, `Mein Bibeljahr ${D.jahr}`, name ? `${name} · Bibelbuch-Quest` : "Bibelbuch-Quest", async (cx, W, y0, y1, q) => {
