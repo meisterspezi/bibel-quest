@@ -4340,6 +4340,11 @@ html .sm-alb-p.ziel{animation-iteration-count:12}
 .rbx-mit{width:100%;padding:10px 12px;border-radius:16px;background:#0e1230aa}.rbx-mit>i{display:block;font-style:normal;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rc);margin-bottom:8px}
 .rbx-mit>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 4px}.rbx-mit>div>span{display:flex;flex-direction:column;align-items:center;width:50px}.rbx-mit em{font-style:normal;font-size:.66rem;color:#dfe4ff;max-width:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rbx-mit span.mehr b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffffff1c;color:var(--rc);font-weight:900}
+/* 10.130: Laufband Mitspieler */
+.rbx-mit>div.lauf{display:block;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}.rbx-mit>div.lauf+div.lauf{margin-top:6px}
+.rbx-mit .band{display:flex;width:max-content;gap:4px;animation:rbLauf var(--dur) linear infinite;will-change:transform}.rbx-mit .lauf.rueck .band{animation-direction:reverse}
+.rbx-mit .band>span{display:flex;flex-direction:column;align-items:center;width:50px;flex:none}
+@keyframes rbLauf{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 </style>
 </head>
 <body>
