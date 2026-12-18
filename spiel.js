@@ -663,12 +663,12 @@ function lvJahresring(jahr) {
   return `<section class="lvj" aria-label="Jahresmotto ${jahr}: ${esc(m.name)}">
     <div class="lvj-kopf"><span class="lvj-name">${lvMottoHtml(m)}</span> <span class="lvj-jahr">${jahr}</span></div>
     <div class="lvj-zeile">${esc(m.zeile)}</div>
+    <div class="lvj-auftraege" aria-label="Die 12 einander-Aufträge ${jahr}">${liste}</div>
     <svg class="lvj-rad" viewBox="0 0 300 300" role="group"><defs><radialGradient id="lvjG" cx=".4" cy=".3"><stop offset="0" stop-color="#fff2c0"/><stop offset=".6" stop-color="#f2c14e"/><stop offset="1" stop-color="#c9902a"/></radialGradient><clipPath id="lvjC"><circle cx="${c}" cy="${c}" r="27"/></clipPath></defs>
       <circle class="lvj-kreis" cx="${c}" cy="${c}" r="${r}"/><g class="lvj-netz">${netz}</g><g class="lvj-sp">${speichen}</g>
       <circle class="lvj-mitte" cx="${c}" cy="${c}" r="31"/><image href="${GEM_FBG.logo}" x="${c - 26}" y="${c - 26}" width="52" height="52" clip-path="url(#lvjC)"/>
       ${knoten}</svg>
-    <div class="lvj-fuss"><b>${n}</b> von 12 Versen gemeistert${da ? " · antippen öffnet den Vers" : ""}</div>
-    <div class="lvj-auftraege" aria-label="Die 12 einander-Aufträge ${jahr}">${liste}</div></section>`;
+    <div class="lvj-fuss"><b>${n}</b> von 12 Versen gemeistert${da ? " · antippen öffnet den Vers" : ""}</div></section>`;
 }
 function lvJahresringVerdrahten() {
   screen.querySelectorAll("[data-lvring]").forEach(g => {
