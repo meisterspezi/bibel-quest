@@ -1191,13 +1191,16 @@ VIEWS.rueckblick = () => {
   { const gid = meineGem(), gast = gid === "gast", gi = gast ? null : gemInfo(gid), ab = Date.UTC(D.jahr, 0, 1) - 3600e3;
     const mit = (rbSpieler || []).filter(r => (gast || (r.g || GEM_STANDARD) === gid) && (!r.u || r.u >= ab));
     const gxp = mit.reduce((a, r) => a + (+r.xp || 0), 0), anteil = gxp ? Math.max(0.1, Math.round(S.xp / gxp * 1000) / 10) : 0;
-    const zeig = du.gegner.slice(0, 9), rest = du.gegner.length - zeig.length;
+    const zeig = du.gegner, avS = g => `<span title="${esc(g.name)}">${rbAv(g.pid, g.name, 34)}<em>${esc(g.name)}</em></span>`;
+    /* 10.130: alle Partner; ab 11 laufen sie in zwei Reihen automatisch durch (MiDo: kein „+n“) */
+    const reihen = zeig.length <= 10 ? `<div>${zeig.map(avS).join("")}</div>` : [0, 1].map(r => { const l = zeig.filter((g, i) => i % 2 === r), h = l.map(avS).join("");
+      return `<div class="lauf${r ? " rueck" : ""}" style="--dur:${Math.max(12, l.length * 2.2)}s"><div class="band">${h}${h}</div></div>`; }).join("");
     k("gemeinsam", "#5fe0b0", `<small class="rb-an">Gemeinsam</small>
       <div class="rbx-gem rb-an" style="--d:120ms">${gemLogoHtml(gi, 44)}<b>${gast ? "Bibelbuch-Quest" : esc(gi ? gi.name : gemName(gid))}</b></div>
       ${rbSpieler === null ? `<p class="rbx-laedt">Gemeinde wird geladen …</p>` : `<div class="rbx-kacheln bunt drei">
         ${rbKachel(mit.length, gast ? "Spieler insgesamt" : "Spieler in deiner Gemeinde", "people", "#5fe0b0", 260)}${rbKachel(gxp, "XP alle zusammen", "star", "#b38cff", 360)}
         <span class="rb-an" style="--kc:#f2c14e;--d:460ms"><span class="rbx-kic">${svg("user") || ""}</span><b>${String(anteil).replace(".", ",")} %</b><i>davon von dir</i></span></div>`}
-      ${zeig.length ? `<div class="rbx-mit rb-an" style="--d:620ms"><i>Mit diesen Menschen hast du gespielt</i><div>${zeig.map(g => `<span title="${esc(g.name)}">${rbAv(g.pid, g.name, 40)}<em>${esc(g.name)}</em></span>`).join("")}${rest > 0 ? `<span class="mehr"><b>+${rest}</b></span>` : ""}</div></div>`
+      ${zeig.length ? `<div class="rbx-mit rb-an" style="--d:620ms"><i>Mit diesen Menschen hast du gespielt</i>${reihen}</div>`
         : rbDu === null || rbDuLaedt ? "" : `<p class="rbx-fuss rb-an" style="--d:620ms">${D.jahr + 1} wartet die Arena – fordere jemanden heraus!</p>`}
       <p class="rbx-fuss rb-an" style="--d:900ms">„Ihr seid der Leib des Christus“ (nach 1. Korinther 12,27)</p>`); }
   k("vers", "#fff1c2", `<small class="rb-an">Dein Vers für ${D.jahr + 1}</small><blockquote class="rb-an" style="--d:200ms">${esc(D.vers[0])}</blockquote><cite class="rb-an" style="--d:600ms">${esc(D.vers[1])}</cite>`, "rb-vers");
