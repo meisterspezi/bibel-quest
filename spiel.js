@@ -327,7 +327,7 @@ function lvSchwer(a) {
 
 /* ----- Lektion (eigene Ansicht, eine Aufgabe pro Bildschirm) ----- */
 let VL = null;
-const LV_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const LV_SR = null; /* 10.133: Spracheingabe beim Lernvers abgeschaltet (Michael 18.12.: funktioniert nicht zuverlässig) – Code bleibt für später */
 function vlStart(arg) {
   const [k0, art] = String(arg || "").split("|"), k = lvV(k0) ? k0 : monatKey();
   if (!lvV(k)) { go("lernverse"); return; }
