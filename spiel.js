@@ -632,7 +632,7 @@ function vlEnde() {
 const LV_SZENE = `<svg class="lvd-szene" viewBox="0 0 358 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="lvdS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3270"/><stop offset="1" stop-color="#171c44"/></linearGradient><radialGradient id="lvdG" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#ffe49a" stop-opacity=".55"/><stop offset=".5" stop-color="#f2c14e" stop-opacity=".14"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient></defs><rect width="358" height="190" fill="url(#lvdS)"/><rect width="358" height="190" fill="url(#lvdG)"/><g fill="#ffe9a8" opacity=".12"><path d="M179 -6 L40 190 L90 190Z"/><path d="M179 -6 L150 190 L205 190Z"/><path d="M179 -6 L268 190 L318 190Z"/><path d="M179 -6 L358 120 L358 160Z"/><path d="M179 -6 L0 110 L0 150Z"/></g><g fill="#fff" opacity=".7"><circle cx="30" cy="20" r="1.3"/><circle cx="90" cy="40" r="1"/><circle cx="300" cy="22" r="1.4"/><circle cx="240" cy="12" r="1"/></g></svg>`;
 const LV_KREUZ = `<span class="lvd-kreuz" aria-hidden="true"><svg viewBox="0 0 96 100"><defs><radialGradient id="lvdH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe49a" stop-opacity=".4"/><stop offset="1" stop-color="#ffe49a" stop-opacity="0"/></radialGradient></defs><circle cx="69" cy="34" r="30" fill="url(#lvdH)"/><path d="M0 100C20 98 40 66 58 53C68 47 78 47 86 52C91 55 94 59 96 62V100Z" fill="#0d1030"/><path d="M0 100C20 98 40 66 58 53C68 47 78 47 86 52C91 55 94 59 96 62" fill="none" stroke="#f2c14e" stroke-opacity=".35" stroke-width="1"/><g class="lvd-kr"><rect x="66" y="6" width="6" height="46" rx="1.2" fill="#0a0c26"/><rect x="56" y="17" width="26" height="6" rx="1.2" fill="#0a0c26"/></g></svg></span>`;
 const LV_BUCH = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6.5C9.8 5 6.6 4.6 3.5 5.4v12c3.1-.8 6.3-.4 8.5 1.1 2.2-1.5 5.4-1.9 8.5-1.1v-12c-3.1-.8-6.3-.4-8.5 1.1Z" fill="#fff3d0" stroke="#e8c36a" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 6.5v12" stroke="#c99a3a" stroke-width="1.2"/></svg>`;
-/* 10.130: Jahresmotto der Gemeinde (2027 „MITeinander“) – Monatsthema mit „einander“ in Schreibschrift wie im Gemeinde-Heft,
+/* 10.132: Jahresmotto der Gemeinde (2027 „MITeinander“) – Monatsthema mit „einander“ in Schreibschrift wie im Gemeinde-Heft,
    im Archiv der Jahresring: 12 Punkte um das Gemeindelogo, gemeisterte Monate leuchten gold. Nur Spielstand, keine Datenbank. */
 const lvMotto = k => (typeof JAHRESMOTTO !== "undefined" && JAHRESMOTTO[String(k).slice(0, 4)]) || null;
 const lvThemaHtml = t => esc(t).replace(/(\p{L}*?)(einander)/iu, (_, vor, e) => `${vor}<i class="lvt-ein">${e.toLowerCase()}</i>`);
@@ -6850,7 +6850,8 @@ function updVersuchen() {
   updLaeuft = true;
   try { sessionStorage.setItem("bq-upd", JSON.stringify({ v: updNeu, t: Date.now(), von: APP_VERSION })); } catch (e) {}
   try { sofortSenden(); } catch (e) {}
-  const neu = () => setTimeout(() => location.reload(), 300);
+  /* 10.126: direkt vor dem Neuladen nochmal prüfen – hat in der Wartezeit (bis 25 s) ein Spiel begonnen oder ein Fenster geöffnet, warten bis wieder Ruhe ist */
+  const neu = () => { const los = () => { if (updRuhig()) location.reload(); else setTimeout(los, 3000); }; setTimeout(los, 300); };
   /* 10.112: Seit die App-Dateien sofort aus dem Offline-Speicher kommen, erst neu laden, wenn der neue Speicher fertig ist (höchstens 25 s warten) */
   const fertig = r => new Promise(res => {
     const w = r && (r.installing || r.waiting); if (!w) return res();
@@ -7027,7 +7028,7 @@ function plAnkuendigen(versuch = 0) {
       w => { if (w === "los") { go("spielen"); countdown(() => playThemenKette("plagen"), cdSolo("kette-plagen")); } }).dataset.frei = "1";
   }, versuch ? 2500 : 3200);
 }
-/* 10.130: Am ersten Start im neuen Monat kurz das neue Monatsthema zeigen (nur Monate mit Thema, je Gerät einmal) */
+/* 10.132: Am ersten Start im neuen Monat kurz das neue Monatsthema zeigen (nur Monate mit Thema, je Gerät einmal) */
 (function lvNeuStart() { const alt = VIEWS.home; VIEWS.home = function (a) { alt(a); try {
   const k = monatKey(), v = MONATSVERSE[k]; if (!v || !v[2] || localStorage.getItem("bq-lvneu") === k) return;
   localStorage.setItem("bq-lvneu", k);

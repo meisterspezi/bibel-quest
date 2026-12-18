@@ -4340,6 +4340,23 @@ html .sm-alb-p.ziel{animation-iteration-count:12}
 .rbx-mit{width:100%;padding:10px 12px;border-radius:16px;background:#0e1230aa}.rbx-mit>i{display:block;font-style:normal;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rc);margin-bottom:8px}
 .rbx-mit>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 4px}.rbx-mit>div>span{display:flex;flex-direction:column;align-items:center;width:50px}.rbx-mit em{font-style:normal;font-size:.66rem;color:#dfe4ff;max-width:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rbx-mit span.mehr b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffffff1c;color:var(--rc);font-weight:900}
+/* 10.130: Laufband Mitspieler */
+.rbx-mit>div.lauf{display:block;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}.rbx-mit>div.lauf+div.lauf{margin-top:6px}
+.rbx-mit .band{display:flex;width:max-content;gap:4px;animation:rbLauf var(--dur) linear infinite;will-change:transform}.rbx-mit .lauf.rueck .band{animation-direction:reverse}
+.rbx-mit .band>span{display:flex;flex-direction:column;align-items:center;width:50px;flex:none}
+@keyframes rbLauf{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* 10.131: Laufband ruhiger, Stadt, Startfolie, Teilen */
+.rbx-mit>div.lauf{padding:8px 0 2px;margin:-4px 0}.rbx-mit>div.lauf+div.lauf{margin-top:0}
+.rbx-stadt{width:min(100%,280px);border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px #ffd27a88,0 0 34px -4px #ffb54a99;pointer-events:none}.rbx-stadt svg{display:block;width:100%;height:auto}
+.rbx-adv-k{grid-template-columns:repeat(2,minmax(0,1fr))}.rbx-adv-k>span{padding:9px 4px}.rbx-adv-k b{font-size:1.4rem}.rbx-adv-k i{font-size:.7rem;line-height:1.2}.rbx-adv-k .rbx-kic{width:34px;height:34px}
+.rbx-gemchip{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:99px;background:#0e1230cc;border:1.5px solid #f2c14e66;box-shadow:0 0 18px -4px #f2c14e88}.rbx-gemchip b{font-size:.82rem;color:#fff1c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.rbx-intro .rbx-emblem{position:relative;width:118px;height:118px}
+.rbx-kranz{position:absolute;inset:-26px;border-radius:50%;background:repeating-conic-gradient(#f2c14e55 0deg 4deg,transparent 4deg 15deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%,transparent 72%);mask:radial-gradient(circle,transparent 58%,#000 60%,transparent 72%);animation:rbKranz 30s linear infinite;pointer-events:none}
+@keyframes rbKranz{to{transform:rotate(360deg)}}
+.rbx-titel span{background:linear-gradient(180deg,#fff6dc,#f2c14e 55%,#c9902a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #f2c14e66)}
+.rbx-hallo b{color:#fff1c2}
+.rbx-vorab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}.rbx-vorab span{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:14px;background:linear-gradient(180deg,#f2c14e2a,#0e1230);border:1.5px solid #f2c14e55;font-size:.7rem;color:#f2c14e;font-weight:700}.rbx-vorab b{font-size:1.3rem;color:#fff;font-weight:900}
+.rbx-introvers,.rbx-teilvers{font-family:Georgia,serif;font-style:italic;font-size:.88rem;line-height:1.4;color:#eef0ff;margin:0}.rbx-introvers i,.rbx-teilvers i{display:block;font-family:inherit;font-style:normal;font-size:.72rem;font-weight:700;color:var(--rc);margin-top:3px;letter-spacing:.04em}
 </style>
 </head>
 <body>

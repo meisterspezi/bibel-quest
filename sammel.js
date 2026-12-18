@@ -1031,7 +1031,7 @@ function rbDaten() {
   const buecher = GROUPS.reduce((a, g, gi) => a + (S.stars[gi] ? g.books.length : 0), 0);
   const vk = VERS_DES_TAGES[hash("rb|" + (S.pid || S.lbName || "x")) % VERS_DES_TAGES.length];
   return { jahr: rbSichtbar(), right: S.right | 0, xp: Math.round(S.xp), level: levelOf(S.xp), serie: S.bestStreak | 0, buecher, ber: liste.map(([k, v]) => [k, Math.round(v / summe * 100)]), lieb: liste.length ? liste[0][0] : "",
-    kette: S.bestChain | 0, blitz: S.bestBlitz | 0, bib: S.bibRekord | 0, siege: S.duSiege | 0, duelle: S.duSpiele | 0, vers: VERSE[vk] || ["Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.", "Psalm 119,105"], album: smGefunden(), gold: smGold(),
+    kette: S.bestChain | 0, blitz: S.bestBlitz | 0, bib: S.bibRekord | 0, siege: S.duSiege | 0, duelle: S.duSpiele | 0, vers: VERSE[vk] || ["Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.", "Psalm 119,105"], album: smGefunden(), gold: smGold(), manna: Math.max(0, +smInit().gv || 0), /* 10.126: insgesamt gesammeltes Manna */
     aSt: [3, 2, 1].map(x => smInit().album.filter(v => v === x).length), adv: rbAdvent(), wo: rbWoche(rbSichtbar()) };
 }
 /* 10.123: Advent in Bethlehem – geöffnete Türchen (eigener Schmuck-Anteil wird seit 10.124 nicht gezeigt, nur die Gemeinde) (Werte aus advent.js, ohne Testmodus) */
@@ -1126,6 +1126,8 @@ function rbDuStat(jahr) {
   return { summe, s, u, n, arten, gegner };
 }
 const RB_ZAHL = (z, txt = pkt(z)) => `<b class="rb-cnt" data-z="${+z || 0}">${txt}</b>`;
+/* 10.128: Kachel mit Symbol-Medaillon und eigener Farbe */
+const rbKachel = (z, t, ic, f, d) => `<span class="rb-an" style="--kc:${f};--d:${d}ms"><span class="rbx-kic">${svg(ic) || ""}</span>${RB_ZAHL(z)}<i>${t}</i></span>`;
 function rbBalken(liste) {
   return `<div class="rbx-bars">${liste.slice(0, 7).map(([k, v, p], i) => { const [name, ic, farbe] = rbArt(k);
     return `<div class="rbx-bar rb-an" style="--c:${farbe};--d:${200 + i * 90}ms"><span class="rbx-ic">${svg(ic) || ""}</span><span class="rbx-bn">${esc(name)}</span><span class="rbx-track"><i style="--p:${Math.max(3, p)}%"></i></span><b>${p} %</b></div>`; }).join("")}
@@ -1144,9 +1146,11 @@ VIEWS.rueckblick = () => {
   const k = (id, farbe, html, kl = "") => seiten.push({ id, html: `<div class="rb-k rbx ${kl}" style="--rc:${farbe}"><span class="rbx-licht" aria-hidden="true"></span>${html}</div>` });
   k("intro", "#f2c14e", `<span class="rbx-emblem rb-an" style="--d:80ms">${SM_ALBUM_SVG}</span><small class="rb-an" style="--d:200ms">Bibelbuch-Quest</small>
     <h2 class="rbx-titel rb-an" style="--d:320ms">Dein Bibeljahr<span>${D.jahr}</span></h2><p class="rb-an" style="--d:520ms">Schön, dass du dabei warst, ${esc(name)}!</p><em class="rbx-tipp rb-an" style="--d:900ms">Tippe, um dein Jahr zu sehen ›</em>`, "rbx-intro");
-  k("zahlen", "#7fc8ff", `<small class="rb-an">Dein Jahr in Zahlen</small><div class="rbx-kacheln">
-    ${[[D.right, "richtige Antworten"], [D.xp, "XP gesammelt"], [D.level, "Level erreicht", "Level"], [D.buecher, "von 66 Büchern gelernt"]].map(([z, t], i) => `<span class="rb-an" style="--d:${150 + i * 110}ms">${RB_ZAHL(z)}<i>${t}</i></span>`).join("")}</div>`);
-  k("treue", "#ff9f5a", `<small class="rb-an">Treue</small><div class="rbx-gross rb-an" style="--d:150ms">${RB_ZAHL(D.serie)}<span>${D.serie === 1 ? "Tag" : "Tage"} in Folge</span></div><p class="rb-an" style="--d:450ms">So lange war deine längste Serie. Dranbleiben lohnt sich – auch ${D.jahr + 1}!</p>`);
+  /* 10.128: Zahlen-Folie bunt mit Symbolen, Treue (längste Serie) gehört jetzt hierher (MiDo) */
+  k("zahlen", "#7fc8ff", `<small class="rb-an">Dein Jahr in Zahlen</small><div class="rbx-kacheln bunt">
+    ${[[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#b38cff"], [D.level, "Level erreicht", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern gelernt", "book", "#5fe0b0"],
+      [D.manna, "Manna gesammelt", "manna", "#ffd27a"], [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"]].map(([z, t, ic, f], i) => rbKachel(z, t, ic, f, 150 + i * 100)).join("")}</div>`);
+  /* 10.128: eigene Treue-Folie entfällt – Serie steht in den Zahlen */
   const sTop = solo.liste[0];
   k("solo", "#c49bff", `<small class="rb-an">Solo · Deine Spielarten</small>${sTop ? `<div class="rbx-top rb-an" style="--d:120ms;--c:${rbArt(sTop[0])[2]}"><span class="rbx-ic gross">${svg(rbArt(sTop[0])[1]) || ""}</span><span><i>Dein Lieblingsspiel</i><b>${esc(rbArt(sTop[0])[0])}</b></span></div>${rbBalken(solo.liste)}
     <p class="rbx-fuss rb-an" style="--d:1000ms">${solo.nachXp ? "Anteile nach gesammelten XP" : `${pkt(solo.summe)} Solo-Spiele gespielt`}</p>` : `<p class="rb-an">Noch keine Solo-Runden – ${D.jahr + 1} ist dein Jahr!</p>`}`);
@@ -1163,29 +1167,47 @@ VIEWS.rueckblick = () => {
       <p class="rbx-fuss rb-an" style="--d:900ms">${du.gegner.length} verschiedene Gegner · „Eisen schärft Eisen“ (nach Sprüche 27,17)</p>`);
   } else k("gegner", "#ff7fa8", `<small class="rb-an">Dein Lieblings-Gegner</small>${rbDu === null || rbDuLaedt ? `<p class="rbx-laedt">Deine Duelle werden geladen …</p>`
     : `<p class="rb-an" style="--d:150ms">Noch kein Lieblings-Gegner – ${D.jahr + 1} wartet die Arena auf dich!</p><p class="rbx-fuss rb-an" style="--d:400ms">„Eisen schärft Eisen“ (nach Sprüche 27,17)</p>`}`); /* 10.66: Seite immer da, sonst verschieben sich die Seiten, wenn die Duelle nachladen */
-  k("rekorde", "#66e0d0", `<small class="rb-an">Deine Rekorde</small><div class="rbx-kacheln">
-    ${[[D.kette, "Bücher in der Kette"], [D.blitz, "Blitz-Rekord"], [D.bib, "Biblionär-Punkte"], [D.siege, "Duell-Siege"]].map(([z, t], i) => `<span class="rb-an" style="--d:${150 + i * 110}ms">${RB_ZAHL(z)}<i>${t}</i></span>`).join("")}</div>`);
+  k("rekorde", "#66e0d0", `<small class="rb-an">Deine Rekorde</small><div class="rbx-kacheln bunt">
+    ${[[D.kette, "Bücher in der Kette", "kette-bibel", "#ffb54a"], [D.blitz, "Blitz-Rekord", "bolt", "#ff8a5c"], [D.bib, "Biblionär-Punkte", "biblionaer", "#7be04a"], [D.siege, "Duell-Siege", "trophy", "#ff7fa8"]].map(([z, t, ic, f], i) => rbKachel(z, t, ic, f, 150 + i * 110)).join("")}</div>`); /* 10.128: bunt mit Symbolen */
   const med = (l, t) => `<div class="rbx-med">${l.map((n, i) => `<span class="p${i + 1}${n ? "" : " aus"}"><b>${n}×</b>Platz ${i + 1}</span>`).join("")}</div>`;
   k("woche", "#7be04a", `<small class="rb-an">Wochenspiele</small>
     <div class="rbx-wo rb-an" style="--d:150ms"><i>Biblionär der Woche</i>${med(D.wo.bw)}</div>
     <div class="rbx-wo rb-an" style="--d:380ms"><i>Schätzfrage der Woche</i>${med(D.wo.sz)}<em>${D.wo.szAnz === 1 ? "1 Woche" : D.wo.szAnz + " Wochen"} mitgeschätzt</em></div>
     <p class="rbx-fuss rb-an" style="--d:700ms">${D.wo.summe ? `${D.wo.summe}× auf dem Podest – stark!` : `Noch kein Podestplatz – ${D.jahr + 1} ist deine Chance!`}</p>`); /* 10.123 */
   /* 10.123: Album nach höchster Stufe (wie die Rangliste seit 10.122) */
-  k("album", "#f2c14e", `<small class="rb-an">Sammelalbum</small>${D.aSt[0] >= 66 ? `<div class="rbx-gross rb-an" style="--d:150ms">${RB_ZAHL(66)}<span>Karten in Gold – alle!</span></div>` : `<div class="rbx-kacheln">
-    ${[[D.aSt[0], "in Gold"], [D.aSt[1], "in Silber"], [D.aSt[2], "in Bronze"], [D.album, "von 66 gefunden"]].map(([z, t], i) => `<span class="rb-an" style="--d:${150 + i * 110}ms">${RB_ZAHL(z)}<i>${t}</i></span>`).join("")}</div>`}
-    <p class="rb-an" style="--d:600ms">${D.gold} Manna liegen bereit – ${D.gold >= SM_KRUG_PREIS ? "genug für einen Krug!" : "spiel ein paar Runden für den nächsten Krug."}</p>`);
+  /* 10.125: Album schöner – Stufen-Leiste über 66 Bücher und drei Metall-Medaillons (MiDo) */
+  const [ag, as, ab] = D.aSt, af = 66 - D.album;
+  k("album", "#f2c14e", `<small class="rb-an">Sammelalbum</small>
+    <div class="rbx-alb rb-an" style="--d:120ms"><div class="rbx-alb-bar" aria-hidden="true">${[["g", ag], ["s", as], ["b", ab], ["f", af]].filter(x => x[1] > 0).map(([c, n]) => `<i class="${c}" style="flex:${n}"></i>`).join("")}</div>
+      <div class="rbx-alb-st">${[["g", ag, "Gold"], ["s", as, "Silber"], ["b", ab, "Bronze"]].map(([c, n, t], i) => `<span class="${c} rb-an" style="--d:${260 + i * 130}ms"><b class="rbx-alb-m">${RB_ZAHL(n)}</b><i>${t}</i></span>`).join("")}</div>
+      <em class="rb-an" style="--d:700ms">${ag >= 66 ? "Alle 66 Karten in Gold – großartig!" : D.album >= 66 ? "Alle 66 Bücher gefunden" : `${D.album} von 66 Büchern gefunden`}</em></div>
+`); /* 10.126: kein aktueller Manna-Stand mehr (MiDo) */
   /* 10.123: Advent in Bethlehem */
   const A = D.adv;
   k("advent", "#ffd27a", `<small class="rb-an">Advent in Bethlehem</small><div class="rbx-gross rb-an" style="--d:150ms">${RB_ZAHL(A.tueren)}<span>von ${A.von} Türchen geöffnet</span></div>
     ${A.gem ? `<div class="rbx-gross klein rb-an" style="--d:400ms">${RB_ZAHL(A.gem)}<span>Schmuckstücke hat die Gemeinde gespendet</span></div>` : ""}
     <p class="rb-an" style="--d:650ms">${A.voll ? "Gemeinsam haben wir Bethlehem komplett geschmückt!" : A.gem ? "Gemeinsam haben wir Bethlehem für Weihnachten geschmückt." : "Schön, dass du den Advent mit uns gegangen bist!"}</p>`); /* 10.124: Gemeinde-Schmuck ja, eigener Anteil nein (MiDo) */
-  k("gemeinsam", "#5fe0b0", `<small class="rb-an">Gemeinsam</small><div class="rbx-gross rb-an" style="--d:150ms">${rbGemeinde ? RB_ZAHL(rbGemeinde) : "<b>…</b>"}<span>XP haben alle zusammen gesammelt</span></div><p class="rb-an" style="--d:450ms">Danke, dass du Teil davon bist!</p>`);
+  /* 10.129: Gemeinsam = Gemeinde (Logo, Spieler, XP, dein Anteil) + deine Duell-Partner als Avatare (MiDo: Vorschlag 1+2) */
+  { const gid = meineGem(), gast = gid === "gast", gi = gast ? null : gemInfo(gid), ab = Date.UTC(D.jahr, 0, 1) - 3600e3;
+    const mit = (rbSpieler || []).filter(r => (gast || (r.g || GEM_STANDARD) === gid) && (!r.u || r.u >= ab));
+    const gxp = mit.reduce((a, r) => a + (+r.xp || 0), 0), anteil = gxp ? Math.max(0.1, Math.round(S.xp / gxp * 1000) / 10) : 0;
+    const zeig = du.gegner, avS = g => `<span title="${esc(g.name)}">${rbAv(g.pid, g.name, 34)}<em>${esc(g.name)}</em></span>`;
+    /* 10.130: alle Partner; ab 11 laufen sie in zwei Reihen automatisch durch (MiDo: kein „+n“) */
+    const reihen = zeig.length <= 10 ? `<div>${zeig.map(avS).join("")}</div>` : [0, 1].map(r => { const l = zeig.filter((g, i) => i % 2 === r), h = l.map(avS).join("");
+      return `<div class="lauf${r ? " rueck" : ""}" style="--dur:${Math.max(12, l.length * 2.2)}s"><div class="band">${h}${h}</div></div>`; }).join("");
+    k("gemeinsam", "#5fe0b0", `<small class="rb-an">Gemeinsam</small>
+      <div class="rbx-gem rb-an" style="--d:120ms">${gemLogoHtml(gi, 44)}<b>${gast ? "Bibelbuch-Quest" : esc(gi ? gi.name : gemName(gid))}</b></div>
+      ${rbSpieler === null ? `<p class="rbx-laedt">Gemeinde wird geladen …</p>` : `<div class="rbx-kacheln bunt drei">
+        ${rbKachel(mit.length, gast ? "Spieler insgesamt" : "Spieler in deiner Gemeinde", "people", "#5fe0b0", 260)}${rbKachel(gxp, "XP alle zusammen", "star", "#b38cff", 360)}
+        <span class="rb-an" style="--kc:#f2c14e;--d:460ms"><span class="rbx-kic">${svg("user") || ""}</span><b>${String(anteil).replace(".", ",")} %</b><i>davon von dir</i></span></div>`}
+      ${zeig.length ? `<div class="rbx-mit rb-an" style="--d:620ms"><i>Mit diesen Menschen hast du gespielt</i>${reihen}</div>`
+        : rbDu === null || rbDuLaedt ? "" : `<p class="rbx-fuss rb-an" style="--d:620ms">${D.jahr + 1} wartet die Arena – fordere jemanden heraus!</p>`}
+      <p class="rbx-fuss rb-an" style="--d:900ms">„Ihr seid der Leib des Christus“ (nach 1. Korinther 12,27)</p>`); }
   k("vers", "#fff1c2", `<small class="rb-an">Dein Vers für ${D.jahr + 1}</small><blockquote class="rb-an" style="--d:200ms">${esc(D.vers[0])}</blockquote><cite class="rb-an" style="--d:600ms">${esc(D.vers[1])}</cite>`, "rb-vers");
   /* 10.66: letzte Seite hochwertiger – Bild im Rahmen, Schalter für den Lieblings-Gegner, Herausfordern, Menschenfischer-Hinweis */
   seiten.push({ id: "teilen", html: `<div class="rb-k rb-teil rbx rbx-teil" style="--rc:#f2c14e"><span class="rbx-licht" aria-hidden="true"></span>
       <small>Teilen</small><h3 class="rbx-teil-t">Dein Jahr als Bild</h3>
       <div class="rbx-rahmen"><div class="rb-vorschau" id="rbVorschau"><span class="muted small">Bild wird erstellt …</span></div></div>
-      ${fav ? `<label class="rbx-schalter"><input type="checkbox" id="rbGeg" ${rbGegZeigen ? "checked" : ""}><span aria-hidden="true"></span>Lieblings-Gegner auf dem Bild zeigen</label>` : ""}
       <button class="btn primary rbv-knopf" id="rbVideo"><i class="rbv-play" aria-hidden="true"></i> Als Video teilen${m.rb.g === D.jahr ? "" : " · +5 Manna"}</button>
       <button class="btn" id="rbTeilen">${svg("share") || ""} Als Bild teilen</button>
       <p class="rbx-fuss">Wer über deinen Link einsteigt, zählt für dein Menschenfischer-Abzeichen.<br>${esc(rbLink())}</p></div>` });
@@ -1199,7 +1221,7 @@ VIEWS.rueckblick = () => {
   const weiter = d => { const n = rbSeite + d; if (n < 0 || n >= seiten.length) return; rbSeite = n; SFX.tap(); VIEWS.rueckblick(); };
   $("rbWeiter").onclick = () => weiter(1); $("rbZur").onclick = () => weiter(-1);
   $("rbTeilKurz").onclick = () => { SFX.tap(); rbVideoStart(); }; /* 10.75: Teilen auf jeder Folie */
-  $("rbBuehne").onclick = e => { if (e.target.closest("button,input,label")) return; weiter(1); };
+  $("rbBuehne").onclick = e => { if (e.target.closest("button,input,label")) return; const r = e.currentTarget.getBoundingClientRect(); weiter(e.clientX < r.left + r.width * .35 ? -1 : 1); }; /* 10.127: links tippen = zurück, sonst weiter (MiDo) */
   let x0 = null; $("rbBuehne").ontouchstart = e => { x0 = e.touches[0].clientX; }; $("rbBuehne").ontouchend = e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) weiter(dx < 0 ? 1 : -1); x0 = null; };
   rbAnimieren(neu);
   if (rbSeite === seiten.length - 1) rbTeilenSeite(D);
@@ -1225,6 +1247,12 @@ function rbRingKarte(cx, F, karte, x, y, bw, bh, titel, farbe, liste, mitte, mit
   cx.textAlign = "left"; sl.forEach((e, i) => { const [nm, , f] = rbArt(e[0]), ly = y + 118 + i * 58; cx.fillStyle = f; cx.beginPath(); cx.arc(x + 268, ly - 8, 9, 0, Math.PI * 2); cx.fill();
     cx.fillStyle = "#fff"; F(700, 24); cx.fillText(nm.length > 11 ? nm.slice(0, 10) + "…" : nm, x + 286, ly); cx.fillStyle = f; F(800, 24); cx.fillText(e[2] + " %", x + 286, ly + 26); });
 }
+/* 10.125: drei Album-Zahlen nebeneinander in Gold, Silber, Bronze (Teilen-Bild und Video) */
+function rbStufenZahlen(cx, z, x, w, y, px) {
+  const farbe = ["#f2c14e", "#dfe5f2", "#e0995e"]; cx.save(); cx.textAlign = "center"; cx.font = `900 ${px}px Lexend, sans-serif`;
+  z.forEach((n, i) => { const mx = x + w * (i + .5) / 3; cx.fillStyle = farbe[i]; cx.shadowColor = farbe[i] + "88"; cx.shadowBlur = px * .35; cx.fillText(pkt(n), mx, y); });
+  cx.shadowBlur = 0; cx.fillStyle = "#ffffff33"; [1, 2].forEach(i => cx.fillRect(x + w * i / 3 - 1, y - px * .75, 2, px * .8)); cx.restore();
+}
 /* 10.66: Teilen-Bild mit Grafiken – Zahlen-Kacheln, Solo-Ring (Spielarten), Duell-Bilanz-Balken, Lieblings-Gegner (abschaltbar), Vers */
 async function rbBild(D, format) {
   const name = S.lbName || ""; /* 9.86: Name immer aufs Bild */
@@ -1234,14 +1262,18 @@ async function rbBild(D, format) {
     const karte = (x, y, w, h, farbe) => { cx.fillStyle = "#151b48"; smRund(cx, x, y, w, h, 30); cx.fill(); cx.strokeStyle = farbe + "88"; cx.lineWidth = 3; cx.stroke();
       const g = cx.createLinearGradient(x, y, x, y + 90); g.addColorStop(0, farbe + "33"); g.addColorStop(1, farbe + "00"); cx.fillStyle = g; smRund(cx, x, y, w, Math.min(h, 90), 30); cx.fill(); };
     /* A: vier Zahlen-Kacheln */
-    const z = [[pkt(D.right), "richtige Antworten", "#7fc8ff"], [D.serie + " Tage", "längste Serie", "#ff9f5a"], [D.buecher + " / 66", "Bücher gelernt", "#5fe0b0"], D.aSt[0] ? [D.aSt[0] + " / 66", "Karten in Gold", "#f2c14e"] : [D.album + " / 66", "Album-Karten", "#f2c14e"]]; /* 10.123: Goldkarten */
+    const z = [[pkt(D.right), "richtige Antworten", "#7fc8ff"], [D.serie + " Tage", "längste Serie", "#ff9f5a"], [D.buecher + " / 66", "Bücher gelernt", "#5fe0b0"], [D.aSt, "Gold · Silber · Bronze", "#f2c14e"]]; /* 10.125: Album mit allen drei Stufen */
     const kw = (B - 30) / 2, kh = q ? 120 : 150;
     z.forEach(([w, t, f], k) => { const x = L + (k % 2) * (kw + 30), y = y0 + Math.floor(k / 2) * (kh + 24); karte(x, y, kw, kh, f);
-      cx.textAlign = "center"; cx.fillStyle = "#fff"; F(900, q ? 60 : 74); cx.fillText(w, x + kw / 2, y + kh * .55); cx.fillStyle = f; F(700, q ? 28 : 32); cx.fillText(t, x + kw / 2, y + kh * .55 + (q ? 40 : 50)); });
+      cx.textAlign = "center"; if (Array.isArray(w)) rbStufenZahlen(cx, w, x, kw, y + kh * .55, q ? 50 : 62); else { cx.fillStyle = "#fff"; F(900, q ? 60 : 74); cx.fillText(w, x + kw / 2, y + kh * .55); } cx.fillStyle = f; F(700, q ? 28 : 32); cx.fillText(t, x + kw / 2, y + kh * .55 + (q ? 40 : 50)); });
     let y = y0 + 2 * (kh + 24) + 16;
+    if (!q) { cx.textAlign = "center"; F(800, 30); const zl = [[`Level ${D.level}`, "#f2c14e"], [`${pkt(D.xp)} XP`, "#7fc8ff"], [`${pkt(D.manna)} Manna`, "#ffd27a"]], tr = "   ·   ";
+      const ges = zl.reduce((a, [t]) => a + cx.measureText(t).width, 0) + cx.measureText(tr).width * 2; let x0 = W / 2 - ges / 2; cx.textAlign = "left";
+      zl.forEach(([t, f], i) => { cx.fillStyle = f; cx.fillText(t, x0, y + 30); x0 += cx.measureText(t).width; if (i < 2) { cx.fillStyle = "#ffffff55"; cx.fillText(tr, x0, y + 30); x0 += cx.measureText(tr).width; } });
+      y += 48; } /* 10.126: Level, XP, Manna gesammelt als Zeile */
     if (q) return;
     /* B: Solo- und Duell-Ring nebeneinander (10.68: Duelle im gleichen Stil, ohne Siege/Niederlagen) */
-    const bh = 430, bw = (B - 30) / 2;
+    const bh = 390, bw = (B - 30) / 2; /* 10.126: etwas flacher, damit der Vers trotz Level-Zeile Platz hat */
     rbRingKarte(cx, F, karte, L, y, bw, bh, "SOLO", "#c49bff", solo.liste, pkt(solo.summe), solo.summe === 1 ? "Spiel" : "Spiele", "Noch keine Runden");
     rbRingKarte(cx, F, karte, L + bw + 30, y, bw, bh, "DUELLE", "#ff8a5c", du.arten, pkt(du.summe), du.summe === 1 ? "Duell" : "Duelle", "Noch keine Duelle");
     y += bh + 30;
@@ -1270,7 +1302,6 @@ async function rbTeilenSeite(D) {
     const v = $("rbVorschau"); if (v) { v.innerHTML = ""; cv.className = "rb-bild " + rbFormat; v.appendChild(cv); } return cv; };
   let cv = await zeichnen(); if (!cv) return;
   if (rbDu === null || rbDuLaedt) return; /* Duelle laden noch – nach dem Laden wird die Seite neu gezeichnet */
-  const g = $("rbGeg"); if (g) g.onchange = async () => { rbGegZeigen = g.checked; SFX.tap(); cv = await zeichnen() || cv; };
   const h = $("rbHeraus"); if (h && fav) h.onclick = () => { SFX.tap(); const r = (rbSpieler || []).find(x => x.id === fav.pid) || { id: fav.pid, name: fav.name }; if (typeof duTypWahl === "function") duTypWahl(r); };
   const v = $("rbVideo"); if (v) v.onclick = () => { SFX.tap(); rbVideoStart(); };
   $("rbTeilen").onclick = async () => { SFX.tap();
@@ -1344,12 +1375,15 @@ const RB_SZENE = {
   zahlen(cx, V, t, R) {
     rbKopfZ(cx, V, R); const D = V.D;
     cx.textAlign = "center"; cx.fillStyle = "#7fc8ff"; cx.font = "800 62px Cinzel, Georgia, serif"; cx.fillText("Mein Jahr in Zahlen", 540, 430);
-    [[D.right, "richtige Antworten", "#7fc8ff"], [D.serie, "Tage längste Serie", "#ff9f5a"], [D.buecher, "von 66 Büchern gelernt", "#5fe0b0"], D.aSt[0] ? [D.aSt[0], "Album-Karten in Gold", "#f2c14e"] : [D.album, "von 66 Album-Karten", "#f2c14e"]].forEach(([z, txt, f], k) => {
+    [[D.right, "richtige Antworten", "#7fc8ff"], [D.serie, "Tage längste Serie", "#ff9f5a"], [D.buecher, "von 66 Büchern gelernt", "#5fe0b0"], [D.aSt, "Album: Gold · Silber · Bronze", "#f2c14e"]].forEach(([z, txt, f], k) => {
       const e = rbEase((t - .15 - k * .18) / .7), x = 70 + (k % 2) * 485, y = 520 + Math.floor(k / 2) * 400 + (1 - e) * 80, w = 455, h = 360;
       cx.save(); cx.globalAlpha *= e; cx.fillStyle = "#151b48"; smRund(cx, x, y, w, h, 36); cx.fill(); cx.strokeStyle = f + "aa"; cx.lineWidth = 4; cx.stroke();
       const g = cx.createLinearGradient(x, y, x, y + 140); g.addColorStop(0, f + "40"); g.addColorStop(1, f + "00"); cx.fillStyle = g; smRund(cx, x, y, w, 140, 36); cx.fill();
-      const n = Math.round((+z || 0) * rbEase((t - .3 - k * .18) / 1.3)); cx.fillStyle = "#fff"; cx.font = "900 120px Lexend, sans-serif"; cx.fillText(pkt(n), x + w / 2, y + 205);
-      cx.fillStyle = f; cx.font = "700 36px Lexend, sans-serif"; cx.fillText(txt, x + w / 2, y + 285); cx.restore(); });
+      const p = rbEase((t - .3 - k * .18) / 1.3); if (Array.isArray(z)) rbStufenZahlen(cx, z.map(v => Math.round(v * p)), x, w, y + 200, 96); else { cx.fillStyle = "#fff"; cx.font = "900 120px Lexend, sans-serif"; cx.fillText(pkt(Math.round((+z || 0) * p)), x + w / 2, y + 205); }
+      cx.fillStyle = f; cx.font = `700 ${Array.isArray(z) ? 30 : 36}px Lexend, sans-serif`; cx.fillText(txt, x + w / 2, y + 285); cx.restore(); });
+    { const D = V.D, a = rbEase((t - 1.1) / .7); cx.save(); cx.globalAlpha *= a; cx.font = "800 48px Lexend, sans-serif"; cx.textAlign = "left"; /* 10.126: Level, XP, Manna gesammelt */
+      const zl = [[`Level ${D.level}`, "#f2c14e"], [`${pkt(D.xp)} XP`, "#7fc8ff"], [`${pkt(D.manna)} Manna`, "#ffd27a"]], tr = "  ·  ", ges = zl.reduce((x, [tx]) => x + cx.measureText(tx).width, 0) + cx.measureText(tr).width * 2; let x0 = 540 - ges / 2;
+      zl.forEach(([tx, f], k) => { cx.fillStyle = f; cx.fillText(tx, x0, 1400); x0 += cx.measureText(tx).width; if (k < 2) { cx.fillStyle = "#ffffff66"; cx.fillText(tr, x0, 1400); x0 += cx.measureText(tr).width; } }); cx.restore(); }
   },
   solo(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Solo", "#c49bff", V.solo.liste, V.solo.summe, V.solo.summe === 1 ? "Spiel" : "Spiele", "Mein Lieblingsspiel", "Noch keine Solo-Spiele"); },
   duell(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Duelle", "#ff8a5c", V.du.arten, V.du.summe, V.du.summe === 1 ? "Duell" : "Duelle", "Meine liebste Duell-Art", "Noch keine Duelle"); },
@@ -1500,7 +1534,7 @@ async function rbVideoErzeugen(V, plan, dauer, R, cx, onProg, abgebrochen, vcode
 function rbIdb() { return new Promise((res, rej) => { try { const r = indexedDB.open("bq-rbvideo", 1); r.onupgradeneeded = () => r.result.createObjectStore("v"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
 async function rbVideoHolen(k) { try { const db = await rbIdb(); return await new Promise(res => { const q = db.transaction("v").objectStore("v").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
 async function rbVideoMerken(k, o) { try { const db = await rbIdb(); await new Promise(res => { const tx = db.transaction("v", "readwrite"), st = tx.objectStore("v"); st.clear(); st.put(o, k); tx.oncomplete = res; tx.onerror = res; tx.onabort = res; }); } catch (e) {} }
-const rbVideoSchluessel = () => `${S.pid || "x"}|${today()}|${rbGegZeigen ? 1 : 0}`;
+const rbVideoSchluessel = () => `${S.pid || "x"}|${today()}|${APP_VERSION}`; /* 10.125: Lieblings-Gegner immer drauf (kein Schalter), neue Version = neues Video */
 async function rbVideoStart() {
   if (document.querySelector(".rbv-ov")) return;
   const V = rbVideoDaten(), plan = rbPlan(V), dauer = plan.reduce((a, x) => a + x[1], 0); V.vollIntro = true;

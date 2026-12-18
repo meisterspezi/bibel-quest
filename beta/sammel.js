@@ -1144,8 +1144,15 @@ VIEWS.rueckblick = () => {
   const name = S.lbName || "du", solo = rbSolo(), du = rbDuStat(D.jahr), fav = du.gegner[0];
   const seiten = [];
   const k = (id, farbe, html, kl = "") => seiten.push({ id, html: `<div class="rb-k rbx ${kl}" style="--rc:${farbe}"><span class="rbx-licht" aria-hidden="true"></span>${html}</div>` });
-  k("intro", "#f2c14e", `<span class="rbx-emblem rb-an" style="--d:80ms">${SM_ALBUM_SVG}</span><small class="rb-an" style="--d:200ms">Bibelbuch-Quest</small>
-    <h2 class="rbx-titel rb-an" style="--d:320ms">Dein Bibeljahr<span>${D.jahr}</span></h2><p class="rb-an" style="--d:520ms">Schön, dass du dabei warst, ${esc(name)}!</p><em class="rbx-tipp rb-an" style="--d:900ms">Tippe, um dein Jahr zu sehen ›</em>`, "rbx-intro");
+  /* 10.131: Startfolie hochwertiger – Gemeinde, Strahlenkranz, drei Vorgeschmack-Zahlen, Vers (MiDo) */
+  { const gid = meineGem(), gi = gid === "gast" ? null : gemInfo(gid);
+    k("intro", "#f2c14e", `<div class="rbx-gemchip rb-an" style="--d:60ms">${gemLogoHtml(gi, 26)}<b>${gi ? esc(gi.name) : "Bibelbuch-Quest"}</b></div>
+    <span class="rbx-emblem rb-an" style="--d:160ms"><i class="rbx-kranz" aria-hidden="true"></i>${SM_ALBUM_SVG}</span>
+    <h2 class="rbx-titel rb-an" style="--d:320ms">Dein Bibeljahr<span>${D.jahr}</span></h2>
+    <p class="rbx-hallo rb-an" style="--d:480ms">Schön, dass du dabei warst, <b>${esc(name)}</b>!</p>
+    <div class="rbx-vorab rb-an" style="--d:620ms"><span><b>${pkt(D.level)}</b>Level</span><span><b>${pkt(D.buecher)}</b>Bücher</span><span><b>${pkt(D.serie)}</b>${D.serie === 1 ? "Tag" : "Tage"} in Folge</span></div>
+    <p class="rbx-introvers rb-an" style="--d:760ms">„Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.“<i>Psalm 119,105</i></p>
+    <em class="rbx-tipp rb-an" style="--d:1000ms">Tippe, um dein Jahr zu sehen ›</em>`, "rbx-intro"); }
   /* 10.128: Zahlen-Folie bunt mit Symbolen, Treue (längste Serie) gehört jetzt hierher (MiDo) */
   k("zahlen", "#7fc8ff", `<small class="rb-an">Dein Jahr in Zahlen</small><div class="rbx-kacheln bunt">
     ${[[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#b38cff"], [D.level, "Level erreicht", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern gelernt", "book", "#5fe0b0"],
@@ -1184,30 +1191,36 @@ VIEWS.rueckblick = () => {
 `); /* 10.126: kein aktueller Manna-Stand mehr (MiDo) */
   /* 10.123: Advent in Bethlehem */
   const A = D.adv;
-  k("advent", "#ffd27a", `<small class="rb-an">Advent in Bethlehem</small><div class="rbx-gross rb-an" style="--d:150ms">${RB_ZAHL(A.tueren)}<span>von ${A.von} Türchen geöffnet</span></div>
-    ${A.gem ? `<div class="rbx-gross klein rb-an" style="--d:400ms">${RB_ZAHL(A.gem)}<span>Schmuckstücke hat die Gemeinde gespendet</span></div>` : ""}
+  /* 10.131: geschmückte Stadt als Bild, Zahlen als Kacheln (MiDo) */
+  let stadt = ""; try { if (typeof bethlehem === "function") stadt = bethlehem({ heute: -1, offen: Object.keys(adEcht().o).map(Number), schmuck: typeof schStufe === "function" ? schStufe(A.gem) : undefined }); } catch (e) {}
+  k("advent", "#ffd27a", `<small class="rb-an">Advent in Bethlehem</small>${stadt ? `<div class="rbx-stadt rb-an" style="--d:120ms">${stadt.replace(`viewBox="0 0 ${BL_W} ${BL_H}"`, `viewBox="0 150 ${BL_W} ${BL_H - 150}"`)}</div>` : ""}
+    <div class="rbx-kacheln bunt rbx-adv-k">${rbKachel(A.tueren, `von ${A.von} Türchen geöffnet`, "star", "#ffd27a", 320)}${A.gem ? rbKachel(A.gem, "Schmuckstücke von der Gemeinde", "people", "#ff9f5a", 420) : ""}</div>
     <p class="rb-an" style="--d:650ms">${A.voll ? "Gemeinsam haben wir Bethlehem komplett geschmückt!" : A.gem ? "Gemeinsam haben wir Bethlehem für Weihnachten geschmückt." : "Schön, dass du den Advent mit uns gegangen bist!"}</p>`); /* 10.124: Gemeinde-Schmuck ja, eigener Anteil nein (MiDo) */
   /* 10.129: Gemeinsam = Gemeinde (Logo, Spieler, XP, dein Anteil) + deine Duell-Partner als Avatare (MiDo: Vorschlag 1+2) */
   { const gid = meineGem(), gast = gid === "gast", gi = gast ? null : gemInfo(gid), ab = Date.UTC(D.jahr, 0, 1) - 3600e3;
     const mit = (rbSpieler || []).filter(r => (gast || (r.g || GEM_STANDARD) === gid) && (!r.u || r.u >= ab));
     const gxp = mit.reduce((a, r) => a + (+r.xp || 0), 0), anteil = gxp ? Math.max(0.1, Math.round(S.xp / gxp * 1000) / 10) : 0;
-    const zeig = du.gegner.slice(0, 9), rest = du.gegner.length - zeig.length;
+    const zeig = du.gegner, avS = g => `<span title="${esc(g.name)}">${rbAv(g.pid, g.name, 34)}<em>${esc(g.name)}</em></span>`;
+    /* 10.130: alle Partner; ab 11 laufen sie in zwei Reihen automatisch durch (MiDo: kein „+n“) */
+    const reihen = zeig.length <= 10 ? `<div>${zeig.map(avS).join("")}</div>` : [0, 1].map(r => { const l = zeig.filter((g, i) => i % 2 === r), h = l.map(avS).join("");
+      const dur = Math.max(24, l.length * 4); return `<div class="lauf" style="--dur:${dur}s"><div class="band" style="animation-delay:-${r ? dur / 2 : 0}s">${h}${h}</div></div>`; }).join(""); /* 10.131: beide Reihen gleiche Richtung, langsamer (MiDo) */
     k("gemeinsam", "#5fe0b0", `<small class="rb-an">Gemeinsam</small>
       <div class="rbx-gem rb-an" style="--d:120ms">${gemLogoHtml(gi, 44)}<b>${gast ? "Bibelbuch-Quest" : esc(gi ? gi.name : gemName(gid))}</b></div>
       ${rbSpieler === null ? `<p class="rbx-laedt">Gemeinde wird geladen …</p>` : `<div class="rbx-kacheln bunt drei">
         ${rbKachel(mit.length, gast ? "Spieler insgesamt" : "Spieler in deiner Gemeinde", "people", "#5fe0b0", 260)}${rbKachel(gxp, "XP alle zusammen", "star", "#b38cff", 360)}
         <span class="rb-an" style="--kc:#f2c14e;--d:460ms"><span class="rbx-kic">${svg("user") || ""}</span><b>${String(anteil).replace(".", ",")} %</b><i>davon von dir</i></span></div>`}
-      ${zeig.length ? `<div class="rbx-mit rb-an" style="--d:620ms"><i>Mit diesen Menschen hast du gespielt</i><div>${zeig.map(g => `<span title="${esc(g.name)}">${rbAv(g.pid, g.name, 40)}<em>${esc(g.name)}</em></span>`).join("")}${rest > 0 ? `<span class="mehr"><b>+${rest}</b></span>` : ""}</div></div>`
+      ${zeig.length ? `<div class="rbx-mit rb-an" style="--d:620ms"><i>Mit diesen Menschen hast du gespielt</i>${reihen}</div>`
         : rbDu === null || rbDuLaedt ? "" : `<p class="rbx-fuss rb-an" style="--d:620ms">${D.jahr + 1} wartet die Arena – fordere jemanden heraus!</p>`}
       <p class="rbx-fuss rb-an" style="--d:900ms">„Ihr seid der Leib des Christus“ (nach 1. Korinther 12,27)</p>`); }
   k("vers", "#fff1c2", `<small class="rb-an">Dein Vers für ${D.jahr + 1}</small><blockquote class="rb-an" style="--d:200ms">${esc(D.vers[0])}</blockquote><cite class="rb-an" style="--d:600ms">${esc(D.vers[1])}</cite>`, "rb-vers");
   /* 10.66: letzte Seite hochwertiger – Bild im Rahmen, Schalter für den Lieblings-Gegner, Herausfordern, Menschenfischer-Hinweis */
   seiten.push({ id: "teilen", html: `<div class="rb-k rb-teil rbx rbx-teil" style="--rc:#f2c14e"><span class="rbx-licht" aria-hidden="true"></span>
-      <small>Teilen</small><h3 class="rbx-teil-t">Dein Jahr als Bild</h3>
+      <small>Teilen</small><h3 class="rbx-teil-t">Teile dein Bibeljahr</h3>
+      <p class="rbx-teilvers">„Erzählt unter den Völkern von seiner Herrlichkeit, unter allen Nationen von seinen Wundern!“<i>nach Psalm 96,3</i></p>
       <div class="rbx-rahmen"><div class="rb-vorschau" id="rbVorschau"><span class="muted small">Bild wird erstellt …</span></div></div>
       <button class="btn primary rbv-knopf" id="rbVideo"><i class="rbv-play" aria-hidden="true"></i> Als Video teilen${m.rb.g === D.jahr ? "" : " · +5 Manna"}</button>
       <button class="btn" id="rbTeilen">${svg("share") || ""} Als Bild teilen</button>
-      <p class="rbx-fuss">Wer über deinen Link einsteigt, zählt für dein Menschenfischer-Abzeichen.<br>${esc(rbLink())}</p></div>` });
+      <p class="rbx-fuss">Lade Freunde ein, mit dir die 66 Bücher zu entdecken.</p></div>` }); /* 10.131: Menschenfischer-Hinweis entfernt (MiDo) */
   rbSeite = Math.max(0, Math.min(seiten.length - 1, rbSeite));
   const neu = screen.dataset.rbs !== String(rbSeite); screen.dataset.rbs = rbSeite;
   screen.innerHTML = `<div class="rb${neu ? " rb-neu" : ""}"><div class="rb-balken">${seiten.map((_, i) => `<i class="${i <= rbSeite ? "an" : ""}"></i>`).join("")}</div>
