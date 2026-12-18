@@ -1187,7 +1187,19 @@ VIEWS.rueckblick = () => {
   k("advent", "#ffd27a", `<small class="rb-an">Advent in Bethlehem</small><div class="rbx-gross rb-an" style="--d:150ms">${RB_ZAHL(A.tueren)}<span>von ${A.von} Türchen geöffnet</span></div>
     ${A.gem ? `<div class="rbx-gross klein rb-an" style="--d:400ms">${RB_ZAHL(A.gem)}<span>Schmuckstücke hat die Gemeinde gespendet</span></div>` : ""}
     <p class="rb-an" style="--d:650ms">${A.voll ? "Gemeinsam haben wir Bethlehem komplett geschmückt!" : A.gem ? "Gemeinsam haben wir Bethlehem für Weihnachten geschmückt." : "Schön, dass du den Advent mit uns gegangen bist!"}</p>`); /* 10.124: Gemeinde-Schmuck ja, eigener Anteil nein (MiDo) */
-  k("gemeinsam", "#5fe0b0", `<small class="rb-an">Gemeinsam</small><div class="rbx-gross rb-an" style="--d:150ms">${rbGemeinde ? RB_ZAHL(rbGemeinde) : "<b>…</b>"}<span>XP haben alle zusammen gesammelt</span></div><p class="rb-an" style="--d:450ms">Danke, dass du Teil davon bist!</p>`);
+  /* 10.129: Gemeinsam = Gemeinde (Logo, Spieler, XP, dein Anteil) + deine Duell-Partner als Avatare (MiDo: Vorschlag 1+2) */
+  { const gid = meineGem(), gast = gid === "gast", gi = gast ? null : gemInfo(gid), ab = Date.UTC(D.jahr, 0, 1) - 3600e3;
+    const mit = (rbSpieler || []).filter(r => (gast || (r.g || GEM_STANDARD) === gid) && (!r.u || r.u >= ab));
+    const gxp = mit.reduce((a, r) => a + (+r.xp || 0), 0), anteil = gxp ? Math.max(0.1, Math.round(S.xp / gxp * 1000) / 10) : 0;
+    const zeig = du.gegner.slice(0, 9), rest = du.gegner.length - zeig.length;
+    k("gemeinsam", "#5fe0b0", `<small class="rb-an">Gemeinsam</small>
+      <div class="rbx-gem rb-an" style="--d:120ms">${gemLogoHtml(gi, 44)}<b>${gast ? "Bibelbuch-Quest" : esc(gi ? gi.name : gemName(gid))}</b></div>
+      ${rbSpieler === null ? `<p class="rbx-laedt">Gemeinde wird geladen …</p>` : `<div class="rbx-kacheln bunt drei">
+        ${rbKachel(mit.length, gast ? "Spieler insgesamt" : "Spieler in deiner Gemeinde", "people", "#5fe0b0", 260)}${rbKachel(gxp, "XP alle zusammen", "star", "#b38cff", 360)}
+        <span class="rb-an" style="--kc:#f2c14e;--d:460ms"><span class="rbx-kic">${svg("user") || ""}</span><b>${String(anteil).replace(".", ",")} %</b><i>davon von dir</i></span></div>`}
+      ${zeig.length ? `<div class="rbx-mit rb-an" style="--d:620ms"><i>Mit diesen Menschen hast du gespielt</i><div>${zeig.map(g => `<span title="${esc(g.name)}">${rbAv(g.pid, g.name, 40)}<em>${esc(g.name)}</em></span>`).join("")}${rest > 0 ? `<span class="mehr"><b>+${rest}</b></span>` : ""}</div></div>`
+        : rbDu === null || rbDuLaedt ? "" : `<p class="rbx-fuss rb-an" style="--d:620ms">${D.jahr + 1} wartet die Arena – fordere jemanden heraus!</p>`}
+      <p class="rbx-fuss rb-an" style="--d:900ms">„Ihr seid der Leib des Christus“ (nach 1. Korinther 12,27)</p>`); }
   k("vers", "#fff1c2", `<small class="rb-an">Dein Vers für ${D.jahr + 1}</small><blockquote class="rb-an" style="--d:200ms">${esc(D.vers[0])}</blockquote><cite class="rb-an" style="--d:600ms">${esc(D.vers[1])}</cite>`, "rb-vers");
   /* 10.66: letzte Seite hochwertiger – Bild im Rahmen, Schalter für den Lieblings-Gegner, Herausfordern, Menschenfischer-Hinweis */
   seiten.push({ id: "teilen", html: `<div class="rb-k rb-teil rbx rbx-teil" style="--rc:#f2c14e"><span class="rbx-licht" aria-hidden="true"></span>
