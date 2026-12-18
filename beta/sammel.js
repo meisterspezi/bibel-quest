@@ -1031,7 +1031,7 @@ function rbDaten() {
   const buecher = GROUPS.reduce((a, g, gi) => a + (S.stars[gi] ? g.books.length : 0), 0);
   const vk = VERS_DES_TAGES[hash("rb|" + (S.pid || S.lbName || "x")) % VERS_DES_TAGES.length];
   return { jahr: rbSichtbar(), right: S.right | 0, xp: Math.round(S.xp), level: levelOf(S.xp), serie: S.bestStreak | 0, buecher, ber: liste.map(([k, v]) => [k, Math.round(v / summe * 100)]), lieb: liste.length ? liste[0][0] : "",
-    kette: S.bestChain | 0, blitz: S.bestBlitz | 0, bib: S.bibRekord | 0, siege: S.duSiege | 0, duelle: S.duSpiele | 0, vers: VERSE[vk] || ["Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.", "Psalm 119,105"], album: smGefunden(), gold: smGold(),
+    kette: S.bestChain | 0, blitz: S.bestBlitz | 0, bib: S.bibRekord | 0, siege: S.duSiege | 0, duelle: S.duSpiele | 0, vers: VERSE[vk] || ["Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.", "Psalm 119,105"], album: smGefunden(), gold: smGold(), manna: Math.max(0, +smInit().gv || 0), /* 10.126: insgesamt gesammeltes Manna */
     aSt: [3, 2, 1].map(x => smInit().album.filter(v => v === x).length), adv: rbAdvent(), wo: rbWoche(rbSichtbar()) };
 }
 /* 10.123: Advent in Bethlehem – geöffnete Türchen (eigener Schmuck-Anteil wird seit 10.124 nicht gezeigt, nur die Gemeinde) (Werte aus advent.js, ohne Testmodus) */
@@ -1145,7 +1145,7 @@ VIEWS.rueckblick = () => {
   k("intro", "#f2c14e", `<span class="rbx-emblem rb-an" style="--d:80ms">${SM_ALBUM_SVG}</span><small class="rb-an" style="--d:200ms">Bibelbuch-Quest</small>
     <h2 class="rbx-titel rb-an" style="--d:320ms">Dein Bibeljahr<span>${D.jahr}</span></h2><p class="rb-an" style="--d:520ms">Schön, dass du dabei warst, ${esc(name)}!</p><em class="rbx-tipp rb-an" style="--d:900ms">Tippe, um dein Jahr zu sehen ›</em>`, "rbx-intro");
   k("zahlen", "#7fc8ff", `<small class="rb-an">Dein Jahr in Zahlen</small><div class="rbx-kacheln">
-    ${[[D.right, "richtige Antworten"], [D.xp, "XP gesammelt"], [D.level, "Level erreicht", "Level"], [D.buecher, "von 66 Büchern gelernt"]].map(([z, t], i) => `<span class="rb-an" style="--d:${150 + i * 110}ms">${RB_ZAHL(z)}<i>${t}</i></span>`).join("")}</div>`);
+    ${[[D.right, "richtige Antworten"], [D.xp, "XP gesammelt"], [D.level, "Level erreicht", "Level"], [D.buecher, "von 66 Büchern gelernt"], [D.manna, "Manna gesammelt"]].map(([z, t], i) => `<span class="rb-an${i === 4 ? " breit" : ""}" style="--d:${150 + i * 110}ms">${RB_ZAHL(z)}<i>${t}</i></span>`).join("")}</div>`); /* 10.126: Manna gesammelt (MiDo) */
   k("treue", "#ff9f5a", `<small class="rb-an">Treue</small><div class="rbx-gross rb-an" style="--d:150ms">${RB_ZAHL(D.serie)}<span>${D.serie === 1 ? "Tag" : "Tage"} in Folge</span></div><p class="rb-an" style="--d:450ms">So lange war deine längste Serie. Dranbleiben lohnt sich – auch ${D.jahr + 1}!</p>`);
   const sTop = solo.liste[0];
   k("solo", "#c49bff", `<small class="rb-an">Solo · Deine Spielarten</small>${sTop ? `<div class="rbx-top rb-an" style="--d:120ms;--c:${rbArt(sTop[0])[2]}"><span class="rbx-ic gross">${svg(rbArt(sTop[0])[1]) || ""}</span><span><i>Dein Lieblingsspiel</i><b>${esc(rbArt(sTop[0])[0])}</b></span></div>${rbBalken(solo.liste)}
@@ -1177,7 +1177,7 @@ VIEWS.rueckblick = () => {
     <div class="rbx-alb rb-an" style="--d:120ms"><div class="rbx-alb-bar" aria-hidden="true">${[["g", ag], ["s", as], ["b", ab], ["f", af]].filter(x => x[1] > 0).map(([c, n]) => `<i class="${c}" style="flex:${n}"></i>`).join("")}</div>
       <div class="rbx-alb-st">${[["g", ag, "Gold"], ["s", as, "Silber"], ["b", ab, "Bronze"]].map(([c, n, t], i) => `<span class="${c} rb-an" style="--d:${260 + i * 130}ms"><b class="rbx-alb-m">${RB_ZAHL(n)}</b><i>${t}</i></span>`).join("")}</div>
       <em class="rb-an" style="--d:700ms">${ag >= 66 ? "Alle 66 Karten in Gold – großartig!" : D.album >= 66 ? "Alle 66 Bücher gefunden" : `${D.album} von 66 Büchern gefunden`}</em></div>
-    <p class="rb-an" style="--d:850ms">${D.gold} Manna liegen bereit – ${D.gold >= SM_KRUG_PREIS ? "genug für einen Krug!" : "spiel ein paar Runden für den nächsten Krug."}</p>`);
+`); /* 10.126: kein aktueller Manna-Stand mehr (MiDo) */
   /* 10.123: Advent in Bethlehem */
   const A = D.adv;
   k("advent", "#ffd27a", `<small class="rb-an">Advent in Bethlehem</small><div class="rbx-gross rb-an" style="--d:150ms">${RB_ZAHL(A.tueren)}<span>von ${A.von} Türchen geöffnet</span></div>
@@ -1248,9 +1248,13 @@ async function rbBild(D, format) {
     z.forEach(([w, t, f], k) => { const x = L + (k % 2) * (kw + 30), y = y0 + Math.floor(k / 2) * (kh + 24); karte(x, y, kw, kh, f);
       cx.textAlign = "center"; if (Array.isArray(w)) rbStufenZahlen(cx, w, x, kw, y + kh * .55, q ? 50 : 62); else { cx.fillStyle = "#fff"; F(900, q ? 60 : 74); cx.fillText(w, x + kw / 2, y + kh * .55); } cx.fillStyle = f; F(700, q ? 28 : 32); cx.fillText(t, x + kw / 2, y + kh * .55 + (q ? 40 : 50)); });
     let y = y0 + 2 * (kh + 24) + 16;
+    if (!q) { cx.textAlign = "center"; F(800, 30); const zl = [[`Level ${D.level}`, "#f2c14e"], [`${pkt(D.xp)} XP`, "#7fc8ff"], [`${pkt(D.manna)} Manna`, "#ffd27a"]], tr = "   ·   ";
+      const ges = zl.reduce((a, [t]) => a + cx.measureText(t).width, 0) + cx.measureText(tr).width * 2; let x0 = W / 2 - ges / 2; cx.textAlign = "left";
+      zl.forEach(([t, f], i) => { cx.fillStyle = f; cx.fillText(t, x0, y + 30); x0 += cx.measureText(t).width; if (i < 2) { cx.fillStyle = "#ffffff55"; cx.fillText(tr, x0, y + 30); x0 += cx.measureText(tr).width; } });
+      y += 48; } /* 10.126: Level, XP, Manna gesammelt als Zeile */
     if (q) return;
     /* B: Solo- und Duell-Ring nebeneinander (10.68: Duelle im gleichen Stil, ohne Siege/Niederlagen) */
-    const bh = 430, bw = (B - 30) / 2;
+    const bh = 390, bw = (B - 30) / 2; /* 10.126: etwas flacher, damit der Vers trotz Level-Zeile Platz hat */
     rbRingKarte(cx, F, karte, L, y, bw, bh, "SOLO", "#c49bff", solo.liste, pkt(solo.summe), solo.summe === 1 ? "Spiel" : "Spiele", "Noch keine Runden");
     rbRingKarte(cx, F, karte, L + bw + 30, y, bw, bh, "DUELLE", "#ff8a5c", du.arten, pkt(du.summe), du.summe === 1 ? "Duell" : "Duelle", "Noch keine Duelle");
     y += bh + 30;
@@ -1358,6 +1362,9 @@ const RB_SZENE = {
       const g = cx.createLinearGradient(x, y, x, y + 140); g.addColorStop(0, f + "40"); g.addColorStop(1, f + "00"); cx.fillStyle = g; smRund(cx, x, y, w, 140, 36); cx.fill();
       const p = rbEase((t - .3 - k * .18) / 1.3); if (Array.isArray(z)) rbStufenZahlen(cx, z.map(v => Math.round(v * p)), x, w, y + 200, 96); else { cx.fillStyle = "#fff"; cx.font = "900 120px Lexend, sans-serif"; cx.fillText(pkt(Math.round((+z || 0) * p)), x + w / 2, y + 205); }
       cx.fillStyle = f; cx.font = `700 ${Array.isArray(z) ? 30 : 36}px Lexend, sans-serif`; cx.fillText(txt, x + w / 2, y + 285); cx.restore(); });
+    { const D = V.D, a = rbEase((t - 1.1) / .7); cx.save(); cx.globalAlpha *= a; cx.font = "800 48px Lexend, sans-serif"; cx.textAlign = "left"; /* 10.126: Level, XP, Manna gesammelt */
+      const zl = [[`Level ${D.level}`, "#f2c14e"], [`${pkt(D.xp)} XP`, "#7fc8ff"], [`${pkt(D.manna)} Manna`, "#ffd27a"]], tr = "  ·  ", ges = zl.reduce((x, [tx]) => x + cx.measureText(tx).width, 0) + cx.measureText(tr).width * 2; let x0 = 540 - ges / 2;
+      zl.forEach(([tx, f], k) => { cx.fillStyle = f; cx.fillText(tx, x0, 1400); x0 += cx.measureText(tx).width; if (k < 2) { cx.fillStyle = "#ffffff66"; cx.fillText(tr, x0, 1400); x0 += cx.measureText(tr).width; } }); cx.restore(); }
   },
   solo(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Solo", "#c49bff", V.solo.liste, V.solo.summe, V.solo.summe === 1 ? "Spiel" : "Spiele", "Mein Lieblingsspiel", "Noch keine Solo-Spiele"); },
   duell(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Duelle", "#ff8a5c", V.du.arten, V.du.summe, V.du.summe === 1 ? "Duell" : "Duelle", "Meine liebste Duell-Art", "Noch keine Duelle"); },

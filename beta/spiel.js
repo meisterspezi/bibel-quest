@@ -6805,7 +6805,8 @@ function updVersuchen() {
   updLaeuft = true;
   try { sessionStorage.setItem("bq-upd", JSON.stringify({ v: updNeu, t: Date.now(), von: APP_VERSION })); } catch (e) {}
   try { sofortSenden(); } catch (e) {}
-  const neu = () => setTimeout(() => location.reload(), 300);
+  /* 10.126: direkt vor dem Neuladen nochmal prüfen – hat in der Wartezeit (bis 25 s) ein Spiel begonnen oder ein Fenster geöffnet, warten bis wieder Ruhe ist */
+  const neu = () => { const los = () => { if (updRuhig()) location.reload(); else setTimeout(los, 3000); }; setTimeout(los, 300); };
   /* 10.112: Seit die App-Dateien sofort aus dem Offline-Speicher kommen, erst neu laden, wenn der neue Speicher fertig ist (höchstens 25 s warten) */
   const fertig = r => new Promise(res => {
     const w = r && (r.installing || r.waiting); if (!w) return res();
