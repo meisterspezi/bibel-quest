@@ -455,7 +455,7 @@ VIEWS.album = () => {
     : `<button class="sm-krug-kn${art === "gold" || art === "geschenk" ? "" : " aus"}" id="smKrugKn">${smKrugIc(art === "geschenk" ? "silber" : (m.kz + 1) % SM_TREUE === 0 ? smSiebterStil() : "bronze")}<span><b>${art === "geschenk" ? "Geschenk-Krug öffnen" : "Krug öffnen"}</b><small>${art === "geschenk" ? `${smGeschenke()} ${smGeschenke() === 1 ? "Geschenk" : "Geschenke"} bereit` : art === "tag" ? "Heute schon 3 Krüge – morgen wieder" : art === "arm" ? `Noch ${SM_KRUG_PREIS - gold} Manna – spiel eine Runde!` : `${SM_KRUG_KARTEN} Karten · ${SM_KRUG_PREIS} Manna`}</small></span>${art === "gold" ? `<i class="sm-preis">${SM_GOLD_SVG}${SM_KRUG_PREIS}</i>` : ""}</button>`;
   const gruppen = GROUPS.map((g, gi) => { const idx = ALL.map((b, i) => b.gi === gi ? i : -1).filter(i => i >= 0), n = idx.filter(i => m.album[i] > 0).length;
     return `<section class="sm-gruppe"><div class="sm-gk"><b>${esc(g.name)}</b><span>${n} / ${idx.length}</span></div><div class="sm-raster">${idx.map(i => smKarteHtml(i, m.album[i])).join("")}</div></section>`; }).join("");
-  screen.innerHTML = `${bereichKopf("home", { ic: "book", t: "Sammelalbum", sub: `${smGefunden()} / 66 gefunden · ${smGlanz()} in Gold` })}
+  screen.innerHTML = `${bereichKopf("home", { ic: "book", t: "Sammelalbum", sub: smKopfStufen() })}
     ${krugKarte}
     ${leiste}
     <p class="sm-hinw sm-wahl" id="smWahl" hidden></p>
@@ -837,6 +837,9 @@ function smGlanzSenden(L, jetzt) {
    Rangliste: Feld ab = "Gold.Silber.Bronze" in der Sammel-Rangliste (kein zusätzlicher Lesevorgang).
    Schaufenster: ganzes Album aus albumliste/alle (1 Lesevorgang, 12 Std. auf dem Gerät gemerkt) – erst, wenn jemand den Reiter öffnet. */
 const smIch = r => r && r.id === S.pid && smFrei();
+/* 10.122: Kopf im eigenen Album – Karten je höchste Stufe statt „66 / 66 gefunden“ */
+function smKopfStufen() { const st = smStText(), z = [3, 2, 1].map(x => st.split("").filter(c => +c === x).length), f = 66 - z[0] - z[1] - z[2];
+  return z[0] >= 66 ? "Alle 66 in Gold" : `Gold ${z[0]} · Silber ${z[1]} · Bronze ${z[2]}${f ? ` · ${f} fehlen` : ""}`; }
 function albumZahlen(r) { /* [Gold, Silber, Bronze] oder null */
   if (smIch(r)) { const st = smStText(); return [3, 2, 1].map(s => st.split("").filter(c => +c === s).length); }
   if (r && typeof r.ab === "string" && /^\d+\.\d+\.\d+$/.test(r.ab)) return r.ab.split(".").map(Number);
@@ -859,7 +862,16 @@ function albumWoche(r) {
    Bronze = alle gefundenen Bücher, Silber = davon mindestens Silber, Gold = davon Gold. Die Summe der drei Zahlen
    ergibt die Album-Punkte (Bronze 1, Silber 2, Gold 3). Leiste über 66 Bücher, Gold liegt über Silber über Bronze.
    In „Diese Woche“ ist der Stand vom Montag blass, was dazukam leuchtet, dazu ein grünes +. */
-function albumStufen(r) { const z = albumZahlen(r); return z ? [z[2] + z[1] + z[0], z[1] + z[0], z[0]] : null; } /* [Bronze, Silber, Gold] */
+/* 10.122 (Michaels Wahl 18.12.2026): In „Gesamt“ zählt jede Karte nur in ihrer HÖCHSTEN Stufe – viele haben alle 66,
+   „Bronze 66“ sagte dann nichts mehr. Jetzt z. B. Gold 41 · Silber 18 · Bronze 7. Punkte bleiben Gold 3 / Silber 2 / Bronze 1.
+   „Diese Woche“ zählt weiter stufenweise (neu gefunden / neu Silber / neu Gold) – so ergibt die Summe die Wochenpunkte. */
+function albumStufen(r) { const z = albumZahlen(r); return z ? [z[2], z[1], z[0]] : null; } /* [Bronze, Silber, Gold] je höchste Stufe */
+function albumStufenKum(r) { const z = albumZahlen(r); return z ? [z[2] + z[1] + z[0], z[1] + z[0], z[0]] : null; } /* stufenweise (für die Woche) */
+/* Gleichstand in der Album-Rangliste: zuerst Gold, dann Silber (Woche: neu Gold, dann neu Silber). > 0 = b vor a */
+function albumRangVgl(a, b, woche) {
+  const f = r => (woche ? albumWocheStufen(r) : albumStufen(r)) || [0, 0, 0];
+  const x = f(a), y = f(b); return (y[2] - x[2]) || (y[1] - x[1]);
+}
 function albumStufenVor(r) { /* Stand zu Wochenbeginn [Bronze, Silber, Gold] oder null */
   if (albumStartwoche(r)) return [0, 0, 0];
   if (!r || r.awk !== weekKey() || typeof r.awb !== "string" || !/^\d+\.\d+\.\d+$/.test(r.awb)) return null;
@@ -867,7 +879,7 @@ function albumStufenVor(r) { /* Stand zu Wochenbeginn [Bronze, Silber, Gold] ode
 }
 const SM_STUFE_N = ["Bronze", "Silber", "Gold"];
 function albumBalken(r, woche) {
-  const n = albumStufen(r); if (!n) return woche ? `<span class="alb-bar alb-st"></span>` : "";
+  const n = albumStufenKum(r); if (!n) return woche ? `<span class="alb-bar alb-st"></span>` : "";
   const w = (x, g) => (Math.min(g, x) / g * 100).toFixed(1) + "%";
   if (woche) { /* 10.22: „Diese Woche“ zeigt nur, was diese Woche dazukam – Gold · Silber · Bronze nebeneinander (wie in „Gesamt“ links Gold) */
     const d = albumWocheStufen(r); if (!d) return `<span class="alb-bar alb-st"></span>`;
@@ -875,14 +887,14 @@ function albumBalken(r, woche) {
     const t = d.map((z, i) => `${z} ${SM_STUFE_N[i]}`).join(" · ");
     return `<span class="alb-bar alb-st" title="Diese Woche: ${t}">${[2, 1, 0].map(i => { const von = x; x += d[i]; return d[i] > 0 ? `<i class="b${i + 1}" style="left:${w(von, g)};width:${w(d[i], g)}"></i>` : ""; }).join("")}</span>`;
   }
-  const t = n.map((x, i) => `${x} ${SM_STUFE_N[i]}`).join(" · ");
+  const h = albumStufen(r), t = [2, 1, 0].map(i => `${SM_STUFE_N[i]} ${h[i]}`).join(" · "); /* 10.122: Titel je höchste Stufe, Leiste unverändert */
   return `<span class="alb-bar alb-st" title="${t}">${[0, 1, 2].map(i => n[i] > 0 ? `<i class="b${i + 1}" style="left:0;width:${w(n[i], 66)}"></i>` : "").join("")}</span>`;
 }
 /* 10.22: Zuwachs dieser Woche je Stufe [Bronze, Silber, Gold] (stufenweise wie albumStufen) oder null */
-function albumWocheStufen(r) { const n = albumStufen(r), v = albumStufenVor(r); return n && v ? n.map((x, i) => Math.max(0, x - v[i])) : null; }
+function albumWocheStufen(r) { const n = albumStufenKum(r), v = albumStufenVor(r); return n && v ? n.map((x, i) => Math.max(0, x - v[i])) : null; }
 /* „Diese Woche“: Zuwachs je Stufe [Gold, Silber, Bronze] (für Texte), Summe = Wochenpunkte */
 function albumWocheZahlen(r) {
-  const n = albumStufen(r), v = albumStufenVor(r); if (!n || !v) return null;
+  const n = albumStufenKum(r), v = albumStufenVor(r); if (!n || !v) return null;
   return [2, 1, 0].map(i => Math.max(0, n[i] - v[i]));
 }
 let albWMax = 1; /* höchster Wochenwert der Liste (für ältere Aufrufer) */
@@ -892,25 +904,28 @@ const albumWocheText = z => [z[2] && `+${z[2]} Bronze`, z[1] && `+${z[1]} Silber
 function albumPunkteHtml(r, woche, lang) {
   const n = woche ? albumWocheStufen(r) : albumStufen(r); /* 10.22: in „Diese Woche“ nur der Zuwachs der Woche – ohne grünes Plus */
   if (!n) return woche && albumWoche(r) ? `<span class="ap-z"><span>${albumWoche(r)} Punkte</span></span>` : "";
-  return `<span class="ap-z">${[0, 1, 2].map(i => `<span class="${n[i] ? "" : "aus"}"><i class="d${i + 1}"></i><b class="n">${n[i]}</b>${lang ? " " + SM_STUFE_N[i] : ""}</span>`).join("")}</span>`;
+  return `<span class="ap-z">${[2, 1, 0].map(i => `<span class="${n[i] ? "" : "aus"}"><i class="d${i + 1}"></i>${lang ? SM_STUFE_N[i] + " " : ""}<b class="n">${n[i]}</b></span>`).join("")}</span>`; /* 10.122: Gold · Silber · Bronze */
 }
 const albumAnzahl = r => { const z = albumZahlen(r); return z ? z[0] + z[1] + z[2] : 0; };
+/* 10.122: statt „66 / 66 · 100 %“ die Goldzahl – „Gold 41 von 66“ bzw. „Alle in Gold“ (kurz = „Gold 41/66“) */
+function albumGoldText(r, kurz) { const z = albumZahlen(r), g = z ? z[0] : 0;
+  return g >= 66 ? "Alle in Gold" : kurz ? `Gold ${g}/66` : `Gold ${g} von 66`; }
 /* 10.7: Podest der Album-Rangliste. Platz 1 groß (bis 3 nebeneinander), Platz 2/3 als Karten; geteilte Plätze als
    schmale Zeilen – mehr als 4 laufen langsam durch (albumRotieren). */
 function albumPodest(g1, g2, g3, wert, me, woche) {
   const name = r => `${esc(r.name)}${glanzHtml(r)}${r.id === me ? '<span class="you">DU</span>' : ""}`; /* 10.16: Goldkarten nur hier */
   const neu = r => { const d = albumWocheStufen(r); return d ? d[0] : 0; };
-  const zahl = r => woche ? `${neu(r)} neu` : `${albumAnzahl(r)}/66`; /* 10.22: Woche = neu gefundene Bücher */
+  const zahl = r => woche ? `${neu(r)} neu` : albumGoldText(r, true); /* 10.22: Woche = neu gefundene Bücher */
   const zeile = (r, gross) => `<button class="ap-zl ${gross ? "gross" : ""} ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${gross ? avatarLv(r, 34) : avatarHtml(r, 24)}<span class="ap-zt"><span class="ap-nz"><b>${name(r)}</b></span><span class="ap-bz">${albumBalken(r, woche)}<small class="ap-zz">${albumPunkteHtml(r, woche) || zahl(r)}</small></span></span></button>`; /* 10.21: Bronze · Silber · Gold neben der Leiste */
   const liste = (g, gross) => `<div class="ap-rot ${gross ? "gross" : ""} ${g.length > 4 ? "laeuft" : ""}" style="--n:${g.length}"><div class="ap-rot-in">${g.map(r => zeile(r, gross)).join("")}</div></div>`;
   const mehr = g => g.length > 1 ? ` · ${g.length}×` : "";
   /* 10.85: im Raster je Spieler Mini-Leiste + Bronze · Silber · Gold (Woche: Zuwachs) */
   const miniAb = r => { const n = woche ? albumWocheStufen(r) : albumStufen(r);
-    return `<span class="gk-ab">${albumBalken(r, woche)}${n ? `<small class="gk-az">${[0, 1, 2].map(i => `<b class="z${i + 1}${n[i] ? "" : " aus"}">${n[i]}</b>`).join("<i>·</i>")}</small>` : `<small class="ap-gz">${zahl(r)}</small>`}</span>`; };
+    return `<span class="gk-ab">${albumBalken(r, woche)}${n ? `<small class="gk-az">${[2, 1, 0].map(i => `<b class="z${i + 1}${n[i] ? "" : " aus"}">${n[i]}</b>`).join("<i>·</i>")}</small>` : `<small class="ap-gz">${zahl(r)}</small>`}</span>`; };
   let eins;
   if (g1.length === 1) { const r = g1[0], z = albumZahlen(r), n = albumAnzahl(r);
     eins = `<button class="ap-eins ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${avatarLv(r, 50)}<b class="ap-n1">${name(r)}</b>
-      <span class="ap-lz"><span>${woche ? "Diese Woche" : "Album"}</span><span>${woche ? `${neu(r)} neu gefunden` : `${n} / 66 · ${Math.round(n / 66 * 100)} %`}</span></span>
+      <span class="ap-lz"><span>${woche ? "Diese Woche" : "Album"}</span><span>${woche ? `${neu(r)} neu gefunden` : albumGoldText(r)}</span></span>
       <span class="ap-gb">${albumBalken(r, woche)}</span>${albumPunkteHtml(r, woche, true)}</button>`; }
   else eins = gkGitter(g1, me, { sz: 46, gross: true, sub: miniAb }); /* 10.85: kompaktes Raster statt Laufliste */
   const gold = `<div class="gk-gold ap-gold${g1.length === 1 ? " einzel" : ""}"><span class="pod-krone">${svg("crown")}</span>

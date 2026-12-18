@@ -4198,14 +4198,16 @@ VIEWS.rank = (tab) => {
   if (rankTab === "bibEd") { edRangVerdrahten(() => go("rank", "bibEd")); edSiegerPruefen(); }
   if (rankTab === "bibWoche") { bwVerdrahten(); bibSiegerPruefen().then(() => (bibVorwocheListe ? bibVorwocheListe : bibVorwocheLaden())).then(() => { const box = $("bwBox"); if (box && current === "rank" && rankTab === "bibWoche") { box.innerHTML = bibInfoLeiste(); bwVerdrahten(); } }); }
   const me = S.pid || L.uid; const wk = rankTab === "bibWoche" ? bwAnzeigeWoche() : weekKey(); let zeilen = [];
+  /* 10.122: Album-Rangliste – bei gleichen Punkten zuerst Gold, dann Silber (sonst eigener Platz) */
+  const albGleich = (a, b) => (rankTab === "album" || rankTab === "albumWoche") && typeof albumRangVgl === "function" ? albumRangVgl(a, b, rankTab === "albumWoche") : 0;
   lbUnsub.push(L.watch(rankKind(), rankTab === "bibSpiele" ? BIB_GESAMT : rankTab === "bibEd" ? edRangWk() : wk, rows => {
     if (current !== "rank") return;
     if (rankTab === "bibEd") rows = edRangEigen(rows.slice());
-    rows = rows.filter(r => (scope !== "gemeinde" || gemVon(r.id) === meineGem()) && (rankWert(r) > 0 || r.id === me)).sort((a, b) => rankWert(b) - rankWert(a) || String(a.name).localeCompare(String(b.name)));
+    rows = rows.filter(r => (scope !== "gemeinde" || gemVon(r.id) === meineGem()) && (rankWert(r) > 0 || r.id === me)).sort((a, b) => rankWert(b) - rankWert(a) || albGleich(a, b) || String(a.name).localeCompare(String(b.name)));
     zeilen = rows;
     const myIdx = rows.findIndex(r => r.id === me);
     /* Gleichstand: gleicher Wert = gleicher Platz; Plätze ohne Lücke (1, 1, 1, 2, 3 …) */
-    const platz = []; rows.forEach((r, i) => { platz[i] = i && rankWert(r) === rankWert(rows[i - 1]) ? platz[i - 1] : (i ? platz[i - 1] + 1 : 1); });
+    const platz = []; rows.forEach((r, i) => { platz[i] = i && rankWert(r) === rankWert(rows[i - 1]) && !albGleich(rows[i - 1], r) ? platz[i - 1] : (i ? platz[i - 1] + 1 : 1); });
     const meinPlatz = myIdx > -1 ? platz[myIdx] : 0;
     if (rankTab === "woche" && myIdx > -1 && rankWert(rows[myIdx]) > 0) {
       if (meinPlatz <= 3 && rows.length >= 3 && !S.podium) { S.podium = true; save(); checkBadges(); }
