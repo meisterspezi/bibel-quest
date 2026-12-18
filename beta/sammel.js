@@ -1538,14 +1538,14 @@ const RB_SZENE = {
   advent(cx, V, t, R) { /* 10.132: geschmückte Stadt + Türchen + Gemeinde-Schmuck (nie der eigene Anteil) */
     rbKopfZ(cx, V, R); const A = V.D.adv, F = "#ffd27a"; rbTitel(cx, "Advent in Bethlehem", F);
     const s = .94 + .06 * rbEase(t / 1.2), e = rbEase(t / .7);
-    if (R.stadt) { const w = 820, h = w * R.stadt.height / R.stadt.width, x = 540 - w / 2, y = 390; cx.save(); cx.globalAlpha *= e; cx.translate(540, y + h / 2); cx.scale(s, s); cx.translate(-540, -(y + h / 2));
+    if (R.stadt) { const w = 700, h = w * R.stadt.height / R.stadt.width, x = 540 - w / 2, y = 380; /* 10.136: kleiner, damit nichts überlappt (MiDo) */ cx.save(); cx.globalAlpha *= e; cx.translate(540, y + h / 2); cx.scale(s, s); cx.translate(-540, -(y + h / 2));
       cx.shadowColor = "#ffb54a"; cx.shadowBlur = 60; cx.fillStyle = "#000"; smRund(cx, x, y, w, h, 40); cx.fill(); cx.shadowBlur = 0; cx.save(); smRund(cx, x, y, w, h, 40); cx.clip(); cx.drawImage(R.stadt, x, y, w, h); cx.restore();
       cx.strokeStyle = F; cx.lineWidth = 6; smRund(cx, x, y, w, h, 40); cx.stroke(); cx.restore(); }
-    const ky = R.stadt ? 1180 : 600, n = A.gem ? 2 : 1;
-    rbKachelV(cx, n === 2 ? 80 : 315, ky, 450, 330, F, R.ic.star, A.tueren, `von ${A.von} Türchen`, rbEase((t - .6) / .6), rbEase((t - .7) / 1.2));
-    if (A.gem) rbKachelV(cx, 550, ky, 450, 330, "#ff9f5a", R.ic.people, A.gem, "Schmuck der Gemeinde", rbEase((t - .75) / .6), rbEase((t - .85) / 1.2));
+    const ky = R.stadt ? 1110 : 600, n = A.gem ? 2 : 1;
+    rbKachelV(cx, n === 2 ? 80 : 315, ky, 450, 300, F, R.ic.star, A.tueren, `von ${A.von} Türchen`, rbEase((t - .6) / .6), rbEase((t - .7) / 1.2));
+    if (A.gem) rbKachelV(cx, 550, ky, 450, 300, "#ff9f5a", R.ic.people, A.gem, "Schmuck der Gemeinde", rbEase((t - .75) / .6), rbEase((t - .85) / 1.2));
     const c = rbEase((t - 1.6) / .7); cx.save(); cx.globalAlpha *= c; cx.textAlign = "center"; cx.fillStyle = "#fff1c2"; cx.font = "italic 600 46px 'Source Serif 4', Georgia, serif";
-    cx.fillText(A.voll ? "Gemeinsam haben wir Bethlehem" : A.gem ? "Gemeinsam haben wir Bethlehem" : "Mein Adventskalender", 540, ky + 420); if (A.gem) cx.fillText(A.voll ? "komplett geschmückt!" : "für Weihnachten geschmückt.", 540, ky + 480); cx.restore();
+    cx.fillText(A.voll ? "Gemeinsam haben wir Bethlehem" : A.gem ? "Gemeinsam haben wir Bethlehem" : "Mein Adventskalender", 540, ky + 390); if (A.gem) cx.fillText(A.voll ? "komplett geschmückt!" : "für Weihnachten geschmückt.", 540, ky + 450); cx.restore();
   },
   gemeinsam(cx, V, t, R) {
     rbKopfZ(cx, V, R); const G = V.gem, F = "#5fe0b0"; rbTitel(cx, "Gemeinsam", F);
