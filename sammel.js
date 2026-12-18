@@ -1144,8 +1144,15 @@ VIEWS.rueckblick = () => {
   const name = S.lbName || "du", solo = rbSolo(), du = rbDuStat(D.jahr), fav = du.gegner[0];
   const seiten = [];
   const k = (id, farbe, html, kl = "") => seiten.push({ id, html: `<div class="rb-k rbx ${kl}" style="--rc:${farbe}"><span class="rbx-licht" aria-hidden="true"></span>${html}</div>` });
-  k("intro", "#f2c14e", `<span class="rbx-emblem rb-an" style="--d:80ms">${SM_ALBUM_SVG}</span><small class="rb-an" style="--d:200ms">Bibelbuch-Quest</small>
-    <h2 class="rbx-titel rb-an" style="--d:320ms">Dein Bibeljahr<span>${D.jahr}</span></h2><p class="rb-an" style="--d:520ms">Schön, dass du dabei warst, ${esc(name)}!</p><em class="rbx-tipp rb-an" style="--d:900ms">Tippe, um dein Jahr zu sehen ›</em>`, "rbx-intro");
+  /* 10.131: Startfolie hochwertiger – Gemeinde, Strahlenkranz, drei Vorgeschmack-Zahlen, Vers (MiDo) */
+  { const gid = meineGem(), gi = gid === "gast" ? null : gemInfo(gid);
+    k("intro", "#f2c14e", `<div class="rbx-gemchip rb-an" style="--d:60ms">${gemLogoHtml(gi, 26)}<b>${gi ? esc(gi.name) : "Bibelbuch-Quest"}</b></div>
+    <span class="rbx-emblem rb-an" style="--d:160ms"><i class="rbx-kranz" aria-hidden="true"></i><img src="icons/icon-192.png" alt=""></span>
+    <h2 class="rbx-titel rb-an" style="--d:320ms">Dein Bibeljahr<span>${D.jahr}</span></h2>
+    <p class="rbx-hallo rb-an" style="--d:480ms">Schön, dass du dabei warst, <b>${esc(name)}</b>!</p>
+    <div class="rbx-vorab rb-an" style="--d:620ms"><span style="--kc:#f2c14e"><b>${pkt(D.level)}</b>Level</span><span style="--kc:#5fe0b0"><b>${pkt(D.buecher)}</b>Bücher</span><span style="--kc:#ff9f5a"><b>${pkt(D.serie)}</b>${D.serie === 1 ? "Tag" : "Tage"} in Folge</span></div>
+    <p class="rbx-introvers rb-an" style="--d:760ms">„Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.“<i>Psalm 119,105</i></p>
+    <em class="rbx-tipp rb-an" style="--d:1000ms">Tippe, um dein Jahr zu sehen ›</em>`, "rbx-intro"); }
   /* 10.128: Zahlen-Folie bunt mit Symbolen, Treue (längste Serie) gehört jetzt hierher (MiDo) */
   k("zahlen", "#7fc8ff", `<small class="rb-an">Dein Jahr in Zahlen</small><div class="rbx-kacheln bunt">
     ${[[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#b38cff"], [D.level, "Level erreicht", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern gelernt", "book", "#5fe0b0"],
@@ -1184,8 +1191,10 @@ VIEWS.rueckblick = () => {
 `); /* 10.126: kein aktueller Manna-Stand mehr (MiDo) */
   /* 10.123: Advent in Bethlehem */
   const A = D.adv;
-  k("advent", "#ffd27a", `<small class="rb-an">Advent in Bethlehem</small><div class="rbx-gross rb-an" style="--d:150ms">${RB_ZAHL(A.tueren)}<span>von ${A.von} Türchen geöffnet</span></div>
-    ${A.gem ? `<div class="rbx-gross klein rb-an" style="--d:400ms">${RB_ZAHL(A.gem)}<span>Schmuckstücke hat die Gemeinde gespendet</span></div>` : ""}
+  /* 10.131: geschmückte Stadt als Bild, Zahlen als Kacheln (MiDo) */
+  let stadt = ""; try { if (typeof bethlehem === "function") stadt = bethlehem({ heute: -1, offen: Object.keys(adEcht().o).map(Number), schmuck: typeof schStufe === "function" ? schStufe(A.gem) : undefined }); } catch (e) {}
+  k("advent", "#ffd27a", `<small class="rb-an">Advent in Bethlehem</small>${stadt ? `<div class="rbx-stadt rb-an" style="--d:120ms">${stadt.replace(`viewBox="0 0 ${BL_W} ${BL_H}"`, `viewBox="0 150 ${BL_W} ${BL_H - 150}"`)}</div>` : ""}
+    <div class="rbx-kacheln bunt rbx-adv-k">${rbKachel(A.tueren, `von ${A.von} Türchen geöffnet`, "star", "#ffd27a", 320)}${A.gem ? rbKachel(A.gem, "Schmuckstücke von der Gemeinde", "people", "#ff9f5a", 420) : ""}</div>
     <p class="rb-an" style="--d:650ms">${A.voll ? "Gemeinsam haben wir Bethlehem komplett geschmückt!" : A.gem ? "Gemeinsam haben wir Bethlehem für Weihnachten geschmückt." : "Schön, dass du den Advent mit uns gegangen bist!"}</p>`); /* 10.124: Gemeinde-Schmuck ja, eigener Anteil nein (MiDo) */
   /* 10.129: Gemeinsam = Gemeinde (Logo, Spieler, XP, dein Anteil) + deine Duell-Partner als Avatare (MiDo: Vorschlag 1+2) */
   { const gid = meineGem(), gast = gid === "gast", gi = gast ? null : gemInfo(gid), ab = Date.UTC(D.jahr, 0, 1) - 3600e3;
@@ -1194,7 +1203,7 @@ VIEWS.rueckblick = () => {
     const zeig = du.gegner, avS = g => `<span title="${esc(g.name)}">${rbAv(g.pid, g.name, 34)}<em>${esc(g.name)}</em></span>`;
     /* 10.130: alle Partner; ab 11 laufen sie in zwei Reihen automatisch durch (MiDo: kein „+n“) */
     const reihen = zeig.length <= 10 ? `<div>${zeig.map(avS).join("")}</div>` : [0, 1].map(r => { const l = zeig.filter((g, i) => i % 2 === r), h = l.map(avS).join("");
-      return `<div class="lauf${r ? " rueck" : ""}" style="--dur:${Math.max(12, l.length * 2.2)}s"><div class="band">${h}${h}</div></div>`; }).join("");
+      const dur = Math.max(24, l.length * 4); return `<div class="lauf" style="--dur:${dur}s"><div class="band" style="animation-delay:-${r ? dur / 2 : 0}s">${h}${h}</div></div>`; }).join(""); /* 10.131: beide Reihen gleiche Richtung, langsamer (MiDo) */
     k("gemeinsam", "#5fe0b0", `<small class="rb-an">Gemeinsam</small>
       <div class="rbx-gem rb-an" style="--d:120ms">${gemLogoHtml(gi, 44)}<b>${gast ? "Bibelbuch-Quest" : esc(gi ? gi.name : gemName(gid))}</b></div>
       ${rbSpieler === null ? `<p class="rbx-laedt">Gemeinde wird geladen …</p>` : `<div class="rbx-kacheln bunt drei">
@@ -1206,11 +1215,12 @@ VIEWS.rueckblick = () => {
   k("vers", "#fff1c2", `<small class="rb-an">Dein Vers für ${D.jahr + 1}</small><blockquote class="rb-an" style="--d:200ms">${esc(D.vers[0])}</blockquote><cite class="rb-an" style="--d:600ms">${esc(D.vers[1])}</cite>`, "rb-vers");
   /* 10.66: letzte Seite hochwertiger – Bild im Rahmen, Schalter für den Lieblings-Gegner, Herausfordern, Menschenfischer-Hinweis */
   seiten.push({ id: "teilen", html: `<div class="rb-k rb-teil rbx rbx-teil" style="--rc:#f2c14e"><span class="rbx-licht" aria-hidden="true"></span>
-      <small>Teilen</small><h3 class="rbx-teil-t">Dein Jahr als Bild</h3>
+      <small>Teilen</small><h3 class="rbx-teil-t">Teile dein Bibeljahr</h3>
+      <p class="rbx-teilvers">„Erzählt unter den Völkern von seiner Herrlichkeit, unter allen Nationen von seinen Wundern!“<i>nach Psalm 96,3</i></p>
       <div class="rbx-rahmen"><div class="rb-vorschau" id="rbVorschau"><span class="muted small">Bild wird erstellt …</span></div></div>
       <button class="btn primary rbv-knopf" id="rbVideo"><i class="rbv-play" aria-hidden="true"></i> Als Video teilen${m.rb.g === D.jahr ? "" : " · +5 Manna"}</button>
       <button class="btn" id="rbTeilen">${svg("share") || ""} Als Bild teilen</button>
-      <p class="rbx-fuss">Wer über deinen Link einsteigt, zählt für dein Menschenfischer-Abzeichen.<br>${esc(rbLink())}</p></div>` });
+      <p class="rbx-fuss">Lade Freunde ein, mit dir die 66 Bücher zu entdecken.</p></div>` }); /* 10.131: Menschenfischer-Hinweis entfernt (MiDo) */
   rbSeite = Math.max(0, Math.min(seiten.length - 1, rbSeite));
   const neu = screen.dataset.rbs !== String(rbSeite); screen.dataset.rbs = rbSeite;
   screen.innerHTML = `<div class="rb${neu ? " rb-neu" : ""}"><div class="rb-balken">${seiten.map((_, i) => `<i class="${i <= rbSeite ? "an" : ""}"></i>`).join("")}</div>
@@ -1254,7 +1264,51 @@ function rbStufenZahlen(cx, z, x, w, y, px) {
   cx.shadowBlur = 0; cx.fillStyle = "#ffffff33"; [1, 2].forEach(i => cx.fillRect(x + w * i / 3 - 1, y - px * .75, 2, px * .8)); cx.restore();
 }
 /* 10.66: Teilen-Bild mit Grafiken – Zahlen-Kacheln, Solo-Ring (Spielarten), Duell-Bilanz-Balken, Lieblings-Gegner (abschaltbar), Vers */
+/* 10.134: Teilen-Bild (Hochformat) im Stil des Videos – Hintergrund mit Strahlen, bunte Kacheln mit Glanz-Symbolen, Album-Medaillons, Ringe, Lieblings-Gegner, QR im Regenbogen-Rahmen (MiDo: Video ist die Referenz) */
+async function rbBildNeu(D) {
+  try { await document.fonts.ready; } catch (e) {}
+  const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d");
+  const V = rbVideoDaten(); V.D = D; const R = await rbVideoRes(V), solo = V.solo, du = V.du, fav = V.fav;
+  rbHintergrund(cx, 0, "#f2c14e");
+  if (R.icon) { cx.save(); cx.shadowColor = "#f2c14e"; cx.shadowBlur = 30; cx.drawImage(R.icon, 70, 80, 140, 140); cx.restore(); }
+  cx.textAlign = "left"; { const g = cx.createLinearGradient(0, 100, 0, 180); g.addColorStop(0, "#fff6dc"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g; cx.shadowColor = "#f2c14e88"; cx.shadowBlur = 24; cx.font = "800 72px Cinzel, Georgia, serif"; cx.fillText(`Mein Bibeljahr ${D.jahr}`, 240, 160); cx.shadowBlur = 0; }
+  cx.fillStyle = "#c9d1ff"; cx.font = "600 38px Lexend, sans-serif"; cx.fillText(`${S.lbName || ""}${S.lbName ? " · " : ""}${V.gem.gast ? "Bibelbuch-Quest" : V.gem.name}`.slice(0, 44), 242, 212);
+  /* A: sechs Kacheln */
+  [[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#b38cff"], [D.level, "Level", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern", "book", "#5fe0b0"],
+    [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"], [D.manna, "Manna gesammelt", "manna", "#ffd27a"]].forEach(([z, t, ic, f], k) =>
+    rbKachelV(cx, 70 + (k % 3) * 320, 260 + Math.floor(k / 3) * 258, 300, 240, f, R.ic[ic], z, t, 1, 1));
+  let y = 778; /* 10.135: kompakter, damit der QR-Code größer sein kann (MiDo) */
+  /* B: Album mit drei Metall-Medaillons */
+  { const F = "#f2c14e"; rbKarte(cx, 70, y, 940, 150, F, 34); cx.textAlign = "left"; cx.fillStyle = F; cx.font = "800 32px Lexend, sans-serif"; cx.fillText("MEIN ALBUM", 110, y + 55); cx.fillStyle = "#fff"; cx.font = "900 60px Lexend, sans-serif"; cx.fillText(`${D.album}/66`, 110, y + 120);
+    [[D.aSt[0], ["#fff6c0", "#f2c14e", "#a8741a"]], [D.aSt[1], ["#ffffff", "#c9d0dc", "#7a8496"]], [D.aSt[2], ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, [c1, c2, c3]], k) => { const mx = 520 + k * 165, my = y + 75;
+      cx.save(); cx.shadowColor = c2; cx.shadowBlur = 26; const g = cx.createRadialGradient(mx - 18, my - 24, 4, mx, my, 70); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, 58, 0, Math.PI * 2); cx.fill(); cx.restore();
+      cx.strokeStyle = c1; cx.lineWidth = 3; cx.beginPath(); cx.arc(mx, my, 48, 0, Math.PI * 2); cx.stroke(); cx.textAlign = "center"; cx.fillStyle = "#1a1430"; cx.font = "900 50px Lexend, sans-serif"; cx.fillText(pkt(n), mx, my + 17); }); }
+  y += 172;
+  /* C: Solo- und Duell-Ring */
+  const F2 = (gew, px) => { cx.font = `${gew} ${px}px Lexend, sans-serif`; }, karte = (x, yy, w, h, f) => rbKarte(cx, x, yy, w, h, f, 30), bw = 455, bh = 380;
+  rbRingKarte(cx, F2, karte, 70, y, bw, bh, "SOLO", "#c49bff", solo.liste, pkt(solo.summe), solo.summe === 1 ? "Spiel" : "Spiele", "Noch keine Runden");
+  rbRingKarte(cx, F2, karte, 555, y, bw, bh, "DUELLE", "#ff8a5c", du.arten, pkt(du.summe), du.summe === 1 ? "Duell" : "Duelle", "Noch keine Duelle");
+  y += bh + 22;
+  /* D: Lieblings-Gegner */
+  if (fav) { const F = "#ff7fa8", ch = 118; rbKarte(cx, 70, y, 940, ch, F, 30); rbAvKreis(cx, 136, y + ch / 2, 42, F, fav.name, R.av[fav.pid]); /* 10.135: kleiner (MiDo) */
+    cx.textAlign = "left"; cx.fillStyle = F; cx.font = "800 26px Lexend, sans-serif"; cx.fillText("MEIN LIEBLINGS-GEGNER", 200, y + 44);
+    cx.fillStyle = "#fff"; let fs = 46; do { cx.font = `900 ${fs}px Lexend, sans-serif`; } while (cx.measureText(fav.name).width > 440 && --fs > 26); cx.fillText(fav.name, 200, y + 94);
+    cx.textAlign = "right"; cx.fillStyle = "#ffd6e2"; cx.font = "700 30px Lexend, sans-serif"; cx.fillText(`${fav.n} ${fav.n === 1 ? "Duell" : "Duelle"}`, 975, y + 92); cx.textAlign = "left"; y += ch + 20; }
+  /* E: Vers fürs neue Jahr, wenn Platz */
+  const fy = 1504, frei = fy - 30 - y; if (frei > 110) { let fs = 40; cx.font = `italic 600 ${fs}px 'Source Serif 4', Georgia, serif`;
+    const lines = () => { cx.font = `italic 600 ${fs}px 'Source Serif 4', Georgia, serif`; return Math.ceil(cx.measureText("„" + D.vers[0] + "“").width / 900) + .5; }; while (lines() * fs * 1.35 + 40 > frei && fs > 26) fs -= 2;
+    const h = lines() * fs * 1.35 + 40; rbVers(cx, "„" + D.vers[0] + "“", D.vers[1], y + (frei - h) / 2 + fs, "#f2c14e", fs, 900); }
+  /* F: Fuß – QR im Regenbogen-Rahmen + Einladung */
+  const qs = 350; /* 10.135: QR-Code größer (MiDo) */
+  cx.save(); const rg = cx.createLinearGradient(70, fy, 70 + qs, fy + qs); ["#f2c14e", "#fff6dc", "#ff7fa8", "#c49bff", "#7fc8ff", "#f2c14e"].forEach((f, i) => rg.addColorStop(i / 5, f)); cx.shadowColor = "#f2c14e"; cx.shadowBlur = 40; cx.fillStyle = rg; smRund(cx, 70, fy, qs, qs, 36); cx.fill(); cx.restore();
+  cx.fillStyle = "#fff"; smRund(cx, 83, fy + 13, qs - 26, qs - 26, 26); cx.fill(); if (R.qr) cx.drawImage(R.qr, 97, fy + 27, qs - 54, qs - 54);
+  const tx = 70 + qs + 36; cx.textAlign = "left"; cx.fillStyle = "#fff1c2"; cx.font = "800 46px Lexend, sans-serif"; cx.fillText("Lerne die 66", tx, fy + 80); cx.fillText("Bücher der Bibel", tx, fy + 138); cx.fillStyle = "#fff"; cx.fillText("– spiel mit!", tx, fy + 196);
+  const lk = rbLinkKurz(); let lf = 30; do { cx.font = `800 ${lf}px Lexend, sans-serif`; } while (cx.measureText(lk).width > 1010 - tx - 40 && --lf > 18); const lw = Math.min(1010 - tx, cx.measureText(lk).width + 40); const pg = cx.createLinearGradient(0, fy + 250, 0, fy + 314); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#e0a83a");
+  cx.fillStyle = pg; smRund(cx, tx, fy + 252, lw, 64, 32); cx.fill(); cx.fillStyle = "#2a1a00"; cx.textAlign = "center"; cx.fillText(lk, tx + lw / 2, fy + 295);
+  return cv;
+}
 async function rbBild(D, format) {
+  if (format !== "quadrat") try { return await rbBildNeu(D); } catch (e) { console.warn("Teilen-Bild:", e); }
   const name = S.lbName || ""; /* 9.86: Name immer aufs Bild */
   const solo = rbSolo(), du = rbDuStat(D.jahr), fav = rbGegZeigen ? du.gegner[0] : null;
   return smZeichnen(format, `Mein Bibeljahr ${D.jahr}`, name ? `${name} · Bibelbuch-Quest` : "Bibelbuch-Quest", async (cx, W, y0, y1, q) => {
@@ -1342,107 +1396,212 @@ async function rbQuelleSenden() {
 }
 addEventListener("lb-ready", () => setTimeout(rbQuelleSenden, 2500));
 setInterval(() => { try { if (localStorage.getItem(RB_QUELLE)) rbQuelleSenden(); } catch (e) {} }, 60000);
-function rbVideoDaten() { const D = rbDaten(), du = rbDuStat(D.jahr); return { D, solo: rbSolo(), du, fav: rbGegZeigen ? du.gegner[0] : null }; }
-function rbPlan(V) { const p = [["intro", 2.6], ["zahlen", 3.9], ["solo", 3.9], ["duell", 3.9]]; if (V.fav) p.push(["gegner", 3.7]); /* 10.74: Ergebnisse je 1 s länger */ if (V.D.adv && V.D.adv.tueren) p.push(["advent", 3.6]); /* 10.123 */ p.push(["outro", 3.8]); return p; }
+/* ---------- 10.132: Video im Stil der Folien (MiDo: bunter, Kacheln mit Symbolen, Album, Advent mit Stadt, Gemeinsam, Schluss motiviert zum Teilen) ---------- */
+function rbGemDaten(D, du) {
+  const gid = meineGem(), gast = gid === "gast", gi = gast ? null : gemInfo(gid), ab = Date.UTC(D.jahr, 0, 1) - 3600e3;
+  const mit = (rbSpieler || []).filter(r => (gast || (r.g || GEM_STANDARD) === gid) && (!r.u || r.u >= ab));
+  const xp = mit.reduce((a, r) => a + (+r.xp || 0), 0);
+  return { gast, gi, name: gast ? "Bibelbuch-Quest" : gi ? gi.name : gemName(gid), spieler: mit.length, xp, anteil: xp ? Math.max(0.1, Math.round(S.xp / xp * 1000) / 10) : 0, partner: du.gegner };
+}
+function rbVideoDaten() { const D = rbDaten(), du = rbDuStat(D.jahr); return { D, solo: rbSolo(), du, fav: rbGegZeigen ? du.gegner[0] : null, gem: rbGemDaten(D, du) }; }
+function rbPlan(V) {
+  const p = [["intro", 3], ["zahlen", 4.2], ["solo", 3.9], ["duell", 3.9]];
+  if (V.fav) p.push(["gegner", 3.7]);
+  if (V.D.album) p.push(["album", 3.4]);
+  if (V.D.adv && V.D.adv.tueren) p.push(["advent", 3.8]);
+  if (V.gem.spieler > 1) p.push(["gemeinsam", 3.8]);
+  p.push(["outro", 4.4]); return p;
+}
 const rbEase = p => 1 - Math.pow(1 - Math.max(0, Math.min(1, p)), 3);
 const rbFeder = p => { p = Math.max(0, Math.min(1, p)); return 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2); };
 const rbMp4Typ = () => { try { if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null; return ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4"].find(t => MediaRecorder.isTypeSupported(t)) || null; } catch (e) { return null; } };
-function rbHintergrund(cx, T) {
-  const W = 1080, H = 1920, g = cx.createRadialGradient(W / 2, 0, 50, W / 2, H * .4, H); g.addColorStop(0, "#26306e"); g.addColorStop(.55, "#121838"); g.addColorStop(1, "#070a1d"); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-  cx.save(); cx.translate(W / 2, 760); cx.rotate(T * .07); cx.fillStyle = "rgba(242,193,78,0.045)";
-  for (let i = 0; i < 18; i++) { cx.rotate(Math.PI * 2 / 18); cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(-70, -1500); cx.lineTo(70, -1500); cx.closePath(); cx.fill(); } cx.restore();
-  for (let i = 0; i < 46; i++) { const x = (i * 197 + 40) % W, y = (i * 331 + 90) % H, a = .18 + .22 * Math.sin(T * 2.2 + i * 1.7); cx.fillStyle = `rgba(255,246,220,${Math.max(0, a)})`; cx.beginPath(); cx.arc(x, y, 2 + i % 3, 0, Math.PI * 2); cx.fill(); }
-  cx.strokeStyle = "#f2c14e66"; cx.lineWidth = 6; smRund(cx, 24, 24, W - 48, H - 48, 48); cx.stroke();
+/* Farbe je Szene (wie --rc der Folien) */
+const RB_VFARBE = { intro: "#f2c14e", zahlen: "#7fc8ff", solo: "#c49bff", duell: "#ff8a5c", gegner: "#ff7fa8", album: "#f2c14e", advent: "#ffd27a", gemeinsam: "#5fe0b0", outro: "#f2c14e" };
+/* Bilder für das Video: Glanz-Symbole, Gemeinde-Logo, Avatare, Bethlehem */
+const rbSvgBild = (inhalt, vb = "0 0 24 24", px = 160) => smBild("data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${px}" height="${px * (vb.split(" ")[3] / vb.split(" ")[2])}" color="#ffffff">${inhalt}</svg>`));
+async function rbVideoRes(V) {
+  const defs = (document.getElementById("wr-defs") || {}).innerHTML || "";
+  const ic = {}, namen = ["target", "star", "crown", "book", "manna", "fire", "people", "user", "trophy", "share"];
+  await Promise.all(namen.map(async k => { if (ICONS[k]) ic[k] = await rbSvgBild(defs + ICONS[k]); }));
+  const av = {}, leute = [V.fav, ...(V.gem.partner || []).slice(0, 12)].filter(Boolean);
+  await Promise.all(leute.map(async g => { if (av[g.pid] !== undefined) return; const r = (rbSpieler || []).find(x => x.id === g.pid) || {}; const k = r.avatar && r.avatar !== "initial" && ICONS["av-" + r.avatar];
+    av[g.pid] = k ? await rbSvgBild(defs + k) : null; }));
+  let gem = null; if (V.gem.gi && V.gem.gi.logo) gem = await smBild(V.gem.gi.logo);
+  let stadt = null; try { if (V.D.adv && V.D.adv.tueren && typeof bethlehem === "function") {
+    const s = bethlehem({ heute: -1, offen: Object.keys(adEcht().o).map(Number), schmuck: typeof schStufe === "function" ? schStufe(V.D.adv.gem) : undefined }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+    stadt = await rbSvgBild(s, `0 150 ${BL_W} ${BL_H - 150}`, 720); } } catch (e) {}
+  return { icon: await smBild("icons/icon-192.png"), qr: await smQr(rbLink()), ic, av, gem, stadt };
+}
+function rbHintergrund(cx, T, f = "#f2c14e") {
+  const W = 1080, H = 1920, g = cx.createRadialGradient(W / 2, 0, 50, W / 2, H * .45, H); g.addColorStop(0, "#28327a"); g.addColorStop(.55, "#121838"); g.addColorStop(1, "#070a1d"); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  const gl = cx.createRadialGradient(W / 2, 260, 20, W / 2, 260, 900); gl.addColorStop(0, f + "55"); gl.addColorStop(1, f + "00"); cx.fillStyle = gl; cx.fillRect(0, 0, W, H);
+  cx.save(); cx.translate(W / 2, 300); cx.rotate(T * .06); cx.fillStyle = f + "14";
+  for (let i = 0; i < 20; i++) { cx.rotate(Math.PI * 2 / 20); cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(-60, -1700); cx.lineTo(60, -1700); cx.closePath(); cx.fill(); } cx.restore();
+  for (let i = 0; i < 52; i++) { const x = (i * 197 + 40) % W, y = (i * 331 + 90) % H, a = .16 + .24 * Math.sin(T * 2.2 + i * 1.7); cx.fillStyle = i % 4 ? `rgba(255,246,220,${Math.max(0, a)})` : f + Math.round(Math.max(0, a) * 255).toString(16).padStart(2, "0"); cx.beginPath(); cx.arc(x, y, 2 + i % 3, 0, Math.PI * 2); cx.fill(); }
+  const rg = cx.createLinearGradient(0, 0, W, H); rg.addColorStop(0, f + "cc"); rg.addColorStop(.5, "#ffffff55"); rg.addColorStop(1, f + "cc"); cx.strokeStyle = rg; cx.lineWidth = 6; smRund(cx, 24, 24, W - 48, H - 48, 48); cx.stroke();
 }
 function rbKopfZ(cx, V, R) {
-  if (R.icon) cx.drawImage(R.icon, 70, 90, 120, 120);
-  cx.textAlign = "left"; cx.fillStyle = "#f2c14e"; cx.font = "800 64px Cinzel, Georgia, serif"; cx.fillText(`Mein Bibeljahr ${V.D.jahr}`, 220, 160);
-  cx.fillStyle = "#c9d1ff"; cx.font = "600 36px Lexend, sans-serif"; cx.fillText(`${S.lbName || ""} · Bibelbuch-Quest`, 222, 205);
+  if (R.icon) cx.drawImage(R.icon, 70, 80, 110, 110);
+  cx.textAlign = "left"; const g = cx.createLinearGradient(0, 100, 0, 170); g.addColorStop(0, "#fff6dc"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g; cx.font = "800 60px Cinzel, Georgia, serif"; cx.fillText(`Mein Bibeljahr ${V.D.jahr}`, 205, 145);
+  cx.fillStyle = "#c9d1ff"; cx.font = "600 34px Lexend, sans-serif"; cx.fillText(`${S.lbName || ""} · Bibelbuch-Quest`, 207, 190);
 }
+/* Szenen-Titel als Kapitälchen mit Leuchten */
+function rbTitel(cx, txt, f, y = 330, px = 46) { cx.save(); cx.textAlign = "center"; cx.fillStyle = f; cx.shadowColor = f; cx.shadowBlur = 24; cx.font = `800 ${px}px Cinzel, Georgia, serif`; if ("letterSpacing" in cx) cx.letterSpacing = "6px"; cx.fillText(txt.toUpperCase(), 540, y); cx.restore(); }
+/* Karte wie .rb-k (Verlauf in der Szenenfarbe, Rand, Schein) */
+function rbKarte(cx, x, y, w, h, f, r = 40) {
+  cx.save(); cx.shadowColor = f + "66"; cx.shadowBlur = 40; const g = cx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, f + "3a"); g.addColorStop(.65, "#121842"); g.addColorStop(1, "#0e1230"); cx.fillStyle = g; smRund(cx, x, y, w, h, r); cx.fill(); cx.restore();
+  cx.strokeStyle = f + "aa"; cx.lineWidth = 4; smRund(cx, x, y, w, h, r); cx.stroke();
+  cx.strokeStyle = "#ffffff22"; cx.lineWidth = 2; smRund(cx, x + 4, y + 4, w - 8, h - 8, r - 4); cx.stroke();
+}
+/* Symbol-Medaillon wie .rbx-kic */
+function rbMedaillon(cx, mx, my, r, f, bild) {
+  cx.save(); cx.shadowColor = f; cx.shadowBlur = 30; const g = cx.createRadialGradient(mx - r * .3, my - r * .4, 2, mx, my, r); g.addColorStop(0, "#ffffffcc"); g.addColorStop(.25, f); g.addColorStop(1, "#151b48"); cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, r, 0, Math.PI * 2); cx.fill(); cx.restore();
+  cx.strokeStyle = f; cx.lineWidth = 5; cx.beginPath(); cx.arc(mx, my, r, 0, Math.PI * 2); cx.stroke();
+  if (bild) cx.drawImage(bild, mx - r * .66, my - r * .66, r * 1.32, r * 1.32);
+}
+/* bunte Zahlen-Kachel (wie rbKachel der Folien), e = Einblenden, p = Hochzählen */
+function rbKachelV(cx, x, y, w, h, f, bild, z, txt, e, p) {
+  cx.save(); cx.globalAlpha *= e; cx.translate(0, (1 - e) * 60); rbKarte(cx, x, y, w, h, f, 34);
+  const mr = Math.min(52, h * .17); rbMedaillon(cx, x + w / 2, y + 28 + mr, mr, f, bild);
+  cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.shadowColor = f; cx.shadowBlur = 22;
+  if (Array.isArray(z)) { cx.shadowBlur = 0; rbStufenZahlen(cx, z.map(v => Math.round(v * p)), x, w, y + h * .66, 78); }
+  else { const tx = typeof z === "string" ? z : pkt(Math.round((+z || 0) * p)); let fs = Math.min(96, h * .3); do { cx.font = `900 ${fs}px Lexend, sans-serif`; } while (cx.measureText(tx).width > w - 40 && --fs > 30); cx.fillText(tx, x + w / 2, y + h * .66); }
+  cx.shadowBlur = 0; cx.fillStyle = f; let fs = 34; do { cx.font = `700 ${fs}px Lexend, sans-serif`; } while (cx.measureText(txt).width > w - 30 && --fs > 20); cx.fillText(txt, x + w / 2, y + h * .66 + 62); cx.restore();
+}
+/* Avatar-Kreis: Bild des Avatars oder Anfangsbuchstabe */
+function rbAvKreis(cx, mx, my, r, f, name, bild) {
+  cx.save(); cx.shadowColor = f; cx.shadowBlur = r * .4; const g = cx.createLinearGradient(mx - r, my - r, mx + r, my + r); g.addColorStop(0, "#fff6dc"); g.addColorStop(.5, f); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, r, 0, Math.PI * 2); cx.fill(); cx.restore();
+  const g2 = cx.createRadialGradient(mx, my - r * .3, 2, mx, my, r); g2.addColorStop(0, "#2e3a86"); g2.addColorStop(1, "#151b48"); cx.fillStyle = g2; cx.beginPath(); cx.arc(mx, my, r * .87, 0, Math.PI * 2); cx.fill();
+  if (bild) cx.drawImage(bild, mx - r * .72, my - r * .72, r * 1.44, r * 1.44);
+  else { cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = `900 ${Math.round(r * .95)}px Lexend, sans-serif`; cx.fillText(String(name || "?").trim().charAt(0).toUpperCase(), mx, my + r * .34); }
+}
+function rbVers(cx, txt, stelle, y, f, px = 44, B = 880) { cx.save(); cx.textAlign = "center"; cx.fillStyle = "#fff8e0"; cx.font = `italic 600 ${px}px 'Source Serif 4', Georgia, serif`;
+  const w = String(txt).split(" "); const zeilen = []; let l = ""; for (const t of w) { const p = l ? l + " " + t : t; if (cx.measureText(p).width > B && l) { zeilen.push(l); l = t; } else l = p; } if (l) zeilen.push(l);
+  zeilen.forEach((z, i) => cx.fillText(z, 540, y + i * px * 1.35)); cx.fillStyle = f; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(stelle, 540, y + zeilen.length * px * 1.35 + 18); cx.restore(); return zeilen.length * px * 1.35 + 30; }
 const RB_SZENE = {
   intro(cx, V, t, R) {
-    if (V.vollIntro) t += 2.2; /* 10.71: Video startet mit fertigem Intro (Vorschaubild in WhatsApp) */
-    const s = rbFeder(t / 1) * (V.vollIntro ? 1 + .025 * Math.sin(t * 2.4) : 1); cx.save(); cx.translate(540, 760); cx.scale(s, s);
-    cx.shadowColor = "#f2c14e"; cx.shadowBlur = 70; const g = cx.createRadialGradient(0, -40, 20, 0, 0, 190); g.addColorStop(0, "#2a3370"); g.addColorStop(1, "#10143a");
-    cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 180, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0; cx.strokeStyle = "#f2c14e"; cx.lineWidth = 12; cx.stroke();
-    if (R.icon) cx.drawImage(R.icon, -115, -115, 230, 230); cx.restore();
-    const a1 = rbEase((t - .5) / .8), a2 = rbEase((t - .8) / .9), a3 = rbEase((t - 1.2) / .8);
-    cx.textAlign = "center"; cx.globalAlpha *= 1; cx.save(); cx.globalAlpha *= a1; cx.fillStyle = "#fff1c2"; cx.font = "800 86px Cinzel, Georgia, serif"; cx.fillText("MEIN BIBELJAHR", 540, 1100 + (1 - a1) * 40); cx.restore();
-    cx.save(); cx.globalAlpha *= a2; const gy = cx.createLinearGradient(0, 1160, 0, 1380); gy.addColorStop(0, "#ffffff"); gy.addColorStop(.45, "#fff1c2"); gy.addColorStop(.8, "#f2c14e"); gy.addColorStop(1, "#c9902a");
-    cx.fillStyle = gy; cx.font = "900 250px Cinzel, Georgia, serif"; cx.translate(540, 1370); const sk = .8 + .2 * a2; cx.scale(sk, sk); cx.fillText(String(V.D.jahr), 0, 0); cx.restore();
-    cx.save(); cx.globalAlpha *= a3; cx.fillStyle = "#c9d1ff"; cx.font = "600 46px Lexend, sans-serif"; cx.fillText(S.lbName ? `${S.lbName} · Bibelbuch-Quest` : "Bibelbuch-Quest", 540, 1480); cx.restore();
+    if (V.vollIntro) t += 2.4; /* 10.71: Video startet mit fertigem Intro (Vorschaubild in WhatsApp) */
+    const D = V.D, G = V.gem;
+    { const a = rbEase((t - .1) / .6); cx.save(); cx.globalAlpha *= a; cx.font = "700 40px Lexend, sans-serif"; const w = Math.min(900, cx.measureText(G.name).width + 150);
+      cx.fillStyle = "#0e1230dd"; smRund(cx, 540 - w / 2, 150, w, 96, 48); cx.fill(); cx.strokeStyle = "#f2c14e99"; cx.lineWidth = 3; cx.stroke();
+      if (R.gem) { cx.save(); cx.beginPath(); cx.arc(540 - w / 2 + 50, 198, 38, 0, Math.PI * 2); cx.fillStyle = "#fff"; cx.fill(); cx.clip(); cx.drawImage(R.gem, 540 - w / 2 + 12, 160, 76, 76); cx.restore(); } else rbMedaillon(cx, 540 - w / 2 + 50, 198, 36, "#f2c14e", R.ic.people);
+      cx.textAlign = "left"; cx.fillStyle = "#fff1c2"; cx.fillText(G.name, 540 - w / 2 + 104, 212); cx.restore(); }
+    const s = rbFeder(t / 1) * (V.vollIntro ? 1 + .02 * Math.sin(t * 2.4) : 1); cx.save(); cx.translate(540, 600); cx.scale(s, s);
+    cx.save(); cx.rotate(t * .25); cx.fillStyle = "#f2c14e66"; for (let i = 0; i < 28; i++) { cx.rotate(Math.PI * 2 / 28); cx.fillRect(-5, -262, 10, 48); } cx.restore();
+    cx.shadowColor = "#f2c14e"; cx.shadowBlur = 90; const g = cx.createRadialGradient(0, -50, 20, 0, 0, 200); g.addColorStop(0, "#34408a"); g.addColorStop(1, "#10143a");
+    cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 190, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0; cx.strokeStyle = "#f2c14e"; cx.lineWidth = 14; cx.stroke();
+    if (R.icon) cx.drawImage(R.icon, -120, -120, 240, 240); cx.restore();
+    const a1 = rbEase((t - .45) / .7), a2 = rbEase((t - .7) / .8), a3 = rbEase((t - 1.1) / .7), a4 = rbEase((t - 1.4) / .7), a5 = rbEase((t - 1.8) / .7);
+    cx.textAlign = "center"; cx.save(); cx.globalAlpha *= a1; cx.fillStyle = "#fff1c2"; cx.font = "800 84px Cinzel, Georgia, serif"; cx.fillText("MEIN BIBELJAHR", 540, 960 + (1 - a1) * 40); cx.restore();
+    cx.save(); cx.globalAlpha *= a2; const gy = cx.createLinearGradient(0, 1000, 0, 1220); gy.addColorStop(0, "#ffffff"); gy.addColorStop(.45, "#fff1c2"); gy.addColorStop(.8, "#f2c14e"); gy.addColorStop(1, "#c9902a");
+    cx.fillStyle = gy; cx.shadowColor = "#f2c14e88"; cx.shadowBlur = 40; cx.font = "900 240px Cinzel, Georgia, serif"; cx.translate(540, 1205); const sk = .8 + .2 * a2; cx.scale(sk, sk); cx.fillText(String(D.jahr), 0, 0); cx.restore();
+    cx.save(); cx.globalAlpha *= a3; cx.fillStyle = "#e6eaff"; cx.font = "600 46px Lexend, sans-serif"; cx.fillText(S.lbName ? `Schön, dass du dabei warst, ${S.lbName}!` : "Schön, dass du dabei warst!", 540, 1310); cx.restore();
+    [[D.level, "Level", "#f2c14e"], [D.buecher, "Bücher", "#5fe0b0"], [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "#ff9f5a"]].forEach(([z, tx, f], k) => {
+      const e = rbEase((t - 1.4 - k * .12) / .6), x = 90 + k * 310, y = 1380 + (1 - e) * 40; cx.save(); cx.globalAlpha *= e * a4; rbKarte(cx, x, y, 280, 190, f, 30);
+      cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 80px Lexend, sans-serif"; cx.fillText(pkt(z), x + 140, y + 100); cx.fillStyle = f; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(tx, x + 140, y + 152); cx.restore(); });
+    cx.save(); cx.globalAlpha *= a5; rbVers(cx, "„Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.“", "Psalm 119,105", 1660, "#f2c14e", 38); cx.restore();
   },
   zahlen(cx, V, t, R) {
-    rbKopfZ(cx, V, R); const D = V.D;
-    cx.textAlign = "center"; cx.fillStyle = "#7fc8ff"; cx.font = "800 62px Cinzel, Georgia, serif"; cx.fillText("Mein Jahr in Zahlen", 540, 430);
-    [[D.right, "richtige Antworten", "#7fc8ff"], [D.serie, "Tage längste Serie", "#ff9f5a"], [D.buecher, "von 66 Büchern gelernt", "#5fe0b0"], [D.aSt, "Album: Gold · Silber · Bronze", "#f2c14e"]].forEach(([z, txt, f], k) => {
-      const e = rbEase((t - .15 - k * .18) / .7), x = 70 + (k % 2) * 485, y = 520 + Math.floor(k / 2) * 400 + (1 - e) * 80, w = 455, h = 360;
-      cx.save(); cx.globalAlpha *= e; cx.fillStyle = "#151b48"; smRund(cx, x, y, w, h, 36); cx.fill(); cx.strokeStyle = f + "aa"; cx.lineWidth = 4; cx.stroke();
-      const g = cx.createLinearGradient(x, y, x, y + 140); g.addColorStop(0, f + "40"); g.addColorStop(1, f + "00"); cx.fillStyle = g; smRund(cx, x, y, w, 140, 36); cx.fill();
-      const p = rbEase((t - .3 - k * .18) / 1.3); if (Array.isArray(z)) rbStufenZahlen(cx, z.map(v => Math.round(v * p)), x, w, y + 200, 96); else { cx.fillStyle = "#fff"; cx.font = "900 120px Lexend, sans-serif"; cx.fillText(pkt(Math.round((+z || 0) * p)), x + w / 2, y + 205); }
-      cx.fillStyle = f; cx.font = `700 ${Array.isArray(z) ? 30 : 36}px Lexend, sans-serif`; cx.fillText(txt, x + w / 2, y + 285); cx.restore(); });
-    { const D = V.D, a = rbEase((t - 1.1) / .7); cx.save(); cx.globalAlpha *= a; cx.font = "800 48px Lexend, sans-serif"; cx.textAlign = "left"; /* 10.126: Level, XP, Manna gesammelt */
-      const zl = [[`Level ${D.level}`, "#f2c14e"], [`${pkt(D.xp)} XP`, "#7fc8ff"], [`${pkt(D.manna)} Manna`, "#ffd27a"]], tr = "  ·  ", ges = zl.reduce((x, [tx]) => x + cx.measureText(tx).width, 0) + cx.measureText(tr).width * 2; let x0 = 540 - ges / 2;
-      zl.forEach(([tx, f], k) => { cx.fillStyle = f; cx.fillText(tx, x0, 1400); x0 += cx.measureText(tx).width; if (k < 2) { cx.fillStyle = "#ffffff66"; cx.fillText(tr, x0, 1400); x0 += cx.measureText(tr).width; } }); cx.restore(); }
+    rbKopfZ(cx, V, R); const D = V.D; rbTitel(cx, "Mein Jahr in Zahlen", "#7fc8ff");
+    [[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#b38cff"], [D.level, "Level erreicht", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern", "book", "#5fe0b0"],
+      [D.manna, "Manna gesammelt", "manna", "#ffd27a"], [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"]].forEach(([z, tx, ic, f], k) => {
+      rbKachelV(cx, 80 + (k % 2) * 470, 400 + Math.floor(k / 2) * 420, 450, 390, f, R.ic[ic], z, tx, rbEase((t - .15 - k * .12) / .6), rbEase((t - .3 - k * .12) / 1.3)); });
+    const a = rbEase((t - 1.4) / .7); cx.save(); cx.globalAlpha *= a; rbVers(cx, "Jeder Tag mit Gottes Wort zählt!", "", 1690, "#7fc8ff", 40); cx.restore();
   },
   solo(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Solo", "#c49bff", V.solo.liste, V.solo.summe, V.solo.summe === 1 ? "Spiel" : "Spiele", "Mein Lieblingsspiel", "Noch keine Solo-Spiele"); },
-  duell(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Duelle", "#ff8a5c", V.du.arten, V.du.summe, V.du.summe === 1 ? "Duell" : "Duelle", "Meine liebste Duell-Art", "Noch keine Duelle"); },
+  duell(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Duelle", "#ff8a5c", V.du.arten, V.du.summe, V.du.summe === 1 ? "Duell" : "Duelle", "Meine liebste Duell-Art", "Noch keine Duelle", V.du); },
   gegner(cx, V, t, R) {
-    rbKopfZ(cx, V, R); const f = V.fav, s = rbFeder(t / .9);
-    cx.textAlign = "center"; cx.fillStyle = "#ff7fa8"; cx.font = "800 52px Lexend, sans-serif"; cx.fillText("MEIN LIEBLINGS-GEGNER", 540, 470);
-    cx.save(); cx.translate(540, 860); cx.scale(s, s); cx.shadowColor = "#ff7fa8"; cx.shadowBlur = 80;
-    const g = cx.createLinearGradient(-230, -230, 230, 230); g.addColorStop(0, "#fff6dc"); g.addColorStop(.5, "#ff7fa8"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 230, 0, Math.PI * 2); cx.fill();
-    cx.shadowBlur = 0; cx.fillStyle = "#1d2550"; cx.beginPath(); cx.arc(0, 0, 200, 0, Math.PI * 2); cx.fill();
-    cx.fillStyle = "#fff"; cx.font = "900 210px Lexend, sans-serif"; cx.fillText(String(f.name || "?").trim().charAt(0).toUpperCase(), 0, 75); cx.restore();
-    const a = rbEase((t - .6) / .7), b = rbEase((t - 1) / .7);
-    cx.save(); cx.globalAlpha *= a; cx.fillStyle = "#fff"; let fs = 104; do { cx.font = `900 ${fs}px Lexend, sans-serif`; } while (cx.measureText(f.name).width > 900 && --fs > 40); cx.fillText(f.name, 540, 1250);
-    cx.fillStyle = "#ffd6e2"; cx.font = "700 50px Lexend, sans-serif"; cx.fillText(`${f.n} ${f.n === 1 ? "Duell" : "Duelle"} gegeneinander`, 540, 1340); cx.restore();
-    cx.save(); cx.globalAlpha *= b; cx.fillStyle = "#c9d1ff"; cx.font = "italic 600 44px 'Source Serif 4', Georgia, serif"; cx.fillText("„Eisen schärft Eisen“", 540, 1480); cx.font = "600 32px Lexend, sans-serif"; cx.fillText("nach Sprüche 27,17", 540, 1530); cx.restore();
+    rbKopfZ(cx, V, R); const f = V.fav, s = rbFeder(t / .9), F = "#ff7fa8"; rbTitel(cx, "Mein Lieblings-Gegner", F);
+    rbKarte(cx, 80, 400, 920, 1260, F);
+    cx.save(); cx.translate(540, 700); cx.scale(s, s); rbAvKreis(cx, 0, 0, 210, F, f.name, R.av[f.pid]); cx.restore();
+    const a = rbEase((t - .6) / .7), b = rbEase((t - 1) / .7), c = rbEase((t - 1.4) / .7);
+    cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; cx.fillStyle = "#fff"; let fs = 100; do { cx.font = `900 ${fs}px Lexend, sans-serif`; } while (cx.measureText(f.name).width > 820 && --fs > 40); cx.fillText(f.name, 540, 1050);
+    cx.fillStyle = "#ffd6e2"; cx.font = "700 48px Lexend, sans-serif"; cx.fillText(`${f.n} ${f.n === 1 ? "Duell" : "Duelle"} gegeneinander`, 540, 1130); cx.restore();
+    [[f.s, "Siege", "#5fe0b0"], [f.u, "Remis", "#c9d1ff"], [f.l, "Niederlagen", "#ff8a8a"]].forEach(([z, tx, ff], k) => { const x = 130 + k * 280; cx.save(); cx.globalAlpha *= b; cx.fillStyle = ff + "22"; smRund(cx, x, 1190, 260, 170, 30); cx.fill(); cx.strokeStyle = ff + "99"; cx.lineWidth = 3; cx.stroke();
+      cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 72px Lexend, sans-serif"; cx.fillText(pkt(z), x + 130, 1280); cx.fillStyle = ff; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(tx, x + 130, 1330); cx.restore(); });
+    cx.save(); cx.globalAlpha *= c; rbVers(cx, "„Eisen schärft Eisen“", "nach Sprüche 27,17", 1470, F, 44); cx.restore();
   },
-  advent(cx, V, t, R) { /* 10.123: Advent in Bethlehem – geöffnete Türchen */
-    rbKopfZ(cx, V, R); const A = V.D.adv;
-    cx.textAlign = "center"; cx.fillStyle = "#ffd27a"; cx.font = "800 66px Cinzel, Georgia, serif"; cx.fillText("Advent in Bethlehem", 540, 430);
-    const s = rbFeder(t / .9), n = Math.round((+A.tueren || 0) * rbEase((t - .3) / 1.3)); /* 10.124: nur Türchen, ohne Schmücken (MiDo) */
-    cx.save(); cx.translate(540, 860); cx.scale(s, s); cx.shadowColor = "#ffd27a"; cx.shadowBlur = 80; cx.fillStyle = "#151b48"; smRund(cx, -300, -230, 600, 460, 48); cx.fill(); cx.shadowBlur = 0; cx.strokeStyle = "#ffd27aaa"; cx.lineWidth = 5; cx.stroke();
-    cx.fillStyle = "#fff"; cx.font = "900 200px Lexend, sans-serif"; cx.fillText(pkt(n), 0, 40); cx.fillStyle = "#ffd27a"; cx.font = "700 44px Lexend, sans-serif"; cx.fillText(`von ${A.von} Türchen geöffnet`, 0, 140); cx.restore();
-    const a = rbEase((t - .9) / .8); cx.save(); cx.globalAlpha *= a;
-    if (A.gem) { cx.fillStyle = "#fff"; cx.font = "900 110px Lexend, sans-serif"; cx.fillText(pkt(A.gem), 540, 1260); cx.fillStyle = "#ffd27a"; cx.font = "700 40px Lexend, sans-serif"; cx.fillText("Schmuckstücke hat die Gemeinde gespendet", 540, 1325);
-      cx.fillStyle = "#c9d1ff"; cx.font = "italic 600 44px 'Source Serif 4', Georgia, serif"; cx.fillText(A.voll ? "Bethlehem ist komplett geschmückt!" : "Gemeinsam für Weihnachten geschmückt", 540, 1440); }
-    else { cx.fillStyle = "#c9d1ff"; cx.font = "italic 600 48px 'Source Serif 4', Georgia, serif"; cx.fillText("Mein Adventskalender", 540, 1260); } cx.restore();
+  album(cx, V, t, R) {
+    rbKopfZ(cx, V, R); const D = V.D, F = "#f2c14e", [ag, as, ab] = D.aSt; rbTitel(cx, "Mein Sammelalbum", F);
+    rbKarte(cx, 80, 400, 920, 1260, F);
+    const p = rbEase((t - .3) / 1.3); cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 200px Lexend, sans-serif"; cx.shadowColor = F; cx.shadowBlur = 40; cx.fillText(pkt(Math.round(D.album * p)), 540, 690); cx.shadowBlur = 0;
+    cx.fillStyle = F; cx.font = "700 46px Lexend, sans-serif"; cx.fillText("von 66 Karten gesammelt", 540, 770);
+    const bw = 760, bx = 160, by = 830, e = rbEase((t - .5) / 1.2); cx.fillStyle = "#ffffff14"; smRund(cx, bx, by, bw, 44, 22); cx.fill(); let x = bx;
+    [[ag, "#f2c14e"], [as, "#d8dde8"], [ab, "#d08a4a"]].forEach(([n, f]) => { const w = bw * n / 66 * e; if (w > 1) { cx.fillStyle = f; smRund(cx, x, by, Math.max(w, 10), 44, 22); cx.fill(); } x += w; });
+    [[ag, "Gold", ["#fff6c0", "#f2c14e", "#a8741a"]], [as, "Silber", ["#ffffff", "#c9d0dc", "#7a8496"]], [ab, "Bronze", ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, tx, [c1, c2, c3]], k) => {
+      const s = rbFeder((t - .7 - k * .15) / .7), mx = 250 + k * 290, my = 1120; cx.save(); cx.translate(mx, my); cx.scale(s, s);
+      cx.shadowColor = c2; cx.shadowBlur = 40; const g = cx.createRadialGradient(-30, -40, 5, 0, 0, 120); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 115, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0;
+      cx.strokeStyle = c1; cx.lineWidth = 5; cx.beginPath(); cx.arc(0, 0, 96, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = "#1a1430"; cx.font = "900 86px Lexend, sans-serif"; cx.fillText(pkt(n), 0, 30); cx.restore();
+      cx.save(); cx.globalAlpha *= rbEase((t - .9 - k * .15) / .5); cx.fillStyle = c2; cx.font = "800 42px Lexend, sans-serif"; cx.fillText(tx, mx, my + 180); cx.restore(); });
+    const c = rbEase((t - 1.5) / .7); cx.save(); cx.globalAlpha *= c; rbVers(cx, "Alle 66 Bücher – ein Wort Gottes", "", 1480, F, 42); cx.restore();
   },
-  outro(cx, V, t, R) {
-    rbKopfZ(cx, V, R); const D = V.D, a = rbEase(t / .8), q = rbFeder((t - .5) / .9), c = rbEase((t - 1.1) / .7);
-    cx.save(); cx.globalAlpha *= a; cx.textAlign = "left"; cx.fillStyle = "#f2c14e"; cx.font = "800 40px Lexend, sans-serif"; cx.fillText(`MEIN VERS FÜR ${D.jahr + 1}`, 70, 330);
-    cx.fillStyle = "#fff8e0"; cx.font = "italic 600 54px 'Source Serif 4', Georgia, serif"; const n = smUmbruch(cx, "„" + D.vers[0] + "“", 70, 410, 940, 74);
-    cx.fillStyle = "#f2c14e"; cx.font = "700 40px Lexend, sans-serif"; cx.fillText(D.vers[1], 70, 410 + n * 74 + 20); cx.restore();
-    if (R.qr) { cx.save(); cx.translate(540, 1170); cx.scale(q, q); cx.shadowColor = "#f2c14e"; cx.shadowBlur = 60; cx.fillStyle = "#fff"; smRund(cx, -250, -250, 500, 500, 40); cx.fill(); cx.shadowBlur = 0; cx.drawImage(R.qr, -225, -225, 450, 450); cx.restore(); }
-    cx.save(); cx.globalAlpha *= c; cx.textAlign = "center"; cx.fillStyle = "#fff1c2"; cx.font = "800 58px Lexend, sans-serif"; cx.fillText("Lerne die 66 Bücher der Bibel", 540, 1520); cx.fillText("– spiel mit!", 540, 1592);
-    /* 10.71: Link gut lesbar unter dem QR-Code (klickbar ist er nur im Text neben dem Video) */
-    const lk = rbLinkKurz(); cx.font = "800 46px Lexend, sans-serif"; const lw = Math.min(980, cx.measureText(lk).width + 80);
-    cx.fillStyle = "#151b48"; smRund(cx, 540 - lw / 2, 1650, lw, 92, 46); cx.fill(); cx.strokeStyle = "#f2c14e"; cx.lineWidth = 4; cx.stroke(); cx.fillStyle = "#f2c14e"; cx.fillText(lk, 540, 1712);
-    cx.fillStyle = "#a9b0d6"; cx.font = "600 36px Lexend, sans-serif"; cx.fillText("QR-Code scannen oder Link öffnen", 540, 1820); cx.restore();
+  advent(cx, V, t, R) { /* 10.132: geschmückte Stadt + Türchen + Gemeinde-Schmuck (nie der eigene Anteil) */
+    rbKopfZ(cx, V, R); const A = V.D.adv, F = "#ffd27a"; rbTitel(cx, "Advent in Bethlehem", F);
+    const s = .94 + .06 * rbEase(t / 1.2), e = rbEase(t / .7);
+    if (R.stadt) { const w = 700, h = w * R.stadt.height / R.stadt.width, x = 540 - w / 2, y = 380; /* 10.136: kleiner, damit nichts überlappt (MiDo) */ cx.save(); cx.globalAlpha *= e; cx.translate(540, y + h / 2); cx.scale(s, s); cx.translate(-540, -(y + h / 2));
+      cx.shadowColor = "#ffb54a"; cx.shadowBlur = 60; cx.fillStyle = "#000"; smRund(cx, x, y, w, h, 40); cx.fill(); cx.shadowBlur = 0; cx.save(); smRund(cx, x, y, w, h, 40); cx.clip(); cx.drawImage(R.stadt, x, y, w, h); cx.restore();
+      cx.strokeStyle = F; cx.lineWidth = 6; smRund(cx, x, y, w, h, 40); cx.stroke(); cx.restore(); }
+    const ky = R.stadt ? 1110 : 600, n = A.gem ? 2 : 1;
+    rbKachelV(cx, n === 2 ? 80 : 315, ky, 450, 300, F, R.ic.star, A.tueren, `von ${A.von} Türchen`, rbEase((t - .6) / .6), rbEase((t - .7) / 1.2));
+    if (A.gem) rbKachelV(cx, 550, ky, 450, 300, "#ff9f5a", R.ic.people, A.gem, "Schmuck der Gemeinde", rbEase((t - .75) / .6), rbEase((t - .85) / 1.2));
+    const c = rbEase((t - 1.6) / .7); cx.save(); cx.globalAlpha *= c; cx.textAlign = "center"; cx.fillStyle = "#fff1c2"; cx.font = "italic 600 46px 'Source Serif 4', Georgia, serif";
+    cx.fillText(A.voll ? "Gemeinsam haben wir Bethlehem" : A.gem ? "Gemeinsam haben wir Bethlehem" : "Mein Adventskalender", 540, ky + 390); if (A.gem) cx.fillText(A.voll ? "komplett geschmückt!" : "für Weihnachten geschmückt.", 540, ky + 450); cx.restore();
+  },
+  gemeinsam(cx, V, t, R) {
+    rbKopfZ(cx, V, R); const G = V.gem, F = "#5fe0b0"; rbTitel(cx, "Gemeinsam", F);
+    const s = rbFeder(t / .9); cx.save(); cx.translate(540, 500); cx.scale(s, s);
+    if (R.gem) { cx.shadowColor = F; cx.shadowBlur = 50; cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(0, 0, 100, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0; cx.save(); cx.beginPath(); cx.arc(0, 0, 96, 0, Math.PI * 2); cx.clip(); cx.drawImage(R.gem, -96, -96, 192, 192); cx.restore(); }
+    else rbMedaillon(cx, 0, 0, 100, F, R.ic.people); cx.restore();
+    const a = rbEase((t - .4) / .6); cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; cx.fillStyle = "#fff"; let fs = 58; do { cx.font = `800 ${fs}px Lexend, sans-serif`; } while (cx.measureText(G.name).width > 900 && --fs > 30); cx.fillText(G.name, 540, 680); cx.restore();
+    [[G.spieler, G.gast ? "Spieler" : "Spieler", "people", F], [G.xp, "XP zusammen", "star", "#b38cff"], [String(G.anteil).replace(".", ",") + " %", "davon von mir", "user", "#f2c14e"]].forEach(([z, tx, ic, f], k) =>
+      rbKachelV(cx, 80 + k * 312, 730, 296, 330, f, R.ic[ic], z, tx, rbEase((t - .55 - k * .12) / .6), rbEase((t - .65 - k * .12) / 1.2)));
+    const L = (G.partner || []).slice(0, 12); if (L.length) { const b = rbEase((t - 1.1) / .6); cx.save(); cx.globalAlpha *= b; rbKarte(cx, 80, 1110, 920, L.length > 6 ? 560 : 360, F, 36);
+      cx.textAlign = "center"; cx.fillStyle = F; cx.font = "800 30px Lexend, sans-serif"; if ("letterSpacing" in cx) cx.letterSpacing = "2px"; cx.fillText("MIT DIESEN MENSCHEN HABE ICH GESPIELT", 540, 1175); if ("letterSpacing" in cx) cx.letterSpacing = "0px";
+      L.forEach((g, i) => { const e = rbFeder((t - 1.2 - i * .06) / .5), mx = 170 + (i % 6) * 148, my = 1270 + Math.floor(i / 6) * 200; cx.save(); cx.translate(mx, my); cx.scale(e, e); rbAvKreis(cx, 0, 0, 58, F, g.name, R.av[g.pid]); cx.restore();
+        cx.fillStyle = "#e6eaff"; let f2 = 28; do { cx.font = `600 ${f2}px Lexend, sans-serif`; } while (cx.measureText(g.name).width > 140 && --f2 > 16); cx.fillText(g.name, mx, my + 95); });
+      cx.restore(); }
+    if (L.length <= 6) { const c = rbEase((t - 1.7) / .7); cx.save(); cx.globalAlpha *= c; rbVers(cx, "„Ihr seid der Leib des Christus“", "nach 1. Korinther 12,27", L.length ? 1560 : 1200, F, 40); cx.restore(); }
+  },
+  outro(cx, V, t, R) { /* 10.132: Schluss motiviert zum Teilen (wie die Teilen-Folie) */
+    rbKopfZ(cx, V, R); const F = "#f2c14e", a = rbEase(t / .7), q = rbFeder((t - .5) / .9), c = rbEase((t - 1.1) / .7);
+    cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; const g = cx.createLinearGradient(0, 300, 0, 400); g.addColorStop(0, "#ffffff"); g.addColorStop(.5, "#fff1c2"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g;
+    cx.shadowColor = "#f2c14e88"; cx.shadowBlur = 30; cx.font = "900 92px Cinzel, Georgia, serif"; cx.fillText("Spiel mit mir!", 540, 380); cx.shadowBlur = 0;
+    rbVers(cx, "„Erzählt unter den Völkern von seiner Herrlichkeit, unter allen Nationen von seinen Wundern!“", "nach Psalm 96,3", 480, F, 42, 900); cx.restore();
+    if (R.qr) { cx.save(); cx.translate(540, 1040); cx.scale(q, q); cx.rotate(Math.sin(t * 2) * .01);
+      const rg = cx.createLinearGradient(-270, -270, 270, 270); ["#f2c14e", "#fff6dc", "#ff7fa8", "#c49bff", "#7fc8ff", "#f2c14e"].forEach((f, i) => rg.addColorStop(i / 5, f)); cx.shadowColor = "#f2c14e"; cx.shadowBlur = 70; cx.fillStyle = rg; smRund(cx, -262, -262, 524, 524, 48); cx.fill(); cx.shadowBlur = 0;
+      cx.fillStyle = "#fff"; smRund(cx, -244, -244, 488, 488, 36); cx.fill(); cx.drawImage(R.qr, -220, -220, 440, 440); cx.restore(); }
+    cx.save(); cx.globalAlpha *= c; cx.textAlign = "center"; cx.fillStyle = "#fff1c2"; cx.font = "800 58px Lexend, sans-serif"; cx.fillText("Lerne die 66 Bücher der Bibel", 540, 1410); cx.fillStyle = "#fff"; cx.fillText("– spiel mit mir!", 540, 1482);
+    const lk = rbLinkKurz(); cx.font = "800 44px Lexend, sans-serif"; const lw = Math.min(980, cx.measureText(lk).width + 80);
+    const pg = cx.createLinearGradient(0, 1560, 0, 1650); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#e0a83a"); cx.fillStyle = pg; cx.shadowColor = "#f2c14e"; cx.shadowBlur = 30 + 15 * Math.sin(t * 4); smRund(cx, 540 - lw / 2, 1560, lw, 92, 46); cx.fill(); cx.shadowBlur = 0; cx.fillStyle = "#2a1a00"; cx.fillText(lk, 540, 1622);
+    cx.fillStyle = "#c9d1ff"; cx.font = "600 36px Lexend, sans-serif"; cx.fillText("QR-Code scannen oder Link öffnen", 540, 1730); cx.restore();
   }
 };
-function rbRingSzene(cx, V, t, R, titel, farbe, liste, zahl, zahlT, topT, leer) {
-  rbKopfZ(cx, V, R); cx.textAlign = "center"; cx.fillStyle = farbe; cx.font = "800 80px Cinzel, Georgia, serif"; cx.fillText(titel, 540, 420);
-  if (!liste.length) { cx.fillStyle = "#c9d1ff"; cx.font = "600 52px Lexend, sans-serif"; cx.fillText(leer, 540, 900); return; }
-  const top = rbArt(liste[0][0]); cx.save(); cx.globalAlpha *= rbEase((t - .2) / .6); cx.fillStyle = "#c9d1ff"; cx.font = "600 42px Lexend, sans-serif"; cx.fillText(`${topT}: `, 540, 500); cx.fillStyle = top[2]; cx.font = "800 54px Lexend, sans-serif"; cx.fillText(top[0], 540, 565); cx.restore();
-  const p = rbEase((t - .2) / 1.4); cx.save(); cx.shadowColor = farbe; cx.shadowBlur = 40; rbRing(cx, 540, 920, 250, 92, liste, p); cx.restore();
-  cx.fillStyle = "#fff"; cx.font = "900 150px Lexend, sans-serif"; cx.fillText(pkt(Math.round((+zahl || 0) * p)), 540, 945); cx.fillStyle = "#c9d1ff"; cx.font = "700 46px Lexend, sans-serif"; cx.fillText(zahlT, 540, 1010);
-  liste.slice(0, 5).forEach((e, i) => { const [nm, , f] = rbArt(e[0]), a = rbEase((t - .9 - i * .15) / .5), y = 1312 + i * 84; /* 10.74: Top 5 */
-    cx.save(); cx.globalAlpha *= a; cx.fillStyle = "#151b48"; smRund(cx, 120, y - 56, 840, 72, 36); cx.fill(); cx.fillStyle = f; cx.beginPath(); cx.arc(175, y - 20, 16, 0, Math.PI * 2); cx.fill();
-    cx.textAlign = "left"; cx.fillStyle = "#fff"; cx.font = "700 42px Lexend, sans-serif"; cx.fillText(nm, 215, y - 5); cx.textAlign = "right"; cx.fillStyle = f; cx.font = "900 42px Lexend, sans-serif"; cx.fillText(e[2] + " %", 920, y - 5); cx.textAlign = "center"; cx.restore(); });
+function rbRingSzene(cx, V, t, R, titel, farbe, liste, zahl, zahlT, topT, leer, du) {
+  rbKopfZ(cx, V, R); rbTitel(cx, titel, farbe, 330, 60);
+  if (!liste.length) { cx.textAlign = "center"; cx.fillStyle = "#c9d1ff"; cx.font = "600 52px Lexend, sans-serif"; cx.fillText(leer, 540, 900); return; }
+  const top = rbArt(liste[0][0]); cx.save(); cx.globalAlpha *= rbEase((t - .2) / .6); cx.textAlign = "center"; cx.fillStyle = "#c9d1ff"; cx.font = "600 38px Lexend, sans-serif"; cx.fillText(topT, 540, 410);
+    cx.fillStyle = top[2]; cx.shadowColor = top[2]; cx.shadowBlur = 24; cx.font = "800 60px Lexend, sans-serif"; cx.fillText(top[0], 540, 480); cx.restore();
+  const p = rbEase((t - .2) / 1.4); cx.save(); cx.shadowColor = farbe; cx.shadowBlur = 50; rbRing(cx, 540, 790, 230, 86, liste, p); cx.restore();
+  cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 140px Lexend, sans-serif"; cx.fillText(pkt(Math.round((+zahl || 0) * p)), 540, 815); cx.fillStyle = "#c9d1ff"; cx.font = "700 44px Lexend, sans-serif"; cx.fillText(zahlT, 540, 875);
+  let y0 = 1100; if (du && du.summe) { y0 = 1250; [[du.s, "Siege", "#5fe0b0"], [du.u, "Remis", "#c9d1ff"], [du.n, "Niederlagen", "#ff8a8a"]].forEach(([z, tx, ff], k) => { const x = 110 + k * 295, e = rbEase((t - .7 - k * .1) / .5); cx.save(); cx.globalAlpha *= e; rbKarte(cx, x, 1080, 270, 140, ff, 28);
+    cx.fillStyle = "#fff"; cx.font = "900 62px Lexend, sans-serif"; cx.fillText(pkt(Math.round(z * p)), x + 135, 1158); cx.fillStyle = ff; cx.font = "700 30px Lexend, sans-serif"; cx.fillText(tx, x + 135, 1200); cx.restore(); }); }
+  liste.slice(0, du && du.summe ? 4 : 5).forEach((e, i) => { const [nm, , f] = rbArt(e[0]), a = rbEase((t - .9 - i * .15) / .5), y = y0 + i * 104;
+    cx.save(); cx.globalAlpha *= a; cx.translate((1 - a) * 80, 0); const g = cx.createLinearGradient(110, 0, 970, 0); g.addColorStop(0, f + "44"); g.addColorStop(1, "#151b48"); cx.fillStyle = g; smRund(cx, 110, y, 860, 86, 43); cx.fill(); cx.strokeStyle = f + "88"; cx.lineWidth = 3; cx.stroke();
+    cx.fillStyle = "#ffffff18"; smRund(cx, 300, y + 62, 520, 10, 5); cx.fill(); cx.fillStyle = f; smRund(cx, 300, y + 62, Math.max(10, 520 * e[2] / 100 * p), 10, 5); cx.fill();
+    cx.fillStyle = f; cx.shadowColor = f; cx.shadowBlur = 16; cx.beginPath(); cx.arc(160, y + 43, 20, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0;
+    cx.textAlign = "left"; cx.fillStyle = "#fff"; cx.font = "700 40px Lexend, sans-serif"; cx.fillText(nm, 205, y + 50); cx.textAlign = "right"; cx.fillStyle = f; cx.font = "900 44px Lexend, sans-serif"; cx.fillText(e[2] + " %", 940, y + 52); cx.textAlign = "center"; cx.restore(); });
 }
 /* 10.72: GitHub-Link in jeder Szene als goldenes Band unten */
 function rbLinkBand(cx) {
-  const lk = rbLinkKurz(); cx.save(); cx.textAlign = "center"; cx.font = "700 38px Lexend, sans-serif"; const w = Math.min(960, cx.measureText(lk).width + 70);
-  cx.fillStyle = "#0e1230d9"; smRund(cx, 540 - w / 2, 1752, w, 72, 36); cx.fill(); cx.strokeStyle = "#f2c14e99"; cx.lineWidth = 3; cx.stroke(); cx.fillStyle = "#f2c14e"; cx.fillText(lk, 540, 1801); cx.restore();
+  const lk = rbLinkKurz(); cx.save(); cx.textAlign = "center"; cx.font = "700 36px Lexend, sans-serif"; const w = Math.min(960, cx.measureText(lk).width + 70);
+  cx.fillStyle = "#0e1230e6"; smRund(cx, 540 - w / 2, 1770, w, 66, 33); cx.fill(); cx.strokeStyle = "#f2c14e99"; cx.lineWidth = 3; cx.stroke(); cx.fillStyle = "#f2c14e"; cx.fillText(lk, 540, 1815); cx.restore();
 }
 function rbFrame(cx, Wpx, Hpx, plan, T, V, R) {
-  cx.setTransform(Wpx / 1080, 0, 0, Hpx / 1920, 0, 0); cx.globalAlpha = 1; rbHintergrund(cx, T);
+  cx.setTransform(Wpx / 1080, 0, 0, Hpx / 1920, 0, 0); cx.globalAlpha = 1;
   let s = 0; for (let i = 0; i < plan.length; i++) { const [id, d] = plan[i]; if (T < s + d || i === plan.length - 1) { const t = Math.min(d, T - s);
+    rbHintergrund(cx, T, RB_VFARBE[id] || "#f2c14e");
     const a = Math.min(i ? Math.min(1, t / .35) : 1, i < plan.length - 1 ? Math.min(1, (d - t) / .35) : 1); cx.save(); cx.globalAlpha = Math.max(0, a); RB_SZENE[id](cx, V, t, R); cx.restore();
-    if (id !== "outro") rbLinkBand(cx); return; } s += d; }
+    if (id !== "outro" && id !== "intro") rbLinkBand(cx); return; } s += d; }
 }
 async function rbTeilenDateien(dateien, text, D) {
   const m = smInit(); let ok = false;
@@ -1556,7 +1715,7 @@ async function rbVideoStart() {
   if (ab) return;
   if (frueher && frueher.blob && frueher.blob.size > 1000) { fertig(frueher.blob, frueher.ton, frueher.dauer, true); return; } /* 10.75: heute schon erstellt → nicht nochmal */
   try { await document.fonts.ready; } catch (e) {}
-  const R = { icon: await smBild("icons/icon-192.png"), qr: await smQr(rbLink()) };
+  const R = await rbVideoRes(V); /* 10.132 */
   const vcodec = await rbVideoCodec(), muxOk = vcodec && await rbMuxerLaden(), ton = muxOk && await rbAacOk();
   rbFrame(cx, 720, 1280, plan, 1.6, V, R); if (ton) txt.textContent = "Musik wird erzeugt …"; /* sofort ein Bild statt schwarzer Fläche */
   if (muxOk) {
