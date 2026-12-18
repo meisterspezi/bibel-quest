@@ -1,4 +1,4 @@
-const APP_VERSION = "10.132";
+const APP_VERSION = "10.133";
 /* 9.60 Beta-Kanal: Die App liegt zweimal online – Live (…/bibel-quest/) und Beta (…/bibel-quest/beta/). Beide nutzen denselben Spielstand
    und dieselbe Datenbank. BETA ist wahr, wenn diese Kopie aus dem Ordner beta/ läuft; VERSION_TEXT steht in Feedback und Meldungen. */
 const BETA = location.pathname.includes("/beta/");
@@ -101,7 +101,7 @@ const MONATSVERSE = {
   "2026-10": ["Seid in allem dankbar; denn das ist der Wille Gottes in Christus Jesus für euch.", "1. Thessalonicher 5,18"],
   "2026-11": ["Ob ihr nun esst oder trinkt oder sonst etwas tut — tut alles zur Ehre Gottes!", "1. Korinther 10,31"],
   "2026-12": ["Und wenn ich hingehe und euch eine Stätte bereite, so komme ich wieder und werde euch zu mir nehmen, damit auch ihr seid, wo ich bin.", "Johannes 14,3"],
-  /* 10.132: Jahresmotto 2027 „MITeinander“ (Gemeinde-Heft). Drittes Feld = Monatsthema; alle Texte am 18.12.2026 mit Schlachter 2000 verglichen.
+  /* 10.133: Jahresmotto 2027 „MITeinander“ (Gemeinde-Heft). Drittes Feld = Monatsthema; alle Texte am 18.12.2026 mit Schlachter 2000 verglichen.
      Heft-Fehler korrigiert: Dezember ist Hebräer 10,24 (nicht 11,24). */
   "2027-01": ["Ein neues Gebot gebe ich euch, dass ihr einander lieben sollt, damit, wie ich euch geliebt habe, auch ihr einander liebt.", "Johannes 13,34", "Liebt einander"],
   "2027-02": ["Darum nehmt einander an, gleichwie auch Christus uns angenommen hat, zur Ehre Gottes!", "Römer 15,7", "Nehmt einander an"],
@@ -116,7 +116,7 @@ const MONATSVERSE = {
   "2027-11": ["Seid aber gegeneinander freundlich und barmherzig und vergebt einander, gleichwie auch Gott euch vergeben hat in Christus.", "Epheser 4,32", "Vergebt einander"],
   "2027-12": ["… und lasst uns aufeinander achtgeben, damit wir uns gegenseitig anspornen zur Liebe und zu guten Werken …", "Hebräer 10,24", "Einander anspornen"]
 };
-/* 10.132: Jahresmotto der Gemeinde – Lernvers-Karte zeigt das Monatsthema, das Archiv den Jahresring, Abzeichen für alle 12 Verse */
+/* 10.133: Jahresmotto der Gemeinde – Lernvers-Karte zeigt das Monatsthema, das Archiv den Jahresring, Abzeichen für alle 12 Verse */
 const JAHRESMOTTO = { "2027": { name: "MITeinander", zeile: "1 Jahr · 1 Herr · 1 Gemeinde" } };
 /* Wechselnder „Vers des Tages“ – das einzige Bibelzitat auf der Startseite */
 const VERS_DES_TAGES = ["leuchte", "herz", "honig", "lust", "josua", "kind", "nuetze", "brot", "ewig", "lebendig", "lieder"];
