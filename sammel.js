@@ -1034,7 +1034,7 @@ function rbDaten() {
     kette: S.bestChain | 0, blitz: S.bestBlitz | 0, bib: S.bibRekord | 0, siege: S.duSiege | 0, duelle: S.duSpiele | 0, vers: VERSE[vk] || ["Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.", "Psalm 119,105"], album: smGefunden(), gold: smGold(),
     aSt: [3, 2, 1].map(x => smInit().album.filter(v => v === x).length), adv: rbAdvent(), wo: rbWoche(rbSichtbar()) };
 }
-/* 10.123: Advent in Bethlehem – eigene Türchen und Schmuck-Spenden, dazu die Gemeinde (Werte aus advent.js, ohne Testmodus) */
+/* 10.123: Advent in Bethlehem – geöffnete Türchen (eigener Schmuck-Anteil wird seit 10.124 nicht gezeigt, nur die Gemeinde) (Werte aus advent.js, ohne Testmodus) */
 function rbAdvent() {
   try { const tueren = typeof adEcht === "function" ? Object.keys(adEcht().o).length : 0, schmuck = typeof schEcht === "function" ? schEcht().g | 0 : 0;
     const gem = typeof schSumme === "function" ? schSumme() : 0, ziel = typeof SCH_ZIEL !== "undefined" ? SCH_ZIEL : 0, von = typeof AD_TAGE !== "undefined" ? AD_TAGE.length : 25;
@@ -1176,10 +1176,9 @@ VIEWS.rueckblick = () => {
     <p class="rb-an" style="--d:600ms">${D.gold} Manna liegen bereit – ${D.gold >= SM_KRUG_PREIS ? "genug für einen Krug!" : "spiel ein paar Runden für den nächsten Krug."}</p>`);
   /* 10.123: Advent in Bethlehem */
   const A = D.adv;
-  k("advent", "#ffd27a", `<small class="rb-an">Advent in Bethlehem</small><div class="rbx-kacheln">
-    ${[[A.tueren, `von ${A.von} Türchen geöffnet`], [A.schmuck, A.schmuck === 1 ? "Schmuckstück gespendet" : "Schmuckstücke gespendet"]].map(([z, t], i) => `<span class="rb-an" style="--d:${150 + i * 110}ms">${RB_ZAHL(z)}<i>${t}</i></span>`).join("")}</div>
-    ${A.gem ? `<div class="rbx-gross klein rb-an" style="--d:420ms">${RB_ZAHL(A.gem)}<span>Schmuckstücke von allen zusammen</span></div>` : ""}
-    <p class="rb-an" style="--d:650ms">${A.voll ? "Bethlehem ist komplett geschmückt – danke, dass du mitgeholfen hast!" : A.schmuck ? "Danke, dass du Bethlehem mitgeschmückt hast!" : "Gemeinsam haben wir Bethlehem für Weihnachten geschmückt."}</p>`);
+  k("advent", "#ffd27a", `<small class="rb-an">Advent in Bethlehem</small><div class="rbx-gross rb-an" style="--d:150ms">${RB_ZAHL(A.tueren)}<span>von ${A.von} Türchen geöffnet</span></div>
+    ${A.gem ? `<div class="rbx-gross klein rb-an" style="--d:400ms">${RB_ZAHL(A.gem)}<span>Schmuckstücke hat die Gemeinde gespendet</span></div>` : ""}
+    <p class="rb-an" style="--d:650ms">${A.voll ? "Gemeinsam haben wir Bethlehem komplett geschmückt!" : A.gem ? "Gemeinsam haben wir Bethlehem für Weihnachten geschmückt." : "Schön, dass du den Advent mit uns gegangen bist!"}</p>`); /* 10.124: Gemeinde-Schmuck ja, eigener Anteil nein (MiDo) */
   k("gemeinsam", "#5fe0b0", `<small class="rb-an">Gemeinsam</small><div class="rbx-gross rb-an" style="--d:150ms">${rbGemeinde ? RB_ZAHL(rbGemeinde) : "<b>…</b>"}<span>XP haben alle zusammen gesammelt</span></div><p class="rb-an" style="--d:450ms">Danke, dass du Teil davon bist!</p>`);
   k("vers", "#fff1c2", `<small class="rb-an">Dein Vers für ${D.jahr + 1}</small><blockquote class="rb-an" style="--d:200ms">${esc(D.vers[0])}</blockquote><cite class="rb-an" style="--d:600ms">${esc(D.vers[1])}</cite>`, "rb-vers");
   /* 10.66: letzte Seite hochwertiger – Bild im Rahmen, Schalter für den Lieblings-Gegner, Herausfordern, Menschenfischer-Hinweis */
@@ -1313,7 +1312,7 @@ async function rbQuelleSenden() {
 addEventListener("lb-ready", () => setTimeout(rbQuelleSenden, 2500));
 setInterval(() => { try { if (localStorage.getItem(RB_QUELLE)) rbQuelleSenden(); } catch (e) {} }, 60000);
 function rbVideoDaten() { const D = rbDaten(), du = rbDuStat(D.jahr); return { D, solo: rbSolo(), du, fav: rbGegZeigen ? du.gegner[0] : null }; }
-function rbPlan(V) { const p = [["intro", 2.6], ["zahlen", 3.9], ["solo", 3.9], ["duell", 3.9]]; if (V.fav) p.push(["gegner", 3.7]); /* 10.74: Ergebnisse je 1 s länger */ if (V.D.adv && (V.D.adv.tueren || V.D.adv.schmuck)) p.push(["advent", 3.6]); /* 10.123 */ p.push(["outro", 3.8]); return p; }
+function rbPlan(V) { const p = [["intro", 2.6], ["zahlen", 3.9], ["solo", 3.9], ["duell", 3.9]]; if (V.fav) p.push(["gegner", 3.7]); /* 10.74: Ergebnisse je 1 s länger */ if (V.D.adv && V.D.adv.tueren) p.push(["advent", 3.6]); /* 10.123 */ p.push(["outro", 3.8]); return p; }
 const rbEase = p => 1 - Math.pow(1 - Math.max(0, Math.min(1, p)), 3);
 const rbFeder = p => { p = Math.max(0, Math.min(1, p)); return 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2); };
 const rbMp4Typ = () => { try { if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null; return ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4"].find(t => MediaRecorder.isTypeSupported(t)) || null; } catch (e) { return null; } };
@@ -1366,18 +1365,16 @@ const RB_SZENE = {
     cx.fillStyle = "#ffd6e2"; cx.font = "700 50px Lexend, sans-serif"; cx.fillText(`${f.n} ${f.n === 1 ? "Duell" : "Duelle"} gegeneinander`, 540, 1340); cx.restore();
     cx.save(); cx.globalAlpha *= b; cx.fillStyle = "#c9d1ff"; cx.font = "italic 600 44px 'Source Serif 4', Georgia, serif"; cx.fillText("„Eisen schärft Eisen“", 540, 1480); cx.font = "600 32px Lexend, sans-serif"; cx.fillText("nach Sprüche 27,17", 540, 1530); cx.restore();
   },
-  advent(cx, V, t, R) { /* 10.123: Advent in Bethlehem – eigene Türchen und Schmuck, dazu die Gemeinde */
+  advent(cx, V, t, R) { /* 10.123: Advent in Bethlehem – geöffnete Türchen */
     rbKopfZ(cx, V, R); const A = V.D.adv;
     cx.textAlign = "center"; cx.fillStyle = "#ffd27a"; cx.font = "800 66px Cinzel, Georgia, serif"; cx.fillText("Advent in Bethlehem", 540, 430);
-    [[A.tueren, `von ${A.von} Türchen geöffnet`, "#ffd27a"], [A.schmuck, A.schmuck === 1 ? "Schmuckstück gespendet" : "Schmuckstücke gespendet", "#ff7fa8"]].forEach(([z, txt, f], k) => {
-      const e = rbEase((t - .15 - k * .18) / .7), x = 70 + k * 485, y = 540 + (1 - e) * 80, w = 455, h = 360;
-      cx.save(); cx.globalAlpha *= e; cx.fillStyle = "#151b48"; smRund(cx, x, y, w, h, 36); cx.fill(); cx.strokeStyle = f + "aa"; cx.lineWidth = 4; cx.stroke();
-      const g = cx.createLinearGradient(x, y, x, y + 140); g.addColorStop(0, f + "40"); g.addColorStop(1, f + "00"); cx.fillStyle = g; smRund(cx, x, y, w, 140, 36); cx.fill();
-      const n = Math.round((+z || 0) * rbEase((t - .3 - k * .18) / 1.3)); cx.fillStyle = "#fff"; cx.font = "900 120px Lexend, sans-serif"; cx.fillText(pkt(n), x + w / 2, y + 205);
-      cx.fillStyle = f; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(txt, x + w / 2, y + 285); cx.restore(); });
+    const s = rbFeder(t / .9), n = Math.round((+A.tueren || 0) * rbEase((t - .3) / 1.3)); /* 10.124: nur Türchen, ohne Schmücken (MiDo) */
+    cx.save(); cx.translate(540, 860); cx.scale(s, s); cx.shadowColor = "#ffd27a"; cx.shadowBlur = 80; cx.fillStyle = "#151b48"; smRund(cx, -300, -230, 600, 460, 48); cx.fill(); cx.shadowBlur = 0; cx.strokeStyle = "#ffd27aaa"; cx.lineWidth = 5; cx.stroke();
+    cx.fillStyle = "#fff"; cx.font = "900 200px Lexend, sans-serif"; cx.fillText(pkt(n), 0, 40); cx.fillStyle = "#ffd27a"; cx.font = "700 44px Lexend, sans-serif"; cx.fillText(`von ${A.von} Türchen geöffnet`, 0, 140); cx.restore();
     const a = rbEase((t - .9) / .8); cx.save(); cx.globalAlpha *= a;
-    if (A.gem) { cx.fillStyle = "#fff"; cx.font = "900 110px Lexend, sans-serif"; cx.fillText(pkt(A.gem), 540, 1130); cx.fillStyle = "#ffd27a"; cx.font = "700 40px Lexend, sans-serif"; cx.fillText("Schmuckstücke von allen zusammen", 540, 1195); }
-    cx.fillStyle = "#c9d1ff"; cx.font = "italic 600 44px 'Source Serif 4', Georgia, serif"; cx.fillText(A.voll ? "Bethlehem ist komplett geschmückt!" : "Gemeinsam für Weihnachten geschmückt", 540, 1330); cx.restore();
+    if (A.gem) { cx.fillStyle = "#fff"; cx.font = "900 110px Lexend, sans-serif"; cx.fillText(pkt(A.gem), 540, 1260); cx.fillStyle = "#ffd27a"; cx.font = "700 40px Lexend, sans-serif"; cx.fillText("Schmuckstücke hat die Gemeinde gespendet", 540, 1325);
+      cx.fillStyle = "#c9d1ff"; cx.font = "italic 600 44px 'Source Serif 4', Georgia, serif"; cx.fillText(A.voll ? "Bethlehem ist komplett geschmückt!" : "Gemeinsam für Weihnachten geschmückt", 540, 1440); }
+    else { cx.fillStyle = "#c9d1ff"; cx.font = "italic 600 48px 'Source Serif 4', Georgia, serif"; cx.fillText("Mein Adventskalender", 540, 1260); } cx.restore();
   },
   outro(cx, V, t, R) {
     rbKopfZ(cx, V, R); const D = V.D, a = rbEase(t / .8), q = rbFeder((t - .5) / .9), c = rbEase((t - 1.1) / .7);
