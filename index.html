@@ -4374,6 +4374,15 @@ section.lv.lvj-ziel{animation:lvjZiel 1.6s ease-out}
 .rbx-mit .band{display:flex;width:max-content;gap:4px;animation:rbLauf var(--dur) linear infinite;will-change:transform}.rbx-mit .lauf.rueck .band{animation-direction:reverse}
 .rbx-mit .band>span{display:flex;flex-direction:column;align-items:center;width:50px;flex:none}
 @keyframes rbLauf{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lvj-auftraege{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 2px;text-align:left}
+.lvj-a{display:flex;flex-direction:column;gap:3px;min-height:56px;padding:7px 10px 8px;border-radius:14px;border:1.5px solid #323b74;background:#151a3a;color:#eef0ff;font:inherit;text-align:left;cursor:pointer}
+.lvj-am{display:flex;align-items:center;gap:4px;font:800 .6rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lvj-at{font:800 .86rem/1.2 var(--body);color:#eef0ff}.lvj-at .lvt-ein{font-size:1.3em}
+.lvj-a.ok{border-color:#c9902a;background:linear-gradient(180deg,#3a2f12,#221c0e)}.lvj-a.ok .lvj-am{color:#f2c14e}
+.lvj-ok{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff2c0,#f2c14e 60%,#c9902a);color:#2a1d02;font:900 .62rem/1 var(--body);font-style:normal;letter-spacing:0}
+.lvj-a.jetzt{border-color:#f2c14e;box-shadow:0 0 0 3px #f2c14e22;background:#1b2146}.lvj-a.jetzt .lvj-am{color:#f2c14e}
+.lvj-a.geuebt{border-style:dashed;border-color:#f2c14e99}
+.lvj-a.spaeter{cursor:default;opacity:.5}
 </style>
 </head>
 <body>

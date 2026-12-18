@@ -654,6 +654,12 @@ function lvJahresring(jahr) {
       + `<circle class="kr" cx="${x}" cy="${y}" r="${nr}"/><text x="${x}" y="${(y + 4.6).toFixed(1)}">${MONATE[i].slice(0, 3)}</text></g>`;
   });
   const da = ks.filter(k => MONATSVERSE[k] && k <= jetzt).length;
+  /* 10.133: die 12 „einander“-Aufträge des Jahres als Kacheln (Michael 18.12.) – gleiche Farben wie die Punkte im Ring */
+  const liste = ks.map((k, i) => {
+    const v = MONATSVERSE[k]; if (!v || !v[2]) return "";
+    const offen = k <= jetzt, s = lvStand(k), st = !offen ? "spaeter" : s.b ? "ok" : k === jetzt ? "jetzt" : s.st ? "geuebt" : "offen";
+    return `<${offen ? `button type="button" data-lvring="${k}"` : "div"} class="lvj-a ${st}"><span class="lvj-am">${MONATE[i]}${st === "ok" ? `<i class="lvj-ok" aria-label="gemeistert">✓</i>` : ""}</span><span class="lvj-at">${lvThemaHtml(v[2])}</span></${offen ? "button" : "div"}>`;
+  }).join("");
   return `<section class="lvj" aria-label="Jahresmotto ${jahr}: ${esc(m.name)}">
     <div class="lvj-kopf"><span class="lvj-name">${lvMottoHtml(m)}</span> <span class="lvj-jahr">${jahr}</span></div>
     <div class="lvj-zeile">${esc(m.zeile)}</div>
@@ -661,7 +667,8 @@ function lvJahresring(jahr) {
       <circle class="lvj-kreis" cx="${c}" cy="${c}" r="${r}"/><g class="lvj-netz">${netz}</g><g class="lvj-sp">${speichen}</g>
       <circle class="lvj-mitte" cx="${c}" cy="${c}" r="31"/><image href="${GEM_FBG.logo}" x="${c - 26}" y="${c - 26}" width="52" height="52" clip-path="url(#lvjC)"/>
       ${knoten}</svg>
-    <div class="lvj-fuss"><b>${n}</b> von 12 Versen gemeistert${da ? " · Punkt antippen öffnet den Vers" : ""}</div></section>`;
+    <div class="lvj-fuss"><b>${n}</b> von 12 Versen gemeistert${da ? " · antippen öffnet den Vers" : ""}</div>
+    <div class="lvj-auftraege" aria-label="Die 12 einander-Aufträge ${jahr}">${liste}</div></section>`;
 }
 function lvJahresringVerdrahten() {
   screen.querySelectorAll("[data-lvring]").forEach(g => {
