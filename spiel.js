@@ -563,7 +563,8 @@ function vlFehlerWortText(k, t) { const i = lvV(k)[0].split(" ").findIndex(w => 
 /* Urteil wie bei Duolingo: Leiste unten, grün oder rot, mit Lösung; Fehler kommen am Ende nochmal */
 function vlUrteil(a, ok, loesung, html) {
   const erster = !a.versuch; a.versuch = (a.versuch || 0) + 1;
-  if (ok) { if (erster) { VL.ersteRichtig++; VL.serie++; } SFX.right(Math.min(VL.serie, 12)); vibrate(12); }
+  let manna = 0;
+  if (ok) { if (erster) { VL.ersteRichtig++; VL.serie++; } SFX.right(Math.min(VL.serie, 12)); vibrate(12); try { if (!evKurz(VL.k) && typeof smVersRichtig === "function") manna = smVersRichtig(); } catch (e) {} } /* 10.139: je 10 richtige Antworten +1 Manna */
   else {
     VL.serie = 0; if (VL.modus === "pruefung") VL.durchfall = true; SFX.wrong(); vibrate([40, 30, 40]); shakeScreen();
     /* Fehler-Wiederholung: Aufgabe kommt (höchstens zweimal) am Ende der Lektion nochmal – neu gemischt */
@@ -575,7 +576,7 @@ function vlUrteil(a, ok, loesung, html) {
   const lob = ["Richtig!", "Sehr gut!", "Super!", "Genau!", "Stark!"], fuss = screen.querySelector(".vl-fuss");
   const nochmal = !ok && VL.modus !== "pruefung" && a.versuch < 3;
   fuss.innerHTML = `<div class="vl-urteil ${ok ? "ok" : "nein"}" role="status">
-    <div class="vu-kopf">${svg(ok ? "check" : "nein")}<b>${ok ? (VL.serie >= 3 ? `${VL.serie} in Folge!` : pick(lob)) : a.typ === "frei" && VL.modus === "pruefung" ? "Noch nicht ganz" : "Nicht ganz"}</b></div>
+    <div class="vu-kopf">${svg(ok ? "check" : "nein")}<b>${ok ? (VL.serie >= 3 ? `${VL.serie} in Folge!` : pick(lob)) : a.typ === "frei" && VL.modus === "pruefung" ? "Noch nicht ganz" : "Nicht ganz"}</b>${manna ? `<span class="vu-manna">+${manna} Manna</span>` : ""}</div>
     ${loesung ? `<div class="vu-loesung">${ok ? "" : html ? "" : "Richtig wäre: "}${html ? loesung : esc(loesung)}</div>` : ""}
     ${nochmal ? `<div class="vu-info">Kommt am Ende der Lektion nochmal.</div>` : ""}
     <button class="btn ${ok ? "primary" : "rot"} breit" id="vlNaechste">Weiter</button></div>`;
