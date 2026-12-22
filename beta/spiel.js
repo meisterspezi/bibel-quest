@@ -3470,9 +3470,12 @@ function sofortSenden() {
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sofortSenden(); });
 addEventListener("pagehide", sofortSenden);
 function spielstandExport() { const c = JSON.parse(JSON.stringify(S)); delete c.mute; delete c.beat; return c; }
+/* 10.142: Vor dem Abgleich die Uhr stellen (höchstens 4 s warten). Lag die App über Nacht im Hintergrund, steht sie sonst noch auf gestern. */
+const uhrVorAbgleich = () => Promise.race([BQ_UHR.holen(), new Promise(r => setTimeout(r, 4000))]);
 /* Zwei Spielstände zusammenführen – nichts geht verloren */
 function zusammenfuehren(r) {
   if (!r || typeof r !== "object") return;
+  neuerTag(); /* 10.142: erst auf heute umstellen, sonst werden die auf einem anderen Gerät erledigten Tagesaufgaben verworfen (wieder 0/3) */
   const max = k => { S[k] = Math.max(+S[k] || 0, +r[k] || 0); };
   const xpVorher = +S.xp || 0;
   ["xp", "tal", "right", "bestStreak", "bestChain", "chainAT", "chainNT", "chainRueck", "chainGebote", "chainSchoepfung", "chainPlagen", "plAnk", "bestBlitz", "bestCombo", "bestFolge", "questBonusCount", "bestGoalStreak", "bestDayRight", "duSiege", "duSpiele", "duGesendet", "duAngenommen", "lvLohn", "bibRekord", "bibSpiele", "bibMillion"].forEach(max);
@@ -3639,7 +3642,7 @@ async function lbStart() {
       let e0 = null; /* 9.52: Eintrag nur einmal lesen und unten wiederverwenden */
       if (S.ownersSet && S.pid !== L.uid && L.holeSpieler) { e0 = await L.holeSpieler(S.pid).catch(() => null);
         if (e0 && !e0.zu && Array.isArray(e0.owners) && !e0.owners.includes(L.uid)) await geraetNeuVerbinden(""); }
-      if (S.ownersSet || S.pid !== L.uid) { const r = await L.loadState(S.pid).catch(() => null); if (r) { zusammenfuehren(r); save(); renderHud(); } }
+      if (S.ownersSet || S.pid !== L.uid) { await uhrVorAbgleich(); const r = await L.loadState(S.pid).catch(() => null); if (r) { zusammenfuehren(r); save(); renderHud(); } }
       /* Höhere Werte aus dem eigenen Ranglisten-Eintrag übernehmen (z. B. nach automatischem Zusammenführen) */
       if (L.holeSpieler) { const e = e0 && !(e0.owners && !e0.owners.includes(L.uid)) ? e0 : await L.holeSpieler(S.pid).catch(() => null);
         if (e && !e.zu && (e.xp || 0) > S.xp) { zusammenfuehren(ausRangliste(e)); save(); renderHud(); }
@@ -3696,7 +3699,7 @@ let letzterAbgleich = 0;
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState !== "visible" || Date.now() - letzterAbgleich < 10 * 60000) return; /* 9.52: 10 Min. statt 30 s */
   letzterAbgleich = Date.now(); const L = window.LB;
-  if (L && L.ok && S.lbName && S.pid && S.ownersSet) { try { const r = await L.loadState(S.pid); if (r) { zusammenfuehren(r); save(); renderHud(); if (current === "home") go("home"); } } catch (e) {} }
+  if (L && L.ok && S.lbName && S.pid && S.ownersSet) { try { await uhrVorAbgleich(); const r = await L.loadState(S.pid); if (r) { zusammenfuehren(r); save(); renderHud(); if (current === "home") go("home"); } } catch (e) {} }
 });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(() => xqStartPruefung().catch(() => {}), 2500); }); /* 10.49 */
 addEventListener("lb-ready", () => {
