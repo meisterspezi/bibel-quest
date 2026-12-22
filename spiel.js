@@ -1775,7 +1775,7 @@ function itemFrei(kat, it) {
 }
 
 /* ---------- Navigation ---------- */
-let current = "home", timers = [], lbUnsub = [];
+let current = "home", timers = [], lbUnsub = [], frischLaeuft = false;
 function clearTimers() { timers.forEach(clearInterval); timers = []; }
 /* 8.3: Nach einem Spiel (fertig oder abgebrochen) geht es dorthin zurück, wo es gestartet wurde */
 const HAUPT_ANSICHTEN = ["home", "lernen", "lernverse", "spielen", "zusammen", "gegner", "duelle", "bib"];
@@ -1788,13 +1788,47 @@ function go(name, arg) {
   VL = null; applyTheme(); clearTimers(); vorlesenStop(); lbUnsub.forEach(u => { try { u(); } catch (e) {} }); lbUnsub = [];
   if (!S.lbName && name !== "name" && name !== "recht") name = "name"; /* 10.113: Datenschutz auch ohne Namen lesbar */
   if (name !== current) lvAnsicht = null; /* 9.47: Startseite zeigt wieder den Vers des laufenden Monats */
-  current = name; window.scrollTo(0, 0); document.body.classList.remove("spiel-laeuft");
-  try { weihDeko(false); } catch (e) {} /* 9.61: Schnee nur dort, wo die Ansicht ihn einschaltet */
+  if (!frischLaeuft) { clearTimeout(frisch.t); screen.style.minHeight = ""; window.scrollTo(0, 0); } /* 10.141 */
+  current = name; document.body.classList.remove("spiel-laeuft");
+  if (!frischLaeuft) try { weihDeko(false); } catch (e) {} /* 10.141: beim ruhigen Auffrischen läuft der Schnee weiter */ /* 9.61: Schnee nur dort, wo die Ansicht ihn einschaltet */
   tabbarSetzen(name); (VIEWS[name] || VIEWS.home)(arg);
   try { staemmeErstatten(); appBonusPruefen(); appHinweisZeigen(); nachPruefen(); edNeuPruefen(); edTabSetzen(); edKachelWinter(); } catch (e) {} /* beim allerersten go() sind die Konstanten unten noch nicht bereit */
   if (typeof duAufloesQ !== "undefined" && duAufloesQ.length) setTimeout(duAufloesVersuch, 400);
   /* 9.54: Duelle beim Öffnen der Duell-Seiten nachladen – neue Herausforderungen und Ergebnisse kommen auch ohne Neustart an */
   if (typeof duAuffrischen === "function") { if (["duelle", "bib", "zusammen"].includes(name)) duAuffrischen(DU_FRISCH_REITER); else if (name === "home") duAuffrischen(DU_FRISCH_START); }
+}
+/* 10.141 Ruhig auffrischen: dieselbe Ansicht mit neuen Daten zeichnen, ohne dass etwas springt oder neu einblendet.
+   go() ist zum WECHSELN da (scrollt nach oben, Animationen beginnen neu) – für alles, was im Hintergrund nachkommt
+   (Verbindung, Duelle, Gemeinden, Postkasten), immer frisch() nehmen.
+   Erhalten bleiben: Scroll-Stand (Seite und innere Listen), aufgeklappte Bereiche, der Takt laufender Animationen; die Ranglisten-Zeilen
+   bleiben stehen, bis die neuen da sind. Einblend-Animationen laufen nur bei wirklich neuen Elementen. */
+function frischSchluessel(wurzel) {
+  const m = new Map(), lauf = (el, pfad) => { const n = {};
+    for (const k of el.children) { const t = k.tagName + "." + (k.getAttribute("class") || "") + "#" + k.id, i = n[t] = (n[t] || 0) + 1, s = pfad + ">" + t + i; m.set(k, s); lauf(k, s); } };
+  lauf(wurzel, ""); return m;
+}
+const frischAnims = () => { try { return document.getAnimations().filter(a => a.animationName && a.effect && a.effect.target && screen.contains(a.effect.target)); } catch (e) { return []; } };
+function frisch(arg, zeichnen) {
+  if (frischLaeuft) return;
+  const name = current, y = window.scrollY, hoehe = screen.offsetHeight;
+  const alt = frischSchluessel(screen), altKeys = new Set(alt.values()), takt = new Map(), roll = new Map(), auf = new Set();
+  const animKey = (m, a) => m.get(a.effect.target) + "|" + (a.effect.pseudoElement || "") + "|" + a.animationName;
+  frischAnims().forEach(a => takt.set(animKey(alt, a), a.currentTime));
+  alt.forEach((k, el) => { if (el.scrollTop || el.scrollLeft) roll.set(k, [el.scrollTop, el.scrollLeft]); if (el.tagName === "DETAILS" && el.open) auf.add(k); });
+  const rang = name === "rank" && $("rbody") && !$("rbody").querySelector("[data-laedt]") ? { tab: rankTab, scope: rankScope(), teile: ["rbody", "rme"].map(id => [id, [...$(id).childNodes]]), text: $("rcount") ? $("rcount").textContent : "" } : null;
+  screen.style.minHeight = hoehe + "px"; /* die Seite darf beim Neuzeichnen nicht kurz zusammenfallen, sonst geht der Scroll-Stand verloren */
+  frischLaeuft = true;
+  try { if (zeichnen) zeichnen(); else go(name, arg); } finally { frischLaeuft = false; }
+  if (current !== name) { screen.style.minHeight = ""; return; }
+  if (rang && rang.tab === rankTab && rang.scope === rankScope() && $("rbody") && $("rbody").querySelector("[data-laedt]")) {
+    rang.teile.forEach(([id, k]) => $(id).replaceChildren(...k)); if ($("rcount") && rang.text) $("rcount").textContent = rang.text; }
+  const neu = frischSchluessel(screen);
+  neu.forEach((k, el) => { if (el.tagName === "DETAILS" && auf.has(k)) el.open = true; });
+  neu.forEach((k, el) => { const r = roll.get(k); if (r) { el.scrollTop = r[0]; el.scrollLeft = r[1]; } });
+  frischAnims().forEach(a => { try { const k = animKey(neu, a);
+    if (takt.has(k)) a.currentTime = takt.get(k); else if (altKeys.has(neu.get(a.effect.target)) && a.effect.getComputedTiming().endTime !== Infinity) a.finish(); } catch (e) {} });
+  window.scrollTo(0, y);
+  clearTimeout(frisch.t); frisch.t = setTimeout(() => { screen.style.minHeight = ""; }, 1200);
 }
 /* Untere Menüleiste: zu welchem Reiter gehört eine Ansicht? */
 /* 8.0 „Allein und Zusammen“: nur noch vier große Reiter – Laden über die Talente oben, Rangliste unter „Zusammen“ */
@@ -3585,7 +3619,7 @@ async function lbStart() {
     if (ziel && ziel !== S.pid && !GERAET.liste.some(p => p.key !== GERAET.aktiv && p.pid === ziel)) {
       await profilBeitreten(ziel, { merge: true });
       toast(`${svg("people", accent())}<div><b>Spielstände zusammengeführt</b><div class="small muted">Du spielst jetzt auf allen Geräten als ${esc(S.lbName)}.</div></div>`);
-      if (current === "home" || current === "rank" || current === "profil") go(current);
+      if (current === "home" || current === "rank" || current === "profil") frisch();
       return;
     }
     if (S.offlineOnly) return;
@@ -3595,7 +3629,7 @@ async function lbStart() {
     if (eigenerEintrag && S.lbName) {
       S.pid = L.uid; if (Array.isArray(eigenerEintrag.owners)) S.ownersSet = true;
       zusammenfuehren(ausRangliste(eigenerEintrag)); save(); renderHud(); checkBadges(); lbSync(true); cloudSync(true);
-      if (["home", "profil"].includes(current) && !document.querySelector(".modal")) go(current);
+      if (["home", "profil"].includes(current) && !document.querySelector(".modal")) frisch();
       return;
     }
     if (eigenerEintrag && !S.lbName) { wiedererkennen(eigenerEintrag); return; }
@@ -3616,7 +3650,7 @@ async function lbStart() {
       duAktualisieren().then(() => {
         const td = $("torDuell"), n = duFuerMich().length; if (td && current === "home") { const pk = td.querySelector(".du-punkt"); if (pk) pk.remove(); if (n) { td.insertAdjacentHTML("beforeend", `<i class="du-punkt">${n}</i>`); td.setAttribute("aria-label", `Arena – ${n} ${n === 1 ? "Herausforderung wartet" : "Herausforderungen warten"}`); } }
         tbDuSetzen();
-        if (["spielen", "duelle", "home"].includes(current) && !document.querySelector(".modal") && !duSpiel) go(current);
+        if (["spielen", "duelle", "home"].includes(current) && !document.querySelector(".modal") && !duSpiel) frisch();
       });
       bibSiegerPruefen();
       setTimeout(() => { try { if (typeof edSiegerPruefen === "function") edSiegerPruefen(); } catch (e) {} }, 7000); /* 10.108 */
@@ -3650,10 +3684,10 @@ async function offlineNamePruefen() {
   const r = treffer[0];
   modal(`<div class="label">Rangliste</div>${avatarHtml(r, 64)}<h2>Bist du ${esc(r.name)} aus der Rangliste?</h2><p class="muted small">Dort gibt es schon „${esc(r.name)}“ mit ${(r.xp || 0).toLocaleString("de-DE")} XP. Bist du das, wird dein Fortschritt von hier dazugezählt.</p>
     <button class="btn primary" data-close="ja">Ja, das bin ich</button><button class="btn ghost" data-close="nein">Nein, jemand anderes</button>`, async a => {
-    if (a === "ja") { try { await profilBeitreten(r.id, {}); toast(`${svg("people", accent())}<div><b>Willkommen zurück, ${esc(S.lbName)}!</b></div>`); go(current); } catch (e) {} return; }
+    if (a === "ja") { try { await profilBeitreten(r.id, {}); toast(`${svg("people", accent())}<div><b>Willkommen zurück, ${esc(S.lbName)}!</b></div>`); frisch(); } catch (e) {} return; }
     modal(`<div class="label">Anderer Name</div><h2>Wie sollen dich die anderen sehen?</h2><p class="muted small">Damit man euch unterscheiden kann, z. B. mit Anfangsbuchstaben: „${esc(S.lbName)} K.“</p><input class="field" id="nn" maxlength="20" value="${esc(S.lbName)} "><button class="btn primary" data-close="ok">Speichern</button>`, () => {
       const n = (document.getElementById("nn") ? document.getElementById("nn").value : "").trim().replace(/\s+/g, " ");
-      if (n.length >= 2 && n !== S.lbName) { S.lbName = n; S.gemGesendet = ""; } save(); renderHud(); lbSync(true); gemSenden(); go(current);
+      if (n.length >= 2 && n !== S.lbName) { S.lbName = n; S.gemGesendet = ""; } save(); renderHud(); lbSync(true); gemSenden(); frisch();
     });
     setTimeout(() => { const f = document.getElementById("nn"); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }, 50);
   });
@@ -3674,7 +3708,7 @@ addEventListener("lb-ready", () => {
   aufnahmenPruefen();
   setTimeout(() => { try { nachPruefen(); } catch (e) {} }, 1500);
   if (current === "name") { const e = $("bAltSub"); if (e && window.LB && window.LB.ok) e.textContent = "Meinen Namen aus der Rangliste auswählen"; return; }
-  if (["rank", "home", "profil"].includes(current) && !document.querySelector(".modal")) go(current);
+  if (["rank", "home", "profil"].includes(current) && !document.querySelector(".modal")) frisch();
 });
 
 const RANK_TABS = {
@@ -3771,7 +3805,7 @@ function gemSenden() {
     return L.gemSetzen(pid, S.lbName, g).then(() => { if (pid === S.pid) { S.gemGesendet = g; save(); } GEM_ZUORD[pid] = g; });
   }).catch(() => {}).finally(() => { gemSendenLaeuft = false; });
 }
-function gemNeuZeichnen() { if (["rank", "ich", "profil", "zusammen", "gegner", "shop"].includes(current)) go(current); }
+function gemNeuZeichnen() { if (["rank", "ich", "profil", "zusammen", "gegner", "shop"].includes(current)) frisch(); }
 /* Gemeinde eintragen / wechseln: Gemeinde wählen → Passwort (Ort der Gemeinde) */
 function gemBeitreten() {
   const m = modal(`<div id="gbBox"></div>`); m.dataset.frei = "1";
@@ -4225,7 +4259,7 @@ VIEWS.rank = (tab) => {
     $("wieder").onclick = () => { SFX.coin(); S.offlineOnly = false; save(); lbStart().then(() => go("rank")); }; return; }
   if (!S.pid && !S.ownersSet) { lbStart(); }
   const scope = rankScope();
-  gemLaden().then(ch => { if (ch && current === "rank") go("rank", rankTab); });
+  gemLaden().then(ch => { if (ch && current === "rank") frisch(rankTab); });
   const T = RANK_TABS[rankTab];
   const kat = katVon(rankTab); letzterTab[kat.id] = rankTab;
   const varianten = kat.tabs.length > 1 ? kat.tabs.map(k => `<button data-tab="${k}" aria-pressed="${k === rankTab}">${TAB_LABEL[k]}</button>`).join("")
@@ -4238,7 +4272,7 @@ VIEWS.rank = (tab) => {
     <div class="card rk-liste">
       <div class="rk-kopf ${istBibTab(rankTab) ? "rk-bib" : ""}${kat.tabs.length > 3 ? " vier" : ""}"><div><b>${esc(titel)}</b><span class="small muted" id="rcount">${rankTab === "bibEd" ? esc(edRangUnter()) : rankTab === "woche" || rankTab === "bibWoche" || rankTab === "albumWoche" ? weekKey().split("-W")[1] + ". Kalenderwoche" : istBibTab(rankTab) ? "Gemeinde" : ""}</span></div>${varianten ? `<div class="rk-var" role="group" aria-label="Variante">${varianten}</div>` : ""}</div>
       ${rankTab === "bibEd" ? edRundenSchalter() : ""}
-      <div id="rbody"><p class="muted" style="margin:0">Lade Rangliste …</p></div>
+      <div id="rbody"><p class="muted" data-laedt style="margin:0">Lade Rangliste …</p></div>
     </div>
     <div class="du-bar" id="rme"></div>
   </div>`;
@@ -4734,7 +4768,7 @@ function duAufloesVersuch() {
     sbSchluss(ov, sieg, remis); /* 9.13: Unentschieden wird gefeiert (10.82: eigener Ton, etwas Konfetti) */
   });
   const zu = () => { ov.remove(); };
-  ov.querySelector("#sbWeiter").onclick = () => { SFX.tap(); zu(); if (duAufloesQ.length) setTimeout(duAufloesVersuch, 150); else if (["duelle", "bib", "home"].includes(current)) go(current); };
+  ov.querySelector("#sbWeiter").onclick = () => { SFX.tap(); zu(); if (duAufloesQ.length) setTimeout(duAufloesVersuch, 150); else if (["duelle", "bib", "home"].includes(current)) frisch(); };
   ov.querySelector("#sbRev").onclick = () => { SFX.tap(); zu(); duAufloesQ = []; const g = { id: d.an, name: d.anName };
     if (d.art === "quiz") { go("bib"); bibRevanche(g, !sieg0); } else { go("duelle"); duTypWahl(g, typ, !sieg0); } };
 }
@@ -4789,7 +4823,7 @@ function duFrage(art, k) {
 /* Abbrechen (6.44) – gilt für Arena und Biblionär:
    Herausforderer zieht eine offene Herausforderung zurück (Duell wird gelöscht),
    Gegenspieler lehnt ab, solange er noch nicht gespielt hat (Status „abgelehnt“, der Herausforderer sieht es). */
-function duNeuZeichnen() { if (current === "duelle") VIEWS.duelle(); else if (current === "bib") VIEWS.bib(); }
+function duNeuZeichnen() { if (current === "duelle" || current === "bib") frisch(null, () => VIEWS[current]()); }
 /* 6.50: Abbrechen erst 24 Stunden nach der eigenen Runde – damit niemand schlechte Runden gleich wieder löscht.
    „erstellt“ ist die Serverzeit, zu der die Runde gespielt und die Herausforderung abgeschickt wurde. */
 const DU_STOP_SPERRE = 24 * 36e5;
@@ -4834,7 +4868,7 @@ function duAuffrischen(maxAlt) {
     duFrischLaeuft = false;
     const tippt = /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "");
     if (duSig() === vorher || duSpiel || tippt || document.querySelector(".modal, .sb-ov")) return;
-    if (["home", "duelle", "bib", "zusammen"].includes(current)) { const y = window.scrollY; go(current); window.scrollTo(0, y); }
+    if (["home", "duelle", "bib", "zusammen"].includes(current)) { frisch(); }
   }).catch(() => { duFrischLaeuft = false; });
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; if (!duLive && duOk()) duLiveAn(); duAuffrischen(DU_FRISCH_ZURUECK); });
@@ -4879,7 +4913,7 @@ function duLiveNeuZeigen(neue) {
   try { tbDuSetzen(); } catch (e) {}
   const tippt = /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "");
   if (duSpiel || tippt || document.querySelector(".modal, .sb-ov")) return;
-  if (["home", "duelle", "bib", "zusammen"].includes(current)) { const y = window.scrollY; go(current); window.scrollTo(0, y); }
+  if (["home", "duelle", "bib", "zusammen"].includes(current)) { frisch(); }
 }
 /* erzwingen = trotz Live-Beobachter frisch abrufen (Knopf „Neu laden“, Prüfung nach Fehlern) */
 async function duAktualisieren(erzwingen) {
@@ -5058,8 +5092,8 @@ VIEWS.duelle = () => {
     duTypWahl({ id: ich ? d.an : d.von, name: ich ? d.anName : d.vonName }, duTypVon(d), true); });
   /* Eigene, noch offene Herausforderung zurückziehen (das Duell wird gelöscht, der Gegner sieht es nicht mehr) */
   screen.querySelectorAll("[data-stop]").forEach(b => b.onclick = () => { SFX.tap(); const d = liste.find(x => x.id === b.dataset.stop); if (d) duAbbrechenFrage(d); });
-  screen.querySelectorAll("[data-weg]").forEach(b => b.onclick = () => { SFX.tap(); const id = b.dataset.weg; L.duellLoeschen(id).catch(() => {}); duListe = (duListe || []).filter(d => d.id !== id); VIEWS.duelle(); });
-  if (duListe === null) duAktualisieren().then(() => { if (current === "duelle" && !duSpiel) VIEWS.duelle(); });
+  screen.querySelectorAll("[data-weg]").forEach(b => b.onclick = () => { SFX.tap(); const id = b.dataset.weg; L.duellLoeschen(id).catch(() => {}); duListe = (duListe || []).filter(d => d.id !== id); duNeuZeichnen(); });
+  if (duListe === null) duAktualisieren().then(() => { if (current === "duelle" && !duSpiel) duNeuZeichnen(); });
 };
 /* Auswahl der Duell-Art als Kacheln (eine Ebene, direkt über der Gegnerliste) */
 const duTypKacheln = (aktiv, attr = "data-typ", marken = {}) => `<div class="du-typen" role="radiogroup" aria-label="Duell-Art">${Object.entries(DU_TYPEN).filter(([id]) => id !== "kette-plagen" || plFrei()).map(([id, t]) =>
@@ -6170,7 +6204,7 @@ VIEWS.bib = () => {
   screen.querySelectorAll("[data-bqstop]").forEach(b => b.onclick = () => { SFX.tap(); const d = warte.find(x => x.id === b.dataset.bqstop); if (d) duAbbrechenFrage(d); });
   screen.querySelectorAll("[data-bqrev]").forEach(b => b.onclick = () => { SFX.tap(); const d = liste.find(x => x.id === b.dataset.bqrev); if (!d) return; const ich = d.von === S.pid;
     const p = ich ? d.vonErg.p : d.anErg.p, q = ich ? d.anErg.p : d.vonErg.p; bibRevanche({ id: ich ? d.an : d.von, name: ich ? d.anName : d.vonName }, p <= q); });
-  if (online && duListe === null) duAktualisieren().then(() => { if (current === "bib" && document.activeElement?.id !== "bqSuche") VIEWS.bib(); });
+  if (online && duListe === null) duAktualisieren().then(() => { if (current === "bib" && document.activeElement?.id !== "bqSuche") duNeuZeichnen(); });
 };
 
 /* ---------- Feedback an den Entwickler ---------- */
@@ -6267,7 +6301,7 @@ async function entwicklerPruefen() {
   const L = window.LB; if (!L || !L.ok || !L.entwicklerPid) return;
   try {
     const pid = await L.entwicklerPid();
-    if (pid !== ENTW_PID) { ENTW_PID = pid || null; if (current === "rank" && !document.querySelector(".modal")) go("rank"); }
+    if (pid !== ENTW_PID) { ENTW_PID = pid || null; if (current === "rank" && !document.querySelector(".modal")) frisch(); }
     if (!S.pid) return;
     if (BETA) betaPruefen(true).catch(() => {}); /* 9.60: in der Beta bei jedem Start prüfen, ob dieser Spieler (noch) testen darf */
     entwickler = !!pid && pid === S.pid; entwGeprueft = true;
@@ -6279,7 +6313,7 @@ async function entwicklerPruefen() {
     try { antragOffen = L.antragListe ? (await L.antragListe()).filter(a => a.status === "offen").length : 0; } catch (e) { antragOffen = 0; }
     try { if (L.dialogAlle) DLG_ALLE = await L.dialogAlle(); } catch (e) {}
     pkOffenPruef = liste.filter(f => pkIstNeu(f) && pkIstXp(f)).length + antragOffen + dlgNeuDev(); renderHud();
-    if (["home", "profil"].includes(current) && !document.querySelector(".modal")) go(current);
+    if (["home", "profil"].includes(current) && !document.querySelector(".modal")) frisch();
   } catch (e) { entwickler = false; entwGeprueft = true; }
 }
 /* ---------- 9.60 Beta-Kanal ----------
@@ -6955,7 +6989,8 @@ function appHinweisZeigen() {
       <span class="ah-tx"><b>Immer dabei</b><small>+${APP_BONUS} Talente geschenkt</small></span>
       <button class="ah-knopf" id="ahInst" aria-label="${ios ? "Anleitung: App aufs iPhone holen" : "App installieren"}">${ios ? teilen + " So geht’s" : svg("down") + " Installieren"}</button><button class="ah-x" id="ahZu" aria-label="Für heute ausblenden">${svg("nein")}</button>`;
   if (!el) { el = document.createElement("div"); el.id = "appHinweis"; el.className = "ah"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "App installieren"); document.body.appendChild(el); }
-  el.innerHTML = html;
+  if (el.dataset.html === html) return; /* 10.141: unverändert stehen lassen (sonst blinkt das Bild) */
+  el.dataset.html = html; el.innerHTML = html;
   $("ahZu").onclick = () => { SFX.tap(); try { localStorage.setItem(ahKey, today()); } catch (e) {} appHinweisZeigen(); };
   $("ahInst").onclick = () => { SFX.tap();
     if (deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.catch(() => {}).then(c => { deferredInstall = null; if (c && c.outcome === "accepted") appAnleitung(true); }); return; }
