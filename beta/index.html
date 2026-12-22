@@ -41,10 +41,9 @@ else addEventListener("orientationchange",function(){setTimeout(neu,80)});
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://meisterspezi.github.io/bibel-quest/"><meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- 10.112: Schriften blockieren den Start nicht mehr (laden nebenbei, bis dahin Ersatzschrift) -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Dancing+Script:wght@700&family=Lexend:wght@400;500;600;700;800;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,700;1,8..60,500;1,8..60,600&display=swap" media="print" onload="this.media='all'">
+<!-- 10.143: Schriften liegen in der App (schrift/) statt bei Google – offline ab dem ersten Start, keine Verbindung zu Google Fonts -->
+<link rel="preload" href="schrift/lexend.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="schrift/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="schrift/schrift.css">
 <style>
 /* 10.114: Genauso oben: Android meldet die Statusleiste beim Start erst als 0 und kurz danach mit ihrer Hoehe – dadurch rutschte der ganze
    obere Bereich nach unten. --sat nimmt immer den groessten Wert (safe-area-max-inset-top). */
@@ -570,8 +569,8 @@ textarea.field{resize:vertical;min-height:110px;font:inherit}.fb-name{display:fl
 @keyframes wrFunkeln{0%,70%,100%{opacity:0;transform:scale(.3)}80%{opacity:1;transform:scale(1)}}
 @keyframes wrPuls{0%,100%{opacity:.55}50%{opacity:1}}
 .btn .wr-spark,.pill .wr-spark,.ilock .wr-spark,.iok .wr-spark,.ruest.klein .wr-spark,.toast .wr-spark,.rk-nav .wr-spark,.tk-ic .wr-spark,.rrow .wr-spark,.small .wr-spark{display:none}
-.ruest-figur span:not(.an) .wr,.ruest-ic:not(.an) .wr,.badge:not(.got) .wr,.nbtn.locked .wr,button:disabled .wr,.rk-nav button[aria-pressed="false"] .wr-halo{filter:grayscale(1) brightness(.6);opacity:.7}
-.ruest-figur span:not(.an) .wr-spark,.ruest-ic:not(.an) .wr-spark,.badge:not(.got) .wr-spark,.nbtn.locked .wr-spark,button:disabled .wr-spark,.ruest-figur span:not(.an) .wr-halo,.ruest-ic:not(.an) .wr-halo,.badge:not(.got) .wr-halo,.nbtn.locked .wr-halo,button:disabled .wr-halo,.rk-nav button[aria-pressed="false"] .wr-halo{display:none}
+.ruest-figur span:not(.an) .wr,.ruest-ic:not(.an) .wr,.badge:not(.got) .wr,.nbtn.locked .wr,button:disabled .wr,.rk-nav button[aria-selected="false"] .wr-halo{filter:grayscale(1) brightness(.6);opacity:.7}
+.ruest-figur span:not(.an) .wr-spark,.ruest-ic:not(.an) .wr-spark,.badge:not(.got) .wr-spark,.nbtn.locked .wr-spark,button:disabled .wr-spark,.ruest-figur span:not(.an) .wr-halo,.ruest-ic:not(.an) .wr-halo,.badge:not(.got) .wr-halo,.nbtn.locked .wr-halo,button:disabled .wr-halo,.rk-nav button[aria-selected="false"] .wr-halo{display:none}
 @media (prefers-reduced-motion:reduce){.wr *{animation:none!important}}
 /* Rangliste – kompakt, eine Navigationsebene */
 .rk-head{margin:2px 0 4px}.rk-head h1{margin:0;font-size:1.5rem;line-height:1.1}
@@ -579,7 +578,7 @@ textarea.field{resize:vertical;min-height:110px;font:inherit}.fb-name{display:fl
 .rk-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 2px 7px;color:var(--muted);font:800 .74rem var(--body);cursor:pointer;transition:transform .08s,background .15s}
 .rk-nav button:active{transform:scale(.96)}
 .rk-nav .rk-ic svg{width:30px;height:30px;display:block}
-.rk-nav button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 20%,var(--surface));border-color:var(--accent);color:var(--fg);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 30%,transparent)}
+.rk-nav button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 20%,var(--surface));border-color:var(--accent);color:var(--fg);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 30%,transparent)}
 .rk-liste{padding:14px}
 .rk-kopf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 .rk-kopf>div:first-child{display:flex;flex-direction:column}.rk-kopf b{font-size:1rem}
@@ -1169,7 +1168,7 @@ body[data-acc="perle"]::after{-webkit-mask:none;mask:none;background:url("data:i
 .du-buecher .vl-opt{text-align:center}
 /* 10.38: Themen-Ketten im Duell – Bilder-Zeitleiste wie im Solo */
 .du-tkz{margin:4px 0 2px}.du-tkz .tk-zl{margin:0}.du-tk{width:100%;margin-top:14px;text-align:left}.du-tk .tk-hero{text-align:center}
-.badge:not(.got) .du-ic-g,.rk-nav button[aria-pressed="false"] .du-ic-g{filter:grayscale(1) brightness(.7);opacity:.75}
+.badge:not(.got) .du-ic-g,.rk-nav button[aria-selected="false"] .du-ic-g{filter:grayscale(1) brightness(.7);opacity:.75}
 /* Startseite kompakt (6.33): alles ohne Scrollen auf ~390×844; Duell als Arena-Medaille zwischen Lernen und Spielen */
 .start{gap:10px}
 .start .lv{padding:10px 13px 10px}.start .lv-kopf{margin-bottom:3px}
@@ -1202,8 +1201,8 @@ body[data-acc="perle"]::after{-webkit-mask:none;mask:none;background:url("data:i
 .sk-logo{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1px #ffffff33}
 .rk-nav.kb-tabs{display:grid;gap:0;flex-wrap:nowrap;margin-bottom:0}
 .rk-nav.kb-tabs button{flex:none;border:0;background:none;box-shadow:none;padding:0;color:var(--muted)}
-.rk-nav.kb-tabs button[aria-pressed="true"]{background:linear-gradient(180deg,#ffffff26,#ffffff0e);color:var(--fg);border:0;box-shadow:inset 0 1px 0 #ffffff33}
-.rk-nav.kb-tabs button:not([aria-pressed="true"])>svg{filter:grayscale(.5) brightness(.85)}
+.rk-nav.kb-tabs button[aria-selected="true"]{background:linear-gradient(180deg,#ffffff26,#ffffff0e);color:var(--fg);border:0;box-shadow:inset 0 1px 0 #ffffff33}
+.rk-nav.kb-tabs button:not([aria-selected="true"])>svg{filter:grayscale(.5) brightness(.85)}
 .lern-tabs{grid-template-columns:1fr 1fr}
 .bereich .b-tx b{font-family:var(--body);font-size:1.05rem;letter-spacing:0;font-weight:900}
 /* 6.38 Arena (römisches Kolosseum): kompakter Kopf, Fries, Tafel, kompakte Karten und Zeilen */
@@ -1323,7 +1322,7 @@ body[data-acc="perle"]::after{-webkit-mask:none;mask:none;background:url("data:i
 @media (prefers-reduced-motion:no-preference){.bk-med{animation:bkSchweb 3.4s ease-in-out infinite}@keyframes bkSchweb{50%{transform:translateY(-2px)}}}
 @media (prefers-reduced-motion:no-preference){
   .ar-logo{animation:arSchweb 3.4s ease-in-out infinite}@keyframes arSchweb{50%{transform:translateY(-2px);filter:drop-shadow(0 0 16px #ff8a5caa)}}
-  .ar-karte{animation:arPuls 2.8s ease-in-out infinite}@keyframes arPuls{50%{box-shadow:0 0 0 2px color-mix(in srgb,var(--dt) 24%,transparent),0 0 26px color-mix(in srgb,var(--dt) 34%,transparent)}}
+  .ar-karte{position:relative}.ar-karte::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 0 0 2px color-mix(in srgb,var(--dt) 24%,transparent),0 0 26px color-mix(in srgb,var(--dt) 34%,transparent);animation:glPuls 2.8s ease-in-out infinite} /* 10.143: Schein über opacity statt box-shadow */
   .ar-fort i,.du-balken i{animation:duWachs .9s cubic-bezier(.2,.8,.2,1) both}@keyframes duWachs{from{width:0}}
 }
 
@@ -2952,7 +2951,7 @@ body.ed-an:not(.weih-an) .bib-ende .bib-gross b{text-shadow:0 0 18px var(--edc)}
 .dw-sch.sieger .dw-kr,.dw-sch.remis .dw-kr{opacity:1;animation:dwKrone .6s cubic-bezier(.3,1.4,.6,1) .15s both}
 .dw-sch.remis .dw-kr{width:30px;height:24px;top:-20px;margin-left:-15px}
 #sbEr.remis .dw-kr{animation-delay:.35s}
-.dw-sch.sieger{transform:scale(1.06);border-color:#f2c14e;box-shadow:0 0 0 1px #f2c14e55,0 0 30px #f2c14e40;animation:dwHalo 2.4s ease-in-out .6s infinite}
+.dw-sch.sieger{transform:scale(1.06);border-color:#f2c14e;box-shadow:0 0 0 1px #f2c14e55,0 0 30px #f2c14e40;animation:dwHalo 2.4s ease-in-out .6s 3}
 .dw-sch.sieger .dw-z{color:#f2c14e}
 .dw-sch.verlierer{opacity:.72;transform:translateY(6px) rotate(-2deg) scale(.96)}
 #sbEr.verlierer{transform:translateY(6px) rotate(2deg) scale(.96)}
@@ -2961,7 +2960,7 @@ body.ed-an:not(.weih-an) .bib-ende .bib-gross b{text-shadow:0 0 18px var(--edc)}
 .dw-glanz::after{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#fff5 45%,#fff8 50%,#fff5 55%,transparent);transform:skewX(-12deg);opacity:0}
 .dw-sch.sieger .dw-glanz::after{animation:dwGlanz 2.8s ease-in-out .5s infinite}
 .dw-funke{position:absolute;left:50%;top:45%;width:7px;height:10px;border-radius:2px;pointer-events:none}
-.sb-ende h1.dw-gold{background:linear-gradient(100deg,#c99c3e 20%,#fff8dc 45%,#ffe39a 55%,#c99c3e 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:dwSchimmer 3s linear infinite}
+.sb-ende h1.dw-gold{background:linear-gradient(100deg,#c99c3e 20%,#fff8dc 45%,#ffe39a 55%,#c99c3e 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:dwSchimmer 3s linear 3}
 .dw-vers{display:flex;gap:10px;align-items:center;width:100%;max-width:360px;text-align:left;padding:6px 12px;border-radius:14px;background:linear-gradient(100deg,#2a2440,#1d2140);border:1px solid #4a4170}
 .dw-vers .dw-vi{flex:none;width:28px;height:28px}.dw-vers .dw-vi svg{width:100%;height:100%}
 .dw-vers q{display:block;font:600 .82rem/1.3 var(--body);color:#f3eefc;quotes:"„" "“"}
@@ -3114,7 +3113,7 @@ html.handy-quer:not(.quer-ok) .tabbar{display:none}
 .ed-neu-bild::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--edc) 70%,transparent) 0,transparent 68%);opacity:.7}
 .ed-neu-bild img{position:relative;width:110px;height:auto;display:block;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--edc) 70%,transparent))}
 .ed-neu-sym{position:absolute;right:-12px;top:-8px;width:40px;height:40px;filter:drop-shadow(0 0 6px var(--edc))}.ed-neu-sym svg{width:100%;height:100%;position:static}
-.ed-neu-marke{padding:3px 12px;border-radius:12px;background:var(--edc);color:#fff;font:900 .72rem/1.3 var(--body);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 12px color-mix(in srgb,var(--edc) 60%,transparent)}
+.ed-neu-marke{padding:3px 12px;border-radius:12px;background:var(--edc);color:#20101a;font:900 .72rem/1.3 var(--body);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 12px color-mix(in srgb,var(--edc) 60%,transparent)}
 .ed-neu h2{margin:2px 0 0;font:800 1.5rem/1.1 var(--display);letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(180deg,#fff,#fff1c2 40%,#f2c14e 75%,#c9902a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ed-neu p{margin:0;line-height:1.4}
 .ed-neu-frist{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:.92rem;padding:6px 12px;border-radius:12px;border:1.5px solid var(--edc);background:color-mix(in srgb,var(--edc) 14%,transparent);font-weight:700}
@@ -3172,7 +3171,7 @@ html.handy-quer:not(.quer-ok) .tabbar{display:none}
 .smk[data-s="4"] .smk-in::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,#ff8a8a44 35%,#ffd95c44 42%,#5fe0b044 50%,#7fc8ff44 58%,#c49bff44 65%,transparent 75%) 0 0/250% 100%;mix-blend-mode:screen;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.smk[data-s="4"] .smk-in::after{animation:smHolo 3s linear infinite}@keyframes smHolo{to{background-position:250% 0}}}
 .smk.grau .smk-in{border:2px dashed #3a4380;background:#10142e;box-shadow:none;justify-content:center;gap:4px}
-.smk-fr{font:800 30cqw/1 var(--display);color:#3a4380}.smk.grau .smk-nm{margin-top:0;color:#5a6290;font-size:12cqw}.smk.grau .smk-nm.lang{font-size:10cqw}
+.smk-fr{font:800 30cqw/1 var(--display);color:#3a4380}.smk.grau .smk-nm{margin-top:0;color:#8089bd;font-size:12cqw}.smk.grau .smk-nm.lang{font-size:10cqw}
 .smk-up{position:absolute;top:24%;right:2px;padding:0 4px;border-radius:6px;background:#0e1226dd;border:1px solid var(--rc);font:800 7.5cqw/1.5 var(--body);color:#fff;white-space:nowrap}.smk-up.dup{background:#3a2d10;border-color:#ffe39a;color:#ffe39a}
 .smk.waehlbar{animation:smWaehl 1s ease-in-out infinite;outline:2px solid #fff;outline-offset:2px}
 @keyframes smWaehl{50%{transform:scale(1.07);box-shadow:0 0 14px #fff}}
@@ -3752,8 +3751,8 @@ html.handy-quer:not(.quer-ok) .tabbar{display:none}
 .sch-st{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);font:800 .6rem/1 var(--display,system-ui);font-style:normal;color:#1b2a55;background:#f2c14e;border-radius:8px;padding:2px 5px;white-space:nowrap}
 .sch-du{position:absolute;top:-4px;left:-6px;font:800 .55rem/1 system-ui;font-style:normal;color:#fff;background:#d8344a;border:1.5px solid #fff;border-radius:8px;padding:2px 4px;white-space:nowrap}
 .sch-mitte{display:flex;flex-direction:column;min-width:0;gap:1px;position:relative}
-.sch-mitte>b{font:700 .84rem Georgia,serif;letter-spacing:-.1px;color:#f2c14e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:370px){.sch-mitte>b{font-size:.76rem}}
+.sch-mitte>.sch-mehr{background:none;border:0;padding:0;text-align:left;cursor:pointer;font:700 .84rem Georgia,serif;letter-spacing:-.1px;color:#f2c14e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:370px){.sch-mitte>.sch-mehr{font-size:.76rem}}
 .sch-mitte>small{font-size:.72rem;color:#c8d0ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sch-mitte>small b{color:#fff}.sch-mitte>small em{font-style:normal;color:#ffe9a0}
 .sch-kette{width:100%;height:24px;display:block;overflow:visible}
 .sch-ziel{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:5px;margin-top:3px;font-size:.62rem;color:#b8c0d8;white-space:nowrap}
@@ -4280,7 +4279,7 @@ section.lv.lvd.eigen .lv-kopf .lv-ic{border-color:#7fc8ff;box-shadow:0 0 12px #7
 }
 /* 10.112: Weitere Dauer-Leuchten, die nicht auf dem Grafikchip laufen können, pulsieren nur noch ein paar Mal und bleiben dann ruhig stehen
    (lenken weiter den Blick darauf, belasten das Handy aber nicht dauerhaft). */
-html .tq-preis.bereit,html .am-logo,html .ar-karte,html .btn.puls,html .tk-t.ziel .tk-bild,html .lv-stufe i.an:not(:has(~ .an)),html .sm-mark b,
+html .tq-preis.bereit,html .am-logo,html .ar-karte::after,html .btn.puls,html .tk-t.ziel .tk-bild,html .lv-stufe i.an:not(:has(~ .an)),html .sm-mark b,
 html .tor::after,html .sf::after,html .weiter-karte .btn.gold::after{animation-iteration-count:4}
 html .sm-alb-p.ziel{animation-iteration-count:12}
 @media (prefers-reduced-motion:no-preference){
@@ -4417,6 +4416,16 @@ section.lv.lvj-ziel{animation:lvjZiel 1.6s ease-out}
 .rbx-mit,.rbx-partner{border:2px solid color-mix(in srgb,var(--rc) 55%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 18%,#121842),#0e1230);box-shadow:0 0 22px -6px var(--rc)}
 .rbx-gross b,.rbx-fav-name{text-shadow:0 0 22px var(--rc)}
 .rbx-stadt{box-shadow:0 0 0 3px var(--rc),0 0 40px -2px #ffb54a}
+/* ---------- 10.143 Bedienung: größere Tippflächen ohne sichtbare Änderung ----------
+   Kleine Knöpfe behalten ihr Aussehen; eine unsichtbare Fläche (::after) fängt Tipps rundherum mit ab. */
+.back,.ar-rev,.ar-antreten,.bq2-x,.bq2-an,.ar-mehr,.zus-alle,.recht-link,.pf2-edit,.pf2-link,.smt-manna,.iconbtn,.lv-btn.rund,.lied-det>summary,.lv-punkte button,.sch-mehr{position:relative}
+.lied-det>summary::after,.lv-punkte button::after,.back::after,.ar-rev::after,.ar-antreten::after,.bq2-x::after,.bq2-an::after,.ar-mehr::after,.zus-alle::after,.recht-link::after,.pf2-edit::after,.pf2-link::after,.smt-manna::after,.iconbtn::after,.lv-btn.rund::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+.start-aufg.ev-erst{min-height:87px}
+.lv-punkte button::after{width:24px}.lied-det>summary::after{height:28px}
+@media (max-width:340px){.schritte{gap:4px;grid-template-columns:repeat(3,auto)}.schritte li{padding:5px 6px 5px 5px;gap:4px}.church.lg h1{font-size:1.6rem}}
+.back{z-index:1}.back::after{top:-4px;transform:translateX(-50%)}.ad-kopf .ad-zur::after{top:0}.recht a{padding:4px 0}.gv-karte label.small{min-height:28px}.sch-mitte>.sch-mehr{padding:4px 0;margin:-4px 0}.gv-logozeile input[type=file],details.pf>summary{min-height:28px}
+.sch-mehr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.modal [role=dialog]:focus,.rv-ov:focus,.bwp:focus,.sb-ov:focus,.sm-ov:focus,.truhe-fx:focus{outline:none}
 </style>
 </head>
 <body>
@@ -4496,7 +4505,7 @@ section.lv.lvj-ziel{animation:lvjZiel 1.6s ease-out}
 <script src="editionen-daten.js"></script>
 <script src="editionen.js"></script>
 <script src="tk-bilder.js"></script><script>window.SPL&&SPL.set(0.65)</script>
-<script src="spiel.js"></script><script src="karten-motive.js"></script><script src="sammel.js"></script><script src="advent-daten.js"></script><script src="advent.js"></script><script src="schaetz.js"></script><script src="testlabor.js"></script><script>window.SPL&&SPL.done()</script>
+<script src="spiel.js"></script><script src="karten-motive.js"></script><script src="sammel.js"></script><script src="advent-daten.js"></script><script src="advent.js"></script><script src="schaetz.js"></script><script src="testlabor.js"></script><script src="bedienung.js"></script><script>window.SPL&&SPL.done()</script>
 <script type="module" src="leaderboard.js"></script>
 </body>
 </html>

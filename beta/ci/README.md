@@ -7,9 +7,7 @@ Gewählt am 13.11.2026: Farbe **„Nacht, Gold und Kreuzrot“** mit den Schrift
 ## Einbinden
 
 ```html
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Lexend:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,500;1,8..60,600&display=swap">
+<link rel="stylesheet" href="schrift/schrift.css">
 <link rel="stylesheet" href="ci/ci.css">
 ```
 

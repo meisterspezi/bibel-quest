@@ -143,7 +143,7 @@ function evFertig(ende) {
   const w = x => x.classList.contains("grau") ? 2 : x.querySelector(".ev-zahl,.ev-neu") ? 0 : 1;
   [...r.children].sort((a, c) => (w(a) - w(c)) || (+a.dataset.ord - +c.dataset.ord)).forEach(x => r.appendChild(x));
   r.classList.remove("ev-wart");
-  const k = r.closest(".start-aufg"); if (k) { k.classList.toggle("ev-da", r.children.length > 0); k.dataset.n = Math.min(5, r.children.length); } /* 10.63: Darstellung je nach Anzahl */
+  const k = r.closest(".start-aufg"); if (k) { k.classList.remove("ev-erst"); k.classList.toggle("ev-da", r.children.length > 0); k.dataset.n = Math.min(5, r.children.length); } /* 10.63: Darstellung je nach Anzahl */
   r.scrollLeft = 0; evPunkte(); r.onscroll = evPunkte;
   if (typeof evStandMerken === "function") evStandMerken(r);
 }

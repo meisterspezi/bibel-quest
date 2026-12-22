@@ -583,9 +583,9 @@ function schHtml() {
   const rechts = laeuft ? (h >= SCH_TAG_MAX ? `<span class="sch-fertig">✓<small>${Math.min(h, SCH_TAG_MAX)}/${SCH_TAG_MAX}</small></span>`
       : `<button class="sch-plus" id="schLos" aria-label="1 Schmuckstück spenden für ${preis} Talente"><b>+1</b><small>${preis.toLocaleString("de-DE")} T</small></button>`)
     : `<span class="sch-chip">${W.vorStart ? "ab<b>29.11.</b>" : "Danke<b>♥</b>"}</span>`;
-  return `<div class="sch-karte${fr ? " freude" + (fr.hoch ? " hoch" : "") : ""}${voll ? " voll" : ""}" id="schKarte" role="button" tabindex="0" aria-label="Bethlehem schmücken – Details">
+  return `<div class="sch-karte${fr ? " freude" + (fr.hoch ? " hoch" : "") : ""}${voll ? " voll" : ""}" id="schKarte">
     <span class="sch-med" style="--p:${pct}">${schStern(st)}<i class="sch-st">${st}/${SCH_STUFEN.length}</i>${eigen ? `<i class="sch-du">Du ${eigen}</i>` : ""}</span>
-    <span class="sch-mitte"><b>Bethlehem schmücken</b>${schKette(s, st)}<small>${zeile}</small></span>
+    <span class="sch-mitte"><button class="sch-mehr" id="schMehr" aria-label="Bethlehem schmücken – Details">Bethlehem schmücken</button>${schKette(s, st)}<small>${zeile}</small></span>
     ${rechts}${fr ? `<i class="sch-flug">+1</i>` : ""}</div>`;
 }
 function schDetails() {
@@ -623,7 +623,7 @@ function schDankHtml(W) {
 }
 function schVerdrahten() {
   if ($("schLos")) $("schLos").onclick = e => { e.stopPropagation(); schSpenden(); };
-  const k = $("schKarte"); if (k) { k.onclick = () => { SFX.tap(); schDetails(); }; k.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); schDetails(); } }; }
+  const k = $("schKarte"); if (k) { k.onclick = () => { SFX.tap(); schDetails(); }; }
   schZielPruefen();
   const st = schStufe(schSumme()); if (!adTest() && st > schEcht().gs && schEcht().g + schServer().s > 0) setTimeout(() => schNeueStufe(st), 600);
   schSenden();

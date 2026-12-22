@@ -309,7 +309,7 @@ function smAltInBeutel() { try { const t = (typeof BETA !== "undefined" && BETA)
 const smNeuZeigen = () => { try { return (typeof edTag === "function" ? edTag() : dayNum(today())) < dayNum(SM_NEU_BIS); } catch (e) { return false; } };
 function smHud(neu) {
   const b = $("hGoldBtn"); if (!b) return;
-  $("hGold").textContent = typeof hudZahl === "function" ? hudZahl(smGold()) : smGold(); b.title = smGold().toLocaleString("de-DE") + " Manna";
+  $("hGold").textContent = typeof hudZahl === "function" ? hudZahl(smGold()) : smGold(); b.title = smGold().toLocaleString("de-DE") + " Manna"; b.setAttribute("aria-label", b.title + " – zum Sammelalbum");
   const kann = smKrugMoeglich() === "gold" || smGeschenkBereit();
   const p = $("tbKrug"); if (p) p.hidden = !kann;
   const nf = $("smNeu"); if (nf) nf.hidden = !smNeuZeigen();

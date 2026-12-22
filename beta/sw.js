@@ -2,12 +2,16 @@
 // 9.60 Beta-Kanal: Dieselbe Datei liegt auch unter beta/ – dort bekommt sie einen eigenen Speicher („bibel-quest-beta-v…“),
 // damit sich Live und Beta nicht gegenseitig die Offline-Kopien löschen.
 const BETA = self.location.pathname.includes("/beta/");
-const VERSION = "bibel-quest-v10-142".replace("-v", BETA ? "-beta-v" : "-v");
-const APP = ["index.html", "uhr.js", "daten.js", "rechtliches.js", "bibelquiz.js", "symbole.js", "editionen-daten.js", "editionen.js", "tk-bilder.js", "spiel.js", "karten-motive.js", "sammel.js", "advent-daten.js", "advent.js", "schaetz.js", "testlabor.js", "mp4-muxer.js", "logo.png", "qrcode.js", "firebase-config.js", "leaderboard.js", "joker.enc", "manifest.webmanifest",
-  "icons/icon-192.png", "icons/splash.webp", "icons/icon-180.png", "icons/favicon-32.png", "icons/biblionaer-logo.webp", "icons/gem-fbg.png", "ci/ci.css"];
-// Fremde Dateien, die offline mitgespeichert werden dürfen (Schriften, Firebase-Bibliothek).
+const VERSION = "bibel-quest-v10-143".replace("-v", BETA ? "-beta-v" : "-v");
+const APP = ["index.html", "uhr.js", "daten.js", "rechtliches.js", "bibelquiz.js", "symbole.js", "editionen-daten.js", "editionen.js", "tk-bilder.js", "spiel.js", "karten-motive.js", "sammel.js", "advent-daten.js", "advent.js", "schaetz.js", "testlabor.js", "bedienung.js", "mp4-muxer.js", "logo.png", "qrcode.js", "firebase-config.js", "leaderboard.js", "joker.enc", "manifest.webmanifest",
+  "icons/icon-192.png", "icons/splash.webp", "icons/icon-180.png", "icons/favicon-32.png", "icons/biblionaer-logo.webp", "icons/gem-fbg.png", "ci/ci.css", "schrift/schrift.css"];
+// 10.143 Schriften liegen in der App. Sie ändern sich nicht: Beim Update kommen sie aus dem alten Speicher, statt jedes Mal neu geladen zu werden.
+// Ändert sich doch einmal eine Schrift, bekommt die Datei einen neuen Namen.
+const SCHRIFTEN = ["lexend.woff2", "cinzel.woff2", "source-serif.woff2", "source-serif-kursiv.woff2", "dancing-script.woff2", "lexend-ext.woff2"].map(f => "schrift/" + f);
+const schriftMerken = (c, u) => caches.match(u).then(alt => alt || fetch(new Request(u, { cache: "reload" }))).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); });
+// Fremde Dateien, die offline mitgespeichert werden dürfen (Firebase-Bibliothek).
 // Die Ranglisten-Daten selbst (googleapis.com) werden NIE zwischengespeichert.
-const CACHE_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "www.gstatic.com"];
+const CACHE_HOSTS = ["www.gstatic.com"];
 
 // 10.112 Schneller Start: Die App-Dateien kommen sofort aus dem Offline-Speicher („erst Speicher, dann Netz“).
 // Vorher wurde bei jedem Start jede Datei (~25 Stück) erst beim Server nachgefragt – auf dem Handy 1–3 Sekunden Wartezeit.
@@ -15,7 +19,7 @@ const CACHE_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "www.gstatic.c
 // Darum gilt weiter: Bei JEDER Veröffentlichung die VERSION oben hochzählen – sonst bekommen die Geräte die neuen Dateien nicht.
 self.addEventListener("install", e => {
   // cache: "reload" = am Browser-Zwischenspeicher vorbei, damit die neue Version nie alte Dateien einpackt
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all([c.addAll(APP.map(u => new Request(u, { cache: "reload" }))), ...SCHRIFTEN.map(u => schriftMerken(c, u))])).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k.startsWith("bibel-quest-beta-") === BETA).map(k => caches.delete(k))))
@@ -43,7 +47,7 @@ self.addEventListener("fetch", e => {
       .catch(() => holenUndMerken(req, key)));
     return;
   }
-  // Schriften und Firebase-Bibliothek: erst Speicher, dann Netz
+  // Firebase-Bibliothek: erst Speicher, dann Netz
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
     if (r.ok || r.type === "opaque") { const c = r.clone(); caches.open(VERSION).then(x => x.put(req, c)); }
     return r;
