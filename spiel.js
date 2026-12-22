@@ -36,7 +36,49 @@ let GERAET = geraetLesen();
 try { const a = sessionStorage.getItem("bq-aktiv"); if (a && (a === "haupt" || /^s[a-z0-9]{5}$/.test(a))) GERAET.aktiv = a; } catch (e) {}
 try { sessionStorage.setItem("bq-aktiv", GERAET.aktiv); } catch (e) {}
 const LS = lsKey(GERAET.aktiv);
-try { const v = JSON.parse(localStorage.getItem(LS) || "null"); if (v) S = Object.assign(JSON.parse(JSON.stringify(DEF)), v); } catch (e) {}
+/* 10.143 Spielstand absichern: Ist der gespeicherte Stand beschädigt, begann die App bisher still bei 0. Jetzt gibt es auf dem Gerät eine
+   zweite Kopie (LS + ":kopie" – nicht „:s…“, so heißen die weiteren Spieler; der letzte beim Start lesbare Stand, höchstens 10 Min. alt). Fehlt auch sie, helfen Name und Kennung aus
+   der Spielerliste, damit der Online-Stand geladen wird. Der beschädigte Text bleibt zur Fehlersuche unter LS + ":defekt" liegen. */
+const LS_SICHER = LS + ":kopie", SICHER_ABSTAND = 10 * 60000;
+/* Falsche Datentypen (z. B. null statt Liste) durch den Startwert ersetzen, damit ein einzelnes kaputtes Feld nicht die ganze App anhält */
+function standReparieren(v, kopie) {
+  const o = Object.assign(JSON.parse(JSON.stringify(DEF)), v), istObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+  const passt = (x, d) => Array.isArray(d) ? Array.isArray(x) : istObj(d) ? istObj(x) : typeof x === typeof d && (typeof x !== "number" || Number.isFinite(x));
+  Object.keys(DEF).forEach(k => {
+    const d = DEF[k], neu = () => JSON.parse(JSON.stringify(passt(kopie && kopie[k], d) ? kopie[k] : d)); /* lieber der letzte gute Wert als der Startwert */
+    if (Array.isArray(d)) { if (!Array.isArray(o[k])) o[k] = neu(); }
+    else if (istObj(d)) { if (!istObj(o[k])) o[k] = neu(); else Object.keys(d).forEach(u => { if (Array.isArray(d[u]) && !Array.isArray(o[k][u])) o[k][u] = []; }); }
+    else if (typeof d === "number") { if (typeof o[k] !== "number" || !Number.isFinite(o[k])) o[k] = o[k] !== null && o[k] !== "" && !Array.isArray(o[k]) && Number.isFinite(+o[k]) ? +o[k] : neu(); }
+    else if (typeof d === "string" && typeof o[k] !== "string") o[k] = o[k] == null || typeof o[k] === "object" ? neu() : String(o[k]);
+  });
+  return o;
+}
+let standGerettet = "";
+(() => {
+  const lies = k => { try { const t = localStorage.getItem(k); if (!t) return null; const v = JSON.parse(t); return v && typeof v === "object" && !Array.isArray(v) ? v : false; } catch (e) { return false; } };
+  let v = lies(LS);
+  if (v === false) {
+    try { localStorage.setItem(LS + ":defekt", String(localStorage.getItem(LS)).slice(0, 40000)); } catch (e) {}
+    v = lies(LS_SICHER) || null; standGerettet = v ? "kopie" : "liste";
+    if (!v) { const p = GERAET.liste.find(x => x.key === GERAET.aktiv); if (p && p.name && p.pid) v = { lbName: p.name, pid: p.pid, ownersSet: true, avatar: p.avatar, frame: p.frame }; else standGerettet = "nichts"; }
+    try { localStorage.removeItem(LS); } catch (e) {}
+  }
+  if (v) S = standReparieren(v, lies(LS_SICHER));
+})();
+let sicherZuletzt = 0;
+function standSichern() {
+  if (!S.lbName && !S.xp) return; if (sicherZuletzt && Date.now() - sicherZuletzt < SICHER_ABSTAND) return;
+  try { localStorage.setItem(LS_SICHER, JSON.stringify(S)); sicherZuletzt = Date.now(); } catch (e) { try { localStorage.removeItem(LS_SICHER); } catch (x) {} sicherZuletzt = Date.now(); }
+}
+/* Speicher des Geräts voll: erst Zwischenspeicher freigeben (alles davon lädt die App bei Bedarf neu), dann nochmal versuchen */
+let speicherVollGemeldet = false;
+function speicherSchreiben(text) {
+  try { localStorage.setItem(LS, text); return true; } catch (e) {}
+  try { [LS_SICHER, LS + ":defekt", "bq-albumliste", "bq-nachliste", "bq-fbliste", "bq-dlgliste", "bq-sammel-extra"].forEach(k => localStorage.removeItem(k)); localStorage.setItem(LS, text); return true; } catch (e) {}
+  if (!speicherVollGemeldet) { speicherVollGemeldet = true;
+    setTimeout(() => { try { toast(`${svg("scroll", "var(--bad)")}<div><b>Speichern auf diesem Gerät klappt nicht</b><div class="small muted">${S.pid && S.ownersSet && !S.offlineOnly ? "Dein Fortschritt wird online gesichert. " : ""}Bitte Speicherplatz frei machen.</div></div>`); } catch (e) {} }, 500); }
+  return false;
+}
 /* Umzug von Version 5: Rekord-Serie nachtragen */
 if (!S.bestStreak) S.bestStreak = S.streak || 0;
 /* Abzeichen, die es nicht mehr gibt (z. B. „Ein Leib“ seit Wegfall der Gemeinde-Treue), aussortieren */
@@ -59,7 +101,7 @@ function lsSchreiben() {
   try {
     const alt = JSON.parse(localStorage.getItem(LS) || "null");
     if (alt && (alt.rev | 0) > (S.rev | 0)) { sperren(alt.lbName || S.lbName); return false; }
-    S.rev = (S.rev | 0) + 1; localStorage.setItem(LS, JSON.stringify(S));
+    S.rev = (S.rev | 0) + 1; if (speicherSchreiben(JSON.stringify(S))) standSichern();
   } catch (e) {}
   return true;
 }
@@ -1665,7 +1707,7 @@ let evStand = null;
 function evVorab() {
   const k = screen.querySelector(".start-aufg"); if (!k || screen.querySelector(".ev-reihe")) return;
   let st = evStand; if (!st) try { st = evStand = JSON.parse(localStorage.getItem(EV_STAND_KEY) || "null"); } catch (e) {}
-  if (!st || st.pid !== (S.pid || "") || !Array.isArray(st.h) || !st.h.length) return;
+  if (!st || st.pid !== (S.pid || "") || !Array.isArray(st.h) || !st.h.length) { if (!st) k.classList.add("ev-erst"); return; } /* 10.143: beim allerersten Start den Platz schon freihalten */
   const r = document.createElement("div"); r.className = "ev-reihe"; r.setAttribute("aria-label", "Aktionen");
   r.innerHTML = st.h.join(""); r.querySelectorAll(".ev-m").forEach(b => { b.dataset.alt = "1"; });
   k.appendChild(r); k.classList.add("ev-da"); k.dataset.n = Math.min(5, r.children.length);
@@ -1682,7 +1724,7 @@ function renderHud() {
   $("hRing").style.setProperty("--p", Math.max(0, Math.min(100, (S.xp - lo) / (hi - lo) * 100)).toFixed(1));
   const serie = streakNow(); $("hStreak").textContent = serie === 1 ? "1 Tag" : serie + " Tage"; $("hStreak").parentElement.classList.toggle("null", !serie);
   { const hs = $("hShop"); if (hs && !hs.firstChild) hs.innerHTML = svg("shop"); }
-  $("hTal").textContent = hudZahl(S.tal); $("hTalBtn").title = (+S.tal || 0).toLocaleString("de-DE") + " Talente"; const tbP = $("tbTal"); if (tbP) tbP.hidden = !etwasKaufbar();
+  $("hTal").textContent = hudZahl(S.tal); $("hTalBtn").title = (+S.tal || 0).toLocaleString("de-DE") + " Talente"; $("hTalBtn").setAttribute("aria-label", $("hTalBtn").title + " – zum Laden"); $("hWer").setAttribute("aria-label", `${S.lbName || rang}, Level ${n} – Profil öffnen`); const tbP = $("tbTal"); if (tbP) tbP.hidden = !etwasKaufbar();
   $("hLvlT").textContent = "Level " + n;
   { const pz = Math.max(0, Math.min(100, (S.xp - lo) / (hi - lo) * 100)); const lt = $("hLvlT"); lt.style.setProperty("--lp", pz.toFixed(1) + "%"); lt.title = `Level ${n}: ${Math.round(S.xp) - lo} von ${hi - lo} XP (noch ${Math.max(0, hi - Math.round(S.xp))} bis Level ${n + 1})`; }
   hudNameAnpassen();
@@ -3699,7 +3741,7 @@ let letzterAbgleich = 0;
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState !== "visible" || Date.now() - letzterAbgleich < 10 * 60000) return; /* 9.52: 10 Min. statt 30 s */
   letzterAbgleich = Date.now(); const L = window.LB;
-  if (L && L.ok && S.lbName && S.pid && S.ownersSet) { try { await uhrVorAbgleich(); const r = await L.loadState(S.pid); if (r) { zusammenfuehren(r); save(); renderHud(); if (current === "home") go("home"); } } catch (e) {} }
+  if (L && L.ok && S.lbName && S.pid && S.ownersSet) { try { await uhrVorAbgleich(); const r = await L.loadState(S.pid); if (r) { zusammenfuehren(r); save(); renderHud(); if (current === "home") frisch(); } } catch (e) {} } /* 10.143: frisch() statt go() – springt nicht mehr nach oben */
 });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(() => xqStartPruefung().catch(() => {}), 2500); }); /* 10.49 */
 addEventListener("lb-ready", () => {
@@ -3921,16 +3963,16 @@ VIEWS.gemverwaltung = () => {
     const fehler = t => toast(`${svg("nein")}<div>${t}</div>`);
     $("gvBox").innerHTML = `<p class="small muted" style="margin:0 0 8px">Das Passwort zum Beitreten ist der Ort der Gemeinde. Ohne eigenes Passwort gilt das letzte Wort des Namens.</p>
       <div class="stack">${GEM.map(g => `<div class="card gv-karte" data-g="${esc(g.id)}"><div class="gv-kopf">${gemLogoHtml(g, 52)}<div><b>${esc(g.name)}</b><div class="small muted">${zahl(g.id)} Spieler · ${esc(g.id)}</div></div></div>
-        <label class="label">Name der Gemeinde</label><input class="du-suche" data-name value="${esc(g.name)}" maxlength="50" autocomplete="off">
-        <label class="label">Passwort (Ort)</label><input class="du-suche" data-pw value="${esc(gemPw(g))}" maxlength="30" autocomplete="off">
+        <label class="label">Name der Gemeinde</label><input class="du-suche" data-name aria-label="Name der Gemeinde" value="${esc(g.name)}" maxlength="50" autocomplete="off">
+        <label class="label">Passwort (Ort)</label><input class="du-suche" data-pw aria-label="Passwort (Ort)" value="${esc(gemPw(g))}" maxlength="30" autocomplete="off">
         <label class="small" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-pruef ${g.pruef ? "checked" : ""} ${g.id === GEM_STANDARD && !g.pruef ? "disabled" : ""}> Neue Mitglieder müssen von mir freigeschaltet werden</label>
         ${g.id === GEM_STANDARD && !g.pruef ? `<button class="btn" data-pruefein>Freischaltung einschalten …</button><p class="small muted" style="margin:4px 0 0">Alle bisherigen Spieler dieser Gemeinde bleiben Mitglied. Danach brauchen nur neue Spieler eine Freischaltung.</p>` : ""}
-        <div class="gv-logozeile"><input type="file" accept="image/*" data-logo><span class="small muted">Logo ändern</span></div>
+        <div class="gv-logozeile"><input type="file" accept="image/*" data-logo aria-label="Logo ändern"><span class="small muted">Logo ändern</span></div>
         <div class="row-btns"><button class="btn primary" data-save>Speichern</button>${g.id === GEM_STANDARD || zahl(g.id) ? "" : `<button class="btn ghost" data-weg>Löschen</button>`}</div></div>`).join("")}
         <div class="card"><div class="gv-kopf">${gemLogoHtml(null, 52)}<div><b>Gäste</b><div class="small muted">${zahl("gast")} Spieler</div></div></div></div></div>
-      <div class="card gv-karte" style="margin-top:12px"><b>Neue Gemeinde</b><input class="du-suche" id="gvName" placeholder="Name der Gemeinde" maxlength="50" autocomplete="off"><input class="du-suche" id="gvPw" placeholder="Passwort = Ort, z. B. Ditzingen" maxlength="30" autocomplete="off"><div class="gv-logozeile"><input type="file" accept="image/*" id="gvLogo"><span class="small muted">Logo (optional)</span></div><button class="btn primary" id="gvNeu">Gemeinde anlegen</button></div>
-      <div class="card stack" style="margin-top:12px"><b>Spieler zuordnen</b><select class="du-suche" id="gvSp">${spieler.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "de")).map(r => `<option value="${esc(r.id)}">${esc(r.name)} · ${esc(gemName(gemVon(r.id)))}</option>`).join("")}</select>
-        <select class="du-suche" id="gvZiel">${GEM.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("")}<option value="gast">Gast</option></select><button class="btn" id="gvZu">Zuordnen</button></div>
+      <div class="card gv-karte" style="margin-top:12px"><b>Neue Gemeinde</b><input class="du-suche" id="gvName" placeholder="Name der Gemeinde" maxlength="50" autocomplete="off"><input class="du-suche" id="gvPw" placeholder="Passwort = Ort, z. B. Ditzingen" maxlength="30" autocomplete="off"><div class="gv-logozeile"><input type="file" accept="image/*" id="gvLogo" aria-label="Logo der neuen Gemeinde"><span class="small muted">Logo (optional)</span></div><button class="btn primary" id="gvNeu">Gemeinde anlegen</button></div>
+      <div class="card stack" style="margin-top:12px"><b>Spieler zuordnen</b><select class="du-suche" id="gvSp" aria-label="Spieler auswählen">${spieler.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "de")).map(r => `<option value="${esc(r.id)}">${esc(r.name)} · ${esc(gemName(gemVon(r.id)))}</option>`).join("")}</select>
+        <select class="du-suche" id="gvZiel" aria-label="Neue Gemeinde">${GEM.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("")}<option value="gast">Gast</option></select><button class="btn" id="gvZu">Zuordnen</button></div>
       <div class="card stack" style="margin-top:12px"><b>Telefonjoker-Schlüssel</b><p class="small muted" style="margin:0" id="jkStatus">Prüfe …</p>
         <input class="du-suche" id="jkNeu" placeholder="Schlüssel einfügen (aus joker-schluessel.txt)" maxlength="120" autocomplete="off" spellcheck="false"><button class="btn" id="jkSet">Schlüssel speichern</button></div>`;
     L.jokerSchluessel().then(k => { const e = $("jkStatus"); if (e) e.textContent = k ? `Gespeichert – freigeschaltete Mitglieder können ${aaronWeg() ? "Willi" : "Willi und Aaron"} anrufen.` : "Noch kein Schlüssel gespeichert – alle sehen nur den Gastprediger."; }).catch(() => { const e = $("jkStatus"); if (e) e.textContent = "Nicht lesbar (Firebase-Regeln von 9.11 eingespielt?)."; });
@@ -4128,7 +4170,7 @@ VIEWS.dialoge = () => {
     const namen = {}; spieler.forEach(r => { namen[r.id] = r.name; }); alle.forEach(m => { if (m.von === "spieler" && m.name) namen[m.pid] = m.name; });
     const reihe = Object.entries(faden).map(([pid, l]) => ({ pid, l, letzte: l[l.length - 1], neu: l.some(m => m.von === "spieler" && m.zeit > ((S.dlgDev || {})[pid] || 0)) })).sort((a, b) => b.letzte.zeit - a.letzte.zeit);
     $("dgBox").innerHTML = `<div class="card stack"><b>Neue Nachricht</b>
-      <select class="du-suche" id="dgSp">${spieler.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "de")).map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("")}</select>
+      <select class="du-suche" id="dgSp" aria-label="Spieler auswählen">${spieler.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "de")).map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("")}</select>
       <textarea class="field" id="dgText" rows="4" maxlength="1000" placeholder="Nachricht an den Spieler …"></textarea><button class="btn primary" id="dgSend">Senden</button></div>
       <h2 style="margin:16px 0 8px">Gespräche</h2>
       ${reihe.length ? `<div class="stack">${reihe.map(r => `<button class="pk-pin" data-dlg="${esc(r.pid)}" data-ampel="${r.neu ? "orange" : "gruen"}"><span class="pk-ampel" aria-hidden="true"></span><span class="pk-pt"><b>${esc(namen[r.pid] || r.pid)}</b><span class="small muted">${r.letzte.von === "dev" ? "Du: " : ""}${esc(r.letzte.text.slice(0, 60))} · ${dlgZeit(r.letzte.zeit)}</span></span><span class="pk-pfeil" aria-hidden="true">›</span></button>`).join("")}</div>` : `<p class="muted small">Noch keine Gespräche.</p>`}`;
@@ -4201,7 +4243,7 @@ VIEWS.nachrichten = () => {
     L.nachrichtSenden({ art, titel, text, g, ver: art === "patch" ? APP_VERSION : "" }).then(() => { SFX.coin(); $("nText").value = ""; $("nZahl").textContent = "0 / 2000 Zeichen"; b.disabled = false; toast(`${svg("check")}<div>Nachricht gesendet.</div>`); NACH = null; liste(); })
       .catch(() => { b.disabled = false; toast(`${svg("nein")}<div>Das hat nicht geklappt (Firebase-Regeln von Version 9.7 eingespielt?).</div>`); }); };
 };
-const rkSchalterHtml = scope => `<nav class="kb-tabs rk-scope" aria-label="Rangliste für" style="grid-template-columns:repeat(${meineGem() === "gast" ? 1 : 2},1fr)">${(meineGem() === "gast" ? [] : [["gemeinde", "Meine Gemeinde", "people"]]).concat([["welt", "Welt", "star"]]).map(([k, t, ic]) => `<button data-scope="${k}" aria-pressed="${k === scope}" aria-selected="${k === scope}">${svg(ic)}<span>${t}</span></button>`).join("")}</nav>`;
+const rkSchalterHtml = scope => `<nav class="kb-tabs rk-scope" role="tablist" aria-label="Rangliste für" style="grid-template-columns:repeat(${meineGem() === "gast" ? 1 : 2},1fr)">${(meineGem() === "gast" ? [] : [["gemeinde", "Meine Gemeinde", "people"]]).concat([["welt", "Welt", "star"]]).map(([k, t, ic]) => `<button data-scope="${k}" role="tab" aria-selected="${k === scope}">${svg(ic)}<span>${t}</span></button>`).join("")}</nav>`;
 const rankScope = () => { const g = meineGem() === "gast"; const sc = S.rankScope && S.rankScope !== "gemeinden" ? S.rankScope : (g ? "welt" : "gemeinde"); return g && sc === "gemeinde" ? "welt" : sc; }; /* 9.53: Gemeinde-Vergleich entfernt */
 /* Vier Kategorien; Unterteilungen erscheinen als kleiner Umschalter im Listenkopf */
 const RANK_KAT = [
@@ -4253,7 +4295,7 @@ VIEWS.rank = (tab) => {
   if (katVon(rankTab).id === "album" && !albumKatFrei()) rankTab = "woche";
   const L = window.LB;
   /* 6.58: Kopf im Arena-Stil – Ring = eigener Platz in der gewählten Liste, Tafel Level/Abzeichen/Spieler (nach dem Laden nachgetragen) */
-  let html = bereichKopf("gemeinde", { ic: "trophy", t: "Rangliste", sub: meineGem() === "gast" ? "Alle Spieler" : gemName(meineGem()), ring: ["–", "Platz"], ringId: "bkPlatz",
+  let html = bereichKopf("gemeinde", { ic: "trophy", t: "Rangliste", sub: meineGem() === "gast" ? "Alle Spieler" : esc(gemName(meineGem())), ring: ["–", "Platz"], ringId: "bkPlatz",
     tafel: [[levelOf(S.xp), "Level"], [`${S.badges.length}`, "Abzeichen"], ["–", "Spieler", "bkSpieler"]] }) + bkLabel("trophy", "Ranglisten");
   if (!L) { screen.innerHTML = html + `<div class="card"><p class="muted" style="margin:0">Rangliste wird geladen …</p></div>`; wireGo(); return; }
   if (!L.configured) { screen.innerHTML = html + `<div class="card stack"><b>Noch nicht eingerichtet</b><p class="muted small" style="margin:0">Die Rangliste braucht einen gemeinsamen Online-Speicher. Bis dahin kannst du ganz normal spielen – dein Fortschritt wird später übernommen.</p></div>`; wireGo(); return; }
@@ -4271,7 +4313,7 @@ VIEWS.rank = (tab) => {
   const titel = rankTab === "kette" ? T.titel : rankTab === "blitz" ? "Blitz-Rekord" : T.titel;
   screen.innerHTML = html + `<div class="stack rk">
     ${rkSchalterHtml(scope)}
-    <nav class="kb-tabs rk-nav${rankKats().length > 6 ? " sieben" : ""}" aria-label="Ranglisten" style="grid-template-columns:repeat(${rankKats().length},minmax(0,1fr))">${rankKats().map(k => `<button data-kat="${k.id}" aria-pressed="${k.id === kat.id}" aria-selected="${k.id === kat.id}">${katSvg(k.icon)}<span>${k.name}</span></button>`).join("")}</nav>
+    <nav class="kb-tabs rk-nav${rankKats().length > 6 ? " sieben" : ""}" role="tablist" aria-label="Ranglisten" style="grid-template-columns:repeat(${rankKats().length},minmax(0,1fr))">${rankKats().map(k => `<button data-kat="${k.id}" role="tab" aria-selected="${k.id === kat.id}">${katSvg(k.icon)}<span>${k.name}</span></button>`).join("")}</nav>
     <div class="card rk-liste">
       <div class="rk-kopf ${istBibTab(rankTab) ? "rk-bib" : ""}${kat.tabs.length > 3 ? " vier" : ""}"><div><b>${esc(titel)}</b><span class="small muted" id="rcount">${rankTab === "bibEd" ? esc(edRangUnter()) : rankTab === "woche" || rankTab === "bibWoche" || rankTab === "albumWoche" ? weekKey().split("-W")[1] + ". Kalenderwoche" : istBibTab(rankTab) ? "Gemeinde" : ""}</span></div>${varianten ? `<div class="rk-var" role="group" aria-label="Variante">${varianten}</div>` : ""}</div>
       ${rankTab === "bibEd" ? edRundenSchalter() : ""}
@@ -4489,7 +4531,7 @@ VIEWS.wer = () => {
     const p = GERAET.liste.find(x => x.key === b.dataset.weg); if (!p) return;
     modal(`<div class="label">Entfernen</div>${avatarHtml(p, 56)}<h2>${esc(p.name)} von diesem Gerät entfernen?</h2><p class="muted small">${p.pid ? "Der Spielstand bleibt online gesichert – mit „Ich spiele schon mit“ kommt er zurück." : "Achtung: Dieser Spieler ist nicht in der Rangliste. Sein Fortschritt geht verloren."}</p><button class="btn primary" data-close="ja">Entfernen</button><button class="btn ghost" data-close="nein">Abbrechen</button>`, a => {
       if (a !== "ja") return;
-      try { if (p.key !== "haupt") localStorage.removeItem(lsKey(p.key)); else localStorage.removeItem("bibelquest-v1"); } catch (e) {}
+      try { [":kopie", ":defekt"].forEach(x => localStorage.removeItem((p.key !== "haupt" ? lsKey(p.key) : "bibelquest-v1") + x)); if (p.key !== "haupt") localStorage.removeItem(lsKey(p.key)); else localStorage.removeItem("bibelquest-v1"); } catch (e) {}
       geraetSchreiben(g => { g.liste = g.liste.filter(x => x.key !== p.key); }); go("wer");
     });
   });
@@ -4555,7 +4597,7 @@ const pvReiterListe = () => [["ueber", "Überblick", "star"], ["spielen", "Spiel
 function pvTeilHtml(istIch) {
   const REITER = pvReiterListe(), akt = istIch ? pvReiterIch : pvReiter;
   const ic = k => (k === "album" && typeof SM_ALBUM_SVG === "string" ? SM_ALBUM_SVG : svg(k));
-  return `<nav class="kb-tabs pv-tabs" role="tablist" style="grid-template-columns:repeat(${REITER.length},minmax(0,1fr))">${REITER.map(([k, t, i]) => `<button data-pv="${k}" role="tab" aria-pressed="${k === akt}" aria-selected="${k === akt}">${ic(i)}<span>${t}</span></button>`).join("")}</nav>
+  return `<nav class="kb-tabs pv-tabs" role="tablist" style="grid-template-columns:repeat(${REITER.length},minmax(0,1fr))">${REITER.map(([k, t, i]) => `<button data-pv="${k}" role="tab" aria-selected="${k === akt}">${ic(i)}<span>${t}</span></button>`).join("")}</nav>
     <div class="pv-inhalt"></div>`;
 }
 function pvVerdrahten(m, r, istIch) {
@@ -4565,7 +4607,7 @@ function pvVerdrahten(m, r, istIch) {
   const zeigen = () => {
     const reiter = akt();
     box.innerHTML = pvInhalt(r, ich, istIch, reiter);
-    m.querySelectorAll("[data-pv]").forEach(b => { const an = b.dataset.pv === reiter; b.setAttribute("aria-pressed", an); b.setAttribute("aria-selected", an); });
+    m.querySelectorAll("[data-pv]").forEach(b => { const an = b.dataset.pv === reiter; b.setAttribute("aria-selected", an); });
     box.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { SFX.tap(); document.querySelectorAll(".modal").forEach(x => x.remove()); go(b.dataset.go); });
     if (reiter === "album" && !(typeof smIch === "function" && smIch(r))) albumVonSpieler(r).then(st => { const z = box.querySelector("#pvAlbum"); if (z && akt() === "album") z.innerHTML = albumSchaufenster(r, istIch, st); });
     if (reiter === "abz") {
@@ -5059,7 +5101,7 @@ VIEWS.duelle = () => {
       <span class="ar-vor"><b class="du-verdeckt" aria-label="Punkte verdeckt">?</b><small class="ar-zeit">noch ${tageText(n)}</small></span>
       <span class="ar-knoepfe"><button class="ar-antreten" data-an="${d.id}">${svg("bolt")}Antreten</button><button class="ar-rev" data-ab="${d.id}" aria-label="Ablehnen">${svg("nein")}</button></span></li>`; };
   const warteZeile = d => { const n = tage(d.ablauf), weg = Math.min(100, Math.max(4, Math.round((1 - (d.ablauf - jetzt) / (DU_TAGE * 864e5)) * 100)));
-    return `<li class="ar-zeile warte"><span class="du-medaille t-${art(d)}">${esc(duInitialen(d.anName))}</span><span class="ar-tx"><b>${esc(d.anName)}</b><span>${duMarke(d)} deine <b class="du-gold">${duZahl(d.art, d.vonErg)}</b></span><i class="du-uhr" aria-label="noch ${tageText(n)}"><i style="width:${weg}%"></i></i></span><span class="du-tage">${n}<small>${n === 1 ? "Tag" : "Tage"}</small></span><button class="ar-rev ar-stop${duStopGesperrt(d) ? " gesperrt" : ""}" data-stop="${d.id}" aria-label="${esc(duStopLabel(d))}">${duStopKnopfIc(d)}</button></li>`; };
+    return `<li class="ar-zeile warte"><span class="du-medaille t-${art(d)}">${esc(duInitialen(d.anName))}</span><span class="ar-tx"><b>${esc(d.anName)}</b><span>${duMarke(d)} deine <b class="du-gold">${duZahl(d.art, d.vonErg)}</b></span><i class="du-uhr" role="img" aria-label="noch ${tageText(n)}"><i style="width:${weg}%"></i></i></span><span class="du-tage">${n}<small>${n === 1 ? "Tag" : "Tage"}</small></span><button class="ar-rev ar-stop${duStopGesperrt(d) ? " gesperrt" : ""}" data-stop="${d.id}" aria-label="${esc(duStopLabel(d))}">${duStopKnopfIc(d)}</button></li>`; };
   const titel = (ic, t, n) => `<div class="ar-label">${svg(ic)}<span>${t}</span>${n ? `<i>${n}</i>` : ""}</div>`;
   /* 10.80: Arena-Bühne (Michaels Wahl „1“) – Kasten wie Solo/Biblionär, großes Arena-Medaillon „Neues Duell“ mit roten Strahlen und Sternlicht,
      links Siege-Ring, rechts Quote-Ring; Duelle (Du bist dran / Wartet / Ergebnisse) im selben Kasten darunter */

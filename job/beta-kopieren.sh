@@ -6,5 +6,5 @@
 set -e
 ref="${1:-HEAD}"
 rm -rf beta && mkdir beta
-git archive "$ref" -- $(git ls-tree --name-only "$ref" | grep -v -x -e beta -e job -e worker -e .github -e ANLEITUNG.md -e README.md -e firestore-regeln.txt) | tar -x -C beta
+git archive "$ref" -- $(git ls-tree --name-only "$ref" | grep -v -x -e beta -e job -e worker -e pruefung -e .github -e ANLEITUNG.md -e README.md -e firestore-regeln.txt) | tar -x -C beta
 echo "beta/ enthält jetzt den Stand $(git rev-parse --short "$ref") – Version $(grep -o 'APP_VERSION = "[^"]*"' beta/daten.js | cut -d'"' -f2)"
