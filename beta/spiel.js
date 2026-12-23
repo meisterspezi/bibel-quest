@@ -606,7 +606,7 @@ function vlFehlerWortText(k, t) { const i = lvV(k)[0].split(" ").findIndex(w => 
 function vlUrteil(a, ok, loesung, html) {
   const erster = !a.versuch; a.versuch = (a.versuch || 0) + 1;
   let manna = 0;
-  if (ok) { if (erster) { VL.ersteRichtig++; VL.serie++; } SFX.right(Math.max(1, VL.serie)); vibrate(12); serieFeiern(VL.serie); try { if (!evKurz(VL.k) && typeof smVersRichtig === "function") manna = smVersRichtig(); } catch (e) {} } /* 10.139: je 10 richtige Antworten +1 Manna */
+  if (ok) { if (erster) { VL.ersteRichtig++; VL.serie++; } SFX.right(Math.min(VL.serie, 12)); vibrate(12); serieFeiern(VL.serie); try { if (!evKurz(VL.k) && typeof smVersRichtig === "function") manna = smVersRichtig(); } catch (e) {} } /* 10.139: je 10 richtige Antworten +1 Manna */
   else {
     VL.serie = 0; if (VL.modus === "pruefung") VL.durchfall = true; SFX.wrong(); vibrate([40, 30, 40]); shakeScreen();
     /* Fehler-Wiederholung: Aufgabe kommt (höchstens zweimal) am Ende der Lektion nochmal – neu gemischt */
@@ -893,7 +893,32 @@ function lvStartVerdrahten(box) {
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 /* ---------- Sound (Synthesizer) ---------- */
-/* 10.144: Töne und Instrumente stehen in klang.js (KLANG, SFX, tone) */
+let AC = null;
+function ac() { if (S.mute) return null; try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; } catch (e) { return null; } }
+function tone(f, t0, dur, type, vol, slide) {
+  const a = ac(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); const t = a.currentTime + t0;
+  o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.18, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+const SFX = {
+  right(c = 0) { const base = 523 * Math.pow(2, Math.min(c, 12) / 12); tone(base, 0, .12, "triangle", .2); tone(base * 1.5, .07, .18, "triangle", .16); },
+  wrong() { tone(180, 0, .25, "sawtooth", .12, 90); tone(120, .05, .3, "square", .06, 70); },
+  tap() { tone(880, 0, .05, "sine", .08); },
+  coin() { tone(988, 0, .08, "square", .08); tone(1319, .07, .2, "square", .08); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .1, .25, "triangle", .18)); tone(1568, .42, .5, "sine", .12); },
+  level() { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .09, .3, "triangle", .17)); [523, 659, 784].forEach(f => tone(f * 2, .6, .8, "sine", .07)); },
+  badge() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .07, .22, "sine", .14)); },
+  tick() { tone(1200, 0, .03, "square", .04); },
+  beat(n) { tone(n % 2 ? 98 : 82, 0, .16, "sine", .1, 50); },
+  siegel() { tone(110, 0, .18, "sine", .16, 55); tone(1900, .02, .05, "square", .05, 600); tone(1400, .07, .05, "square", .04, 400); },
+  /* 10.82 Wappen-Duell */
+  prall() { tone(110, 0, .35, "sine", .3, 60); tone(70, 0, .45, "sine", .25); tone(1500, .01, .06, "square", .04, 500); },
+  knapp() { tone(392, .05, .35, "triangle", .14); tone(330, .3, .6, "triangle", .12); },
+  remis() { tone(523, .05, .3, "triangle", .15); tone(523, .32, .5, "triangle", .15); tone(784, .32, .5, "sine", .05); }
+};
+/* 10.145: Ton ruht, solange die App im Hintergrund ist (spart Akku); ac() weckt ihn beim nächsten Klang */
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && AC && AC.state === "running") AC.suspend().catch(() => {}); });
 function renderMute() { $("muteBtn").innerHTML = svg(S.mute ? "mute" : "sound"); }
 $("muteBtn").onclick = () => { S.mute = !S.mute; save(); renderMute(); if (!S.mute) SFX.tap(); else vorlesenStop(); };
 
@@ -1467,7 +1492,7 @@ function richtig(n = 1) {
   if (BQ_UHR.kalDatum().getHours() < 7) S.earlyBird = true;
   quest("right", n);
 }
-function addTal(n) { if (n <= 0) return; S.tal += n; renderHud(); save(); if (!lohnFlug("tal", n)) SFX.coin(); }
+function addTal(n) { if (n <= 0) return; S.tal += n; renderHud(); save(); SFX.coin(); lohnFlug("tal", n); }
 /* 9.53: Talente-Zählung (6.95, Sammlung „talente“) entfernt – keine Auswertung der Talente mehr, entlastet die Datenbank */
 /* ---------- Level-Belohnungen (v6.39) ----------
    S.lvLohn = höchstes Level, dessen Belohnung schon ausgezahlt ist (0 = noch nie nach neuem Plan gerechnet).
@@ -1504,7 +1529,7 @@ function levelUp(n) {
   const meilenstein = skins.length || n % 5 === 0;
   S.lvLohn = Math.max(S.lvLohn || 0, n); S.tal += tal; save(); renderHud(); lbSync();
   SFX.level(); vibrate([30, 40, 30, 40, 80]);
-  if (meilenstein) setTimeout(() => SFX.badge(), 1500);
+  if (meilenstein) setTimeout(() => SFX.badge(), 700);
   const nx = naechsterSkin(n), fehlt = nx ? Math.max(0, cum(nx.n) - S.xp) : 0;
   const m = modal(`<div class="label">${meilenstein ? "Meilenstein erreicht" : "Level aufgestiegen"}</div><div class="lv-buehne"><i class="erg-strahl" aria-hidden="true"></i><div class="lvlbig ${meilenstein ? "ms" : ""}" aria-label="Level ${n}">${n}</div></div><h2>${titleOf(n)}</h2>
     ${tal ? `<div class="lv-tal">+${tal} Talente</div>` : ""}${skins.map(s => lohnKarte(s, true)).join("")}
@@ -1941,7 +1966,7 @@ function tabbarSetzen(name) {
   document.body.dataset.tab = name === "name" ? "" : (aktiv || "frei");
   if (!nav.dataset.fertig) {
     nav.innerHTML = TABS.map(([k, t, i]) => `<button data-tab="${k}" aria-label="${t}"><span class="tb-ic">${i === "arena" ? DUELL_LOGO : svg(i)}</span><span>${t}</span>${k === "duelle" ? `<span class="tb-du" id="tbDu" hidden></span>` : k === "bib" ? `<span class="tb-du" id="tbBib" hidden></span><span class="tb-funk" id="tbEd" hidden aria-hidden="true"><i class="f1">❄</i><i class="f2">❄</i></span><span class="tb-neu" id="tbEdNeu" hidden>NEU</span>` : k === "spielen" ? `<span class="tb-neu" id="tbPlNeu"${plNeu() ? "" : " hidden"}>NEU</span>` : ""}</button>`).join("");
-    nav.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { SFX.tab(TABS.findIndex(t => t[0] === b.dataset.tab)); go(b.dataset.tab); });
+    nav.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.tab); });
     nav.dataset.fertig = "1";
   }
   tbDuSetzen();
@@ -1961,7 +1986,7 @@ const bereichKopf = (m, o) => `<div class="bkopf" style="--bk:${BK_FARBE[m]}">
   ${o.tafel ? `<div class="bk-tafel" aria-hidden="true">${o.tafel.map(([z, t, id]) => `<span><b${id ? ` id="${id}"` : ""}>${z}</b> ${t}</span>`).join("")}</div>` : ""}
   ${o.knopf ? `<button class="bk-start" ${o.knopf.attr}>${svg(o.knopf.ic)}<b>${o.knopf.t}</b>${svg("bolt")}</button>` : ""}</div>`;
 const bkLabel = (ic, t, n) => `<div class="bk-label">${svg(ic)}<span>${t}</span>${n ? `<i>${n}</i>` : ""}</div>`;
-function wireGo() { screen.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (b.classList.contains("back")) SFX.zurueck(); else SFX.tap(); go(b.dataset.go, b.dataset.arg); });
+function wireGo() { screen.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.go, b.dataset.arg); });
 }
 
 /* ---------- Antwortmöglichkeiten ---------- */
@@ -2125,7 +2150,7 @@ function truheAnimation(von) {
   const truhe = ov.querySelector(".tf-truhe");
   SFX.tap(); requestAnimationFrame(() => ov.classList.add("an"));
   const t = (ms, f) => setTimeout(f, ms);
-  const klick = () => { KLANG.holz(1046.5, 0, .1, .05); KLANG.holz(523.25, .05, .1, .08); };
+  const klick = () => { tone(1800, 0, .04, "square", .07); tone(900, .04, .08, "square", .06); };
   t(450, () => ov.classList.add("schluessel"));                                   // drei Schlüssel fliegen zu den Schlössern
   [0, 1, 2].forEach(i => t(950 + i * 220, () => SFX.tick()));
   t(1500, () => ov.classList.add("drehen"));                                      // Schlüssel drehen sich
@@ -2497,7 +2522,7 @@ VIEWS.lektion = (arg) => {
       shuffle(g.books).forEach(b => { const c = document.createElement("button"); c.className = "chip"; c.textContent = b; c.onclick = () => tippe(c, b); $("pool").appendChild(c); });
       function tippe(c, b) {
         if (b === g.books[pos]) {
-          pos++; richtigGefuehl(c, ++folge); c.remove();
+          pos++; richtigGefuehl(c, ++folge, "", pos); c.remove();
           const s2 = document.createElement("span"); s2.className = "slot"; s2.textContent = b; $("slots").appendChild(s2);
           $("sp").style.width = (pos / g.books.length * 100) + "%";
           if (pos === g.books.length) fertig(err);
@@ -2523,7 +2548,7 @@ VIEWS.lektion = (arg) => {
       ${LIEDZEIT ? `<div class="hilfe belohnung"><div class="label">${svg("music")} Liedbelohnung – freiwillig</div>${singBox(strophenVonGruppe(gi).map(vi => `<div class="lied-mini">${LIED[vi].lines.map((_, li) => zeileHtml(vi, li)).join("<br>")}</div>`).join(""))}</div>` : ""}
       <button class="btn primary" data-close="${next ? "next" : "lernen"}">${next ? "Nächste Lektion" : "Zur Übersicht"}</button><button class="btn ghost" data-close="again">Nochmal ordnen</button>`,
         r => { vorlesenStop(); if (r === "next") go("lektion", gi + 1); else if (r === "again") { schritt = 3; zeige(); } else go("lernen"); });
-      wireSing(m); for (let k = 0; k < stars; k++) setTimeout(() => { if (m.isConnected) SFX.stern(k); }, 120 + k * 280);
+      wireSing(m); 
     }, 700);
   }
   zeige();
@@ -2608,7 +2633,7 @@ VIEWS.gap = (arg) => {
       if (lock) return;
       if (b.dataset.t === L.t) {
         lock = true; b.classList.add("right"); richtig(1); xp += 21; folge++; offen.add(L.vi + "-" + L.li + "-" + L.si);
-        richtigGefuehl(b, folge);
+        richtigGefuehl(b, folge, "", k % 12);
         let weiter = false; const naechste = () => { if (weiter) return; weiter = true; vorlesenStop(); k++; if (k >= luecken.length) ende(); else render(); };
         if (S.gapSing && LIEDZEIT) {
           /* Zeile mit eingesetztem Buch zeigen und singen – „Weiter“ überspringt */
@@ -2632,7 +2657,7 @@ VIEWS.gap = (arg) => {
     if (alle && perfekt) S.gapPerfect = true;
     quest("luecke", 1); quest("runde", 1);
     const W = spielWdh("luecke"); xp = wdhMal(xp, W);
-    const erg = { label: "Lückenquiz geschafft", wert: luecken.length - Math.min(fehler, luecken.length), von: luecken.length, einheit: ["Lücke", "Lücken"], voll: perfekt, xp,
+    const erg = { label: "Lückenquiz geschafft", klang: "win", wert: luecken.length - Math.min(fehler, luecken.length), von: luecken.length, einheit: ["Lücke", "Lücken"], voll: perfekt, xp,
       titel: perfekt ? "Fehlerfrei!" : fehler <= 2 ? "Fast fehlerfrei!" : "Geschafft!", ziel: perfekt ? "Alles beim ersten Versuch – mehr geht nicht!" : "Nächstes Ziel: weniger als " + (fehler === 1 ? "ein" : fehler) + " Fehler",
       text: perfekt ? "Ohne Fehler – stark!" : fehler + " Fehler", nach: `${W.hinweis}
       <div class="hilfe" style="text-align:left"><div class="label">${alle ? "Jetzt das ganze Lied am Stück" : "Jetzt die Strophe am Stück"}</div>${alle
@@ -2713,7 +2738,7 @@ function countdown(cb, info) {
     z.textContent = n; z.dataset.n = n; neu("cd", "cd-pop"); neu("cdFg", "cd-lauf"); neu("cdW", "cd-wellen"); neu("cdM", "cd-puls");
     if (n === 1 && $("cdB")) $("cdB").classList.add("letzte");
     const l = $("cdLogo"); if (l) { const [x, y] = centerOf(l); burst(x, y, 8 + (4 - n) * 8, { speed: 3 + (4 - n) * 1.2, colors: [farbe, "#ffffff", "#fff1c2"], up: 0, g: .06 }); }
-    SFX.zaehler(n);
+    SFX.tick();
   };
   let n = 3; takt(n);
   /* 9.23: kurzes „LOS!“ (0,45 s) mit Lichtblitz und großer Funkenwolke, dann erst startet das Spiel */
@@ -2721,7 +2746,7 @@ function countdown(cb, info) {
     const z = $("cd"); if (!z || !$("cdB")) { cb(); return; }
     z.textContent = "LOS!"; z.dataset.n = "los"; neu("cd", "cd-pop"); neu("cdW", "cd-wellen"); neu("cdM", "cd-puls"); $("cdB").classList.add("los");
     const l = $("cdLogo"); if (l) { const [x, y] = centerOf(l); burst(x, y, 46, { speed: 7, colors: [farbe, "#ffffff", "#fff1c2", "#ffd36b"], up: 1, g: .08 }); }
-    SFX.start();
+    tone(784, 0, .12, "triangle", .2); tone(1175, .1, .3, "triangle", .22);
     const w = setTimeout(cb, 450); timers.push(w);
   };
   const t = setInterval(() => { n--; if (n <= 0) { clearInterval(t); los(); } else takt(n); }, 1000); timers.push(t);
@@ -2764,7 +2789,7 @@ function playBlitz(scope) {
     <div class="card stack spielkarte"><div class="qsub">Was kommt nach</div><div class="q" id="bq"></div><div class="qsub" id="bm"></div><div class="combo" id="bc"></div><div class="opts" id="bo"></div></div>
     <button class="btn ghost" id="bstop">Runde beenden</button></div>`;
   $("bstop").onclick = end;
-  const t = setInterval(() => { time -= 0.1; $("tb").style.transform = `scaleX(${Math.max(time, 0) / 60})`; $("tb").parentElement.classList.toggle("knapp", time <= 10); $("bt").textContent = Math.ceil(Math.max(time, 0)) + " s"; if (time <= 10 && time > .5 && Math.abs(time - Math.round(time)) < 0.05) SFX.eng(Math.round(time)); if (time <= 0) end(); }, 100); timers.push(t);
+  const t = setInterval(() => { time -= 0.1; $("tb").style.transform = `scaleX(${Math.max(time, 0) / 60})`; $("tb").parentElement.classList.toggle("knapp", time <= 10); $("bt").textContent = Math.ceil(Math.max(time, 0)) + " s"; if (time <= 10 && Math.abs(time - Math.round(time)) < 0.05) SFX.tick(); if (time <= 0) end(); }, 100); timers.push(t);
   next();
   const BLITZ_XP = 10; /* 9.75: feste XP je richtige Antwort – keine Combos/Multiplikatoren mehr */
   function next() {
@@ -2778,7 +2803,7 @@ function playBlitz(scope) {
     if (lock) return; const correct = ALL[cur + 1].b;
     if (b === correct) {
       lock = true; combo++; right++; maxCombo = Math.max(maxCombo, combo); const g = BLITZ_XP; xp += g; richtig(1);
-      btn.classList.add("right"); richtigGefuehl(btn, combo, "+" + g); $("bc").textContent = combo > 2 ? combo + " in Folge" : "";
+      btn.classList.add("right"); richtigGefuehl(btn, combo, "+" + g, right); $("bc").textContent = combo > 2 ? combo + " in Folge" : "";
       $("br").textContent = right; $("bx").textContent = xp + " XP";
       timers.push(setTimeout(next, 320));
     } else {
@@ -2798,7 +2823,7 @@ function playBlitz(scope) {
     quest("blitz", 1); quest("runde", 1);
     const W = spielWdh("blitz"); xp = wdhMal(xp, W);
     const tal = wdhMal(Math.floor(right / 5) + (rec ? 3 : 0), W);
-    const erg = { label: time <= 0 ? "Zeit abgelaufen" : "Runde beendet", wert: right, einheit: ["Richtige", "Richtige"], alt, rek: rec, xp, tal,
+    const erg = { label: time <= 0 ? "Zeit abgelaufen" : "Runde beendet", klang: right > 0 ? "win" : "", wert: right, einheit: ["Richtige", "Richtige"], alt, rek: rec, xp, tal,
       text: `${wrong} Fehler · ${maxCombo} in Folge`, nach: `${W.hinweis}
       ${blitzLiedHilfe()}
       <button class="btn primary" id="again">Nochmal</button><button class="btn ghost" data-go="${heimAnsicht("spielen")}">Zurück</button><button class="btn fertig" data-go="home">Fertig</button>` };
@@ -2854,8 +2879,8 @@ function playChain(mode) {
     if (lock) return; const correct = ALL[seq[i + 1]].b;
     if (t === correct) {
       lock = true; i++; xp += 6; richtig(1);
-      btn.classList.add("right"); richtigGefuehl(btn, i + 1); $("cx").textContent = xp + " XP";
-      if (mode === "bibel" && i === 38) { $("cc").textContent = "Altes Testament geschafft!"; setTimeout(() => SFX.win(), 250); rain(50); }
+      btn.classList.add("right"); richtigGefuehl(btn, i + 1, "", i / 4); $("cx").textContent = xp + " XP";
+      if (mode === "bibel" && i === 38) { $("cc").textContent = "Altes Testament geschafft!"; tone(1047, 0, .4, "triangle", .15); rain(50); }
       else $("cc").textContent = "";
       if (i === seq.length - 1) { timers.push(setTimeout(() => done(true), 350)); return; }
       timers.push(setTimeout(show, 330));
@@ -2872,7 +2897,7 @@ function playChain(mode) {
     quest("ketteGespielt", 1); quest("runde", 1);
     const sieg = full ? meisterErfolg(mode) : null;
     const vorher = i < 0 ? "" : ALL[seq[i]].b;
-    const erg = { label: esc(K.name), wert: i + 1, von: seq.length, einheit: ["Buch", "Bücher"], alt, rek: rec, voll: full, xp, tal: tal + (sieg ? sieg.tal : 0),
+    const erg = { label: esc(K.name), klang: full ? "level" : rec ? "win" : "", wert: i + 1, von: seq.length, einheit: ["Buch", "Bücher"], alt, rek: rec, voll: full, xp, tal: tal + (sieg ? sieg.tal : 0),
       text: `${full ? `${esc(K.name)} komplett in der richtigen Reihenfolge!` : i < 0 ? `${esc(KETTE_START[mode])} „${esc(correct)}“.` : `${K.rueck ? "Vor" : "Nach"} „${esc(vorher)}“ ${K.rueck ? "steht" : "kommt"} „${esc(correct)}“.`}`,
       nach: `${W.hinweis}
       ${!full && BUCH_IM_LIED[seq[i + 1]] ? `<div class="hilfe"><div class="label">So geht's im Lied</div>${singBox(zeileHtml(BUCH_IM_LIED[seq[i + 1]].v, BUCH_IM_LIED[seq[i + 1]].l))}</div>` : ""}
@@ -2986,7 +3011,7 @@ function playThemenKette(id) {
     if (lock) return; const correct = seq[i + 1].t;
     if (t === correct) {
       lock = true; i++; xp += 6; richtig(1); neuAuf = i;
-      btn.classList.add("right"); richtigGefuehl(btn, i + 1); $("cx").textContent = xp + " XP";
+      btn.classList.add("right"); richtigGefuehl(btn, i + 1, "", i / 2); $("cx").textContent = xp + " XP";
       $("tkz").innerHTML = tkZeitleiste(id, i, -1, i); /* sofort aufdecken */
       if (i === seq.length - 1) { timers.push(setTimeout(() => done(true), 350)); return; }
       timers.push(setTimeout(show, 330));
@@ -3001,7 +3026,7 @@ function playThemenKette(id) {
     let tal = Math.floor(Math.max(0, i) / 5) + (full ? K.tal : 0); if (full) xp += K.bonus;
     const W = spielWdh("tk-" + id); xp = wdhMal(xp, W); tal = wdhMal(tal, W);
     quest("ketteGespielt", 1); quest("runde", 1);
-    const erg = { label: esc(K.name), wert: i + 1, von: seq.length, einheit: ["Schritt", "Schritte"], alt, rek: rec, voll: full, xp, tal,
+    const erg = { label: esc(K.name), klang: full ? "level" : rec ? "win" : "", wert: i + 1, von: seq.length, einheit: ["Schritt", "Schritte"], alt, rek: rec, voll: full, xp, tal,
       text: `${full ? `${esc(K.name)} komplett in der richtigen Reihenfolge! (${esc(K.info)})` : i < 0 ? `${esc(K.start)} „${esc(correct)}“ (${esc(seq[0].r)}).` : `Nach „${esc(seq[i].t)}“ kommt „${esc(correct)}“ (${esc(seq[i + 1].r)}).`}`,
       nach: `${W.hinweis}
       <div class="tk-knoepfe"><button class="btn primary" id="cagain">Nochmal</button><button class="btn ghost" data-go="${heimAnsicht("spielen")}">Andere Kette</button><button class="btn fertig" data-go="home">Fertig</button></div>
@@ -5274,7 +5299,7 @@ function duBlitzUhr() {
     D.rest = Math.max(0, D.rest - 0.1);
     const z = $("duZeit"); if (z) z.style.width = D.rest / DU_BLITZ_SEK * 100 + "%";
     const s = $("duSek"); if (s) s.textContent = Math.ceil(D.rest) + " s";
-    if (D.rest <= 10 && D.rest > .5 && Math.abs(D.rest - Math.round(D.rest)) < 0.05) SFX.eng(Math.round(D.rest));
+    if (D.rest <= 10 && Math.abs(D.rest - Math.round(D.rest)) < 0.05) SFX.tick();
     if (D.rest <= 0) { clearInterval(t); duAbschluss(); }
   }, 100);
   timers.push(t);
@@ -5333,7 +5358,7 @@ function duZeige() {
       /* 9.75: ein Punkt je richtige Antwort – keine Tempo-Punkte und keine Combos mehr */
       D.r++; D.p = D.r;
       if (tk && $("duTkz")) $("duTkz").innerHTML = tkZeitleiste(D.k, D.i, -1, D.i); /* 10.38: Bild sofort aufdecken wie im Solo */
-      D.folge = (D.folge | 0) + 1; richtigGefuehl(el, D.folge, "+1");
+      D.folge = (D.folge | 0) + 1; richtigGefuehl(el, D.folge, "+1", D.r);
     } else {
       D.f++; D.folge = 0; SFX.wrong(); vibrate([40, 30, 40]);
       if (blitz) { D.rest = Math.max(0, D.rest - 3); shakeScreen(); }
@@ -5637,20 +5662,20 @@ function bibZeige(G) {
   /* Während des Telefonats (Kontaktwahl und Gespräch) steht die Uhr */
   const zeitPause = () => { if (fertig || pausiert) return; pausiert = true; clearTimeout(zeit); zeitRest -= performance.now() - zeitAb; const z = $("bibZeit"); if (z) z.style.animationPlayState = "paused"; };
   const zeitWeiter = () => { if (fertig || !pausiert || G.abgeschlossen) return; pausiert = false; zeitAb = performance.now(); zeit = setTimeout(() => antworten(null, null), Math.max(300, zeitRest)); timers.push(zeit); const z = $("bibZeit"); if (z) z.style.animationPlayState = "running"; };
-  const tick = setInterval(() => { if (fertig || pausiert) return; const el = $("bibZeit"); if (!el) return clearInterval(tick); const rest = (zeitRest - (performance.now() - zeitAb)) / 1000; if (rest <= 5 && rest > 0 && Math.abs(rest - Math.round(rest)) < .06) SFX.eng(Math.round(rest)); }, 100); timers.push(tick);
+  const tick = setInterval(() => { if (fertig || pausiert) return; const el = $("bibZeit"); if (!el) return clearInterval(tick); const rest = (zeitRest - (performance.now() - zeitAb)) / 1000; if (rest <= 5 && rest > 0 && Math.abs(rest - Math.round(rest)) < .06) SFX.tick(); }, 100); timers.push(tick);
   function antworten(j, el) {
     if (fertig || G.abgeschlossen) return; fertig = true; clearTimeout(zeit);
     const z = $("bibZeit"); if (z) z.style.animationPlayState = "paused";
     screen.querySelectorAll(".bib-opt,#bibRaus").forEach(b => (b.disabled = true));
     const jk = screen.querySelector(".bib-joker"); if (jk) jk.classList.add("gesperrt");
-    if (el) { el.classList.add("eingeloggt"); SFX.wahl(f.st === 3 ? 1.7 : 1.1); }
+    if (el) { el.classList.add("eingeloggt"); SFX.tap(); }
     const ok = j != null && f.opts[j] === f.loesung;
     timers.push(setTimeout(() => {
       screen.querySelectorAll(".bib-opt").forEach(b => { if (f.opts[+b.dataset.o] === f.loesung) b.classList.add("richtig"); else if (b === el) b.classList.add("falsch"); });
       if (ok) {
         G.r++; G.gewonnen = BIB_LEITER[G.i]; richtigGefuehl(el, G.r, "+" + pkt(BIB_LEITER[G.i] - (G.i ? BIB_LEITER[G.i - 1] : 0)));
         if (G.i === 14) { timers.push(setTimeout(() => bibFertig(G, "biblionaer"), 1400)); return; }
-        if (BIB_SICHER.includes(G.i)) { setTimeout(() => SFX.siegel(), 420); toast(`${svg("check", "var(--good)")}<div><b>${pkt(BIB_LEITER[G.i])} Punkte sind sicher!</b></div>`, "gold"); }
+        if (BIB_SICHER.includes(G.i)) { tone(1568, 0, .2, "sine", .12); toast(`${svg("check", "var(--good)")}<div><b>${pkt(BIB_LEITER[G.i])} Punkte sind sicher!</b></div>`, "gold"); }
         G.i++; G.hilfe = "";
         timers.push(setTimeout(() => { bibLeiterZeigen(G, 1500); timers.push(setTimeout(() => bibZeige(G), 1550)); }, 900));
       } else {
@@ -5761,7 +5786,7 @@ function bibEnde(G, punkte) {
   wireGo();
   if ($("bibNochmal")) $("bibNochmal").onclick = () => { SFX.tap(); bibSolo(G.ed); };
   if ($("bibRang")) $("bibRang").onclick = () => { SFX.tap(); go("rank", "bibWoche"); };
-  if (million) SFX.level(); else if (G.rekord) SFX.rekord(); else SFX.win(); if (million) rain(140); else if (punkte >= 16000 || G.rekord) rain(60); werteLaufen();
+  SFX.win(); if (million) rain(140); else if (punkte >= 16000 || G.rekord) rain(60); werteLaufen();
   setTimeout(() => { xpOderOel(xp, null, "bib", { t0: G.t0, f: G.r, fm: 15, gs: 10 / 15, d: `${woche ? "Wochenrunde" : adv ? `${edAdj(G.ed)}-Woche` : G.ed ? `${edAdj(G.ed)}-Solo` : "Solo"} · ${pkt(punkte)} Punkte${W ? W.d : ""}` }); if (tal) addTal(tal); checkBadges(); lbSync(); }, 350);
 }
 /* Solo-Übung (Spielen): zufällige Fragen */
