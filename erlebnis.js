@@ -4,18 +4,17 @@
    – Nur transform/opacity bewegen, alles endet von selbst.   – „Weniger Bewegung“ (prefers-reduced-motion): alles steht sofort da. */
 
 /* Zahl eines Elements hochzählen. Der Rest des Inhalts (Münze, „XP“) bleibt stehen. */
-function zahlLaufen(el, ms = 700, warte = 0, ton = false) {
+function zahlLaufen(el, ms = 700, warte = 0) {
   if (reduced || !el) return;
   const t = [...el.childNodes].find(k => k.nodeType === 3 && /\d/.test(k.data)); if (!t) return;
   const ziel = t.data, m = ziel.match(/^(\D*)(\d[\d.]*)([\s\S]*)$/); if (!m) return;
   const bis = +m[2].replace(/\./g, ""); if (bis < 2) return;
-  const ab = performance.now() + warte; let stufe = -1;
+  const ab = performance.now() + warte;
   el.style.minWidth = el.getBoundingClientRect().width + "px"; t.data = m[1] + 0 + m[3];
   const lauf = jetzt => {
     if (!el.isConnected) return;
     const p = Math.max(0, Math.min(1, (jetzt - ab) / ms)); if (p >= 1) { t.data = ziel; el.style.minWidth = ""; return; }
     t.data = m[1] + Math.round(bis * (1 - Math.pow(1 - p, 3))).toLocaleString("de-DE") + m[3];
-    if (ton && p > 0) { const s = Math.floor(p * 8); if (s !== stufe) { stufe = s; SFX.zaehl(s); } }
     requestAnimationFrame(lauf);
   };
   requestAnimationFrame(lauf);
@@ -51,15 +50,16 @@ function ergebnisBuehne(o) {
     <div class="erg-ziel">${svg("target")}<span>${ergZiel(o)}</span></div>
     ${lohnPillen(o.xp, o.tal)}${o.nach || ""}</div>`;
 }
-/* Nach dem Zeichnen: Zahl läuft, dann Klang und Funken passend zum Ergebnis */
+/* Nach dem Zeichnen: Zahl läuft, dann Funken passend zum Ergebnis. o.klang = Name in SFX.
+   10.145: Es gelten die Töne von vor 10.144 (MiDo, 23.12.2026: „bitte bleibe bei den alten“) – Serien, Sterne und Flüge sind bewusst still. */
 function ergebnisFeiern(o) {
   const med = screen.querySelector(".erg-med"); if (!med) return;
   const feier = o.rek || o.voll, ms = reduced || o.wert < 2 ? 0 : 650;
-  zahlLaufen(med.querySelector(".big"), ms, 120, true);
+  zahlLaufen(med.querySelector(".big"), ms, 120);
+  if (o.klang) SFX[o.klang]();
   screen.querySelectorAll(".erg .lohn b").forEach((b, k) => zahlLaufen(b, 500, 250 + k * 120));
   timers.push(setTimeout(() => {
     if (!med.isConnected) return;
-    if (o.voll) SFX.level(); else if (o.rek) SFX.rekord(); else if (o.wert) SFX.win(); else SFX.remis();
     if (feier) { const [x, y] = centerOf(med); lichtRing(x, y, "#ffe39a", 150); burst(x, y, 40, { speed: 7, up: 4 }); rain(o.voll ? 140 : 80); vibrate([20, 30, 20, 30, 60]); }
   }, ms ? ms + 160 : 60));
 }
@@ -79,7 +79,7 @@ function lohnFlug(art, n) {
       { transform: `translate(${x}px,${y}px) scale(.3)`, opacity: 0, easing: "ease-out" },
       { transform: `translate(${x + dx}px,${y - 34}px) scale(1.15)`, opacity: 1, offset: .32, easing: "cubic-bezier(.5,0,.8,.5)" },
       { transform: `translate(${zx}px,${zy}px) scale(.55)`, opacity: 1 }], { duration: 760, delay: warte + k * 70, fill: "backwards" });
-    an.onfinish = () => { e.remove(); if (art === "tal") SFX.landen(k); if (k === 0 || k === zahl - 1) zu.animate([{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], 220); };
+    an.onfinish = () => { e.remove(); if (k === 0 || k === zahl - 1) zu.animate([{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], 220); };
     an.oncancel = () => e.remove();
   }
   flugBis = Math.max(flugBis, performance.now() + warte + 760);
@@ -100,18 +100,18 @@ function hudTalente() {
 }
 
 /* ---------- Serien: bei 5, 10, 15, 20, 30 … richtigen Antworten in Folge ----------
-   Nur Freude und Klang – keine zusätzlichen XP (Entscheidung 9.75). */
+   Nur Freude – keine zusätzlichen XP (Entscheidung 9.75). */
 const SERIE_WORT = { 5: "Super!", 10: "Klasse!", 15: "Stark!", 20: "Wahnsinn!", 30: "Unglaublich!" };
 function serieFeiern(n) {
   if (!(n === 5 || n === 15 || (n >= 10 && n % 10 === 0))) return;
-  SFX.serie(n); document.querySelectorAll(".serie-banner").forEach(x => x.remove());
+  document.querySelectorAll(".serie-banner").forEach(x => x.remove());
   const b = document.createElement("div"); b.className = "serie-banner"; b.setAttribute("role", "status"); b.innerHTML = `${svg("fire")}<b>${n} in Folge</b><span>${SERIE_WORT[n] || "Unglaublich!"}</span>`;
   document.body.appendChild(b); setTimeout(() => b.remove(), 1300);
   burst(innerWidth / 2, 110, 14 + Math.min(n, 30), { speed: 5, up: 1 });
 }
-/* Richtige Antwort: überall dieselbe Rückmeldung – Klang, Lichtring, Funken, kleines Zittern */
-function richtigGefuehl(el, folge, text) {
-  SFX.right(folge); vibrate(10); if (!el) return;
+/* Richtige Antwort: überall dieselbe Rückmeldung – Ton, Lichtring, Funken, kleines Zittern */
+function richtigGefuehl(el, folge, text, hoehe = folge) { /* hoehe = Tonhöhe wie seit jeher je Spiel */
+  SFX.right(hoehe); vibrate(10); if (!el) return;
   const [x, y] = centerOf(el); lichtRing(x, y, "#46d39a", 60); burst(x, y, 12, { speed: 4 }); if (text) floatText(text, x, y);
   serieFeiern(folge);
 }
@@ -124,14 +124,3 @@ function seiteRein() {
 }
 /* Farbe des Bereichs bzw. der Spielart für die Spielfelder (--sp) */
 function spielFarbe(f) { document.body.style.setProperty("--sp", f || "#f2c14e"); }
-
-/* ---------- Jeder Knopf klingt ---------- Hat ein Knopf keinen eigenen Klang, kommt der leise Tipp-Ton. */
-(() => {
-  let ab = 0;
-  addEventListener("pointerdown", () => { if (!S.mute) KLANG.kontext(); }, { capture: true, passive: true }); /* weckt den Ton, bevor der Tipp zählt – sonst käme der erste zu spät */
-  addEventListener("click", () => { ab = performance.now(); }, true);
-  addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest("button,summary,[role=button],label.schalter"); if (!b || b.closest("[data-play]") || b.id === "muteBtn" || !e.isTrusted) return;
-    if (!KLANG.seit(ab)) SFX.tap();
-  });
-})();

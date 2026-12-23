@@ -1,7 +1,7 @@
-// Prüft das Spielerlebnis (Grafik, Animation, Klang, Motivation) gegen die 20 Kriterien in README.md.
+// Prüft das Spielerlebnis (Grafik, Animation, Klang, Motivation) gegen die 16 Kriterien in README.md.
 // Aufruf: node erlebnis.mjs [Ordner der App]   – läuft lokal mit erfundenen Spielern, knapp 2 Minuten. Nichts nebenher laufen lassen (misst Bildraten).
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { starten } from "./server.mjs";
@@ -109,56 +109,31 @@ const hz = await p.evaluate(() => { const alt = window.requestAnimationFrame, zr
 melde(8, "Animation", "Gleiches Tempo bei 60/120 Hz", Math.abs(hz[0] - hz[1]) / hz[0] < .06, `${Math.round(hz[0])} / ${Math.round(hz[1])} ms`);
 melde(9, "Animation", "Alles kommt zur Ruhe", !ende.length, ende.join() || "nach 7 s keine Funken, Endwerte stimmen");
 
-/* ---------- Klang ---------- */
-await p.evaluate(() => { frei(); go("home"); frei(); S.mute = false; });
+/* ---------- Klang ---------- MiDo hat am 23.12.2026 die Töne von 10.143 behalten: Sie dürfen sich nicht unbemerkt ändern. */
+const TOENE = JSON.parse(readFileSync(path.join(HIER, "toene.json"), "utf8"));
 const klang = await p.evaluate(async () => {
-  const neu = typeof KLANG !== "undefined", R = 44100, D = 3, NAMEN = { richtig: () => SFX.right(1), "richtig 7": () => SFX.right(7), falsch: () => SFX.wrong(), tippen: () => SFX.tap(), talente: () => SFX.coin(), sieg: () => SFX.win(), level: () => SFX.level(), abzeichen: () => SFX.badge(), ticken: () => SFX.tick(), siegel: () => SFX.siegel(), treffer: () => SFX.prall(), knapp: () => SFX.knapp(), remis: () => SFX.remis(),
-    menü: () => SFX.tab(2), zurück: () => SFX.zurueck(), rekord: () => SFX.rekord(), serie: () => SFX.serie(10), stern: () => SFX.stern(1), start: () => SFX.start(), "3-2-1": () => SFX.zaehler(2), eilig: () => SFX.eng(3), spannung: () => SFX.wahl(1.1), landen: () => SFX.landen(1), "karte silber": () => smKlang("silber"), "karte gold": () => smKlang("gold") };
-  const aufnehmen = async f => { const a = new OfflineAudioContext(1, R * D, R); window.__quellen = []; if (neu) { KLANG.pruefen = 1; KLANG.noten.length = 0; KLANG.in(a, f); } else { AC = a; f(); } return (await a.startRendering()).getChannelData(0); };
-  const aus = {};
-  for (const [n, f] of Object.entries(NAMEN)) {
-    let d; try { d = await aufnehmen(f); } catch (e) { aus[n] = null; continue; }
-    let spitze = 0, e = 0, hoch = 0, laut = 0, ende = 0; for (let i = 1; i < d.length; i++) { const x = Math.abs(d[i]); if (x > spitze) spitze = x; e += d[i] * d[i]; hoch += (d[i] - d[i - 1]) ** 2; if (x > .0015) ende = i; }
-    for (let i = 0; i + 2205 < d.length; i += 1102) { let s = 0; for (let k = 0; k < 2205; k++) s += d[i + k] ** 2; laut = Math.max(laut, Math.sqrt(s / 2205)); }
-    /* Knacken: harter Sprung am Anfang oder am Ende */
-    let an = 0; const i0 = d.findIndex(x => Math.abs(x) > .0005); for (let i = i0; i < i0 + 22 && i < d.length; i++) an = Math.max(an, Math.abs(d[i] - d[i - 1] || 0));
-    aus[n] = { spitze, laut, scharf: Math.sqrt(hoch / (e || 1)), an, ms: Math.round(ende / R * 1000), ab: neu ? KLANG.noten.filter(x => x.grund).map(x => x.f) : window.__quellen.filter(q => q.frequency).map(q => q.frequency.value) };
-  }
-  const melodie = []; if (neu) { KLANG.pruefen = 1; for (let c = 1; c <= 14; c++) { KLANG.noten.length = 0; await aufnehmen(() => SFX.right(c)); melodie.push(Math.round(12 * Math.log2(KLANG.noten[0].f / 261.63))); } KLANG.pruefen = 0; }
-  /* Mischung: alles gleichzeitig darf nicht übersteuern */
-  const d = await aufnehmen(() => { SFX.right(9); SFX.coin(); SFX.badge(); SFX.level(); SFX.win(); if (SFX.serie) SFX.serie(20); }); let voll = 0; for (const x of d) voll = Math.max(voll, Math.abs(x));
-  if (!neu) AC = null; const t = performance.now(); for (let i = 0; i < 20; i++) SFX.right(i); const cpu = (performance.now() - t) / 20;
-  return { aus, melodie, voll, cpu, neu };
+  frei(); go("home"); frei(); S.mute = false; const alt = AC, R = 44100, aus = {}; const zr = Math.random; let voll = 0;
+  const SPIEL = { "richtig 1": () => SFX.right(1), "richtig 7": () => SFX.right(7), falsch: () => SFX.wrong(), tippen: () => SFX.tap(), talente: () => SFX.coin(), sieg: () => SFX.win(), level: () => SFX.level(), abzeichen: () => SFX.badge(), ticken: () => SFX.tick(), takt: () => SFX.beat(1), siegel: () => SFX.siegel(), treffer: () => SFX.prall(), knapp: () => SFX.knapp(), remis: () => SFX.remis() };
+  for (const k of ["bruch", "klopf", "silber", "gold", "glanz", "auf", "flip", "plopp"]) SPIEL["karte " + k] = () => smKlang(k);
+  SPIEL.alles = () => { SFX.right(9); SFX.coin(); SFX.badge(); SFX.level(); SFX.win(); };
+  try { for (const [n, f] of Object.entries(SPIEL)) { const a = new OfflineAudioContext(1, R * 2.5, R); a.resume = () => Promise.resolve(); AC = a; Math.random = () => .5; f(); Math.random = zr; const d = (await a.startRendering()).getChannelData(0);
+    const w = []; for (let i = 0; i < 50; i++) { let s = 0; for (let k = i * 2205; k < (i + 1) * 2205; k++) { s += d[k] ** 2; voll = Math.max(voll, Math.abs(d[k])); } w.push(+Math.sqrt(s / 2205).toFixed(3)); } let nul = 0; for (let i = 1; i < d.length; i++) if (d[i] * d[i - 1] < 0) nul++; aus[n] = [nul, ...w]; } } finally { Math.random = zr; AC = alt; }
+  return { aus, voll };
 });
-const K = Object.entries(klang.aus), da = K.filter(([, x]) => x && x.spitze > .01), db = x => 20 * Math.log10(x);
-melde(10, "Klang", "Eigener Klang je Ereignis", da.length === K.length, da.length === K.length ? `${da.length} Ereignisse` : `${da.length} von ${K.length}, es fehlen: ${K.filter(([, x]) => !x || x.spitze <= .01).map(x => x[0]).join(", ")}`);
-const spitze = Math.max(klang.voll, ...da.map(([, x]) => x.spitze)); melde(11, "Klang", "Übersteuert nie (≤ −1 dB)", db(spitze) <= -1, `lauteste Spitze ${db(spitze).toFixed(1)} dB, auch wenn 6 Klänge zugleich kommen`);
-const knack = da.filter(([, x]) => x.an > .035); melde(12, "Klang", "Weicher Einsatz, kein Knacken", !knack.length, knack.map(([n, x]) => `${n} ${x.an.toFixed(3)}`).join(", ") || "alle Klänge");
-const laut = da.filter(([n]) => !["tippen", "zurück", "ticken", "menü", "landen"].includes(n)).map(([n, x]) => [n, db(x.laut)]).sort((a, b) => a[1] - b[1]), spanne = laut.at(-1)[1] - laut[0][1]; melde(13, "Klang", "Ausgewogene Lautstärke (≤ 12 dB)", spanne <= 12, `Spanne ${spanne.toFixed(1)} dB (${laut[0][0]} … ${laut.at(-1)[0]})`);
-const w = klang.aus.falsch, ri = klang.aus.richtig; melde(14, "Klang", "Fehler sanfter als Erfolg", w.laut <= ri.laut * 1.05 && w.scharf <= ri.scharf, `Lautstärke ${(w.laut / ri.laut * 100).toFixed(0)} %, Schärfe ${(w.scharf / ri.scharf * 100).toFixed(0)} % von „richtig“`);
-const CDUR = [0, 2, 4, 5, 7, 9, 11], schief = da.filter(([, x]) => x.ab.some(f => { const h = 12 * Math.log2(f / 261.6256), r = Math.round(h); return Math.abs(h - r) > .12 || !CDUR.includes(((r % 12) + 12) % 12); })).map(x => x[0]);
-melde(15, "Klang", "Alles in einer Tonart, Melodie", !schief.length && new Set(klang.melodie).size >= 6, schief.length ? `außerhalb: ${schief.join(", ")}` : `C-Dur, 14 richtige Antworten = „Lobe den Herren“ (${klang.melodie.join(" ")})`);
-
-/* Ton aus und App im Hintergrund */
-const still = await p.evaluate(async () => { S.mute = true; const v = __toene; SFX.level(); SFX.right(3); try { serieFeiern(5); } catch (e) {} const aus = __toene === v; S.mute = false; SFX.tap(); await new Promise(r => setTimeout(r, 300));
-  Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); await new Promise(r => setTimeout(r, 400)); const z = typeof KLANG !== "undefined" ? KLANG.zustand() : AC ? AC.state : "aus"; delete document.visibilityState; document.dispatchEvent(new Event("visibilitychange")); return { aus, z }; });
-/* Jeder Knopf klingt: echte Tipps in den Hauptansichten */
-const stumm = []; let getippt = 0;
-for (const v of ["home", "lernen", "spielen", "bib", "duelle", "rank", "shop", "profil"]) {
-  const n = await p.evaluate(v => { frei(); go(v); frei(); return [...document.querySelectorAll("#screen button, .tabbar button, #screen summary")].filter(b => b.offsetParent && !b.disabled).length; }, v);
-  for (let i = 0; i < Math.min(n, 14); i++) {
-    const r = await p.evaluate(([v, i]) => { frei(); if (current !== v) go(v); frei(); const b = [...document.querySelectorAll("#screen button, .tabbar button, #screen summary")].filter(b => b.offsetParent && !b.disabled)[i]; if (!b || b.closest("[data-play]")) return null; b.scrollIntoView({ block: "center" }); const c = b.getBoundingClientRect(), x = c.x + c.width / 2, y = c.y + c.height / 2, o = document.elementFromPoint(x, y); if (!o || !b.contains(o)) return null; window.__toene = 0; return { x, y, n: (b.getAttribute("aria-label") || b.innerText || b.id).slice(0, 24).replace(/\s+/g, " ") }; }, [v, i]);
-    if (!r) continue; getippt++; await p.mouse.click(r.x, r.y); await warte(40); if (!await p.evaluate(() => __toene)) stumm.push(`${v}: ${r.n}`);
-  }
-}
-melde(16, "Klang", "Jeder Tipp klingt, Stumm ist stumm", !stumm.length && still.aus && still.z !== "running", `${getippt} Knöpfe getippt, stumm: ${stumm.length ? stumm.length + " (" + stumm.slice(0, 5).join(", ") + ")" : "keiner"}; Ton aus: ${still.aus ? "still" : "klingt!"}; im Hintergrund: ${still.z}; Rechenzeit ${klang.cpu.toFixed(1)} ms`);
+if (process.env.TOENE_NEU) writeFileSync(path.join(HIER, "toene.json"), JSON.stringify(klang.aus));
+const anders = Object.keys(klang.aus).filter(n => { const a = TOENE[n], b = klang.aus[n]; return !a || Math.abs(a[0] - b[0]) > 3 || a.some((x, i) => i && Math.abs(x - b[i]) > .002); }), db = x => 20 * Math.log10(x);
+melde(10, "Klang", "Töne wie von MiDo gewählt", !anders.length, anders.length ? "verändert: " + anders.join(", ") : `${Object.keys(klang.aus).length} Klänge gleichen 10.143`);
+melde(11, "Klang", "Übersteuert nie (≤ −1 dB)", db(klang.voll) <= -1, `lauteste Spitze ${db(klang.voll).toFixed(1)} dB, auch wenn 5 Klänge zugleich kommen`);
+const still = await p.evaluate(async () => { S.mute = true; const v = __toene; SFX.level(); SFX.right(3); smKlang("gold"); const aus = __toene === v; S.mute = false; SFX.tap(); await new Promise(r => setTimeout(r, 300));
+  Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); await new Promise(r => setTimeout(r, 400)); const z = AC ? AC.state : "aus"; delete document.visibilityState; document.dispatchEvent(new Event("visibilitychange")); SFX.tap(); await new Promise(r => setTimeout(r, 300)); return { aus, z, wach: AC.state }; });
+melde(12, "Klang", "Stumm ist stumm", still.aus && still.z !== "running" && still.wach === "running", `Ton aus: ${still.aus ? "still" : "klingt!"}; im Hintergrund: ${still.z}; danach: ${still.wach}`);
 
 /* ---------- Motivation ---------- */
-melde(17, "Motivation", "Nächstes Ziel auf jedem Ergebnis", !ziel.length, ziel.length ? "fehlt: " + ziel.join(", ") : "Abstand zum Rekord oder nächster Schritt überall");
+melde(13, "Motivation", "Nächstes Ziel auf jedem Ergebnis", !ziel.length, ziel.length ? "fehlt: " + ziel.join(", ") : "Abstand zum Rekord oder nächster Schritt überall");
 await starte(p, "blitz"); let banner = 0, talVor = await p.evaluate(() => S.tal); for (let i = 0; i < 5; i++) { await p.evaluate(() => antwort("blitz", true).click()); await warte(120); if (i === 4) banner = await p.evaluate(() => document.querySelectorAll(".serie-banner").length); await warte(280); }
 await p.evaluate(() => $("bstop").click()); let flug = 0, zahlen = new Set(); for (let i = 0; i < 40; i++) { const r = await p.evaluate(() => [document.querySelectorAll(".lohn-flug").length, document.querySelector(".result .big") && document.querySelector(".result .big").textContent]); flug = Math.max(flug, r[0]); zahlen.add(r[1]); await warte(30); }
-melde(18, "Motivation", "Serien und Belohnung sichtbar", banner > 0 && flug > 0 && zahlen.size > 2, `Serie ab 5: ${banner ? "ja" : "nein"}, Belohnung fliegt: ${flug ? "ja" : "nein"}, Ergebnis zählt hoch: ${zahlen.size > 2 ? "ja" : "nein"}`);
-melde(19, "Motivation", "Freundlich, nichts mit „+0“", !nullen.length && !schroff.length && !sofort.length, [nullen.length && "+0 bei " + nullen.join(", "), schroff.length && "schroff: " + schroff.join(", "), sofort.length && "Knopf nicht sofort sichtbar: " + sofort.join(", ")].filter(Boolean).join("; ") || "ermutigende Titel, „Nochmal“ sofort bedienbar");
+melde(14, "Motivation", "Serien und Belohnung sichtbar", banner > 0 && flug > 0 && zahlen.size > 2, `Serie ab 5: ${banner ? "ja" : "nein"}, Belohnung fliegt: ${flug ? "ja" : "nein"}, Ergebnis zählt hoch: ${zahlen.size > 2 ? "ja" : "nein"}`);
+melde(15, "Motivation", "Freundlich, nichts mit „+0“", !nullen.length && !schroff.length && !sofort.length, [nullen.length && "+0 bei " + nullen.join(", "), schroff.length && "schroff: " + schroff.join(", "), sofort.length && "Knopf nicht sofort sichtbar: " + sofort.join(", ")].filter(Boolean).join("; ") || "ermutigende Titel, „Nochmal“ sofort bedienbar");
 const fehler = p.fehler.slice(); await p.aus();
 
 /* Weniger Bewegung */
@@ -168,7 +143,7 @@ const ruhig = await r.evaluate(() => ({ zahl: document.querySelector(".result .b
 const f = await app(); await starte(f, "blitz"); const cdp = await f.context().newCDPSession(f); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
 const bilder = await f.evaluate(async () => { const d = []; let an = true, alt = performance.now(); const l = t => { d.push(t - alt); alt = t; if (an) requestAnimationFrame(l); }; requestAnimationFrame(l); for (let i = 0; i < 6; i++) { antwort("blitz", true).click(); await new Promise(r => setTimeout(r, 420)); } $("bstop").click(); await new Promise(r => setTimeout(r, 2000)); an = false; d.shift(); d.sort((a, b) => a - b); return { mitte: d[d.length >> 1], p95: d[Math.floor(d.length * .95)] }; });
 await f.aus();
-melde(20, "Animation", "Flüssig, „Weniger Bewegung“ geachtet", bilder.mitte <= 34 && bilder.p95 <= 100 && ruhig.zahl === "2" && !ruhig.flug && !ruhig.anim, `4-fach gebremst ${Math.round(1000 / bilder.mitte)} Bilder/s, langsamste 5 %: ${Math.round(bilder.p95)} ms; reduziert: ${ruhig.anim} Bewegungen, Endwert sofort`);
+melde(16, "Animation", "Flüssig, „Weniger Bewegung“ geachtet", bilder.mitte <= 34 && bilder.p95 <= 100 && ruhig.zahl === "2" && !ruhig.flug && !ruhig.anim, `4-fach gebremst ${Math.round(1000 / bilder.mitte)} Bilder/s, langsamste 5 %: ${Math.round(bilder.p95)} ms; reduziert: ${ruhig.anim} Bewegungen, Endwert sofort`);
 if (fehler.length) console.log("Skriptfehler:", [...new Set(fehler)].slice(0, 5).join(" | "));
 console.log(`\n${erg.filter(Boolean).length} von ${erg.length} Kriterien erfüllt`);
 await browser.close(); server.stop(); process.exit(erg.every(Boolean) && !fehler.length ? 0 : 1);
