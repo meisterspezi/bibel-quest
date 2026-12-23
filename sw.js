@@ -2,13 +2,16 @@
 // 9.60 Beta-Kanal: Dieselbe Datei liegt auch unter beta/ – dort bekommt sie einen eigenen Speicher („bibel-quest-beta-v…“),
 // damit sich Live und Beta nicht gegenseitig die Offline-Kopien löschen.
 const BETA = self.location.pathname.includes("/beta/");
-const VERSION = "bibel-quest-v10-146".replace("-v", BETA ? "-beta-v" : "-v");
-const APP = ["index.html", "uhr.js", "daten.js", "rechtliches.js", "bibelquiz.js", "symbole.js", "editionen-daten.js", "editionen.js", "tk-bilder.js", "erlebnis.js", "spiel.js", "karten-motive.js", "sammel.js", "advent-daten.js", "advent.js", "schaetz.js", "testlabor.js", "bedienung.js", "mp4-muxer.js", "logo.png", "qrcode.js", "firebase-config.js", "leaderboard.js", "joker.enc", "manifest.webmanifest",
+const VERSION = "bibel-quest-v10-147".replace("-v", BETA ? "-beta-v" : "-v");
+const APP = ["index.html", "uhr.js", "daten.js", "rechtliches.js", "bibelquiz.js", "symbole.js", "editionen-daten.js", "editionen.js", "tk-bilder.js", "erlebnis.js", "spiel.js", "karten-motive.js", "sammel.js", "personen-daten.js", "personen.js", "fragen-personen.js", "advent-daten.js", "advent.js", "schaetz.js", "testlabor.js", "bedienung.js", "mp4-muxer.js", "logo.png", "qrcode.js", "firebase-config.js", "leaderboard.js", "joker.enc", "manifest.webmanifest",
   "icons/icon-192.png", "icons/splash.webp", "icons/icon-180.png", "icons/favicon-32.png", "icons/biblionaer-logo.webp", "icons/gem-fbg.png", "ci/ci.css", "schrift/schrift.css"];
 // 10.143 Schriften liegen in der App. Sie ändern sich nicht: Beim Update kommen sie aus dem alten Speicher, statt jedes Mal neu geladen zu werden.
 // Ändert sich doch einmal eine Schrift, bekommt die Datei einen neuen Namen.
 const SCHRIFTEN = ["lexend.woff2", "cinzel.woff2", "source-serif.woff2", "source-serif-kursiv.woff2", "dancing-script.woff2", "lexend-ext.woff2"].map(f => "schrift/" + f);
 const schriftMerken = (c, u) => caches.match(u).then(alt => alt || fetch(new Request(u, { cache: "reload" }))).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); });
+// 10.147 Bilder der Personenkarten (rund 6 MB): nicht vorab laden, sondern erst beim Ansehen merken. Eigener Speicher, der neue Versionen übersteht.
+// Ändert sich ein Bild, bekommt der Speicher eine neue Nummer.
+const BILDER = BETA ? "bibel-quest-beta-personen-1" : "bibel-quest-personen-1";
 // Fremde Dateien, die offline mitgespeichert werden dürfen (Firebase-Bibliothek).
 // Die Ranglisten-Daten selbst (googleapis.com) werden NIE zwischengespeichert.
 const CACHE_HOSTS = ["www.gstatic.com"];
@@ -27,7 +30,7 @@ self.addEventListener("install", e => {
     .then(() => standPruefen()).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k.startsWith("bibel-quest-beta-") === BETA).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== BILDER && k.startsWith("bibel-quest-beta-") === BETA).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 function holenUndMerken(req, key) {
@@ -47,6 +50,10 @@ self.addEventListener("fetch", e => {
 
   if (same) {
     if (url.pathname.endsWith("/sw.js") || req.cache === "no-store") return; // Versions-Prüfung (Auto-Update) immer live
+    if (/\/personen\/.*\.webp$/.test(url.pathname)) {
+      e.respondWith(caches.open(BILDER).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()).catch(() => {}); return r; }))));
+      return;
+    }
     const nav = req.mode === "navigate", key = nav ? "index.html" : req;
     e.respondWith(caches.open(VERSION).then(c => c.match(key, { ignoreSearch: true })).then(hit => hit || holenUndMerken(req, key))
       .catch(() => holenUndMerken(req, key)));
