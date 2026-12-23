@@ -556,20 +556,24 @@ const smKrugIc = stil => smKrugIcCache[stil] || (smKrugIcCache[stil] = smUmfaerb
 const smRm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
 function smVibr(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 function smKlang(art) {
-  const f = { bruch: () => { tone(220, 0, .5, "sine", .25, 120); [523, 659, 784, 1046].forEach((x, i) => tone(x, .2 + i * .06, .4, "triangle", .08)); }, klopf: () => { tone(140, 0, .16, "sine", .3, 90); tone(900, .02, .04, "square", .04); },
-    silber: () => [784, 988, 1175].forEach((x, i) => tone(x, i * .07, .3, "triangle", .1)), gold: () => [523, 659, 784, 1046, 1318].forEach((x, i) => tone(x, i * .08, .5, "triangle", .13)),
-    glanz: () => [1046, 1318, 1568, 2093, 2637, 3136].forEach((x, i) => tone(x, i * .06, .5, "sine", .08)), auf: () => { [392, 494, 587, 784].forEach((x, i) => tone(x, i * .12, .8, "triangle", .07)); for (let k = 0; k < 12; k++) tone(1800 + Math.random() * 1600, .4 + k * .07, .08, "sine", .015); }, flip: () => { tone(660, 0, .1, "sine", .07); tone(880, .04, .1, "sine", .07); }, plopp: () => { tone(880, 0, .08, "sine", .07); tone(1320, .02, .08, "sine", .07); } };
+  /* 10.144: Instrumente aus klang.js statt Pieptöne – Karten klingen je Stufe edler */
+  const K = KLANG, h = (l, d, v) => l.forEach((x, i) => K.harfe(x, i * d, v, .5)), g = (l, d, v, ab = 0) => l.forEach((x, i) => K.glocke(x, ab + i * d, v, 1));
+  const f = { bruch: () => { K.pauke(98, 0, .32); K.hauch(.01, .16, 3000, 700, .06, { an: .004 }); g([523.25, 659.26, 783.99, 1046.5], .06, .07, .2); }, klopf: () => { K.holz(196, 0, .2, .1); K.pauke(110, 0, .12); },
+    silber: () => { g([783.99, 987.77, 1174.7], .07, .1); K.funkeln(.22, 3, .015); }, gold: () => { h([523.25, 659.26, 783.99, 1046.5], .07, .13); g([1318.5], 0, .12, .3); K.flaeche([261.63, 392, 523.25], .2, 1.2); K.funkeln(.4, 7); },
+    glanz: () => { K.flaeche([349.23, 440, 523.25], 0, 1.2); g([1046.5, 1318.5, 1568, 2093], .07, .09); K.funkeln(.3, 10); }, auf: () => { h([392, 493.88, 587.33, 783.99], .12, .13); K.flaeche([196, 293.66, 392], .1, 1.4); K.funkeln(.5, 10); },
+    flip: () => K.hauch(0, .11, 900, 2600, .045), plopp: () => K.holz(587.33, 0, .1, .1) };
   try { (f[art] || f.plopp)(); } catch (e) {}
 }
 /* kleine Partikel-Fläche für die Bühne */
 function smStaub(cv) {
-  const cx = cv.getContext("2d"); let teile = [], laeuft = false;
-  function groesse() { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+  const cx = cv.getContext("2d"); let teile = [], laeuft = false, zeit = 0;
+  function groesse() { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; cx.setTransform(d, 0, 0, d, 0, 0); }
   groesse();
-  function tick() { const r = cv.getBoundingClientRect(); cx.clearRect(0, 0, r.width, r.height); teile = teile.filter(p => p.a > 0);
-    teile.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .09; p.vx *= .985; p.a -= p.d; cx.globalAlpha = Math.max(0, p.a); cx.fillStyle = p.f; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); });
+  function tick(t) { const z = zeit ? Math.min(3, (t - zeit) / 16.667) : 1; zeit = t; /* 10.144: nach Zeit, sonst auf 120-Hz-Handys doppelt so schnell */
+    const r = cv.getBoundingClientRect(); cx.clearRect(0, 0, r.width, r.height); teile = teile.filter(p => p.a > 0);
+    teile.forEach(p => { p.x += p.vx * z; p.y += p.vy * z; p.vy += .09 * z; p.vx *= Math.pow(.985, z); p.a -= p.d * z; cx.globalAlpha = Math.max(0, p.a); cx.fillStyle = p.f; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); });
     cx.globalAlpha = 1; if (teile.length) requestAnimationFrame(tick); else laeuft = false; }
-  return (x, y, n, farben, kraft) => { if (smRm()) return; kraft = kraft || 4; for (let i = 0; i < n; i++) { const w = Math.random() * 6.283, v = (.6 + Math.random()) * kraft; teile.push({ x, y, vx: Math.cos(w) * v, vy: Math.sin(w) * v - kraft * .8, r: 1 + Math.random() * 2.6, a: 1, f: farben[i % farben.length], d: .008 + Math.random() * .012 }); } if (!laeuft) { laeuft = true; requestAnimationFrame(tick); } };
+  return (x, y, n, farben, kraft) => { if (smRm()) return; kraft = kraft || 4; for (let i = 0; i < n; i++) { const w = Math.random() * 6.283, v = (.6 + Math.random()) * kraft; teile.push({ x, y, vx: Math.cos(w) * v, vy: Math.sin(w) * v - kraft * .8, r: 1 + Math.random() * 2.6, a: 1, f: farben[i % farben.length], d: .008 + Math.random() * .012 }); } if (!laeuft) { laeuft = true; zeit = 0; requestAnimationFrame(tick); } };
 }
 function smKrugBuehne(offen, wieder) {
   if (document.querySelector(".sm-ov")) return;
@@ -676,7 +680,7 @@ function smVerschmelzen(r, i, fertig) {
     const w = (k - (N - 1) / 2);
     m.animate([{ transform: `translate(${w * 60}px,180px) scale(.6)`, opacity: 0 }, { transform: `translate(${w * 70}px,40px) rotate(${w * 14}deg) scale(1.2)`, opacity: 1, offset: .5 }, { transform: "translate(0,60px) scale(.5)", opacity: 1 }], { duration: rm ? 300 : 1300, delay: k * 90, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
   }
-  tone(300, 0, .2, "sine", .06); tone(600, .15, .2, "sine", .06); tone(900, .3, .25, "sine", .06);
+  KLANG.hauch(0, .6, 400, 3200, .05, { an: .5 }); [392, 523.25, 659.26].forEach((x, i) => KLANG.harfe(x, i * .15, .09, .4));
   setTimeout(() => {
     fan.innerHTML = ""; smKlang(r + 1 === 4 ? "glanz" : r + 1 === 3 ? "gold" : "silber"); smVibr(60); staub(W / 2, 140, 110, [SM_RC[r + 1], "#fff", "#fff3b8"], 5);
     const el = document.createElement("div"); el.className = "sm-karte offen gross"; el.dataset.s = r + 1; el.style.setProperty("--rc", SM_RC[r + 1]);
