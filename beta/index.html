@@ -1,6 +1,17 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-v="10.146">
 <head>
+<script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
+   (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
+addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"&&t.type!=="module")window.BQ_FEHLT=1},true);
+window.BQ_HEILEN=function(){try{
+  if(window.BQ_HEILT||!navigator.onLine)return;var k="bq-heil"+location.pathname,z=JSON.parse(sessionStorage.getItem(k)||"{}"),n=Date.now()-z.t<6e5?z.n:0;if(n>1)return;
+  window.BQ_HEILT=1;sessionStorage.setItem(k,JSON.stringify({n:n+1,t:Date.now()}));if(!n)return location.reload();
+  var beta=location.pathname.indexOf("/beta/")>=0,neu=function(){location.reload()};
+  fetch("index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return window.caches?caches.keys():[]})
+    .then(function(l){return Promise.all(l.filter(function(c){return c.indexOf("bibel-quest-")===0&&(c.indexOf("bibel-quest-beta-")===0)===beta}).map(function(c){return caches.delete(c)}))})
+    .then(function(){return Promise.all([].map.call(document.querySelectorAll("script[src]"),function(s){return fetch(s.src,{cache:"reload"}).catch(function(){})}))}).then(neu,function(){});
+}catch(e){}};</script>
 <script>/* 9.60 Beta-Kanal: Wer „Beta“ gewählt hat (und freigeschaltet ist), wird sofort dorthin geleitet. „?live=1“ führt immer zurück. */
 try{(function(){var b=location.pathname.indexOf("/beta/")>=0,q=location.search;if(/[?&]live=1/.test(q)){localStorage.setItem("bq-kanal","live")}else if(!b&&location.protocol==="https:"&&localStorage.getItem("bq-kanal")==="beta"&&localStorage.getItem("bq-beta-ok")==="1"){location.replace("beta/"+q+location.hash)}})()}catch(e){}</script>
 <script>/* 9.69 Dunkelmodus „Tiefnacht“: standardmäßig AUS (unabhängig von der Geräte-Einstellung), im Profil zuschaltbar, je Gerät gemerkt */
@@ -4584,7 +4595,7 @@ summary{min-height:28px}
 <script src="editionen-daten.js"></script>
 <script src="editionen.js"></script>
 <script src="tk-bilder.js"></script><script>window.SPL&&SPL.set(0.65)</script>
-<script src="erlebnis.js"></script><script src="spiel.js"></script><script src="karten-motive.js"></script><script src="sammel.js"></script><script src="advent-daten.js"></script><script src="advent.js"></script><script src="schaetz.js"></script><script src="testlabor.js"></script><script src="bedienung.js"></script><script>window.SPL&&SPL.done()</script>
+<script src="erlebnis.js"></script><script src="spiel.js"></script><script src="karten-motive.js"></script><script src="sammel.js"></script><script src="advent-daten.js"></script><script src="advent.js"></script><script src="schaetz.js"></script><script src="testlabor.js"></script><script src="bedienung.js"></script><script>/* 10.146 */if(window.BQ_FEHLT||window.BQ_STAND!==document.documentElement.dataset.v||typeof APP_VERSION!=="string"||APP_VERSION!==window.BQ_STAND)BQ_HEILEN()</script><script>window.SPL&&SPL.done()</script>
 <script type="module" src="leaderboard.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // 9.60 Beta-Kanal: Dieselbe Datei liegt auch unter beta/ – dort bekommt sie einen eigenen Speicher („bibel-quest-beta-v…“),
 // damit sich Live und Beta nicht gegenseitig die Offline-Kopien löschen.
 const BETA = self.location.pathname.includes("/beta/");
-const VERSION = "bibel-quest-v10-145".replace("-v", BETA ? "-beta-v" : "-v");
+const VERSION = "bibel-quest-v10-146".replace("-v", BETA ? "-beta-v" : "-v");
 const APP = ["index.html", "uhr.js", "daten.js", "rechtliches.js", "bibelquiz.js", "symbole.js", "editionen-daten.js", "editionen.js", "tk-bilder.js", "erlebnis.js", "spiel.js", "karten-motive.js", "sammel.js", "advent-daten.js", "advent.js", "schaetz.js", "testlabor.js", "bedienung.js", "mp4-muxer.js", "logo.png", "qrcode.js", "firebase-config.js", "leaderboard.js", "joker.enc", "manifest.webmanifest",
   "icons/icon-192.png", "icons/splash.webp", "icons/icon-180.png", "icons/favicon-32.png", "icons/biblionaer-logo.webp", "icons/gem-fbg.png", "ci/ci.css", "schrift/schrift.css"];
 // 10.143 Schriften liegen in der App. Sie ändern sich nicht: Beim Update kommen sie aus dem alten Speicher, statt jedes Mal neu geladen zu werden.
@@ -17,9 +17,14 @@ const CACHE_HOSTS = ["www.gstatic.com"];
 // Vorher wurde bei jedem Start jede Datei (~25 Stück) erst beim Server nachgefragt – auf dem Handy 1–3 Sekunden Wartezeit.
 // Neue Versionen kommen trotzdem: Der Browser prüft sw.js bei jedem Start, und die App vergleicht die Version (Auto-Update 10.27).
 // Darum gilt weiter: Bei JEDER Veröffentlichung die VERSION oben hochzählen – sonst bekommen die Geräte die neuen Dateien nicht.
+// 10.146: Während einer Veröffentlichung kann der Server kurz alte und neue Dateien gemischt liefern. Dann die neue Version nicht übernehmen
+// (die alte läuft unverändert weiter) – der Browser versucht es beim nächsten Start erneut.
+const standPruefen = () => caches.open(VERSION).then(c => Promise.all(["index.html", "daten.js", "bedienung.js"].map(u => c.match(u).then(r => r.text())))
+  .then(l => { const v = '"' + VERSION.match(/v(\d+(?:-\d+)+)$/)[1].replace(/-/g, ".") + '"'; if (!l.every(t => t.includes(v))) return caches.delete(VERSION).then(() => { throw new Error("Dateien gemischt"); }); }));
 self.addEventListener("install", e => {
   // cache: "reload" = am Browser-Zwischenspeicher vorbei, damit die neue Version nie alte Dateien einpackt
-  e.waitUntil(caches.open(VERSION).then(c => Promise.all([c.addAll(APP.map(u => new Request(u, { cache: "reload" }))), ...SCHRIFTEN.map(u => schriftMerken(c, u))])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all([c.addAll(APP.map(u => new Request(u, { cache: "reload" }))), ...SCHRIFTEN.map(u => schriftMerken(c, u))]))
+    .then(() => standPruefen()).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k.startsWith("bibel-quest-beta-") === BETA).map(k => caches.delete(k))))
