@@ -1,3 +1,12 @@
+/* 10.146 Diese Datei lädt als letzte App-Datei: Passt ihr Stand nicht zu index.html (data-v) und daten.js (APP_VERSION), sind alte und neue Dateien
+   gemischt → neu laden (BQ_HEILEN in index.html; eine index.html vor 10.146 kennt das noch nicht, darum hier der einfache Ersatz).
+   Version immer mit job/version.sh hochzählen. */
+window.BQ_STAND = "10.146";
+if (document.documentElement.dataset.v !== window.BQ_STAND && !window.BQ_HEILEN) try {
+  const k = "bq-heil" + location.pathname, z = JSON.parse(sessionStorage.getItem(k) || "{}");
+  if (navigator.onLine && !(Date.now() - z.t < 6e5)) { sessionStorage.setItem(k, JSON.stringify({ n: 1, t: Date.now() })); location.reload(); }
+} catch (e) {}
+
 /* Bedienung (10.143): Zurück-Taste, Escape und Fenster für Vorlesehilfen – gilt für die ganze App, die Ansichten müssen nichts dafür tun.
    Zurück-Taste (Android) und Wischgeste gehen immer genau einen Schritt zurück: Fenster zu → Spiel beenden (mit Rückfrage) → vorige Seite → Start.
    Erst auf der Startseite ohne offenes Fenster beendet ein zweites Zurück die App. */

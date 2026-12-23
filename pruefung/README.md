@@ -46,3 +46,9 @@ Nicht abgedeckt: echte Handys, Safari/iPhone, Firebase-Regeln, Sammel-Job und Sl
 Die in 10.144 (nur Beta) ausprobierten neuen Klänge hat MiDo am 23.12.2026 abgelehnt. Bewusst gewollte Tonänderung: einmal mit `TOENE_NEU=1` laufen lassen.
 
 Nicht messbar: ob es wirklich gefällt, und wie es auf echten Handy-Lautsprechern klingt. Das entscheidet immer ein Mensch.
+
+## Aktualisierung: gemischte und fehlende Dateien (seit 10.146)
+
+`node pruefung/aktualisierung.mjs <Ordner mit älterer Version>` – knapp 30 Sekunden. Älteren Stand holen: `mkdir /tmp/alt && git archive <commit> | tar -x -C /tmp/alt`.
+Stellt nach, dass beim Update alte und neue Dateien zusammentreffen, eine Datei nicht ankommt oder der Server halb veröffentlichte Dateien liefert. Die Startseite muss immer da sein, der Fortschritt bleibt, höchstens zwei Neuladungen.
+Vor jeder Veröffentlichung laufen lassen, die neue Dateien bringt. Die Versionsnummer nur mit `sh job/version.sh 10.147` ändern: Sie steht in `daten.js`, `sw.js`, `index.html` und `bedienung.js` und muss überall gleich sein.
