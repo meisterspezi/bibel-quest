@@ -245,7 +245,7 @@ h2{font-family:var(--display);font-weight:800;font-size:1.3rem;margin:0 0 4px;te
 @keyframes pulse{to{transform:scale(1.08)}}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,30px)}}
 @keyframes spinIn{from{transform:rotate(-200deg) scale(.2)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (max-width:380px){.q{font-size:1.65rem}.pill{padding:4px 7px;font-size:.82rem}.badges{grid-template-columns:repeat(2,1fr)}}
 
 /* ===== Version 6: Ergänzungen ===== */
@@ -4426,6 +4426,85 @@ section.lv.lvj-ziel{animation:lvjZiel 1.6s ease-out}
 .back{z-index:1}.back::after{top:-4px;transform:translateX(-50%)}.ad-kopf .ad-zur::after{top:0}.recht a{padding:4px 0}.gv-karte label.small{min-height:28px}.sch-mitte>.sch-mehr{padding:4px 0;margin:-4px 0}.gv-logozeile input[type=file],details.pf>summary{min-height:28px}
 .sch-mehr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .modal [role=dialog]:focus,.rv-ov:focus,.bwp:focus,.sb-ov:focus,.sm-ov:focus,.truhe-fx:focus{outline:none}
+/* ================= 10.144 Erlebnis: Spielfelder, Ergebnis-Bühne, Belohnungen (Code dazu: erlebnis.js, klang.js) =================
+   --sp = Farbe des Bereichs bzw. der Spielart (setzt go() und der Countdown am body). */
+.spielfeld{position:relative}
+.spielkarte{position:relative;border:1px solid color-mix(in srgb,var(--sp) 45%,transparent);border-radius:22px;background:radial-gradient(120% 70% at 50% 0,color-mix(in srgb,var(--sp) 26%,transparent),transparent 70%),linear-gradient(180deg,#28306a,#171d44);box-shadow:inset 0 1px 0 #ffffff33,0 12px 30px #0007,0 0 26px color-mix(in srgb,var(--sp) 16%,transparent)}
+.spielkarte .q{color:#fff;text-shadow:0 2px 0 #0006,0 0 22px color-mix(in srgb,var(--sp) 60%,transparent)}
+.spielkarte .qsub,.spielkarte .small.muted{color:#c9cff2}
+.spielkarte .combo{color:color-mix(in srgb,var(--sp) 70%,#fff)}
+.spielkarte .slots{border-color:color-mix(in srgb,var(--sp) 45%,transparent);background:#0003}
+.spielfeld .topline>span:last-child{color:color-mix(in srgb,var(--sp) 60%,#fff)}
+/* Antworten: erhabene Tasten, die sich eindrücken; richtig/falsch zusätzlich mit Zeichen – nie nur über die Farbe */
+.opt,.spielkarte .chip{position:relative;color:#fff;border:1px solid #ffffff24;border-bottom:5px solid #0a0e2a;background:linear-gradient(180deg,#46509a,#2f3873);box-shadow:inset 0 1px 0 #ffffff4d,0 4px 10px #0004;transition:transform .09s ease-out}
+.opt:active,.vl-opt:active,.bib-opt:active,.spielkarte .chip:active{transform:translateY(3px) scale(.985)}
+.opt.right{background:linear-gradient(180deg,#6bf0b6,#2fbf84);border-color:#c9ffe6;border-bottom-color:#0b6b45;color:#00291a}
+.opt.wrong,.spielkarte .chip.no{background:linear-gradient(180deg,#ff9aa6,#e8667a);border-color:#ffd3d9;border-bottom-color:#7c1c2c;color:#2b0006}
+.opt.right::after,.opt.wrong::after,.vl-opt.richtig::after,.vl-opt.falsch::after,.bib-opt.richtig::after,.bib-opt.falsch::after{content:"✓";position:absolute;top:-8px;right:-5px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:900 .95rem/1 var(--body);color:#00291a;background:#d6ffeb;border:2px solid #1f9d6b;box-shadow:0 2px 6px #0007;animation:zeichen .28s cubic-bezier(.2,.9,.3,1.5)}
+.opt.wrong::after,.vl-opt.falsch::after,.bib-opt.falsch::after{content:"✕";color:#5a0010;background:#ffe1e5;border-color:#c23a50}
+.bib-opt{position:relative}
+@keyframes zeichen{from{transform:scale(.2);opacity:0}}
+/* Zeitbalken: läuft über transform, in den letzten 10 Sekunden rot und pochend */
+.timer i{transform-origin:0 50%;background:linear-gradient(90deg,color-mix(in srgb,var(--sp) 75%,#000),var(--sp))}
+.timer,.spielfeld .progress{height:12px;border-radius:6px;background:#0d1230;box-shadow:inset 0 1px 3px #000a}
+.spielfeld .progress i{background:linear-gradient(90deg,color-mix(in srgb,var(--sp) 65%,#000),var(--sp),color-mix(in srgb,var(--sp) 50%,#fff));border-radius:6px}
+.timer.knapp{animation:knapp .5s ease-in-out infinite alternate}.timer.knapp i{background:linear-gradient(90deg,#c23a50,#ff7d8f)}
+@keyframes knapp{to{transform:scaleY(1.35)}}
+/* Serien-Meilenstein: schwebt über dem Spiel, fängt keine Tipps ab, verschiebt nichts */
+.serie-banner{position:fixed;z-index:42;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 32px);top:calc(var(--sat,0px) + 78px);pointer-events:none;display:flex;align-items:center;gap:8px;padding:8px 18px 8px 12px;border-radius:999px;color:#2a1d02;font:900 1.05rem var(--body);background:linear-gradient(180deg,#fff0b8,#f2c14e 55%,#d99c25);border:2px solid #fff6d8;box-shadow:0 8px 24px #000a,0 0 30px #f2c14e77;animation:serieRein 1.3s cubic-bezier(.2,.9,.3,1.3) both}
+.serie-banner svg{width:28px;height:28px}.serie-banner span{font-weight:700}
+@keyframes serieRein{0%{opacity:0;transform:translateY(-26px) scale(.6)}18%{opacity:1;transform:none}80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px) scale(.96)}}
+/* Ergebnis-Bühne */
+.erg{position:relative;overflow:hidden;align-items:stretch;border:1px solid color-mix(in srgb,var(--sp) 50%,transparent);border-radius:24px;background:radial-gradient(110% 46% at 50% 0,color-mix(in srgb,var(--sp) 34%,transparent),transparent 72%),linear-gradient(180deg,#28306a,#141939);box-shadow:inset 0 1px 0 #ffffff3a,0 14px 34px #0008}
+.erg>*{position:relative}
+.erg .label{color:color-mix(in srgb,var(--sp) 55%,#fff);text-align:center}
+.erg .muted{color:#c9cff2}
+.erg-med{position:relative;width:148px;height:148px;margin:6px auto 2px;display:grid;place-items:center;animation:medRein .5s cubic-bezier(.2,.9,.3,1.3) both}
+.erg-med>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.erg-med>svg circle{fill:none;stroke-width:9;stroke-linecap:round}.erg-med .erg-rb{fill:#0d1230;stroke:#ffffff1f}
+.erg-med .erg-rf{stroke:var(--sp);stroke-dasharray:var(--teil) 200;animation:ringVoll .8s .12s cubic-bezier(.2,.7,.3,1) backwards}
+.erg.feier .erg-rf{stroke:#f2c14e}
+@keyframes ringVoll{from{stroke-dasharray:0 200}}
+@keyframes medRein{from{opacity:0;transform:scale(.6)}}
+.erg-zahl{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1}
+.result.erg .big{font-size:3.1rem;line-height:1;color:#fff;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #0006,0 0 22px color-mix(in srgb,var(--sp) 70%,transparent)}
+.erg-zahl small{margin-top:4px;font:800 .82rem var(--body);color:#c9cff2}
+.erg-strahl{position:absolute;left:50%;top:50%;width:330px;height:330px;margin:-165px 0 0 -165px;border-radius:50%;pointer-events:none;opacity:0;background:repeating-conic-gradient(#ffe39a 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 24%,transparent 66%);mask:radial-gradient(circle,#000 24%,transparent 66%)}
+.erg.feier .erg-strahl,.lv-buehne .erg-strahl{animation:strahlen 6s .6s ease-out both}
+@keyframes strahlen{0%{opacity:0;transform:rotate(0) scale(.5)}12%{opacity:.5}70%{opacity:.34}100%{opacity:.16;transform:rotate(70deg) scale(1)}}
+.erg-krone{position:absolute;top:-16px;left:50%;width:46px;height:46px;margin-left:-23px;filter:drop-shadow(0 3px 5px #0009);animation:kroneRein .5s .75s cubic-bezier(.2,.9,.3,1.5) both}.erg-krone svg{width:100%;height:100%}
+@keyframes kroneRein{from{opacity:0;transform:translateY(-40px) rotate(-18deg)}}
+.erg-titel{margin:0;font-size:1.7rem;color:#fff}.erg.feier .erg-titel{color:#ffdf8c}
+.erg-ziel{display:flex;align-items:center;justify-content:center;gap:8px;align-self:center;margin:0 auto;padding:9px 14px;border-radius:14px;background:#0d1230b8;border:1px solid color-mix(in srgb,var(--sp) 35%,transparent);color:#eef0ff;font:800 .88rem/1.3 var(--body);text-align:left}
+.erg-ziel svg{flex:0 0 22px;width:22px;height:22px;color:color-mix(in srgb,var(--sp) 70%,#fff)}
+.pill.lohn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:.95rem;color:#fff;background:linear-gradient(180deg,#ffffff24,#ffffff0d);border:1px solid #f2c14e88}
+.pill.lohn b{font-variant-numeric:tabular-nums;color:#ffdf8c}.pill.lohn svg{width:20px;height:20px}
+.lohn-flug{position:fixed;left:-14px;top:-14px;width:28px;height:28px;z-index:60;pointer-events:none;filter:drop-shadow(0 2px 5px #0009)}.lohn-flug svg{width:100%;height:100%;display:block}
+/* Level-Aufstieg */
+.lv-buehne{position:relative;display:grid;place-items:center}.lv-buehne .lvlbig{position:relative;z-index:1}
+.lv-modal .card{overflow:hidden}.lv-modal .card>*{position:relative}.lv-buehne{z-index:0}
+.lv-modal .lvlbig.auf{animation:lvAuf .5s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes lvAuf{0%{transform:scale(.7)}45%{transform:scale(1.28)}100%{transform:none}}
+.lv-weg{width:100%}.lv-weg i{background:linear-gradient(90deg,#d99c25,#ffe39a)}
+@keyframes sternRein{0%{opacity:0;transform:scale(2.2) rotate(-40deg)}70%{opacity:1;transform:scale(.92) rotate(4deg)}100%{opacity:1;transform:none}}
+/* Abzeichen und andere Auszeichnungen */
+.toast.gold{border:2px solid #f2c14e;background:linear-gradient(180deg,#3a3f78,#232a57);box-shadow:0 12px 32px #000a,0 0 28px #f2c14e66}
+.toast.gold>svg{width:40px;height:40px;animation:sternRein .5s .15s cubic-bezier(.2,.9,.3,1.4) both}
+.tabbar button.an .tb-ic{animation:tabHuepf .32s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes tabHuepf{40%{transform:translateY(-6px) scale(1.18)}}
+@media (max-width:340px){.erg-med{width:126px;height:126px}.result.erg .big{font-size:2.6rem}}
+/* Duell, Vers und Biblionär: dieselben Tasten wie in Blitz und Kette */
+.bib-opt{background:linear-gradient(180deg,#3c4588,#2a3268);box-shadow:inset 0 1px 0 #ffffff38}
+.bib-opt.eingeloggt{background:linear-gradient(180deg,#8a6a35,#5d4524);animation:warten .55s ease-in-out infinite alternate}
+@keyframes warten{to{transform:scale(1.015)}}
+.vl-opt.richtig,.bib-opt.richtig{outline-color:#c9ffe6;background:linear-gradient(180deg,#6bf0b6,#2fbf84);color:#00291a;animation:pop .3s}
+.vl-opt.falsch,.bib-opt.falsch{outline-color:#ffd3d9;background:linear-gradient(180deg,#ff9aa6,#e8667a);color:#2b0006;animation:shake .35s}
+.erg .hilfe,.modal .hilfe{background:#0d123099;border-color:#ffffff1f}
+.modal>.card{background:radial-gradient(110% 50% at 50% 0,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),linear-gradient(180deg,#2b336e,#181e46);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.modal>.card .muted{color:#c9cff2}
+/* Hinweise dürfen nie einen Knopf blockieren */
+.toast{pointer-events:none}.toast button,.toast a{pointer-events:auto}
+summary{min-height:28px}
 </style>
 </head>
 <body>
@@ -4505,7 +4584,7 @@ section.lv.lvj-ziel{animation:lvjZiel 1.6s ease-out}
 <script src="editionen-daten.js"></script>
 <script src="editionen.js"></script>
 <script src="tk-bilder.js"></script><script>window.SPL&&SPL.set(0.65)</script>
-<script src="spiel.js"></script><script src="karten-motive.js"></script><script src="sammel.js"></script><script src="advent-daten.js"></script><script src="advent.js"></script><script src="schaetz.js"></script><script src="testlabor.js"></script><script src="bedienung.js"></script><script>window.SPL&&SPL.done()</script>
+<script src="klang.js"></script><script src="erlebnis.js"></script><script src="spiel.js"></script><script src="karten-motive.js"></script><script src="sammel.js"></script><script src="advent-daten.js"></script><script src="advent.js"></script><script src="schaetz.js"></script><script src="testlabor.js"></script><script src="bedienung.js"></script><script>window.SPL&&SPL.done()</script>
 <script type="module" src="leaderboard.js"></script>
 </body>
 </html>

@@ -606,7 +606,7 @@ function vlFehlerWortText(k, t) { const i = lvV(k)[0].split(" ").findIndex(w => 
 function vlUrteil(a, ok, loesung, html) {
   const erster = !a.versuch; a.versuch = (a.versuch || 0) + 1;
   let manna = 0;
-  if (ok) { if (erster) { VL.ersteRichtig++; VL.serie++; } SFX.right(Math.min(VL.serie, 12)); vibrate(12); try { if (!evKurz(VL.k) && typeof smVersRichtig === "function") manna = smVersRichtig(); } catch (e) {} } /* 10.139: je 10 richtige Antworten +1 Manna */
+  if (ok) { if (erster) { VL.ersteRichtig++; VL.serie++; } SFX.right(Math.max(1, VL.serie)); vibrate(12); serieFeiern(VL.serie); try { if (!evKurz(VL.k) && typeof smVersRichtig === "function") manna = smVersRichtig(); } catch (e) {} } /* 10.139: je 10 richtige Antworten +1 Manna */
   else {
     VL.serie = 0; if (VL.modus === "pruefung") VL.durchfall = true; SFX.wrong(); vibrate([40, 30, 40]); shakeScreen();
     /* Fehler-Wiederholung: Aufgabe kommt (höchstens zweimal) am Ende der Lektion nochmal – neu gemischt */
@@ -657,8 +657,8 @@ function vlEnde() {
     <h1>${titel}</h1><p class="muted">${zeile}</p>
     <div class="vle-werte">
       <div><b>${quote} %</b><span>beim ersten Versuch</span></div>
-      ${xp || !eigen ? `<div><b>+${xp}</b><span>XP</span></div>` : ""}
-      ${tal ? `<div><b>+${tal}${TAL_MUENZE}</b><span>Talente</span></div>` : ""}
+      ${xp || !eigen ? `<div data-lohn="xp"><b>+${xp}</b><span>XP</span></div>` : ""}
+      ${tal ? `<div data-lohn="tal"><b>+${tal}${TAL_MUENZE}</b><span>Talente</span></div>` : ""}
     </div>
     ${evInfo ? `<div class="vle-monat mv-info">${svg("star")}<span>${evInfo}</span></div>` : ""}
     ${aktuell ? `<div class="vle-monat">${svg("fire")}<span>An <b>${monatTage}</b> ${monatTage === 1 ? "Tag" : "Tagen"} im ${MONATE[BQ_UHR.kalDatum().getMonth()]} geübt</span></div>` : ""}
@@ -667,7 +667,7 @@ function vlEnde() {
   $("vlFertig").onclick = () => { SFX.tap(); go(heimAnsicht("home")); };
   if ($("vlPruef")) $("vlPruef").onclick = () => { SFX.tap(); go("verslektion", k + "|pruefung"); };
   if ($("vlNochSt")) $("vlNochSt").onclick = () => { SFX.tap(); go("verslektion", k); };
-  if (eigen) lvTab = "eigen";
+  if (eigen) lvTab = "eigen"; werteLaufen();
   setTimeout(() => { xpOderOel(xp, $("vlFertig"), "vers", xInfo); if (tal) addTal(tal); save(); checkBadges(); lbSync(); }, 350);
 }
 
@@ -893,30 +893,7 @@ function lvStartVerdrahten(box) {
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 /* ---------- Sound (Synthesizer) ---------- */
-let AC = null;
-function ac() { if (S.mute) return null; try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; } catch (e) { return null; } }
-function tone(f, t0, dur, type, vol, slide) {
-  const a = ac(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); const t = a.currentTime + t0;
-  o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.18, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
-}
-const SFX = {
-  right(c = 0) { const base = 523 * Math.pow(2, Math.min(c, 12) / 12); tone(base, 0, .12, "triangle", .2); tone(base * 1.5, .07, .18, "triangle", .16); },
-  wrong() { tone(180, 0, .25, "sawtooth", .12, 90); tone(120, .05, .3, "square", .06, 70); },
-  tap() { tone(880, 0, .05, "sine", .08); },
-  coin() { tone(988, 0, .08, "square", .08); tone(1319, .07, .2, "square", .08); },
-  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .1, .25, "triangle", .18)); tone(1568, .42, .5, "sine", .12); },
-  level() { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .09, .3, "triangle", .17)); [523, 659, 784].forEach(f => tone(f * 2, .6, .8, "sine", .07)); },
-  badge() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .07, .22, "sine", .14)); },
-  tick() { tone(1200, 0, .03, "square", .04); },
-  beat(n) { tone(n % 2 ? 98 : 82, 0, .16, "sine", .1, 50); },
-  siegel() { tone(110, 0, .18, "sine", .16, 55); tone(1900, .02, .05, "square", .05, 600); tone(1400, .07, .05, "square", .04, 400); },
-  /* 10.82 Wappen-Duell */
-  prall() { tone(110, 0, .35, "sine", .3, 60); tone(70, 0, .45, "sine", .25); tone(1500, .01, .06, "square", .04, 500); },
-  knapp() { tone(392, .05, .35, "triangle", .14); tone(330, .3, .6, "triangle", .12); },
-  remis() { tone(523, .05, .3, "triangle", .15); tone(523, .32, .5, "triangle", .15); tone(784, .32, .5, "sine", .05); }
-};
+/* 10.144: Töne und Instrumente stehen in klang.js (KLANG, SFX, tone) */
 function renderMute() { $("muteBtn").innerHTML = svg(S.mute ? "mute" : "sound"); }
 $("muteBtn").onclick = () => { S.mute = !S.mute; save(); renderMute(); if (!S.mute) SFX.tap(); else vorlesenStop(); };
 
@@ -1047,26 +1024,47 @@ function wireSing(wurzel = screen) {
 }
 
 /* ---------- Partikel-Effekte ---------- */
-const cv = $("fx"), cx = cv.getContext("2d"); let parts = [], raf = 0;
-function sizeCv() { const r = devicePixelRatio || 1; cv.width = innerWidth * r; cv.height = innerHeight * r; cx.setTransform(r, 0, 0, r, 0, 0); }
+const cv = $("fx"), cx = cv.getContext("2d"); let parts = [], raf = 0, fxZeit = 0, fxR = 1;
+/* 10.144: höchstens 2-fache Auflösung (3-fach kostet doppelt so viel und ist bei Funken nicht zu sehen) */
+function sizeCv() { fxR = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * fxR; cv.height = innerHeight * fxR; }
 addEventListener("resize", sizeCv); sizeCv();
 const accent = () => getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#f2c14e";
+const FX_MAX = 220;
+function funke(p) { if (parts.length < FX_MAX) parts.push(p); if (!raf) { fxZeit = 0; raf = requestAnimationFrame(loop); } }
 function burst(x, y, n, opts = {}) {
   if (reduced) n = Math.min(n, 8);
   const cols = opts.colors || [accent(), "#ffffff", "#7cc4ff", "#ffa3c4", "#46d39a"];
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, sp = (opts.speed || 5) * (0.4 + Math.random());
-    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (opts.up || 2), g: opts.g ?? 0.18, life: 1, decay: 0.012 + Math.random() * 0.02, s: 3 + Math.random() * 4, c: cols[i % cols.length], r: Math.random() * 6, vr: (Math.random() - .5) * .3, k: opts.kind || (Math.random() < .5 ? "star" : "rect") });
+    funke({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (opts.up || 2), g: opts.g ?? 0.18, life: 1, decay: 0.012 + Math.random() * 0.02, s: 3 + Math.random() * 4, c: cols[i % cols.length], r: Math.random() * 6, vr: (Math.random() - .5) * .3, kipp: Math.random() * 6, k: opts.kind || ["star", "rect", "punkt"][Math.floor(Math.random() * 3)] });
   }
-  if (!raf) raf = requestAnimationFrame(loop);
 }
+/* 10.144: Lichtring, der sich vom getippten Knopf ausbreitet */
+function lichtRing(x, y, farbe, gross = 70) { if (!reduced) funke({ k: "ring", x, y, vx: 0, vy: 0, g: 0, life: 1, decay: .045, s: gross, c: farbe || accent(), r: 0, vr: 0 }); }
 function rain(n) { for (let i = 0; i < n; i++) setTimeout(() => burst(Math.random() * innerWidth, -10, 1, { speed: 2, up: -3, g: .12 }), i * 18); }
-function drawStar(s) { cx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .45 : s, a = i * Math.PI / 5 - Math.PI / 2; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } cx.closePath(); cx.fill(); }
-function loop() {
-  cx.clearRect(0, 0, innerWidth, innerHeight);
+/* Jede Form wird je Farbe einmal gemalt (mit Lichtschein) und danach nur noch gestempelt */
+const FX_BILD = {};
+function fxBild(k, c) {
+  const id = k + c; if (FX_BILD[id]) return FX_BILD[id];
+  const b = document.createElement("canvas"); b.width = b.height = 48; const g = b.getContext("2d"); g.translate(24, 24); g.fillStyle = c;
+  if (k !== "rect") { g.shadowColor = c; g.shadowBlur = 9; }
+  if (k === "star") { g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 6.5 : 14, a = i * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); }
+  else if (k === "punkt") { g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill(); g.shadowBlur = 0; g.fillStyle = "#fff"; g.beginPath(); g.arc(-1.5, -1.5, 3, 0, 7); g.fill(); }
+  else g.fillRect(-14, -8, 28, 16);
+  return FX_BILD[id] = b;
+}
+function loop(t) {
+  /* 10.144: nach Zeit statt nach Bildern – auf 120-Hz-Handys liefen Funken und Konfetti bisher doppelt so schnell ab */
+  const z = fxZeit ? Math.min(3, (t - fxZeit) / 16.667) : 1; fxZeit = t;
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
   parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 40);
-  for (const p of parts) { p.vy += p.g; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life -= p.decay; cx.save(); cx.globalAlpha = Math.max(p.life, 0); cx.fillStyle = p.c; cx.translate(p.x, p.y); cx.rotate(p.r); if (p.k === "star") drawStar(p.s); else cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); }
-  raf = parts.length ? requestAnimationFrame(loop) : 0; if (!raf) cx.clearRect(0, 0, innerWidth, innerHeight);
+  for (const p of parts) {
+    p.vy += p.g * z; p.vx *= Math.pow(.99, z); p.x += p.vx * z; p.y += p.vy * z; p.r += p.vr * z; p.life -= p.decay * z; if (p.life <= 0) continue;
+    if (p.k === "ring") { const e = 1 - Math.pow(p.life, 2); cx.setTransform(fxR, 0, 0, fxR, 0, 0); cx.globalAlpha = p.life * .8; cx.strokeStyle = p.c; cx.lineWidth = 1 + 5 * p.life; cx.beginPath(); cx.arc(p.x, p.y, 8 + p.s * e, 0, 7); cx.stroke(); continue; }
+    const co = Math.cos(p.r) * fxR, si = Math.sin(p.r) * fxR, kipp = p.k === "rect" ? Math.cos(p.kipp += .16 * z) : 1, g = p.s / (p.k === "star" ? 14 : p.k === "punkt" ? 14 : 28) * 24;
+    cx.setTransform(co, si, -si * kipp, co * kipp, p.x * fxR, p.y * fxR); cx.globalAlpha = Math.min(1, p.life * 1.6); cx.drawImage(fxBild(p.k, p.c), -g, -g, g * 2, g * 2);
+  }
+  cx.globalAlpha = 1; raf = parts.length ? requestAnimationFrame(loop) : 0; if (!raf) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); }
 }
 const centerOf = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 function floatText(txt, x, y) { const d = document.createElement("div"); d.className = "float"; d.textContent = txt; d.style.left = (x - 30) + "px"; d.style.top = (y - 20) + "px"; document.body.appendChild(d); setTimeout(() => d.remove(), 1000); }
@@ -1460,7 +1458,8 @@ function addXp(n, el, quelle, info) {
   const nachher = levelOf(S.xp);
   try { if (typeof sammelNachXp === "function") sammelNachXp(n, quelle, info, vorher, nachher); } catch (e) {} /* 9.84: Goldstaub fürs Sammelalbum */
   renderHud(); save(); lbSync();
-  if (nachher > vorher) setTimeout(() => levelUp(nachher), 450);
+  const flug = lohnFlug("xp", n);
+  if (nachher > vorher) setTimeout(() => levelUp(nachher), flug ? 1300 : 450);
   checkBadges();
 }
 function richtig(n = 1) {
@@ -1468,7 +1467,7 @@ function richtig(n = 1) {
   if (BQ_UHR.kalDatum().getHours() < 7) S.earlyBird = true;
   quest("right", n);
 }
-function addTal(n) { if (n <= 0) return; S.tal += n; renderHud(); save(); SFX.coin(); }
+function addTal(n) { if (n <= 0) return; S.tal += n; renderHud(); save(); if (!lohnFlug("tal", n)) SFX.coin(); }
 /* 9.53: Talente-Zählung (6.95, Sammlung „talente“) entfernt – keine Auswertung der Talente mehr, entlastet die Datenbank */
 /* ---------- Level-Belohnungen (v6.39) ----------
    S.lvLohn = höchstes Level, dessen Belohnung schon ausgezahlt ist (0 = noch nie nach neuem Plan gerechnet).
@@ -1504,14 +1503,17 @@ function levelUp(n) {
   for (let k = von + 1; k <= n; k++) { tal += lvTalente(k); const s = skinVon(k); if (s) skins.push(s); }
   const meilenstein = skins.length || n % 5 === 0;
   S.lvLohn = Math.max(S.lvLohn || 0, n); S.tal += tal; save(); renderHud(); lbSync();
-  SFX.level(); vibrate([30, 40, 30, 40, 80]); rain(meilenstein ? 180 : 110);
-  if (meilenstein) setTimeout(() => SFX.badge(), 700);
+  SFX.level(); vibrate([30, 40, 30, 40, 80]);
+  if (meilenstein) setTimeout(() => SFX.badge(), 1500);
   const nx = naechsterSkin(n), fehlt = nx ? Math.max(0, cum(nx.n) - S.xp) : 0;
-  const m = modal(`<div class="label">${meilenstein ? "Meilenstein erreicht" : "Level aufgestiegen"}</div><div class="lvlbig ${meilenstein ? "ms" : ""}">${n}</div><h2>${titleOf(n)}</h2>
+  const m = modal(`<div class="label">${meilenstein ? "Meilenstein erreicht" : "Level aufgestiegen"}</div><div class="lv-buehne"><i class="erg-strahl" aria-hidden="true"></i><div class="lvlbig ${meilenstein ? "ms" : ""}" aria-label="Level ${n}">${n}</div></div><h2>${titleOf(n)}</h2>
     ${tal ? `<div class="lv-tal">+${tal} Talente</div>` : ""}${skins.map(s => lohnKarte(s, true)).join("")}
-    ${nx ? `<p class="small muted lv-ausblick">Nächste Sonderbelohnung bei Level ${nx.n}: ${SKIN_ART[nx.kat]} „${esc(nx.it.name)}“ · noch ${fehlt} XP</p>` : ""}
+    ${nx ? `<p class="small muted lv-ausblick">Nächste Sonderbelohnung bei Level ${nx.n}: ${SKIN_ART[nx.kat]} „${esc(nx.it.name)}“ · noch ${fehlt} XP</p><div class="progress lv-weg" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, 100 - fehlt / Math.max(1, cum(nx.n) - cum(nx.n - 5)) * 100)).toFixed(0)}%"></i></div>` : ""}
     <button class="btn primary" data-close>Weiter</button>`);
   m.classList.add("lv-modal"); if (meilenstein) m.classList.add("lv-ms"); lohnVerdrahten(m);
+  /* 10.144: erst das alte Level, dann springt mit dem Schlussakkord das neue auf */
+  { const z = m.querySelector(".lvlbig"), feier = () => { if (!m.isConnected) return; z.textContent = n; z.classList.add("auf"); const [x, y] = centerOf(z); lichtRing(x, y, "#ffe39a", 170); burst(x, y, 46, { speed: 8, up: 3 }); rain(meilenstein ? 150 : 80); };
+    if (reduced) feier(); else { z.textContent = Math.max(1, von < n ? von : n - 1); setTimeout(feier, 680); } }
   /* 6.68: Level 50 = Halljahr – große Feier mit Posaunen */
   if (n >= 50 && von < 50) { m.classList.add("lv-halljahr");
     m.querySelector(".lvlbig").insertAdjacentHTML("afterend", `<div class="halljahr"><span class="hj-posaune">${svg("posaune")}</span><b>Halljahr!</b><small>„Ihr sollt das fünfzigste Jahr heiligen … Ein Jubeljahr soll es euch sein.“ (3. Mose 25,10)</small></div>`);
@@ -1558,16 +1560,16 @@ function checkBadges() {
   BADGES.forEach(b => {
     if (!S.badges.includes(b.id) && b.ok(S)) {
       S.badges.push(b.id); const t = b.tal || 5; S.tal += t; neu++; const mx = mannaPlus(MANNA_FISCHER.includes(b.id) ? 5 : 2); /* 10.30 */
-      setTimeout(() => { SFX.badge(); toast(`${svg(b.ic, accent())}<div><b>Abzeichen: ${esc(b.name)}</b><div class="small muted">${esc(b.d)} · +${t} Talente${mannaText(mx)}</div></div>`); burst(innerWidth / 2, innerHeight - 60, 40, { up: 6 }); }, 900 + neu * 700);
+      setTimeout(() => { SFX.badge(); toast(`${svg(b.ic, accent())}<div><b>Abzeichen: ${esc(b.name)}</b><div class="small muted">${esc(b.d)} · +${t} Talente${mannaText(mx)}</div></div>`, "gold"); burst(innerWidth / 2, innerHeight - 60, 40, { up: 6 }); }, 900 + neu * 700);
     }
   });
   titelCheck();
   if (neu) { save(); renderHud(); lbSync(); }
 }
 let toastQ = Promise.resolve();
-function toast(html) {
+function toast(html, kl) {
   toastQ = toastQ.then(() => new Promise(res => {
-    const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.innerHTML = html; document.body.appendChild(t);
+    const t = document.createElement("div"); t.className = "toast" + (kl ? " " + kl : ""); t.setAttribute("role", "status"); t.innerHTML = html; document.body.appendChild(t);
     setTimeout(() => { t.remove(); res(); }, 2600);
   }));
 }
@@ -1724,7 +1726,7 @@ function renderHud() {
   $("hRing").style.setProperty("--p", Math.max(0, Math.min(100, (S.xp - lo) / (hi - lo) * 100)).toFixed(1));
   const serie = streakNow(); $("hStreak").textContent = serie === 1 ? "1 Tag" : serie + " Tage"; $("hStreak").parentElement.classList.toggle("null", !serie);
   { const hs = $("hShop"); if (hs && !hs.firstChild) hs.innerHTML = svg("shop"); }
-  $("hTal").textContent = hudZahl(S.tal); $("hTalBtn").title = (+S.tal || 0).toLocaleString("de-DE") + " Talente"; $("hTalBtn").setAttribute("aria-label", $("hTalBtn").title + " – zum Laden"); $("hWer").setAttribute("aria-label", `${S.lbName || rang}, Level ${n} – Profil öffnen`); const tbP = $("tbTal"); if (tbP) tbP.hidden = !etwasKaufbar();
+  hudTalente(); $("hTalBtn").title = (+S.tal || 0).toLocaleString("de-DE") + " Talente"; $("hTalBtn").setAttribute("aria-label", $("hTalBtn").title + " – zum Laden"); $("hWer").setAttribute("aria-label", `${S.lbName || rang}, Level ${n} – Profil öffnen`); const tbP = $("tbTal"); if (tbP) tbP.hidden = !etwasKaufbar();
   $("hLvlT").textContent = "Level " + n;
   { const pz = Math.max(0, Math.min(100, (S.xp - lo) / (hi - lo) * 100)); const lt = $("hLvlT"); lt.style.setProperty("--lp", pz.toFixed(1) + "%"); lt.title = `Level ${n}: ${Math.round(S.xp) - lo} von ${hi - lo} XP (noch ${Math.max(0, hi - Math.round(S.xp))} bis Level ${n + 1})`; }
   hudNameAnpassen();
@@ -1833,7 +1835,7 @@ function go(name, arg) {
   if (!frischLaeuft) { clearTimeout(frisch.t); screen.style.minHeight = ""; window.scrollTo(0, 0); } /* 10.141 */
   current = name; document.body.classList.remove("spiel-laeuft");
   if (!frischLaeuft) try { weihDeko(false); } catch (e) {} /* 10.141: beim ruhigen Auffrischen läuft der Schnee weiter */ /* 9.61: Schnee nur dort, wo die Ansicht ihn einschaltet */
-  tabbarSetzen(name); (VIEWS[name] || VIEWS.home)(arg);
+  tabbarSetzen(name); spielFarbe(BK_FARBE[document.body.dataset.tab]); (VIEWS[name] || VIEWS.home)(arg); if (!frischLaeuft) seiteRein();
   try { staemmeErstatten(); appBonusPruefen(); appHinweisZeigen(); nachPruefen(); edNeuPruefen(); edTabSetzen(); edKachelWinter(); } catch (e) {} /* beim allerersten go() sind die Konstanten unten noch nicht bereit */
   if (typeof duAufloesQ !== "undefined" && duAufloesQ.length) setTimeout(duAufloesVersuch, 400);
   /* 9.54: Duelle beim Öffnen der Duell-Seiten nachladen – neue Herausforderungen und Ergebnisse kommen auch ohne Neustart an */
@@ -1939,7 +1941,7 @@ function tabbarSetzen(name) {
   document.body.dataset.tab = name === "name" ? "" : (aktiv || "frei");
   if (!nav.dataset.fertig) {
     nav.innerHTML = TABS.map(([k, t, i]) => `<button data-tab="${k}" aria-label="${t}"><span class="tb-ic">${i === "arena" ? DUELL_LOGO : svg(i)}</span><span>${t}</span>${k === "duelle" ? `<span class="tb-du" id="tbDu" hidden></span>` : k === "bib" ? `<span class="tb-du" id="tbBib" hidden></span><span class="tb-funk" id="tbEd" hidden aria-hidden="true"><i class="f1">❄</i><i class="f2">❄</i></span><span class="tb-neu" id="tbEdNeu" hidden>NEU</span>` : k === "spielen" ? `<span class="tb-neu" id="tbPlNeu"${plNeu() ? "" : " hidden"}>NEU</span>` : ""}</button>`).join("");
-    nav.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.tab); });
+    nav.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { SFX.tab(TABS.findIndex(t => t[0] === b.dataset.tab)); go(b.dataset.tab); });
     nav.dataset.fertig = "1";
   }
   tbDuSetzen();
@@ -1959,7 +1961,7 @@ const bereichKopf = (m, o) => `<div class="bkopf" style="--bk:${BK_FARBE[m]}">
   ${o.tafel ? `<div class="bk-tafel" aria-hidden="true">${o.tafel.map(([z, t, id]) => `<span><b${id ? ` id="${id}"` : ""}>${z}</b> ${t}</span>`).join("")}</div>` : ""}
   ${o.knopf ? `<button class="bk-start" ${o.knopf.attr}>${svg(o.knopf.ic)}<b>${o.knopf.t}</b>${svg("bolt")}</button>` : ""}</div>`;
 const bkLabel = (ic, t, n) => `<div class="bk-label">${svg(ic)}<span>${t}</span>${n ? `<i>${n}</i>` : ""}</div>`;
-function wireGo() { screen.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.go, b.dataset.arg); });
+function wireGo() { screen.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (b.classList.contains("back")) SFX.zurueck(); else SFX.tap(); go(b.dataset.go, b.dataset.arg); });
 }
 
 /* ---------- Antwortmöglichkeiten ---------- */
@@ -2123,7 +2125,7 @@ function truheAnimation(von) {
   const truhe = ov.querySelector(".tf-truhe");
   SFX.tap(); requestAnimationFrame(() => ov.classList.add("an"));
   const t = (ms, f) => setTimeout(f, ms);
-  const klick = () => { tone(1800, 0, .04, "square", .07); tone(900, .04, .08, "square", .06); };
+  const klick = () => { KLANG.holz(1046.5, 0, .1, .05); KLANG.holz(523.25, .05, .1, .08); };
   t(450, () => ov.classList.add("schluessel"));                                   // drei Schlüssel fliegen zu den Schlössern
   [0, 1, 2].forEach(i => t(950 + i * 220, () => SFX.tick()));
   t(1500, () => ov.classList.add("drehen"));                                      // Schlüssel drehen sich
@@ -2485,8 +2487,8 @@ VIEWS.lektion = (arg) => {
         if (!liedSingen(els, fertig, () => vorlesen(z, fertig))) vorlesen(z, fertig);
       };
     } else {
-      let pos = 0, err = 0;
-      screen.innerHTML = kopf() + `<div class="card stack">
+      let pos = 0, err = 0, folge = 0;
+      screen.innerHTML = kopf() + `<div class="card stack spielkarte">
         <p class="small muted" style="margin:0">Tippe die Bücher in der richtigen Reihenfolge an.</p>
         <div class="progress"><i id="sp"></i></div><div class="slots" id="slots"></div><div class="pool" id="pool"></div>
         <div class="small muted">Fehler: <span id="se">0</span></div></div>
@@ -2495,11 +2497,11 @@ VIEWS.lektion = (arg) => {
       shuffle(g.books).forEach(b => { const c = document.createElement("button"); c.className = "chip"; c.textContent = b; c.onclick = () => tippe(c, b); $("pool").appendChild(c); });
       function tippe(c, b) {
         if (b === g.books[pos]) {
-          pos++; SFX.right(pos); vibrate(12); const [x, y] = centerOf(c); burst(x, y, 14, { speed: 4 }); c.remove();
+          pos++; richtigGefuehl(c, ++folge); c.remove();
           const s2 = document.createElement("span"); s2.className = "slot"; s2.textContent = b; $("slots").appendChild(s2);
           $("sp").style.width = (pos / g.books.length * 100) + "%";
           if (pos === g.books.length) fertig(err);
-        } else { err++; $("se").textContent = err; SFX.wrong(); vibrate([40, 30, 40]); c.classList.remove("no"); void c.offsetWidth; c.classList.add("no"); setTimeout(() => c.classList.remove("no"), 400); }
+        } else { err++; folge = 0; $("se").textContent = err; SFX.wrong(); vibrate([40, 30, 40]); c.classList.remove("no"); void c.offsetWidth; c.classList.add("no"); setTimeout(() => c.classList.remove("no"), 400); }
       }
     }
     wireGo();
@@ -2516,13 +2518,13 @@ VIEWS.lektion = (arg) => {
       const next = gi + 1 < GROUPS.length;
       const mn = smOk ? smInit().gv - mv : 0, mr = smOk ? smLektionRest() : 0; /* 10.31: Manna der Lektion + Rest bis zum nächsten */
       const mHinw = mr ? `<p class="small muted" style="margin:4px 0 0">Noch ${mr} ${mr === 1 ? "Buch" : "Bücher"} bis zum nächsten Manna</p>` : "";
-      const m = modal(`<div class="label">Lektion geschafft</div><div class="stars" style="justify-content:center;gap:8px">${[1, 2, 3].map(k => `<span style="display:inline-block;width:44px;animation:pop .4s ${k * 0.15}s both">${STAR(stars >= k)}</span>`).join("")}</div>
-      <h2>${err === 0 ? "Fehlerfrei!" : err + " Fehler"}</h2><div class="rewards">${xp ? `<span class="pill">+${xp} XP</span>` : ""}${ltal ? `<span class="pill">+${ltal} Talente</span>` : ""}${mn > 0 ? `<span class="pill">+${mn} Manna</span>` : ""}</div>${mHinw}${W.hinweis}
+      const m = modal(`<div class="label">Lektion geschafft</div><div class="stars" style="justify-content:center;gap:8px">${[1, 2, 3].map(k => `<span style="display:inline-block;width:44px;animation:sternRein .45s ${k * 0.28}s both">${STAR(stars >= k)}</span>`).join("")}</div>
+      <h2>${err === 0 ? "Fehlerfrei!" : err + " Fehler"}</h2>${stars < 3 ? `<div class="erg-ziel">${svg("target")}<span>${stars === 2 ? "Noch ein Stern" : "Noch zwei Sterne"}: ohne Fehler ordnen</span></div>` : ""}${lohnPillen(xp, ltal, mn)}${mHinw}${W.hinweis}
       ${LIEDZEIT ? `<div class="hilfe belohnung"><div class="label">${svg("music")} Liedbelohnung – freiwillig</div>${singBox(strophenVonGruppe(gi).map(vi => `<div class="lied-mini">${LIED[vi].lines.map((_, li) => zeileHtml(vi, li)).join("<br>")}</div>`).join(""))}</div>` : ""}
       <button class="btn primary" data-close="${next ? "next" : "lernen"}">${next ? "Nächste Lektion" : "Zur Übersicht"}</button><button class="btn ghost" data-close="again">Nochmal ordnen</button>`,
         r => { vorlesenStop(); if (r === "next") go("lektion", gi + 1); else if (r === "again") { schritt = 3; zeige(); } else go("lernen"); });
-      wireSing(m);
-    }, 400);
+      wireSing(m); for (let k = 0; k < stars; k++) setTimeout(() => { if (m.isConnected) SFX.stern(k); }, 120 + k * 280);
+    }, 700);
   }
   zeige();
 };
@@ -2581,7 +2583,7 @@ VIEWS.gap = (arg) => {
   const luecken = [];
   strophen.forEach(vi => LIED[vi].lines.forEach((ln, li) => ln.forEach((s, si) => { if (typeof s !== "string") luecken.push({ vi, li, si, t: s.t }); })));
   const alleTexte = []; LIED.forEach(v => v.lines.forEach(ln => ln.forEach(s => { if (typeof s !== "string") alleTexte.push(s.t); })));
-  let k = 0, fehler = 0, xp = 0; const offen = new Set(); let lock = false; const t0 = Date.now(); let gapH = 0, gapOpt = 0;
+  let k = 0, fehler = 0, folge = 0, xp = 0; const offen = new Set(); let lock = false; const t0 = Date.now(); let gapH = 0, gapOpt = 0;
   const render = () => {
     const L = luecken[k]; lock = false;
     /* bereits erratene Bücher sichtbar, die übrigen verdeckt */
@@ -2592,7 +2594,7 @@ VIEWS.gap = (arg) => {
     screen.innerHTML = `${backBtn(alle ? heimAnsicht("spielen") : "lied", alle ? heimName("spielen") : "Lied")}<h1>Lückenquiz${alle ? "" : " · Strophe " + (L.vi + 1)}</h1>
       <div class="stack"><div class="topline"><span>${k + 1} / ${luecken.length}</span><span>Fehler: ${fehler}</span></div>
       <div class="progress"><i style="width:${k / luecken.length * 100}%"></i></div>
-      <div class="card"><p class="liedtext gross" id="gapText">${strophe}</p></div>
+      <div class="card spielkarte"><p class="liedtext gross" id="gapText">${strophe}</p></div>
       ${LIEDZEIT ? `<label class="schalter"><input type="checkbox" id="gapSingCb" ${S.gapSing ? "checked" : ""}> ${svg("music")} Nach jeder Lücke die Zeile singen</label>` : ""}
       <div class="opts" id="go">${shuffle([L.t, ...nah]).map(t => `<button class="opt" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`;
     if (!gapH) { /* 10.48: Liedtext und Antworten immer gleich hoch – über alle Lücken, verdeckt und aufgedeckt */
@@ -2605,8 +2607,8 @@ VIEWS.gap = (arg) => {
     screen.querySelectorAll("#go .opt").forEach(b => b.onclick = () => {
       if (lock) return;
       if (b.dataset.t === L.t) {
-        lock = true; b.classList.add("right"); SFX.right(k % 12); richtig(1); xp += 21; offen.add(L.vi + "-" + L.li + "-" + L.si);
-        const [x, y] = centerOf(b); burst(x, y, 10);
+        lock = true; b.classList.add("right"); richtig(1); xp += 21; folge++; offen.add(L.vi + "-" + L.li + "-" + L.si);
+        richtigGefuehl(b, folge);
         let weiter = false; const naechste = () => { if (weiter) return; weiter = true; vorlesenStop(); k++; if (k >= luecken.length) ende(); else render(); };
         if (S.gapSing && LIEDZEIT) {
           /* Zeile mit eingesetztem Buch zeigen und singen – „Weiter“ überspringt */
@@ -2622,7 +2624,7 @@ VIEWS.gap = (arg) => {
           const bis = offeneZeiten.length ? Math.min(...offeneZeiten) - GAP_VORLAUF : null;
           setTimeout(() => { if (!weiter && !liedSingen([zl], naechste, naechste, bis)) naechste(); }, 250);
         } else setTimeout(naechste, 450);
-      } else { fehler++; b.classList.add("wrong"); b.disabled = true; SFX.wrong(); shakeScreen(); }
+      } else { fehler++; folge = 0; b.classList.add("wrong"); b.disabled = true; SFX.wrong(); shakeScreen(); }
     });
   };
   const ende = () => {
@@ -2630,15 +2632,16 @@ VIEWS.gap = (arg) => {
     if (alle && perfekt) S.gapPerfect = true;
     quest("luecke", 1); quest("runde", 1);
     const W = spielWdh("luecke"); xp = wdhMal(xp, W);
-    screen.innerHTML = `<div class="card result stack"><div class="label">Lückenquiz geschafft</div><div class="big">${luecken.length - Math.min(fehler, luecken.length)} / ${luecken.length}</div>
-      <div class="muted">${perfekt ? "Ohne Fehler – stark!" : fehler + " Fehler"}</div>
-      <div class="rewards"><span class="pill">+${xp} XP</span></div>${W.hinweis}
+    const erg = { label: "Lückenquiz geschafft", wert: luecken.length - Math.min(fehler, luecken.length), von: luecken.length, einheit: ["Lücke", "Lücken"], voll: perfekt, xp,
+      titel: perfekt ? "Fehlerfrei!" : fehler <= 2 ? "Fast fehlerfrei!" : "Geschafft!", ziel: perfekt ? "Alles beim ersten Versuch – mehr geht nicht!" : "Nächstes Ziel: weniger als " + (fehler === 1 ? "ein" : fehler) + " Fehler",
+      text: perfekt ? "Ohne Fehler – stark!" : fehler + " Fehler", nach: `${W.hinweis}
       <div class="hilfe" style="text-align:left"><div class="label">${alle ? "Jetzt das ganze Lied am Stück" : "Jetzt die Strophe am Stück"}</div>${alle
         ? `<details class="lied-det"><summary>${svg("music")} Liedtext zeigen</summary>${singBox(LIED.map((v, vi) => `<div class="lied-mini">${v.lines.map((_, li) => zeileHtml(vi, li)).join("<br>")}</div>`).join(""))}</details>`
         : singBox(`<div class="lied-mini">${LIED[strophen[0]].lines.map((_, li) => zeileHtml(strophen[0], li)).join("<br>")}</div>`)}</div>
-      <button class="btn primary" id="again">Nochmal</button><button class="btn ghost" data-go="${alle ? heimAnsicht("spielen") : "lied"}">Zurück</button><button class="btn fertig" data-go="home">Fertig</button></div>`;
+      <button class="btn primary" id="again">Nochmal</button><button class="btn ghost" data-go="${alle ? heimAnsicht("spielen") : "lied"}">Zurück</button><button class="btn fertig" data-go="home">Fertig</button>` };
+    screen.innerHTML = ergebnisBuehne(erg);
     wireGo(); wireSing(); $("again").onclick = () => { SFX.tap(); vorlesenStop(); VIEWS.gap(arg); };
-    SFX.win(); if (perfekt) rain(80);
+    ergebnisFeiern(erg);
     xpOderOel(xp, null, "luecke", { t0, f: luecken.length - Math.min(fehler, luecken.length), fm: luecken.length, d: `${alle ? "Ganzes Lied" : "Strophe " + (strophen[0] + 1)} · ${fehler} Fehler${W.d}` }); save(); checkBadges();
   };
   render();
@@ -2684,7 +2687,7 @@ const cdAvatar = (g, gr) => avatarHtml({ avatar: g.p && g.p.avatar, frame: g.p &
 function countdown(cb, info) {
   info = info || {};
   document.body.classList.add("spiel-laeuft"); edDeko(info.ed || (info.weih ? "weihnachten" : null)); /* 9.64: Stimmung der Ausgabe auch im Spiel */
-  const farbe = info.ed ? edFarbe(info.ed) : info.weih ? "#bfe3ff" : info.farbe || "#f2c14e", gg = info.gegner || [];
+  const farbe = info.ed ? edFarbe(info.ed) : info.weih ? "#bfe3ff" : info.farbe || "#f2c14e", gg = info.gegner || []; spielFarbe(farbe);
   const ich = { avatar: S.avatar, frame: S.frame, name: S.lbName || "Du" };
   const seite = (p, name, extra) => `<span class="cd-sp ${extra}">${avatarHtml(p, 62)}<b>${esc(name)}</b></span>`;
   const rechtsHtml = () => !gg.length ? "" : gg.length === 1 ? seite({ avatar: gg[0].p && gg[0].p.avatar, frame: gg[0].p && gg[0].p.frame, name: gg[0].name }, gg[0].name, "cd-r")
@@ -2710,7 +2713,7 @@ function countdown(cb, info) {
     z.textContent = n; z.dataset.n = n; neu("cd", "cd-pop"); neu("cdFg", "cd-lauf"); neu("cdW", "cd-wellen"); neu("cdM", "cd-puls");
     if (n === 1 && $("cdB")) $("cdB").classList.add("letzte");
     const l = $("cdLogo"); if (l) { const [x, y] = centerOf(l); burst(x, y, 8 + (4 - n) * 8, { speed: 3 + (4 - n) * 1.2, colors: [farbe, "#ffffff", "#fff1c2"], up: 0, g: .06 }); }
-    SFX.tick();
+    SFX.zaehler(n);
   };
   let n = 3; takt(n);
   /* 9.23: kurzes „LOS!“ (0,45 s) mit Lichtblitz und großer Funkenwolke, dann erst startet das Spiel */
@@ -2718,7 +2721,7 @@ function countdown(cb, info) {
     const z = $("cd"); if (!z || !$("cdB")) { cb(); return; }
     z.textContent = "LOS!"; z.dataset.n = "los"; neu("cd", "cd-pop"); neu("cdW", "cd-wellen"); neu("cdM", "cd-puls"); $("cdB").classList.add("los");
     const l = $("cdLogo"); if (l) { const [x, y] = centerOf(l); burst(x, y, 46, { speed: 7, colors: [farbe, "#ffffff", "#fff1c2", "#ffd36b"], up: 1, g: .08 }); }
-    tone(784, 0, .12, "triangle", .2); tone(1175, .1, .3, "triangle", .22);
+    SFX.start();
     const w = setTimeout(cb, 450); timers.push(w);
   };
   const t = setInterval(() => { n--; if (n <= 0) { clearInterval(t); los(); } else takt(n); }, 1000); timers.push(t);
@@ -2755,13 +2758,13 @@ function optsFest(box, texte) {
 function playBlitz(scope) {
   const idx = []; ALL.forEach((x, i) => { if (i < ALL.length - 1 && (scope === "all" || (x.t === scope && ALL[i + 1].t === scope))) idx.push(i); });
   let time = 60, right = 0, wrong = 0, combo = 0, maxCombo = 0, xp = 0, cur = -1, lock = false, fest = false; const fehlerBuecher = []; const t0 = Date.now();
-  screen.innerHTML = `<div class="stack">
+  screen.innerHTML = `<div class="stack spielfeld">
     <div class="topline"><span id="bt">60 s</span><span>${svg("check", "var(--good)").replace('<svg', '<svg style="width:18px;height:18px;vertical-align:-3px"')} <span id="br">0</span></span><span id="bx">0 XP</span></div>
     <div class="timer"><i id="tb"></i></div>
-    <div class="card stack"><div class="qsub">Was kommt nach</div><div class="q" id="bq"></div><div class="qsub" id="bm"></div><div class="opts" id="bo"></div></div>
+    <div class="card stack spielkarte"><div class="qsub">Was kommt nach</div><div class="q" id="bq"></div><div class="qsub" id="bm"></div><div class="combo" id="bc"></div><div class="opts" id="bo"></div></div>
     <button class="btn ghost" id="bstop">Runde beenden</button></div>`;
   $("bstop").onclick = end;
-  const t = setInterval(() => { time -= 0.1; $("tb").style.width = Math.max(time, 0) / 60 * 100 + "%"; $("bt").textContent = Math.ceil(Math.max(time, 0)) + " s"; if (time <= 10 && Math.abs(time - Math.round(time)) < 0.05) SFX.tick(); if (time <= 0) end(); }, 100); timers.push(t);
+  const t = setInterval(() => { time -= 0.1; $("tb").style.transform = `scaleX(${Math.max(time, 0) / 60})`; $("tb").parentElement.classList.toggle("knapp", time <= 10); $("bt").textContent = Math.ceil(Math.max(time, 0)) + " s"; if (time <= 10 && time > .5 && Math.abs(time - Math.round(time)) < 0.05) SFX.eng(Math.round(time)); if (time <= 0) end(); }, 100); timers.push(t);
   next();
   const BLITZ_XP = 10; /* 9.75: feste XP je richtige Antwort – keine Combos/Multiplikatoren mehr */
   function next() {
@@ -2775,11 +2778,11 @@ function playBlitz(scope) {
     if (lock) return; const correct = ALL[cur + 1].b;
     if (b === correct) {
       lock = true; combo++; right++; maxCombo = Math.max(maxCombo, combo); const g = BLITZ_XP; xp += g; richtig(1);
-      btn.classList.add("right"); SFX.right(right); vibrate(10); const [x, y] = centerOf(btn); burst(x, y, 12, { speed: 4 }); floatText("+" + g, x, y);
+      btn.classList.add("right"); richtigGefuehl(btn, combo, "+" + g); $("bc").textContent = combo > 2 ? combo + " in Folge" : "";
       $("br").textContent = right; $("bx").textContent = xp + " XP";
       timers.push(setTimeout(next, 320));
     } else {
-      fehlerBuecher.push(cur + 1); combo = 0; wrong++; time -= 3; btn.classList.add("wrong"); SFX.wrong(); vibrate([40, 30, 40]); shakeScreen();
+      fehlerBuecher.push(cur + 1); combo = 0; $("bc").textContent = ""; wrong++; time -= 3; btn.classList.add("wrong"); SFX.wrong(); vibrate([40, 30, 40]); shakeScreen();
       [...$("bo").children].forEach(x => { if (x.textContent === correct) x.classList.add("right"); }); lock = true; timers.push(setTimeout(next, 700));
     }
   }
@@ -2790,17 +2793,18 @@ function playBlitz(scope) {
     return `<div class="hilfe"><div class="label">${svg("music")} So geht's im Lied${zeilen.length > 3 ? " · die ersten 3 Fehler" : ""}</div>${zeilen.slice(0, 3).map(z => singBox(zeileHtml(z.v, z.l))).join('<div style="height:10px"></div>')}</div>`;
   }
   function end() {
-    clearTimers(); const rec = right > S.bestBlitz;
+    clearTimers(); const rec = right > S.bestBlitz, alt = S.bestBlitz | 0;
     if (rec) S.bestBlitz = right; if (maxCombo > S.bestCombo) S.bestCombo = maxCombo; if (maxCombo > (S.bestFolge | 0)) S.bestFolge = maxCombo; /* 9.75: bestFolge = Rangliste „In Folge“ (neu ab 9.75), bestCombo nur noch für Abzeichen */
     quest("blitz", 1); quest("runde", 1);
     const W = spielWdh("blitz"); xp = wdhMal(xp, W);
     const tal = wdhMal(Math.floor(right / 5) + (rec ? 3 : 0), W);
-    screen.innerHTML = `<div class="card result stack"><div class="label">Zeit abgelaufen</div><div class="big">${right}</div><div class="muted">Richtige · ${wrong} Fehler · ${maxCombo} in Folge</div>${rec && right > 0 ? '<h2>Neuer Rekord!</h2>' : ''}
-      <div class="rewards"><span class="pill">+${xp} XP</span><span class="pill">+${tal} Talente</span></div>${W.hinweis}
+    const erg = { label: time <= 0 ? "Zeit abgelaufen" : "Runde beendet", wert: right, einheit: ["Richtige", "Richtige"], alt, rek: rec, xp, tal,
+      text: `${wrong} Fehler · ${maxCombo} in Folge`, nach: `${W.hinweis}
       ${blitzLiedHilfe()}
-      <button class="btn primary" id="again">Nochmal</button><button class="btn ghost" data-go="${heimAnsicht("spielen")}">Zurück</button><button class="btn fertig" data-go="home">Fertig</button></div>`; wireGo(); wireSing();
+      <button class="btn primary" id="again">Nochmal</button><button class="btn ghost" data-go="${heimAnsicht("spielen")}">Zurück</button><button class="btn fertig" data-go="home">Fertig</button>` };
+    screen.innerHTML = ergebnisBuehne(erg); wireGo(); wireSing();
     $("again").onclick = () => { SFX.tap(); vorlesenStop(); VIEWS.blitz(); };
-    if (right > 0) { SFX.win(); if (rec) rain(90); }
+    ergebnisFeiern(erg);
     xpOderOel(xp, null, "blitz", { t0, f: right, fm: right + wrong, d: `${scope === "all" ? "Ganze Bibel" : scope} · ${wrong} Fehler · ${maxCombo} in Folge${W.d}` }); addTal(tal); save(); checkBadges(); lbSync();
   }
 }
@@ -2828,9 +2832,9 @@ VIEWS._chainAlt = () => {
 };
 function playChain(mode) {
   const K = KETTEN[mode], seq = K.seq; let i = -1, xp = 0, lock = false, fest = false; const t0 = Date.now();
-  screen.innerHTML = `<div class="stack"><div class="topline"><span><span id="cp">1</span> / ${seq.length}</span><span class="small muted">${K.name}</span><span id="cx">0 XP</span></div>
+  screen.innerHTML = `<div class="stack spielfeld"><div class="topline"><span><span id="cp">1</span> / ${seq.length}</span><span class="small muted">${K.name}</span><span id="cx">0 XP</span></div>
   <div class="progress"><i id="cbar"></i></div>
-  <div class="card stack"><div class="q-block" id="cf"><div class="qsub" id="cs">${K.rueck ? "Was steht davor?" : "Was kommt nach"}</div><div class="q" id="cq"></div><div class="qsub" id="cm"></div></div>
+  <div class="card stack spielkarte"><div class="q-block" id="cf"><div class="qsub" id="cs">${K.rueck ? "Was steht davor?" : "Was kommt nach"}</div><div class="q" id="cq"></div><div class="qsub" id="cm"></div></div>
     <div class="combo" id="cc"></div><div class="opts" id="co"></div></div>
   <div class="topline" style="justify-content:flex-end"><button class="btn ghost mini" data-go="${heimAnsicht("spielen")}">Abbrechen</button></div></div>`;
   wireGo(); show();
@@ -2850,32 +2854,33 @@ function playChain(mode) {
     if (lock) return; const correct = ALL[seq[i + 1]].b;
     if (t === correct) {
       lock = true; i++; xp += 6; richtig(1);
-      btn.classList.add("right"); SFX.right(Math.min(i / 4, 12)); vibrate(10); const [x, y] = centerOf(btn); burst(x, y, 12); $("cx").textContent = xp + " XP";
-      if (mode === "bibel" && i === 38) { $("cc").textContent = "Altes Testament geschafft!"; tone(1047, 0, .4, "triangle", .15); rain(50); }
+      btn.classList.add("right"); richtigGefuehl(btn, i + 1); $("cx").textContent = xp + " XP";
+      if (mode === "bibel" && i === 38) { $("cc").textContent = "Altes Testament geschafft!"; setTimeout(() => SFX.win(), 250); rain(50); }
       else $("cc").textContent = "";
-      if (i === seq.length - 1) return setTimeout(() => done(true), 350);
-      setTimeout(show, 330);
+      if (i === seq.length - 1) { timers.push(setTimeout(() => done(true), 350)); return; }
+      timers.push(setTimeout(show, 330));
     } else {
       lock = true; btn.classList.add("wrong"); SFX.wrong(); vibrate([60, 40, 60]); shakeScreen();
       [...$("co").children].forEach(x => { if (x.textContent === correct) x.classList.add("right"); });
-      setTimeout(() => done(false, correct), 1300);
+      timers.push(setTimeout(() => done(false, correct), 1300)); /* 10.144: endet mit dem Seitenwechsel – sonst legte sich das Ergebnis über die nächste Ansicht */
     }
   }
   function done(full, correct) {
-    const rec = i > (S[K.key] || 0); if (rec) S[K.key] = i;
+    const rec = i > (S[K.key] || 0), alt = S[K.key] ? S[K.key] + 1 : 0; if (rec) S[K.key] = i;
     let tal = Math.floor(Math.max(0, i) / 10) + (full ? K.tal : 0); if (full) xp += K.bonus;
     const W = spielWdh("kette-" + mode); xp = wdhMal(xp, W); tal = wdhMal(tal, W);
     quest("ketteGespielt", 1); quest("runde", 1);
     const sieg = full ? meisterErfolg(mode) : null;
     const vorher = i < 0 ? "" : ALL[seq[i]].b;
-    screen.innerHTML = `<div class="card result stack"><div class="label">${full ? "Großartig" : "Kette gerissen"}</div><div class="big">${i + 1} / ${seq.length}</div>
-      <div class="muted">${full ? `${esc(K.name)} komplett in der richtigen Reihenfolge!` : i < 0 ? `${esc(KETTE_START[mode])} „${esc(correct)}“.` : `${K.rueck ? "Vor" : "Nach"} „${esc(vorher)}“ ${K.rueck ? "steht" : "kommt"} „${esc(correct)}“.`}</div>${rec && !full ? '<h2>Neuer Rekord!</h2>' : ''}
+    const erg = { label: esc(K.name), wert: i + 1, von: seq.length, einheit: ["Buch", "Bücher"], alt, rek: rec, voll: full, xp, tal: tal + (sieg ? sieg.tal : 0),
+      text: `${full ? `${esc(K.name)} komplett in der richtigen Reihenfolge!` : i < 0 ? `${esc(KETTE_START[mode])} „${esc(correct)}“.` : `${K.rueck ? "Vor" : "Nach"} „${esc(vorher)}“ ${K.rueck ? "steht" : "kommt"} „${esc(correct)}“.`}`,
+      nach: `${W.hinweis}
       ${!full && BUCH_IM_LIED[seq[i + 1]] ? `<div class="hilfe"><div class="label">So geht's im Lied</div>${singBox(zeileHtml(BUCH_IM_LIED[seq[i + 1]].v, BUCH_IM_LIED[seq[i + 1]].l))}</div>` : ""}
       ${sieg ? `<div class="siegel-box">${siegelHtml(sieg.nachher, true, true)}<div><b>${SIEGEL[sieg.nachher].name}-Siegel</b><div class="small muted">${sieg.nachher < 4 ? "Nächstes: " + SIEGEL[sieg.nachher + 1].name + " – " + SIEGEL[sieg.nachher + 1].text : "Höchste Stufe!"}<br>Bleibt ${SIEGEL_FRISCH} Tage frisch – danach einfach wiederholen.</div></div></div>` : ""}
-      <div class="rewards"><span class="pill">+${xp} XP</span><span class="pill">+${tal + (sieg ? sieg.tal : 0)} Talente</span></div>${W.hinweis}
-      <button class="btn primary" id="cagain">Nochmal</button><button class="btn ghost" data-go="${heimAnsicht("spielen")}">Andere Kette</button><button class="btn fertig" data-go="home">Fertig</button></div>`; wireGo(); wireSing();
+      <button class="btn primary" id="cagain">Nochmal</button><button class="btn ghost" data-go="${heimAnsicht("spielen")}">Andere Kette</button><button class="btn fertig" data-go="home">Fertig</button>` };
+    screen.innerHTML = ergebnisBuehne(erg); wireGo(); wireSing();
     $("cagain").onclick = () => { SFX.tap(); vorlesenStop(); countdown(() => playChain(mode), cdSolo("kette-" + mode)); };
-    if (full) { SFX.level(); rain(200); } else if (rec) SFX.win();
+    ergebnisFeiern(erg);
     xpOderOel(xp, null, "kette", { t0, f: Math.max(0, i), fm: seq.length - 1, d: `${K.name}${full ? " · komplett" : " · gerissen"}${W.d}` }); addTal(tal); save(); checkBadges(); lbSync();
   }
 }
@@ -2954,10 +2959,10 @@ function tkErgebnis(id, i, full) {
 }
 function playThemenKette(id) {
   const K = TKETTEN[id], seq = K.items; let i = -1, xp = 0, lock = false, neuAuf = -1, fest = false; const t0 = Date.now();
-  screen.innerHTML = `<div class="stack"><div class="topline"><span><span id="cp">1</span> / ${seq.length}</span><span class="small muted">${esc(K.name)}</span><span id="cx">0 XP</span></div>
+  screen.innerHTML = `<div class="stack spielfeld"><div class="topline"><span><span id="cp">1</span> / ${seq.length}</span><span class="small muted">${esc(K.name)}</span><span id="cx">0 XP</span></div>
   <div class="progress"><i id="cbar"></i></div>
   <div id="tkz"></div>
-  <div class="card stack tk-karte"><div class="qsub" id="cs">${K.frage}</div><div class="q" id="cq"></div><div class="qsub" id="cm"></div>
+  <div class="card stack tk-karte spielkarte"><div class="qsub" id="cs">${K.frage}</div><div class="q" id="cq"></div><div class="qsub" id="cm"></div>
     <div class="combo" id="cc"></div><div class="opts" id="co"></div></div>
   <div class="topline" style="justify-content:flex-end"><button class="btn ghost mini" data-go="${heimAnsicht("spielen")}">Abbrechen</button></div></div>`;
   wireGo(); show();
@@ -2981,28 +2986,29 @@ function playThemenKette(id) {
     if (lock) return; const correct = seq[i + 1].t;
     if (t === correct) {
       lock = true; i++; xp += 6; richtig(1); neuAuf = i;
-      btn.classList.add("right"); SFX.right(Math.min(i / 2, 12)); vibrate(10); const [x, y] = centerOf(btn); burst(x, y, 12); $("cx").textContent = xp + " XP";
+      btn.classList.add("right"); richtigGefuehl(btn, i + 1); $("cx").textContent = xp + " XP";
       $("tkz").innerHTML = tkZeitleiste(id, i, -1, i); /* sofort aufdecken */
-      if (i === seq.length - 1) return setTimeout(() => done(true), 350);
-      setTimeout(show, 330);
+      if (i === seq.length - 1) { timers.push(setTimeout(() => done(true), 350)); return; }
+      timers.push(setTimeout(show, 330));
     } else {
       lock = true; btn.classList.add("wrong"); SFX.wrong(); vibrate([60, 40, 60]); shakeScreen();
       [...$("co").children].forEach(x => { if (x.textContent === correct) x.classList.add("right"); });
-      setTimeout(() => done(false, correct), 1300);
+      timers.push(setTimeout(() => done(false, correct), 1300)); /* 10.144: endet mit dem Seitenwechsel – sonst legte sich das Ergebnis über die nächste Ansicht */
     }
   }
   function done(full, correct) {
-    const rec = i > (S[K.key] || 0); if (rec) S[K.key] = i;
+    const rec = i > (S[K.key] || 0), alt = S[K.key] ? S[K.key] + 1 : 0; if (rec) S[K.key] = i;
     let tal = Math.floor(Math.max(0, i) / 5) + (full ? K.tal : 0); if (full) xp += K.bonus;
     const W = spielWdh("tk-" + id); xp = wdhMal(xp, W); tal = wdhMal(tal, W);
     quest("ketteGespielt", 1); quest("runde", 1);
-    screen.innerHTML = `${backBtn(heimAnsicht("spielen"), heimName("spielen"))}<div class="card result stack"><div class="label">${full ? "Großartig" : "Kette gerissen"}</div><div class="big">${i + 1} / ${seq.length}</div>
-      <div class="muted">${full ? `${esc(K.name)} komplett in der richtigen Reihenfolge! (${esc(K.info)})` : i < 0 ? `${esc(K.start)} „${esc(correct)}“ (${esc(seq[0].r)}).` : `Nach „${esc(seq[i].t)}“ kommt „${esc(correct)}“ (${esc(seq[i + 1].r)}).`}</div>${rec && !full ? "<h2>Neuer Rekord!</h2>" : ""}
-      <div class="rewards"><span class="pill">+${xp} XP</span><span class="pill">+${tal} Talente</span></div>${W.hinweis}
+    const erg = { label: esc(K.name), wert: i + 1, von: seq.length, einheit: ["Schritt", "Schritte"], alt, rek: rec, voll: full, xp, tal,
+      text: `${full ? `${esc(K.name)} komplett in der richtigen Reihenfolge! (${esc(K.info)})` : i < 0 ? `${esc(K.start)} „${esc(correct)}“ (${esc(seq[0].r)}).` : `Nach „${esc(seq[i].t)}“ kommt „${esc(correct)}“ (${esc(seq[i + 1].r)}).`}`,
+      nach: `${W.hinweis}
       <div class="tk-knoepfe"><button class="btn primary" id="cagain">Nochmal</button><button class="btn ghost" data-go="${heimAnsicht("spielen")}">Andere Kette</button><button class="btn fertig" data-go="home">Fertig</button></div>
-      ${tkErgebnis(id, i, full)}</div>`; wireGo();
+      ${tkErgebnis(id, i, full)}` };
+    screen.innerHTML = backBtn(heimAnsicht("spielen"), heimName("spielen")) + ergebnisBuehne(erg); wireGo();
     $("cagain").onclick = () => { SFX.tap(); countdown(() => playThemenKette(id), cdSolo("kette-" + id)); };
-    if (full) { SFX.level(); rain(200); } else if (rec) SFX.win();
+    ergebnisFeiern(erg);
     xpOderOel(xp, null, "kette", { tk: 1, t0, f: Math.max(0, i), fm: seq.length - 1, d: `${K.name}${full ? " · komplett" : " · gerissen"}${W.d}` }); addTal(tal); save(); checkBadges(); lbSync();
   }
 }
@@ -4800,7 +4806,7 @@ function duAufloesVersuch() {
     <div class="sb-kopf"><small>Ergebnis ist da</small><b>${esc(duTypText(d))}-Duell gegen ${esc(d.anName)}</b></div>
     ${sbHtml({ gegner: d.anName, du, er, art, k: d.k })}
     <h1 class="sb-spaet sb-titel${sieg0 ? " dw-gold" : ""}"></h1><p class="muted sb-spaet sb-zeile"></p>${dwVersHtml(sieg0 ? "sieg" : remis0 ? "remis" : "nl", art, d.k, d.id)}
-    ${tal || mn ? `<div class="vle-werte sb-spaet">${tal ? `<div><b>+${tal}${TAL_MUENZE}</b><span>Talente</span></div>` : ""}${mn ? `<div><b>+${mn}</b><span>Manna</span></div>` : ""}</div>` : ""}
+    ${tal || mn ? `<div class="vle-werte sb-spaet">${tal ? `<div data-lohn="tal"><b>+${tal}${TAL_MUENZE}</b><span>Talente</span></div>` : ""}${mn ? `<div><b>+${mn}</b><span>Manna</span></div>` : ""}</div>` : ""}
     <div class="sb-spaet sb-knoepfe"><button class="btn primary breit" id="sbWeiter">${duAufloesQ.length ? `Nächstes Ergebnis (${duAufloesQ.length})` : "Weiter"}</button>
     <button class="btn ghost breit" id="sbRev">${svg("bolt")} ${sieg0 ? "Nochmal duellieren" : "Revanche"}</button></div></div>`;
   document.body.appendChild(ov);
@@ -5268,7 +5274,7 @@ function duBlitzUhr() {
     D.rest = Math.max(0, D.rest - 0.1);
     const z = $("duZeit"); if (z) z.style.width = D.rest / DU_BLITZ_SEK * 100 + "%";
     const s = $("duSek"); if (s) s.textContent = Math.ceil(D.rest) + " s";
-    if (D.rest <= 10 && Math.abs(D.rest - Math.round(D.rest)) < 0.05) SFX.tick();
+    if (D.rest <= 10 && D.rest > .5 && Math.abs(D.rest - Math.round(D.rest)) < 0.05) SFX.eng(Math.round(D.rest));
     if (D.rest <= 0) { clearInterval(t); duAbschluss(); }
   }, 100);
   timers.push(t);
@@ -5327,9 +5333,9 @@ function duZeige() {
       /* 9.75: ein Punkt je richtige Antwort – keine Tempo-Punkte und keine Combos mehr */
       D.r++; D.p = D.r;
       if (tk && $("duTkz")) $("duTkz").innerHTML = tkZeitleiste(D.k, D.i, -1, D.i); /* 10.38: Bild sofort aufdecken wie im Solo */
-      SFX.right(D.r); vibrate(12); if (el) { const [x, y] = centerOf(el); floatText("+1", x, y); burst(x, y, 12, { speed: 4 }); }
+      D.folge = (D.folge | 0) + 1; richtigGefuehl(el, D.folge, "+1");
     } else {
-      D.f++; SFX.wrong(); vibrate([40, 30, 40]);
+      D.f++; D.folge = 0; SFX.wrong(); vibrate([40, 30, 40]);
       if (blitz) { D.rest = Math.max(0, D.rest - 3); shakeScreen(); }
       else if (j == null) toast(`${svg("sun", "var(--muted)")}<div>Zeit ist um!</div>`);
       if (kette) D.aus = true;
@@ -5440,7 +5446,7 @@ async function duEnde() {
     <div class="sb-kopf"><small>${duMarke({ art: D.art, k: D.k, opt: edOpt(D.ed) })}</small><b>Du gegen ${esc(D.gegner)}</b></div>
     ${sbHtml({ gegner: D.gegner, du: { p: D.p, r: D.r, n }, er: D.gegnerErg, art: D.art, k: D.k })}
     <h1 class="sb-spaet${sieg ? " dw-gold" : remis ? "" : " leise"}">${titel}</h1><p class="muted sb-spaet">${zeile}${extra ? `<br><span class="small">${extra.replace(/^ · /, "")}</span>` : ""}</p>${dwVersHtml(sieg ? "sieg" : remis ? "remis" : "nl", D.art, D.k, D.id)}
-    <div class="vle-werte sb-spaet"><div><b>+${xp}</b><span>XP</span></div>${tal ? `<div><b>+${tal}${TAL_MUENZE}</b><span>${tal > DU_FAIR_TAL ? "Talente" : "Fairplay"}</span></div>` : ""}${mn ? `<div><b>+${mn}</b><span>Manna</span></div>` : ""}</div>
+    <div class="vle-werte sb-spaet"><div data-lohn="xp"><b>+${xp}</b><span>XP</span></div>${tal ? `<div data-lohn="tal"><b>+${tal}${TAL_MUENZE}</b><span>${tal > DU_FAIR_TAL ? "Talente" : "Fairplay"}</span></div>` : ""}${mn ? `<div><b>+${mn}</b><span>Manna</span></div>` : ""}</div>
     <div class="sb-spaet sb-knoepfe"><button class="btn ghost breit${sieg ? "" : " puls"}" id="duRevanche">${svg("bolt")} ${sieg ? "Nochmal duellieren" : "Revanche"}</button>
     <button class="btn primary breit" id="duFertig">${D.heim === "bib" ? "Zurück zu Biblionär" : "Zurück zu " + heimName("duelle")}</button></div></div>`;
     const wurzel = screen.querySelector(".sb-ende");
@@ -5452,7 +5458,7 @@ async function duEnde() {
     <h1>${titel}</h1><p class="muted">${zeile}</p>
     <div class="du-art-zeile">${duMarke({ art: D.art, k: D.k, opt: edOpt(D.ed) })}<span class="small muted">${esc(DU_TYPEN[typ].info)}</span></div>
     <div class="du-vs"><div class="du-vs-sp ${sieg ? "vorn" : ""}"><span>Du</span><b>${duKurz(duWert(D.art, D))}</b><small>${duErgText(D.art, ich)}${extra}</small></div><span class="du-vs-x">:</span>${gegnerSpalte}</div>
-    <div class="vle-werte"><div><b>+${xp}</b><span>XP</span></div>${tal ? `<div><b>+${tal}${TAL_MUENZE}</b><span>${tal > DU_FAIR_TAL ? "Talente" : "Fairplay"}</span></div>` : ""}${mn ? `<div><b>+${mn}</b><span>Manna</span></div>` : ""}</div>
+    <div class="vle-werte"><div data-lohn="xp"><b>+${xp}</b><span>XP</span></div>${tal ? `<div data-lohn="tal"><b>+${tal}${TAL_MUENZE}</b><span>${tal > DU_FAIR_TAL ? "Talente" : "Fairplay"}</span></div>` : ""}${mn ? `<div><b>+${mn}</b><span>Manna</span></div>` : ""}</div>
     ${fehler ? `<button class="btn primary breit" id="duNochmal">Nochmal senden</button>` : `<button class="btn primary breit" id="duFertig">${D.heim === "bib" ? "Zurück zu Biblionär" : "Zurück zu " + heimName("duelle")}</button>`}
     ${!D.neu && !fehler && !weg ? `<button class="btn ghost breit" id="duRevanche">${svg("bolt")} ${sieg ? "Nochmal duellieren" : "Revanche"}</button>` : ""}</div>`;
   if (D.art === "kette" && TKETTEN[D.k]) { const e = screen.querySelector(".du-ende"); /* 10.38: Bilder und Erklärungen wie im Solo */
@@ -5464,7 +5470,7 @@ async function duEnde() {
   if ($("duRevanche")) $("duRevanche").onclick = () => { SFX.tap(); duSpiel = null;
     if (D.heim === "bib") { go("bib"); bibRevanche({ id: D.vonPid, name: D.gegner }, !sieg); return; }
     go("duelle"); duTypWahl({ id: D.vonPid, name: D.gegner }, typ, !sieg); };
-  if (!aufl) xpGeben(350);
+  if (!aufl) { werteLaufen(); xpGeben(350); }
 }
 
 /* ---------- Biblionär (v6.40) ----------
@@ -5631,21 +5637,20 @@ function bibZeige(G) {
   /* Während des Telefonats (Kontaktwahl und Gespräch) steht die Uhr */
   const zeitPause = () => { if (fertig || pausiert) return; pausiert = true; clearTimeout(zeit); zeitRest -= performance.now() - zeitAb; const z = $("bibZeit"); if (z) z.style.animationPlayState = "paused"; };
   const zeitWeiter = () => { if (fertig || !pausiert || G.abgeschlossen) return; pausiert = false; zeitAb = performance.now(); zeit = setTimeout(() => antworten(null, null), Math.max(300, zeitRest)); timers.push(zeit); const z = $("bibZeit"); if (z) z.style.animationPlayState = "running"; };
-  const tick = setInterval(() => { if (fertig || pausiert) return; const el = $("bibZeit"); if (!el) return clearInterval(tick); const rest = (zeitRest - (performance.now() - zeitAb)) / 1000; if (rest <= 5 && rest > 0 && Math.abs(rest - Math.round(rest)) < .06) SFX.tick(); }, 100); timers.push(tick);
+  const tick = setInterval(() => { if (fertig || pausiert) return; const el = $("bibZeit"); if (!el) return clearInterval(tick); const rest = (zeitRest - (performance.now() - zeitAb)) / 1000; if (rest <= 5 && rest > 0 && Math.abs(rest - Math.round(rest)) < .06) SFX.eng(Math.round(rest)); }, 100); timers.push(tick);
   function antworten(j, el) {
     if (fertig || G.abgeschlossen) return; fertig = true; clearTimeout(zeit);
     const z = $("bibZeit"); if (z) z.style.animationPlayState = "paused";
     screen.querySelectorAll(".bib-opt,#bibRaus").forEach(b => (b.disabled = true));
     const jk = screen.querySelector(".bib-joker"); if (jk) jk.classList.add("gesperrt");
-    if (el) { el.classList.add("eingeloggt"); SFX.tap(); }
+    if (el) { el.classList.add("eingeloggt"); SFX.wahl(f.st === 3 ? 1.7 : 1.1); }
     const ok = j != null && f.opts[j] === f.loesung;
     timers.push(setTimeout(() => {
       screen.querySelectorAll(".bib-opt").forEach(b => { if (f.opts[+b.dataset.o] === f.loesung) b.classList.add("richtig"); else if (b === el) b.classList.add("falsch"); });
       if (ok) {
-        G.r++; G.gewonnen = BIB_LEITER[G.i]; SFX.right(G.r); vibrate(15);
-        const [x, y] = centerOf(el); burst(x, y, 14 + G.i * 2, { speed: 4 }); floatText("+" + pkt(BIB_LEITER[G.i] - (G.i ? BIB_LEITER[G.i - 1] : 0)), x, y);
+        G.r++; G.gewonnen = BIB_LEITER[G.i]; richtigGefuehl(el, G.r, "+" + pkt(BIB_LEITER[G.i] - (G.i ? BIB_LEITER[G.i - 1] : 0)));
         if (G.i === 14) { timers.push(setTimeout(() => bibFertig(G, "biblionaer"), 1400)); return; }
-        if (BIB_SICHER.includes(G.i)) { tone(1568, 0, .2, "sine", .12); toast(`${svg("check", "var(--good)")}<div><b>${pkt(BIB_LEITER[G.i])} Punkte sind sicher!</b></div>`); }
+        if (BIB_SICHER.includes(G.i)) { setTimeout(() => SFX.siegel(), 420); toast(`${svg("check", "var(--good)")}<div><b>${pkt(BIB_LEITER[G.i])} Punkte sind sicher!</b></div>`, "gold"); }
         G.i++; G.hilfe = "";
         timers.push(setTimeout(() => { bibLeiterZeigen(G, 1500); timers.push(setTimeout(() => bibZeige(G), 1550)); }, 900));
       } else {
@@ -5737,8 +5742,8 @@ function bibEnde(G, punkte) {
   const xp = G.vorschau ? 0 : wdhMal(30 + 42 * G.r + (million ? 300 : 0), W);
   const tal = G.vorschau ? 0 : wdhMal(Math.floor(G.r / 3) + (million ? 25 : 0) + (G.rekord && !woche ? 3 : 0), W) + (woche ? BIB_WOCHE_TAL : 0) + (adv ? ED_BIB_TAL : 0);
   if (!G.belohnt) { G.belohnt = true; if (!G.vorschau) { richtig(G.r); quest("runde", 1); } save(); }
-  const titel = million ? "Biblionär!" : grund === "raus" ? "Klug ausgestiegen!" : grund === "zeit" ? "Die Zeit ist um" : "Leider falsch";
-  const zeile = million ? "Alle 15 Fragen richtig – du hast die Million!" : grund === "raus" || grund === "zeit" ? `Du nimmst ${pkt(punkte)} Punkte mit – wie beim Aussteigen.` : `Du fällst auf die Sicherheitsstufe zurück: ${pkt(punkte)} Punkte.`;
+  const titel = million ? "Biblionär!" : grund === "raus" ? "Klug ausgestiegen!" : grund === "zeit" ? "Die Zeit ist um" : G.r >= 10 ? "Ganz stark gespielt!" : G.r >= 5 ? "Gut gespielt!" : "Gleich nochmal!";
+  const zeile = million ? "Alle 15 Fragen richtig – du hast die Million!" : grund === "raus" || grund === "zeit" ? `Du nimmst ${pkt(punkte)} Punkte mit – wie beim Aussteigen.` : punkte ? `Deine Sicherheitsstufe hält: ${pkt(punkte)} Punkte.` : "Ab Frage 5 sind die ersten 500 Punkte sicher.";
   const f = G.letzte;
   edDeko(G.ed || null);
   screen.innerHTML = `<div class="vl vl-ende bib-ende">
@@ -5746,7 +5751,8 @@ function bibEnde(G, punkte) {
     <h1>${titel}</h1><p class="muted">${zeile}</p>
     <div class="bib-gross"><b>${pkt(punkte)}</b><span>Punkte · ${G.r} von 15 richtig${G.rekord && !million ? " · neuer Rekord!" : ""}</span></div>
     ${f && !million ? `<div class="bib-loesung"><span class="small muted">Frage ${G.i + 1}: ${esc(f.f)}</span><b>${svg("check", "var(--good)")} ${esc(f.loesung)}</b><span class="small muted">${svg("book")} ${esc(f.ref)}</span></div>` : ""}
-    <div class="vle-werte"><div><b>+${xp}</b><span>XP</span></div><div><b>+${tal}${TAL_MUENZE}</b><span>Talente</span></div>${woche || adv ? "" : `<div><b>${pkt(S.bibRekord)}</b><span>Rekord</span></div>`}</div>
+    <div class="vle-werte"><div data-lohn="xp"><b>+${xp}</b><span>XP</span></div>${tal ? `<div data-lohn="tal"><b>+${tal}${TAL_MUENZE}</b><span>${tal === 1 ? "Talent" : "Talente"}</span></div>` : ""}${woche || adv ? "" : `${S.bibRekord ? `<div><b>${pkt(S.bibRekord)}</b><span>Rekord</span></div>` : ""}`}</div>
+    ${!million && !G.vorschau ? `<div class="erg-ziel">${svg("target")}<span>Frage ${Math.min(15, G.r + 1)} richtig bringt ${pkt(BIB_LEITER[Math.min(14, G.r)])} Punkte</span></div>` : ""}
     ${adv ? `<p class="small muted" style="margin:0">Alle in der Gemeinde bekommen dieselben Fragen. Nächste Woche gibt es neue.</p><button class="btn primary breit" data-go="bib">${svg("biblionaer")} Zurück zu Biblionär</button>`
       : woche ? `<p class="small muted" style="margin:0">Alle in der Gemeinde bekommen diese Woche dieselben Fragen. Am Montag gibt es neue.</p>
       <button class="btn primary breit" id="bibRang">${svg("trophy")} Zur Wochen-Rangliste</button><button class="btn ghost breit" data-go="${heimAnsicht("bib")}">Zurück zu ${heimName("bib")}</button>`
@@ -5755,7 +5761,7 @@ function bibEnde(G, punkte) {
   wireGo();
   if ($("bibNochmal")) $("bibNochmal").onclick = () => { SFX.tap(); bibSolo(G.ed); };
   if ($("bibRang")) $("bibRang").onclick = () => { SFX.tap(); go("rank", "bibWoche"); };
-  SFX.win(); if (million) rain(140); else if (punkte >= 16000) rain(60);
+  if (million) SFX.level(); else if (G.rekord) SFX.rekord(); else SFX.win(); if (million) rain(140); else if (punkte >= 16000 || G.rekord) rain(60); werteLaufen();
   setTimeout(() => { xpOderOel(xp, null, "bib", { t0: G.t0, f: G.r, fm: 15, gs: 10 / 15, d: `${woche ? "Wochenrunde" : adv ? `${edAdj(G.ed)}-Woche` : G.ed ? `${edAdj(G.ed)}-Solo` : "Solo"} · ${pkt(punkte)} Punkte${W ? W.d : ""}` }); if (tal) addTal(tal); checkBadges(); lbSync(); }, 350);
 }
 /* Solo-Übung (Spielen): zufällige Fragen */
