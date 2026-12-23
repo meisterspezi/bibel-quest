@@ -14,9 +14,9 @@ const AXE = readFileSync(laden("axe-core")[1].resolve("axe-core/axe.min.js"), "u
 
 const LS = "bibelquest-v1";
 const STAND = { xp: 23500, tal: 4669, lbName: "Prüfer", pid: "geraet-test", ownersSet: true, gem: "fbg", lvLohn: 99, appBonus: true, plAnk: 1, adv: { ank: 1 }, sm2: { ah: 1, tour: 1, rb: { f: 2026 } }, szAnk: 1, stars: { 0: 3, 1: 2 }, bestBlitz: 30, bestChain: 20, rev: 1 };
-const ANSICHTEN = "home lernen lektion:0 lied gap:0 lernverse verslektion learn spielen blitz bib duelle gegner zusammen rank album shop profil badges errung stat share wer recht advent schaetz neuigkeiten bau bautag:1:1 dialog name postfach dialoge nachrichten gemverwaltung gemprotokoll antraege betatester lesezaehler xppruefung szverwaltung rblink testlabor".split(" ");
+const ANSICHTEN = "home lernen lektion:0 lied gap:0 lernverse verslektion learn spielen blitz bib duelle gegner zusammen rank album personen shop profil badges errung stat share wer recht advent schaetz neuigkeiten bau bautag:1:1 dialog name postfach dialoge nachrichten gemverwaltung gemprotokoll antraege betatester lesezaehler xppruefung szverwaltung rblink testlabor".split(" ");
 const VERWALTER = ["postfach", "dialoge", "nachrichten", "gemverwaltung", "gemprotokoll", "antraege", "betatester", "lesezaehler", "xppruefung", "szverwaltung", "rblink"];
-const HAUPT = ["home", "lernen", "spielen", "bib", "duelle", "rank", "album", "shop", "profil", "advent"];
+const HAUPT = ["home", "lernen", "spielen", "bib", "duelle", "rank", "album", "personen", "shop", "profil", "advent"];
 /* Kleine Knöpfe, die oft gebraucht werden: hier muss die wirksame Tippfläche mindestens 44 px hoch sein */
 const HAEUFIG = ".back, .iconbtn, .ar-rev, .ar-antreten, .bq2-x, .bq2-an, .zus-alle, .recht-link, .lv-btn.rund, #gemWeg, #rename";
 
