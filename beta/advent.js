@@ -385,7 +385,7 @@ function adZeigen(nr, lohn) {
   const m = modal(`<div class="ad-tuer${bild ? " gross" : ""}"><div class="ad-tk">${esc(titel)} <small>${esc(adDatumText(nr))}</small></div>
     ${bild ? `<div class="ad-bild">${tkBildSvg("adv", T.bild)}</div>` : `<div class="ad-licht"></div>`}
     ${vers(T.t, T.s)}${T.t2 ? vers(T.t2, T.s2) : ""}${werte}
-    ${lohn && lohn !== "vorschau" && lohn.krug ? `<button class="btn primary" data-close="album">Krug öffnen</button>` : ""}<button class="btn ${lohn && lohn !== "vorschau" && lohn.krug ? "ghost" : "primary"}" data-close="">${nr === 24 ? "Frohe Weihnachten!" : "Amen"}</button></div>`,
+    <div class="ad-fuss">${lohn && lohn !== "vorschau" && lohn.krug ? `<button class="btn primary" data-close="album">Krug öffnen</button>` : ""}<button class="btn ${lohn && lohn !== "vorschau" && lohn.krug ? "ghost" : "primary"}" data-close="">${nr === 24 ? "Frohe Weihnachten!" : "Amen"}</button></div></div>`,
     w => { if (w === "album") go("album"); else if (current === "advent") VIEWS.advent(); });
   m.dataset.frei = "1"; m.classList.add("ad-modal");
   if (lohn && lohn !== "vorschau") { SFX.badge(); try { rain(bild ? 90 : 40); } catch (e) {} }

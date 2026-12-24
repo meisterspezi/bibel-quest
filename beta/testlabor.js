@@ -20,7 +20,7 @@ if (typeof BETA !== "undefined" && BETA) addEventListener("DOMContentLoaded", ()
   function daten() { const j = jahr(), a = advent1(j), vor = new Date(a); vor.setDate(a.getDate() - 1);
     return [["", "Echtes Datum"], [iso(vor), "Tag vor dem 1. Advent"], [iso(a), "1. Advent – Start Weihnachts-Ausgabe"], [`${j}-12-24`, "Heiligabend"],
       [`${j}-12-27`, "27.12. – Jahresrückblick"], [`${j + 1}-01-06`, "6.1. – letzter Tag"], [`${j + 1}-01-07`, "7.1. – alles vorbei"],
-      ["2027-01-10", "Lernvers Januar 2027 (MITeinander)"], ["2027-05-10", "Lernvers Mai 2027"], ["2027-12-10", "Lernvers Dezember 2027"]]; } /* 10.133 */
+      ["2027-01-10", "Lernvers Januar 2027 (MITeinander)"], ["2027-05-10", "Lernvers Mai 2027"], ["2027-12-10", "Lernvers Dezember 2027"], ["2027-02-07", "Personenkarten: Tag vor dem Start"], ["2027-03-15", "Personenkarten: Gruppe 3 startet"], ["2027-07-19", "Personenkarten: Gruppe 9 startet"], ["2027-10-25", "Personenkarten: alle 14 Gruppen"]]; } /* 10.133 */
   const ALBUM_STAND = {
     leer: () => Array(66).fill(0),
     anfang: () => Array.from({ length: 66 }, (_, i) => (i * 37 % 66) < 12 ? 1 : 0),
@@ -45,11 +45,17 @@ if (typeof BETA !== "undefined" && BETA) addEventListener("DOMContentLoaded", ()
         <p class="tl-ist">${smGefunden()} / 66 gefunden · ${smGlanz()} in Gold · <b>${smGold()} Manna</b> · Krüge heute ${smHeuteKruege()}/${SM_KRUG_TAG} · Geschenke ${smGeschenke()}</p>
         <div class="tl-reihe">${knopf("m10", "+10 Manna")}${knopf("m50", "+50 Manna")}${knopf("m0", "Manna auf 0")}</div>
         <div class="tl-reihe">${knopf("tag", "Krüge heute auf 0")}${knopf("geschenk", "+1 Silberkrug (Geschenk)")}${knopf("treue", smRegel2() ? "Nächster Krug: Silberkrug (7.)" : "Nächster Krug: sicher Gold")}${knopf("tgold", "+1 Goldkrug (Schatztruhe)")}${knopf("bwpreis", "Preisübergabe Platz 1", 1)}${knopf("bwpreis2", "Platz 2", 1)}${knopf("bwpreis3", "Platz 3", 1)}${knopf("ggold", "+1 Goldkrug (Preis)")}${knopf("gbronze", "+1 Bronzekrug (Preis)")}</div>
-        <div class="tl-reihe">${knopf("beutel", "Tauschbeutel füllen")}${knopf("beutel0", "Tauschbeutel leeren")}</div>
+        <div class="tl-reihe">${knopf("beutel", "Tauschbeutel füllen")}${knopf("beutel0", "Tauschbeutel leeren")}${knopf("gsack", "Goldsack füllen")}${knopf("gsack0", "Goldsack leeren")}</div>
         <p class="tl-ist" style="margin-top:6px">Album-Stand setzen:</p>
         <div class="tl-reihe">${knopf("a:leer", "Leer", 1)}${knopf("a:anfang", "Anfang", 1)}${knopf("a:mitte", "Mitte", 1)}${knopf("a:fastsilber", "Fast alles Silber", 1)}${knopf("a:fastgold", "1 fehlt bis Gold", 1)}${knopf("a:gold", "Alles Gold", 1)}</div>
         <div class="tl-reihe">${knopf("einf", "Ankündigung + Tour neu", 1)}${knopf("reset", "Beta-Album ganz zurücksetzen", 1)}</div>
         <div class="tl-reihe">${knopf("album", "Sammelalbum öffnen")}${knopf("rb", "Rückblick öffnen")}</div>
+      </section>
+      <section class="tl-box"><h2>Personenkarten (Beta)</h2>
+        <p class="tl-ist">${pkInit().album.filter(x => x).length} / ${PERSONEN.length} gefunden · Rätsel bereit: ${pkRaetselListe().length}</p>
+        <div class="tl-reihe">${knopf("p:auf", "Personen öffnen")}${knopf("p:tag", "Krug heute auf 0")}${knopf("p:sieben", "Nächster Krug: Silberkrug")}</div>
+        <div class="tl-reihe">${knopf("p:gold3", "3 Personen auf Gold")}${knopf("p:sperre", "Rätsel wieder freigeben")}${knopf("p:beutel", "Säckchen füllen")}</div>
+        <div class="tl-reihe">${knopf("p:mix", "Album gemischt", 1)}${knopf("p:s3", "Alle offenen Gold", 1)}${knopf("p:s4", "Alle offenen Regenbogen", 1)}${knopf("p:null", "Personen ganz zurücksetzen", 1)}</div>
       </section>
       <section class="tl-box"><h2>Version</h2><p class="tl-ist">${typeof VERSION_TEXT !== "undefined" ? VERSION_TEXT : APP_VERSION}</p>${knopf("kanal", "Zur Live-Version wechseln …", 1)}</section>`;
     wireGo();
@@ -66,10 +72,24 @@ if (typeof BETA !== "undefined" && BETA) addEventListener("DOMContentLoaded", ()
       if (a === "tgold") { m.tz += SM_TRUHEN_GESCHENK; m.tzg++; msg = "Goldkrug aus Schatztruhe bereit"; }
       if (a === "treue") { m.kz = Math.ceil((m.kz + 1) / SM_TREUE) * SM_TREUE - 1; msg = "Der nächste Krug hat sicher Gold"; }
       if (a === "beutel") { [1, 2].forEach(r => { m.be[r] = smBeutel(r) + m.ba[r] + SM_TAUSCH[r]; }); msg = "Tauschbeutel voll"; }
+      if (a === "gsack") { for (let k = 0; k < 12; k++) smGoldsackDazu(Math.floor(Math.random() * 66)); msg = "12 Goldkarten in den Goldsack (nur Beta)"; }
+      if (a === "gsack0") { m.gs = {}; msg = "Goldsack leer"; }
       if (a === "beutel0") { [1, 2].forEach(r => { m.ba[r] = m.be[r]; }); msg = "Tauschbeutel leer"; }
       if (a.startsWith("a:")) { m.album = ALBUM_STAND[a.slice(2)](); m.lohn = []; m.offen = null; msg = "Album-Stand gesetzt"; }
       if (a === "einf") { m.ah = 0; m.tour = 0; save(); go("home"); return; }
       if (a === "reset") { delete S[SM_KEY]; smInit(); msg = "Beta-Album zurückgesetzt (mit Startkrug)"; }
+      if (a.startsWith("p:")) { /* 10.147 */
+        const p = pkInit(), w = a.slice(2), offen = pkOffene();
+        if (w === "auf") { go("personen"); return; }
+        if (w === "tag") { p.kn = 0; msg = "Personenkrug wieder frei"; }
+        if (w === "sieben") { p.kz = Math.ceil((p.kz + 1) / SM_TREUE) * SM_TREUE - 1; msg = "Der nächste Personenkrug ist ein Silberkrug"; }
+        if (w === "gold3") { offen.filter(i => p.album[i] < 3).slice(0, 3).forEach(i => { p.album[i] = 3; }); msg = "3 Personen sind jetzt Gold"; }
+        if (w === "sperre") { Object.values(p.r).forEach(x => { x[1] = 0; }); msg = "Alle Rätsel sind wieder frei"; }
+        if (w === "beutel") { [1, 2].forEach(r => { p.be[r] += SM_TAUSCH[r]; }); msg = "Säckchen voll"; }
+        if (w === "mix") { offen.forEach((i, k) => { p.album[i] = [3, 1, 2, 4, 0, 1, 2][k % 7]; }); msg = "Album gemischt"; }
+        if (w === "s3" || w === "s4") { offen.forEach(i => { p.album[i] = +w[1]; }); msg = "Album-Stand gesetzt"; }
+        if (w === "null") { delete S[PK_KEY]; msg = "Personen zurückgesetzt"; }
+      }
       if (a === "adank") { if (typeof adAnkFenster === "function") adAnkFenster(); return; }
       if (a === "edneu") { try { localStorage.removeItem(LS + ":edneu"); } catch (e) {} save(); go("home"); return; }
       if (a === "rbneu") { m.rb = {}; save(); go("home"); return; }
