@@ -1119,7 +1119,8 @@ const RB_ART = {
   "kette-gebote": ["Zehn Gebote", "tafeln", "#b38cff"], "kette-schoepfung": ["Schöpfung", "schoepfung", "#5fe0b0"], "kette-plagen": ["Plagen", "plagen", "#e8475f"],
   "bib-solo": ["Biblionär", "biblionaer", "#7be04a"], quiz: ["Biblionär", "biblionaer", "#7be04a"]
 };
-const rbArt = k => k === "__rest" ? ["Weitere", "star", "#6f78c0"] :  RB_ART[k] || [(typeof DU_TYPEN !== "undefined" && DU_TYPEN[k] && DU_TYPEN[k].name) || k, "star", "#9aa3d6"];
+let rbArtF = null; /* 10.160: Farb-Ersatz nur fürs Teilen-Bild */
+const rbArt = k => rbArtF && rbArtF[k] ? rbArtF[k] : k === "__rest" ? ["Weitere", "star", "#6f78c0"] :  RB_ART[k] || [(typeof DU_TYPEN !== "undefined" && DU_TYPEN[k] && DU_TYPEN[k].name) || k, "star", "#9aa3d6"];
 /* Solo: Runden je Spielart; zu wenig gezählt (Zähler erst seit 10.65) → Anteil nach XP-Quellen */
 /* 10.74: Solo-Spiele zählen – Grundlage ist die Zahl der XP-Vergaben je Quelle (S.xq.n, seit 6.11.2026 ≈ gespielte Runden), die genaue Rundenzählung
    (S.rbz, seit 10.65) gilt, wo sie höher ist; die Ketten werden nach der genauen Zählung auf die einzelnen Ketten aufgeteilt. */
@@ -1299,50 +1300,76 @@ function rbStufenZahlen(cx, z, x, w, y, px) {
 }
 /* 10.66: Teilen-Bild mit Grafiken – Zahlen-Kacheln, Solo-Ring (Spielarten), Duell-Bilanz-Balken, Lieblings-Gegner (abschaltbar), Vers */
 /* 10.134: Teilen-Bild (Hochformat) im Stil des Videos – Hintergrund mit Strahlen, bunte Kacheln mit Glanz-Symbolen, Album-Medaillons, Ringe, Lieblings-Gegner, QR im Regenbogen-Rahmen (MiDo: Video ist die Referenz) */
-async function rbBildNeu(D) {
+async function rbBildNeu(D) { /* 10.160: Teilen-Bild so hochwertig wie das Video (MiDo 24.12.): gleiche Bausteine (vj*), mehr Luft, nichts berührt sich */
   try { await document.fonts.ready; } catch (e) {}
   const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d");
-  const V = rbVideoDaten(); V.D = D; const R = await rbVideoRes(V), solo = V.solo, du = V.du, fav = V.fav;
-  rbHintergrund(cx, 0, "#f2c14e");
-  if (R.icon) { cx.save(); cx.shadowColor = "#f2c14e"; cx.shadowBlur = 30; cx.drawImage(R.icon, 70, 80, 140, 140); cx.restore(); }
-  cx.textAlign = "left"; { const g = cx.createLinearGradient(0, 100, 0, 180); g.addColorStop(0, "#fff6dc"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g; cx.shadowColor = "#f2c14e88"; cx.shadowBlur = 24; cx.font = "800 72px Cinzel, Georgia, serif"; cx.fillText(`Mein Bibeljahr ${D.jahr}`, 240, 160); cx.shadowBlur = 0; }
-  cx.fillStyle = "#c9d1ff"; cx.font = "600 38px Lexend, sans-serif"; cx.fillText(`${S.lbName || ""}${S.lbName ? " · " : ""}${V.gem.gast ? "Bibelbuch-Quest" : V.gem.name}`.slice(0, 44), 242, 212);
-  /* A: sechs Kacheln */
-  [[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#b38cff"], [D.level, "Level", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern", "book", "#5fe0b0"],
-    [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"], [D.manna, "Manna gesammelt", "manna", "#ffd27a"]].forEach(([z, t, ic, f], k) =>
-    rbKachelV(cx, 70 + (k % 3) * 320, 260 + Math.floor(k / 3) * 258, 300, 240, f, R.ic[ic], z, t, 1, 1));
-  let y = 778; /* 10.135: kompakter, damit der QR-Code größer sein kann (MiDo) */
-  /* B: Album mit drei Metall-Medaillons */
-  { const F = "#f2c14e"; rbKarte(cx, 70, y, 940, 150, F, 34); cx.textAlign = "left"; cx.fillStyle = F; cx.font = "800 32px Lexend, sans-serif"; cx.fillText("MEIN ALBUM", 110, y + 55); cx.fillStyle = "#fff"; cx.font = "900 60px Lexend, sans-serif"; cx.fillText(`${D.album}/66`, 110, y + 120);
-    [[D.aSt[0], ["#fff6c0", "#f2c14e", "#a8741a"]], [D.aSt[1], ["#ffffff", "#c9d0dc", "#7a8496"]], [D.aSt[2], ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, [c1, c2, c3]], k) => { const mx = 520 + k * 165, my = y + 75;
-      cx.save(); cx.shadowColor = c2; cx.shadowBlur = 26; const g = cx.createRadialGradient(mx - 18, my - 24, 4, mx, my, 70); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, 58, 0, Math.PI * 2); cx.fill(); cx.restore();
-      cx.strokeStyle = c1; cx.lineWidth = 3; cx.beginPath(); cx.arc(mx, my, 48, 0, Math.PI * 2); cx.stroke(); cx.textAlign = "center"; cx.fillStyle = "#1a1430"; cx.font = "900 50px Lexend, sans-serif"; cx.fillText(pkt(n), mx, my + 17); }); }
-  y += 172;
-  /* C: Solo- und Duell-Ring */
-  const F2 = (gew, px) => { cx.font = `${gew} ${px}px Lexend, sans-serif`; }, karte = (x, yy, w, h, f) => rbKarte(cx, x, yy, w, h, f, 30), bw = 455, bh = 380;
-  rbRingKarte(cx, F2, karte, 70, y, bw, bh, "SOLO", "#c49bff", solo.liste, pkt(solo.summe), solo.summe === 1 ? "Spiel" : "Spiele", "Noch keine Runden");
-  rbRingKarte(cx, F2, karte, 555, y, bw, bh, "DUELLE", "#ff8a5c", du.arten, pkt(du.summe), du.summe === 1 ? "Duell" : "Duelle", "Noch keine Duelle");
-  y += bh + 22;
-  /* D: Lieblings-Gegner */
-  if (fav) { const F = "#ff7fa8", ch = 118; rbKarte(cx, 70, y, 940, ch, F, 30); rbAvKreis(cx, 136, y + ch / 2, 42, F, fav.name, R.av[fav.pid]); /* 10.135: kleiner (MiDo) */
-    cx.textAlign = "left"; cx.fillStyle = F; cx.font = "800 26px Lexend, sans-serif"; cx.fillText("MEIN LIEBLINGS-GEGNER", 200, y + 44);
-    cx.fillStyle = "#fff"; let fs = 46; do { cx.font = `900 ${fs}px Lexend, sans-serif`; } while (cx.measureText(fav.name).width > 440 && --fs > 26); cx.fillText(fav.name, 200, y + 94);
-    cx.textAlign = "right"; cx.fillStyle = "#ffd6e2"; cx.font = "700 30px Lexend, sans-serif"; cx.fillText(`${fav.n} ${fav.n === 1 ? "Duell" : "Duelle"}`, 975, y + 92); cx.textAlign = "left"; y += ch + 20; }
-  /* E: Vers fürs neue Jahr, wenn Platz */
-  const fy = 1504, frei = fy - 30 - y; if (frei > 110) { let fs = 40; cx.font = `italic 600 ${fs}px 'Source Serif 4', Georgia, serif`;
-    const lines = () => { cx.font = `italic 600 ${fs}px 'Source Serif 4', Georgia, serif`; return Math.ceil(cx.measureText("„" + D.vers[0] + "“").width / 900) + .5; }; while (lines() * fs * 1.35 + 40 > frei && fs > 26) fs -= 2;
-    const h = lines() * fs * 1.35 + 40; rbVers(cx, "„" + D.vers[0] + "“", D.vers[1], y + (frei - h) / 2 + fs, "#f2c14e", fs, 900); }
-  /* F: Fuß – QR im Regenbogen-Rahmen + Einladung */
-  const qs = 350; /* 10.135: QR-Code größer (MiDo) */
-  cx.save(); const rg = cx.createLinearGradient(70, fy, 70 + qs, fy + qs); ["#f2c14e", "#fff6dc", "#ff7fa8", "#c49bff", "#7fc8ff", "#f2c14e"].forEach((f, i) => rg.addColorStop(i / 5, f)); cx.shadowColor = "#f2c14e"; cx.shadowBlur = 40; cx.fillStyle = rg; smRund(cx, 70, fy, qs, qs, 36); cx.fill(); cx.restore();
-  cx.fillStyle = "#fff"; smRund(cx, 83, fy + 13, qs - 26, qs - 26, 26); cx.fill(); if (R.qr) cx.drawImage(R.qr, 97, fy + 27, qs - 54, qs - 54);
-  const tx = 70 + qs + 36; cx.textAlign = "left"; cx.fillStyle = "#fff1c2"; cx.font = "800 46px Lexend, sans-serif"; cx.fillText("Lerne die 66", tx, fy + 80); cx.fillText("Bücher der Bibel", tx, fy + 138); cx.fillStyle = "#fff"; cx.fillText("– spiel mit!", tx, fy + 196);
-  const lk = rbLinkKurz(); let lf = 30; do { cx.font = `800 ${lf}px Lexend, sans-serif`; } while (cx.measureText(lk).width > 1010 - tx - 40 && --lf > 18); const lw = Math.min(1010 - tx, cx.measureText(lk).width + 40); const pg = cx.createLinearGradient(0, fy + 250, 0, fy + 314); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#e0a83a");
-  cx.fillStyle = pg; smRund(cx, tx, fy + 252, lw, 64, 32); cx.fill(); cx.fillStyle = "#2a1a00"; cx.textAlign = "center"; cx.fillText(lk, tx + lw / 2, fy + 295);
-  return cv;
+  const V = rbVideoDaten(); V.D = D; const R = await rbVideoRes(V), solo = V.solo, du = V.du, fav = V.fav, G = V.gem;
+  vjK = 1; vjDauer = 40; vjHg(cx, 26, "#f2c14e", "#f2c14e", 0); /* Hintergrund wie gegen Ende des Videos: warm, Strahlen, Lichtpunkte */
+  const L = 70, B = 940, F = (gew, px, fam = "Lexend, sans-serif") => { cx.font = `${gew} ${px}px ${fam}`; };
+  const passtC = (tx, max, w) => { let fs = max; do { cx.font = `900 ${fs}px Cinzel, Georgia, serif`; } while (cx.measureText(tx).width > w && --fs > 30); return fs; };
+  const passt = (tx, gew, max, w, min = 28) => { let fs = max; do { F(gew, fs); } while (cx.measureText(tx).width > w && --fs > min); return fs; };
+  /* Kopf: App-Symbol, Titel, Name */
+  if (R.icon) { vjGlow(cx, 140, 150, 110, 110, "#f2c14e", .5); cx.drawImage(R.icon, 76, 86, 128, 128); }
+  cx.textAlign = "left"; { const g = cx.createLinearGradient(0, 100, 0, 175); g.addColorStop(0, "#fff6dc"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g; cx.font = "800 70px Cinzel, Georgia, serif"; cx.fillText(`Mein Bibeljahr ${D.jahr}`, 232, 158); }
+  cx.fillStyle = "#c9d1ff"; F(600, 36); cx.fillText(`${S.lbName || ""}${S.lbName ? " · " : ""}Bibelbuch-Quest`, 234, 206);
+  /* A: sechs Kacheln (Symbol, Zahl, Wort mit klarem Abstand) */
+  vjTitel(cx, "Mein Jahr in Zahlen", "#f2c14e", 280, 38, 1);
+  const kz = [[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#c9adff"], [D.level, "Level erreicht", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern", "book", "#5fe0b0"],
+    [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"], [D.manna, "Manna gesammelt", "manna", "#ffd27a"]];
+  const kw = 300, kh = 226, fsZ = Math.min(...kz.map(([z]) => passt(pkt(z), 900, 74, kw - 70, 40))), fsT = Math.min(...kz.map(([, t]) => passt(t, 700, 30, kw - 56, 26)));
+  kz.forEach(([z, t, ic, f], k) => { const x = L + (k % 3) * 320, y = 312 + Math.floor(k / 3) * 252;
+    vjKarte(cx, x, y, kw, kh, f, 32); vjMed(cx, x + kw / 2, y + 54, 34, f, ic, R); vjGlow(cx, x + kw / 2, y + 136, 120, 44, f, .45);
+    cx.textAlign = "center"; cx.fillStyle = "#fff"; F(900, fsZ); cx.fillText(pkt(z), x + kw / 2, y + 160); cx.fillStyle = f; F(700, fsT); cx.fillText(t, x + kw / 2, y + 202); });
+  let y = 312 + 2 * 252;
+  /* B: Album mit beschrifteten Medaillen */
+  { const F1 = "#f2c14e", h = 166; vjKarte(cx, L, y, B, h, F1, 34); cx.textAlign = "left"; cx.fillStyle = F1; F(800, 30); if ("letterSpacing" in cx) cx.letterSpacing = "2px"; cx.fillText("MEIN ALBUM", 110, y + 52); if ("letterSpacing" in cx) cx.letterSpacing = "0px";
+    cx.fillStyle = "#fff"; F(900, 60); cx.fillText(`${D.album}`, 110, y + 118); const w0 = cx.measureText(`${D.album}`).width; cx.fillStyle = "#fff1c2"; F(700, 30); cx.fillText(D.album >= 66 ? "von 66 · komplett ✓" : "von 66 Karten", 120 + w0, y + 116);
+    [[D.aSt[0], "Gold", ["#fff6c0", "#f2c14e", "#a8741a"]], [D.aSt[1], "Silber", ["#ffffff", "#c9d0dc", "#7a8496"]], [D.aSt[2], "Bronze", ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, tx, [c1, c2, c3]], k) => { const mx = 600 + k * 150, my = y + 62;
+      vjGlow(cx, mx, my, 80, 80, c2, .5); const g = cx.createRadialGradient(mx - 16, my - 20, 4, mx, my, 56); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, 44, 0, Math.PI * 2); cx.fill();
+      cx.strokeStyle = c1; cx.lineWidth = 3; cx.beginPath(); cx.arc(mx, my, 37, 0, Math.PI * 2); cx.stroke(); cx.textAlign = "center"; cx.fillStyle = "#1a1430"; F(900, 36); cx.fillText(pkt(n), mx, my + 13);
+      cx.fillStyle = c2; F(700, 28); cx.fillText(tx, mx, y + 142); }); y += h + 26; }
+  /* C: Solo (Ring + Liste) und Duelle (Ring + Siege/Remis/Niederlagen) */
+  const ch = 290;
+  const ringKarte = (x, titel, f, liste, zahl, zahlT, leer, rechts) => { vjKarte(cx, x, y, 455, ch, f, 32); cx.textAlign = "left"; cx.fillStyle = f; F(800, 30); if ("letterSpacing" in cx) cx.letterSpacing = "2px"; cx.fillText(titel, x + 34, y + 54); if ("letterSpacing" in cx) cx.letterSpacing = "0px";
+    if (!liste.length) { cx.fillStyle = "#c9d1ff"; F(600, 30); cx.fillText(leer, x + 34, y + 180); return; }
+    const rx = x + 100, ry = y + 172; vjGlow(cx, rx, ry, 110, 110, f, .4); rbRing(cx, rx, ry, 64, 22, liste); cx.textAlign = "center"; cx.fillStyle = "#fff"; F(900, passt(zahl, 900, 38, 78, 26)); cx.fillText(zahl, rx, ry + 5); cx.fillStyle = "#c9d1ff"; F(600, 22); cx.fillText(zahlT, rx, ry + 29);
+    rechts(x + 192, x + 426); };
+  const rest = (l, n) => l.length > n ? [...l.slice(0, n - 1), ["__rest", 0, 100 - l.slice(0, n - 1).reduce((a, e) => a + e[2], 0)]] : l;
+  const sl = rest(solo.liste, 4);
+  { rbArtF = {}; const ab = (a, b) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); const [p, q] = [h(a), h(b)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }, ers = ["#5fe0b0", "#ff7fa8", "#7be04a", "#ffd27a", "#5c9dff"], frei = [];
+    sl.forEach(e => { const a = rbArt(e[0]); let f = e[0] === "__rest" ? "#b8bee0" : a[2]; if (frei.some(g => ab(g, f) < 90)) f = ers.find(g => !frei.some(h => ab(h, g) < 90)) || f; frei.push(f); rbArtF[e[0]] = [a[0], a[1], f]; });
+    rbArtF.__s = ["Siege", "star", "#ffd27a"]; rbArtF.__u = ["Remis", "star", "#c9d1ff"]; rbArtF.__n = ["Niederlagen", "star", "#ff8a8a"]; } F(800, 28); const pwS = Math.max(...sl.map(e => cx.measureText(e[2] + "\u202f%").width), 0); const fsS = Math.min(28, ...sl.map(e => passt(rbArt(e[0])[0], 700, 28, 234 - 24 - pwS - 16, 22))); /* eine Schriftgröße für alle Zeilen */
+  ringKarte(L, "SOLO", "#c49bff", sl, pkt(solo.summe), solo.summe === 1 ? "Spiel" : "Spiele", "Noch keine Runden", (x0, x1) => sl.forEach((e, i) => { const [nm, , f] = rbArt(e[0]), yy = y + 106 + i * 52;
+    cx.fillStyle = f; cx.beginPath(); cx.arc(x0 + 8, yy - 9, 8, 0, Math.PI * 2); cx.fill(); cx.textAlign = "left"; cx.fillStyle = "#fff"; F(700, fsS); cx.fillText(nm, x0 + 24, yy); cx.textAlign = "right"; cx.fillStyle = f; F(800, 28); cx.fillText(e[2] + "\u202f%", x1, yy); }));
+  ringKarte(L + 485, "DUELLE", "#ff8a5c", (() => { const g = du.s + du.u + du.n; if (!g) return du.arten; const l = [["__s", du.s], ["__u", du.u], ["__n", du.n]].map(([k, z]) => [k, z, Math.round(z * 100 / g)]); l[0][2] += 100 - l.reduce((a, e) => a + e[2], 0); return l; })(), pkt(du.summe), du.summe === 1 ? "Duell" : "Duelle", "Noch keine Duelle", (x0, x1) => {
+    { const zl = [[du.s, "Siege", "#ffd27a"], [du.u, "Remis", "#c9d1ff"], [du.n, "Niederlagen", "#ff8a8a"]]; F(900, 38); const zw = Math.max(...zl.map(([z]) => cx.measureText(pkt(z)).width)); const fw = Math.min(...zl.map(([, t]) => passt(t, 700, 28, x1 - x0 - zw - 12, 22))); /* Zahlen rechtsbündig in fester Spalte, Wörter gleich groß */
+      zl.forEach(([z, t, f], i) => { const yy = y + 110 + i * 54; cx.textAlign = "right"; cx.fillStyle = "#fff"; F(900, 38); cx.fillText(pkt(z), x0 + zw, yy); cx.textAlign = "left"; cx.fillStyle = f; F(700, fw); cx.fillText(t, x0 + zw + 12, yy); }); }
+    const top = du.arten[0] && rbArt(du.arten[0][0]); if (top) { cx.textAlign = "left"; cx.fillStyle = "#c9d1ff"; F(600, 24); cx.fillText("liebste Art:", x0, y + 262); const lw2 = cx.measureText("liebste Art: ").width; cx.fillStyle = top[2]; F(800, passt(top[0], 800, 26, x1 - x0 - lw2, 20)); cx.fillText(top[0], x0 + lw2, y + 262); } });
+  y += ch + 26;
+  /* D: Lieblings-Gegner als flache Zeile (ragt nie in den QR-Code) */
+  if (fav) { const F1 = "#ff7fa8", h = 100; vjKarte(cx, L, y, B, h, F1, 30); vjAv(cx, 130, y + h / 2, 38, F1, fav, R);
+    cx.textAlign = "left"; cx.fillStyle = F1; F(800, 26); cx.fillText("MEIN LIEBLINGS-GEGNER", 192, y + 38); cx.fillStyle = "#fff"; F(900, passt(fav.name, 900, 44, 430, 28)); cx.fillText(fav.name, 192, y + 80);
+    const ct = `${fav.n} ${fav.n === 1 ? "Duell" : "Duelle"} · ${fav.s} Siege`; F(700, 28); const cw = cx.measureText(ct).width + 44; cx.fillStyle = F1 + "26"; smRund(cx, 980 - cw, y + 27, cw, 50, 25); cx.fill(); cx.strokeStyle = F1 + "99"; cx.lineWidth = 2; cx.stroke(); cx.textAlign = "center"; cx.fillStyle = "#ffd6e2"; cx.fillText(ct, 980 - cw / 2, y + 62);
+    y += h + 28; }
+  /* E: Einladung – großer QR mit weißer Ruhezone im Regenbogenrahmen, „Spiel mit mir!“, Link, Gemeinde-Logo */
+  const fy = Math.max(y, 1430), qs = Math.min(420, 1860 - fy);
+  vjGlow(cx, L + qs / 2, fy + qs / 2, qs * .75, qs * .75, "#f2c14e", .45);
+  { const rg = cx.createLinearGradient(L, fy, L + qs, fy + qs); ["#f2c14e", "#fff6dc", "#ff7fa8", "#c49bff", "#7fc8ff", "#7acf5e", "#f2c14e"].forEach((f, i) => rg.addColorStop(i / 6, f)); cx.fillStyle = rg; smRund(cx, L, fy, qs, qs, 40); cx.fill(); }
+  cx.fillStyle = "#fff"; smRund(cx, L + 10, fy + 10, qs - 20, qs - 20, 32); cx.fill(); if (R.qr) { cx.imageSmoothingEnabled = false; cx.drawImage(R.qr, L + 56, fy + 56, qs - 112, qs - 112); cx.imageSmoothingEnabled = true; } /* weiße Ruhezone ca. 4 Module */
+  const tx = L + qs + 36, tw = 1010 - tx; cx.textAlign = "left";
+  { const g = cx.createLinearGradient(0, fy + 20, 0, fy + 80); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g; cx.font = `900 ${passtC("Spiel mit mir!", 60, tw)}px Cinzel, Georgia, serif`; cx.fillText("Spiel mit mir!", tx, fy + 50); }
+  cx.fillStyle = "#fff1c2"; F(700, 32); cx.fillText("Lerne die 66 Bücher", tx, fy + 108); cx.fillText("der Bibel mit mir.", tx, fy + 150); const gy = fy + qs - 64; /* rechte Spalte bündig zur QR-Karte */
+  { const lk = rbLinkKurz(), i = lk.indexOf("/"), z = i > 0 ? [lk.slice(0, i), lk.slice(i)] : [lk], lf = Math.min(...z.map(t => passt(t, 800, 30, tw - 64, 22))), ph = z.length > 1 ? 100 : 64, py = Math.round((fy + 162 + gy) / 2 - ph / 2);
+    F(800, lf); const lw = tw;
+    vjGlow(cx, tx + lw / 2, py + ph / 2, lw * .6, ph * .8, "#f2c14e", .4); const pg = cx.createLinearGradient(0, py, 0, py + ph); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#e0a83a"); cx.fillStyle = pg; smRund(cx, tx, py, lw, ph, 32); cx.fill();
+    cx.fillStyle = "#2a1a00"; cx.textAlign = "center"; z.forEach((t, k) => cx.fillText(t, tx + lw / 2, py + (z.length > 1 ? 42 + k * 38 : 43))); }
+  { const nm = G.name; F(700, passt(nm, 700, 28, tw - 90, 22)); const gw = tw; cx.fillStyle = "#0e1230dd"; smRund(cx, tx, gy, gw, 64, 32); cx.fill(); cx.strokeStyle = "#f2c14e99"; cx.lineWidth = 2; cx.stroke();
+    if (R.gem) { cx.save(); cx.beginPath(); cx.arc(tx + 32, gy + 32, 25, 0, Math.PI * 2); cx.fillStyle = "#fff"; cx.fill(); cx.clip(); cx.drawImage(R.gem, tx + 7, gy + 7, 50, 50); cx.restore(); } else vjMed(cx, tx + 32, gy + 32, 24, "#f2c14e", "people", R);
+    cx.textAlign = "left"; cx.fillStyle = "#fff1c2"; cx.fillText(nm, tx + 68, gy + 42); }
+  rbArtF = null; return cv;
 }
 async function rbBild(D, format) {
-  if (format !== "quadrat") try { return await rbBildNeu(D); } catch (e) { console.warn("Teilen-Bild:", e); }
+  if (format !== "quadrat") try { return await rbBildNeu(D); } catch (e) { rbArtF = null; console.warn("Teilen-Bild:", e); }
   const name = S.lbName || ""; /* 9.86: Name immer aufs Bild */
   const solo = rbSolo(), du = rbDuStat(D.jahr), fav = rbGegZeigen ? du.gegner[0] : null;
   return smZeichnen(format, `Mein Bibeljahr ${D.jahr}`, name ? `${name} · Bibelbuch-Quest` : "Bibelbuch-Quest", async (cx, W, y0, y1, q) => {
