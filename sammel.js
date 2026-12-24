@@ -1119,7 +1119,7 @@ const RB_ART = {
   "kette-gebote": ["Zehn Gebote", "tafeln", "#b38cff"], "kette-schoepfung": ["Schöpfung", "schoepfung", "#5fe0b0"], "kette-plagen": ["Plagen", "plagen", "#e8475f"],
   "bib-solo": ["Biblionär", "biblionaer", "#7be04a"], quiz: ["Biblionär", "biblionaer", "#7be04a"]
 };
-const rbArt = k => RB_ART[k] || [(typeof DU_TYPEN !== "undefined" && DU_TYPEN[k] && DU_TYPEN[k].name) || k, "star", "#9aa3d6"];
+const rbArt = k => k === "__rest" ? ["Weitere", "star", "#6f78c0"] :  RB_ART[k] || [(typeof DU_TYPEN !== "undefined" && DU_TYPEN[k] && DU_TYPEN[k].name) || k, "star", "#9aa3d6"];
 /* Solo: Runden je Spielart; zu wenig gezählt (Zähler erst seit 10.65) → Anteil nach XP-Quellen */
 /* 10.74: Solo-Spiele zählen – Grundlage ist die Zahl der XP-Vergaben je Quelle (S.xq.n, seit 6.11.2026 ≈ gespielte Runden), die genaue Rundenzählung
    (S.rbz, seit 10.65) gilt, wo sie höher ist; die Ketten werden nach der genauen Zählung auf die einzelnen Ketten aufgeteilt. */
@@ -1438,33 +1438,34 @@ function rbGemDaten(D, du) {
   return { gast, gi, name: gast ? "Bibelbuch-Quest" : gi ? gi.name : gemName(gid), spieler: mit.length, xp, anteil: xp ? Math.max(0.1, Math.round(S.xp / xp * 1000) / 10) : 0, partner: du.gegner };
 }
 function rbVideoDaten() { const D = rbDaten(), du = rbDuStat(D.jahr); return { D, solo: rbSolo(), du, fav: rbGegZeigen ? du.gegner[0] : null, gem: rbGemDaten(D, du) }; }
-function rbPlan(V) {
-  const p = [["intro", 3], ["zahlen", 4.2], ["solo", 3.9], ["duell", 3.9]];
-  if (V.fav) p.push(["gegner", 3.7]);
-  if (V.D.album) p.push(["album", 3.4]);
-  if (V.D.adv && V.D.adv.tueren) p.push(["advent", 3.8]);
-  if (V.gem.spieler > 1) p.push(["gemeinsam", 3.8]);
-  p.push(["outro", 4.4]); return p;
+function rbPlan(V) { /* 10.157: etwas mehr Zeit je Szene für Kamerafahrt und Übergänge */
+  const p = [["intro", 3.6], ["zahlen", 4.2], ["solo", 3.8], ["duell", 3.8]];
+  if (V.fav) p.push(["gegner", 3.9]);
+  if (V.D.album) p.push(["album", 3.7]);
+  if (V.D.adv && V.D.adv.tueren) p.push(["advent", 4]);
+  if (V.gem.spieler > 1) p.push(["gemeinsam", 4.2]);
+  p.push(["outro", 6.2]); return p; /* Schlussbild steht lange genug zum Scannen */
 }
 const rbEase = p => 1 - Math.pow(1 - Math.max(0, Math.min(1, p)), 3);
 const rbFeder = p => { p = Math.max(0, Math.min(1, p)); return 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2); };
 const rbMp4Typ = () => { try { if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null; return ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4"].find(t => MediaRecorder.isTypeSupported(t)) || null; } catch (e) { return null; } };
 /* Farbe je Szene (wie --rc der Folien) */
-const RB_VFARBE = { intro: "#f2c14e", zahlen: "#7fc8ff", solo: "#c49bff", duell: "#ff8a5c", gegner: "#ff7fa8", album: "#f2c14e", advent: "#ffd27a", gemeinsam: "#5fe0b0", outro: "#f2c14e" };
+const RB_VFARBE = { intro: "#f2c14e", zahlen: "#7fc8ff", solo: "#c49bff", duell: "#ff8a5c", gegner: "#ff7fa8", album: "#f2c14e", advent: "#ffd27a", gemeinsam: "#7acf5e", outro: "#f2c14e" };
 /* Bilder für das Video: Glanz-Symbole, Gemeinde-Logo, Avatare, Bethlehem */
 const rbSvgBild = (inhalt, vb = "0 0 24 24", px = 160) => smBild("data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${px}" height="${px * (vb.split(" ")[3] / vb.split(" ")[2])}" color="#ffffff">${inhalt}</svg>`));
 async function rbVideoRes(V) {
   const defs = (document.getElementById("wr-defs") || {}).innerHTML || "";
   const ic = {}, namen = ["target", "star", "crown", "book", "manna", "fire", "people", "user", "trophy", "share"];
   await Promise.all(namen.map(async k => { if (ICONS[k]) ic[k] = await rbSvgBild(defs + ICONS[k]); }));
-  const av = {}, leute = [V.fav, ...(V.gem.partner || []).slice(0, 12)].filter(Boolean);
+  const av = {}, leute = [V.fav, ...(V.gem.partner || []).slice(0, 40)].filter(Boolean); /* 10.157: alle Partner (Laufband) */
   await Promise.all(leute.map(async g => { if (av[g.pid] !== undefined) return; const r = (rbSpieler || []).find(x => x.id === g.pid) || {}; const k = r.avatar && r.avatar !== "initial" && ICONS["av-" + r.avatar];
     av[g.pid] = k ? await rbSvgBild(defs + k) : null; }));
   let gem = null; if (V.gem.gi && V.gem.gi.logo) gem = await smBild(V.gem.gi.logo);
   let stadt = null; try { if (V.D.adv && V.D.adv.tueren && typeof bethlehem === "function") {
     const s = bethlehem({ heute: -1, offen: Object.keys(adEcht().o).map(Number), schmuck: typeof schStufe === "function" ? schStufe(V.D.adv.gem) : undefined }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
     stadt = await rbSvgBild(s, `0 150 ${BL_W} ${BL_H - 150}`, 720); } } catch (e) {}
-  return { icon: await smBild("icons/icon-192.png"), qr: await smQr(rbLink()), ic, av, gem, stadt };
+  let stadtC = null; if (stadt) { try { stadtC = document.createElement("canvas"); stadtC.width = 1100; stadtC.height = Math.round(1100 * stadt.height / stadt.width); stadtC.getContext("2d").drawImage(stadt, 0, 0, stadtC.width, stadtC.height); } catch (e) { stadtC = null; } } /* 10.157: einmal gerastert für die Kamerafahrt */
+  return { icon: await smBild("icons/icon-192.png"), qr: await smQr(rbLink()), ic, av, gem, stadt, stadtC };
 }
 function rbHintergrund(cx, T, f = "#f2c14e") {
   const W = 1080, H = 1920, g = cx.createRadialGradient(W / 2, 0, 50, W / 2, H * .45, H); g.addColorStop(0, "#28327a"); g.addColorStop(.55, "#121838"); g.addColorStop(1, "#070a1d"); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
@@ -1512,130 +1513,307 @@ function rbAvKreis(cx, mx, my, r, f, name, bild) {
 function rbVers(cx, txt, stelle, y, f, px = 44, B = 880) { cx.save(); cx.textAlign = "center"; cx.fillStyle = "#fff8e0"; cx.font = `italic 600 ${px}px 'Source Serif 4', Georgia, serif`;
   const w = String(txt).split(" "); const zeilen = []; let l = ""; for (const t of w) { const p = l ? l + " " + t : t; if (cx.measureText(p).width > B && l) { zeilen.push(l); l = t; } else l = p; } if (l) zeilen.push(l);
   zeilen.forEach((z, i) => cx.fillText(z, 540, y + i * px * 1.35)); cx.fillStyle = f; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(stelle, 540, y + zeilen.length * px * 1.35 + 18); cx.restore(); return zeilen.length * px * 1.35 + 30; }
+/* ---------- 10.157: Video hochwertig wie die Gemeinde-Countdowns, aber handytauglich (MiDo 24.12.2026) ----------
+   Tiefe in Ebenen (Lichtpunkte in drei Ebenen, Strahlen, Wärme, die mit dem Video zunimmt), langsame Kamerafahrt je Szene,
+   fließende Übergänge mit Lichtwisch, Text Wort für Wort, Hochzählen mit Glanz, Funkeln und Konfetti, starkes Finale.
+   Für das Handy: alles mit Schein (shadowBlur) und Verläufen wird einmal in Zwischenbilder gezeichnet (vjCache) und danach nur noch kopiert. */
+let vjK = 1, vjC = new Map(), vjL = new Map(), vjDauer = 36;
+const VJ_TR = .7; /* Länge eines Übergangs (s) */
+function vjCache(key, w, h, fn, pad = 0, q = 1) {
+  const id = key + "|" + vjK + "|" + q; let c = vjC.get(id);
+  if (!c) { const k = vjK * q; c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil((w + pad * 2) * k)); c.height = Math.max(1, Math.ceil((h + pad * 2) * k));
+    const x = c.getContext("2d"); x.scale(k, k); x.translate(pad, pad); fn(x, k); c.pad = pad; c.bw = w; c.bh = h; vjC.set(id, c); }
+  return c;
+}
+const vjBild = (cx, c, x, y) => cx.drawImage(c, x - c.pad, y - c.pad, c.bw + c.pad * 2, c.bh + c.pad * 2);
+const vjH = (s, k) => { const v = Math.sin(s * 91.7 + k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+const vjMix = (a, b, u) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), x = h(a), y = h(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * Math.max(0, Math.min(1, u))).toString(16).padStart(2, "0")).join(""); };
+const vjZw = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+/* weicher Lichtpunkt bzw. Schein in einer Farbe */
+const vjPunkt = f => vjCache("pk" + f, 64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, f + "ff"); g.addColorStop(.35, f + "88"); g.addColorStop(1, f + "00"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }, 0, .5);
+function vjGlow(cx, mx, my, rx, ry, f, a) { if (a <= .01) return; const ga = cx.globalAlpha; cx.globalAlpha = ga * Math.min(1, a); cx.drawImage(vjPunkt(f), mx - rx, my - ry, rx * 2, ry * 2); cx.globalAlpha = ga; }
+/* vierzackiger Funke */
+const vjFunkeBild = f => vjCache("fu" + f, 80, 80, x => { const g = x.createRadialGradient(40, 40, 0, 40, 40, 40); g.addColorStop(0, f + "cc"); g.addColorStop(1, f + "00"); x.fillStyle = g; x.fillRect(0, 0, 80, 80);
+  x.fillStyle = "#ffffff"; x.beginPath(); x.moveTo(40, 2); x.quadraticCurveTo(44, 36, 78, 40); x.quadraticCurveTo(44, 44, 40, 78); x.quadraticCurveTo(36, 44, 2, 40); x.quadraticCurveTo(36, 36, 40, 2); x.fill(); }, 0, .6);
+function vjFunke(cx, x, y, s, f, a, rot = 0) { if (a <= .01 || s <= 1) return; const ga = cx.globalAlpha; cx.globalAlpha = ga * Math.min(1, a); if (rot) { cx.save(); cx.translate(x, y); cx.rotate(rot); cx.drawImage(vjFunkeBild(f), -s / 2, -s / 2, s, s); cx.restore(); } else cx.drawImage(vjFunkeBild(f), x - s / 2, y - s / 2, s, s); cx.globalAlpha = ga; }
+/* Lichtband für Wisch und Glanz */
+const vjBand = () => vjCache("band", 200, 8, x => { const g = x.createLinearGradient(0, 0, 200, 0); g.addColorStop(0, "#fff6dc00"); g.addColorStop(.42, "#fff6dc55"); g.addColorStop(.5, "#ffffffdd"); g.addColorStop(.58, "#fff6dc55"); g.addColorStop(1, "#fff6dc00"); x.fillStyle = g; x.fillRect(0, 0, 200, 8); }, 0, 1);
+function vjGlanz(cx, x, y, w, h, r, p, rund = false) { /* Glanzstreifen läuft über eine Karte (p 0…1) */
+  if (p <= 0 || p >= 1) return; cx.save(); if (rund) { cx.beginPath(); cx.arc(x + w / 2, y + h / 2, w / 2, 0, Math.PI * 2); } else smRund(cx, x, y, w, h, r); cx.clip();
+  cx.globalCompositeOperation = "lighter"; cx.globalAlpha *= .6 * Math.sin(Math.PI * p); cx.translate(x - w * .4 + w * 1.8 * p, y + h / 2); cx.rotate(.38); const bw = Math.max(90, w * .32); cx.drawImage(vjBand(), -bw / 2, -h, bw, h * 2); cx.restore();
+}
+/* Hintergrund: Grundverlauf, Szenenfarbe (überblendet), Strahlen, Wärme, Lichtpunkte in drei Tiefen, Rahmen */
+function vjHg(cx, T, f1, f2, u) {
+  vjBild(cx, vjCache("hg", 1080, 1920, x => { const g = x.createRadialGradient(540, 0, 50, 540, 860, 1920); g.addColorStop(0, "#28327a"); g.addColorStop(.55, "#121838"); g.addColorStop(1, "#070a1d"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+    const v = x.createRadialGradient(540, 900, 500, 540, 960, 1300); v.addColorStop(0, "#00000000"); v.addColorStop(1, "#00000099"); x.fillStyle = v; x.fillRect(0, 0, 1080, 1920); }, 0, .25), 0, 0);
+  const ga = cx.globalAlpha;
+  [[f1, 1 - u], [f2, u]].forEach(([f, a]) => { if (!f || a < .01) return;
+    cx.globalAlpha = ga * a; vjBild(cx, vjCache("gl" + f, 1080, 1400, x => { const g = x.createRadialGradient(540, 300, 20, 540, 300, 1000); g.addColorStop(0, f + "70"); g.addColorStop(.45, f + "20"); g.addColorStop(1, f + "00"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1400); }, 0, .25), 0, 0);
+    cx.save(); cx.translate(540, 300); cx.rotate(T * .045); cx.fillStyle = f + "13"; cx.beginPath();
+    for (let i = 0; i < 18; i++) { const w = i * Math.PI / 9; cx.moveTo(0, 0); cx.lineTo(Math.sin(w - .04) * 1900, -Math.cos(w - .04) * 1900); cx.lineTo(Math.sin(w + .04) * 1900, -Math.cos(w + .04) * 1900); cx.closePath(); }
+    cx.fill(); cx.restore(); });
+  /* Wärme: wie beim Countdown wird das Bild mit jeder Szene wärmer */
+  cx.globalAlpha = ga * (.1 + .75 * Math.min(1, T / vjDauer)); vjBild(cx, vjCache("warm", 1080, 1000, x => { const g = x.createLinearGradient(0, 1000, 0, 0); g.addColorStop(0, "#ff9a3c66"); g.addColorStop(.5, "#ff7fa81c"); g.addColorStop(1, "#ff7fa800"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1000); }, 0, .25), 0, 920);
+  /* Lichtpunkte: fern (klein, langsam), mittel, nah (groß, unscharf) */
+  for (let i = 0; i < 57; i++) { const L = i % 3, sp = [12, 26, 52][L], sz = [5, 10, 58][L], al = [.55, .5, .2][L];
+    const y = (((i * 331 + 90) % 2000 - T * sp) % 2000 + 2000) % 2000 - 40, x = (i * 197 + 40) % 1080 + Math.sin(T * .35 + i) * (8 + L * 16);
+    cx.globalAlpha = ga * al * (.55 + .45 * Math.sin(T * 1.5 + i * 1.7)); cx.drawImage(vjPunkt(L === 2 || i % 4 === 0 ? (u > .5 ? f2 : f1) : "#fff6dc"), x - sz, y - sz, sz * 2, sz * 2); }
+  cx.globalAlpha = ga;
+  const f = vjMix(f1, f2, u), rg = cx.createLinearGradient(0, 0, 1080, 1920); rg.addColorStop(0, f + "cc"); rg.addColorStop(.5, "#ffffff44"); rg.addColorStop(1, f + "cc"); cx.strokeStyle = rg; cx.lineWidth = 6; smRund(cx, 24, 24, 1032, 1872, 48); cx.stroke();
+}
+/* bleibende Kopfzeile (App-Symbol, Titel, Name) und Link-Band */
+const vjKopf = (cx, V, R) => vjBild(cx, vjCache("kopf" + S.lbName, 1000, 150, x => { if (R.icon) x.drawImage(R.icon, 0, 10, 110, 110);
+  x.textAlign = "left"; const g = x.createLinearGradient(0, 30, 0, 100); g.addColorStop(0, "#fff6dc"); g.addColorStop(1, "#f2c14e"); x.fillStyle = g; x.font = "800 60px Cinzel, Georgia, serif"; x.fillText(`Mein Bibeljahr ${V.D.jahr}`, 135, 75);
+  x.fillStyle = "#c9d1ff"; x.font = "600 34px Lexend, sans-serif"; x.fillText(`${S.lbName || ""} · Bibelbuch-Quest`, 137, 120); }), 70, 70);
+const vjLinkBand = cx => vjBild(cx, vjCache("lband", 1080, 80, x => { const lk = rbLinkKurz(); x.textAlign = "center"; x.font = "700 36px Lexend, sans-serif"; const w = Math.min(960, x.measureText(lk).width + 70);
+  x.fillStyle = "#0e1230e6"; smRund(x, 540 - w / 2, 7, w, 66, 33); x.fill(); x.strokeStyle = "#f2c14e99"; x.lineWidth = 3; x.stroke(); x.fillStyle = "#f2c14e"; x.fillText(lk, 540, 52); }), 0, 1763);
+/* Szenen-Titel: leuchtende Kapitälchen, darunter eine wachsende Lichtlinie */
+function vjTitel(cx, txt, f, y, px, e) { if (e <= 0) return; const ga = cx.globalAlpha;
+  const c = vjCache("ti" + txt + f + px, 1000, px * 1.4, (x, k) => { x.textAlign = "center"; x.fillStyle = f; x.shadowColor = f; x.shadowBlur = 24 * k; x.font = `800 ${px}px Cinzel, Georgia, serif`; if ("letterSpacing" in x) x.letterSpacing = "6px"; x.fillText(txt.toUpperCase(), 500, px * 1.05); }, 30);
+  cx.save(); cx.globalAlpha = ga * e; cx.translate(540, y); const s = .9 + .1 * rbFeder(e); cx.scale(s, s); vjBild(cx, c, -500, -px * 1.05 + (1 - e) * 20); cx.restore();
+  const l = rbEase((e - .3) / .7) * 300; if (l > 2) { cx.globalAlpha = ga * .9; cx.drawImage(vjPunkt(f), 540 - l, y + 22, l * 2, 10); cx.globalAlpha = ga; }
+}
+/* Text Wort für Wort (Aufbau einmal berechnet) */
+function vjWorte(cx, txt, mx, y, B, px, font, farbe, t, t0, dt = .07, lh = 1.35) {
+  const key = txt + "|" + font + "|" + B; let L = vjL.get(key);
+  if (!L) { cx.font = font; const sp = cx.measureText(" ").width, zeilen = []; let z = [], w = 0;
+    for (const wort of String(txt).split(" ")) { const ww = cx.measureText(wort).width; if (z.length && w + sp + ww > B) { zeilen.push([z, w]); z = []; w = 0; } if (z.length) w += sp; z.push([wort, w]); w += ww; }
+    if (z.length) zeilen.push([z, w]);
+    if (zeilen.length > 1 && zeilen[zeilen.length - 1][0].length < 2 && B > 640) { const r = vjWorte(cx, txt, mx, y, B - 40, px, font, farbe, t, t0, dt, lh); vjL.set(key, vjL.get(txt + "|" + font + "|" + (B - 40))); return r; } /* kein einzelnes Wort allein in der letzten Zeile */
+    L = zeilen; vjL.set(key, L); }
+  const ga = cx.globalAlpha; let i = 0; cx.save(); cx.font = font; cx.fillStyle = farbe; cx.textAlign = "left";
+  L.forEach(([z, lw], j) => { const x0 = mx - lw / 2, yy = y + j * px * lh; z.forEach(([wort, ox]) => { const a = rbEase((t - t0 - i * dt) / .45); i++; if (a <= 0) return; cx.globalAlpha = ga * a; cx.fillText(wort, x0 + ox, yy + (1 - a) * 24); }); });
+  cx.restore(); return { h: L.length * px * lh, ende: t0 + i * dt + .45 };
+}
+function vjVers(cx, txt, stelle, y, f, px, t, t0, B = 880) {
+  const r = vjWorte(cx, txt, 540, y, B, px, `italic 600 ${px}px 'Source Serif 4', Georgia, serif`, "#fff8e0", t, t0, .085);
+  if (stelle) { const a = rbEase((t - r.ende + .1) / .5); if (a > 0) { cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; cx.fillStyle = f; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(stelle, 540, y + r.h + 18 + (1 - a) * 14); cx.restore(); } }
+  return r;
+}
+/* zwischengespeicherte Karten, Medaillons, Avatare */
+const vjKarte = (cx, x, y, w, h, f, r = 40) => vjBild(cx, vjCache(`ka${w}x${h}${f}${r}`, w, h, x2 => rbKarte(x2, 0, 0, w, h, f, r), 50), x, y);
+const vjMed = (cx, mx, my, r, f, icn, R) => vjBild(cx, vjCache(`me${r}${f}${icn}`, r * 2, r * 2, x => rbMedaillon(x, r, r, r, f, R.ic[icn]), 40), mx - r, my - r);
+const vjAv = (cx, mx, my, r, f, g, R) => vjBild(cx, vjCache(`av${r}${f}${g.pid}`, r * 2, r * 2, x => rbAvKreis(x, r, r, r, f, g.name, R.av[g.pid]), Math.ceil(r * .6)), mx - r, my - r);
+const vjFs = new Map();
+function vjPasst(cx, tx, gew, max, B, min = 28) { const k = tx + gew + max + B; if (vjFs.has(k)) return vjFs.get(k); let fs = max; do { cx.font = `${gew} ${fs}px Lexend, sans-serif`; } while (cx.measureText(tx).width > B && --fs > min); vjFs.set(k, fs); return fs; }
+/* bunte Zahlen-Kachel: federt herein, zählt hoch, „ploppt“ und bekommt einen Glanz */
+function vjKachel(cx, x, y, w, h, f, icn, z, txt, t, t0, R, fsFix) {
+  const a = rbEase((t - t0) / .4); if (a <= 0) return; const e = rbFeder((t - t0) / .75), p = rbEase((t - t0 - .15) / 1.25), q = (t - t0 - 1.4) / .35;
+  const mx = x + w / 2, my = y + h / 2, s = .8 + .2 * e; cx.save(); cx.globalAlpha *= a; cx.translate(mx, my + (1 - e) * 60 + Math.sin(t * 1.3 + t0 * 9) * 4); /* sanftes Schweben */ cx.scale(s, s); cx.translate(-mx, -my);
+  vjKarte(cx, x, y, w, h, f, 34); const mr = Math.min(52, h * .15); vjMed(cx, mx, y + 28 + mr, mr, f, icn, R);
+  const ny = y + h * .66, pop = 1 + .08 * Math.sin(Math.PI * Math.max(0, Math.min(1, q)));
+  vjGlow(cx, mx, ny - h * .1, w * .42, h * .2, f, .45 + .35 * Math.max(0, Math.min(1, q)));
+  cx.textAlign = "center"; cx.fillStyle = "#fff";
+  if (Array.isArray(z)) rbStufenZahlen(cx, z.map(v => Math.round(v * p)), x, w, ny, 78);
+  else { const ziel = typeof z === "string" ? z : pkt(Math.round(+z || 0)), tx = typeof z === "string" ? z : pkt(Math.round((+z || 0) * p)); const fs = fsFix || vjPasst(cx, ziel, 900, Math.min(96, h * .3), w - 40);
+    cx.save(); cx.translate(mx, ny); cx.scale(pop, pop); cx.font = `900 ${fs}px Lexend, sans-serif`; cx.fillText(tx, 0, 0); cx.restore(); }
+  cx.fillStyle = f; const fl = vjPasst(cx, txt, 700, 34, w - 30, 24); cx.font = `700 ${fl}px Lexend, sans-serif`; cx.fillText(txt, mx, ny + 62);
+  vjGlanz(cx, x, y, w, h, 34, (t - t0 - 1.5) / .75);
+  if (q > 0 && q < 2.2) { const b = q / 2.2; vjFunke(cx, x + w - 4, y + 4, 54 * Math.sin(Math.PI * Math.min(1, b * 1.2)), "#fff6dc", 1, -t); } /* Funken nur an den Ecken, nie auf Schrift */
+  cx.restore();
+}
+/* Konfetti: rein aus der Zeit berechnet (gleiches Bild bei jedem Durchlauf) */
+const VJ_KF = ["#f2c14e", "#ff7fa8", "#7fc8ff", "#5fe0b0", "#c49bff", "#fff6dc", "#ff9f5a"];
+function vjKonfetti(cx, tau, ox, oy, n, seed, richt = 0, weite = 1, kraft = 1, leben = 2.4, flach = 1) {
+  if (tau <= 0 || tau > leben + 1) return; const ga = cx.globalAlpha, ab = Math.max(0, 1 - Math.max(0, tau - leben) / (leben < 2 ? .5 : 1)); const sp = (1 - Math.exp(-2.4 * tau)) / 2.4;
+  for (let i = 0; i < n; i++) { const w = richt + (vjH(seed, i) - .5) * 1.7 * weite, v = (900 + vjH(seed, i + 99) * 1100) * kraft;
+    const x = ox + Math.sin(w) * v * sp, y = oy - Math.cos(w) * v * sp * flach + 380 * tau * tau * (.6 + .4 * vjH(seed, i + 7)); if (y > 1960) continue;
+    cx.save(); cx.globalAlpha = ga * ab; cx.translate(x, y); cx.rotate(vjH(seed, i + 3) * 6 + tau * (3 + vjH(seed, i + 4) * 6)); cx.scale(Math.cos(tau * 7 + i), 1);
+    cx.fillStyle = VJ_KF[i % VJ_KF.length]; if (i % 5 === 0) { cx.beginPath(); cx.arc(0, 0, 9, 0, Math.PI * 2); cx.fill(); } else cx.fillRect(-12, -6, 24, 12); cx.restore(); }
+}
+function vjRingSzene(cx, V, t, R, d, titel, farbe, liste, zahl, zahlT, topT, leer, du) {
+  vjTitel(cx, titel, farbe, 330, 60, rbEase(t / .55));
+  if (!liste.length) { cx.save(); cx.globalAlpha *= rbEase((t - .2) / .5); cx.textAlign = "center"; cx.fillStyle = "#c9d1ff"; cx.font = "600 52px Lexend, sans-serif"; cx.fillText(leer, 540, 900); cx.restore(); return; }
+  const top = rbArt(liste[0][0]), a0 = rbEase((t - .25) / .6); cx.save(); cx.globalAlpha *= a0; cx.textAlign = "center"; cx.fillStyle = "#c9d1ff"; cx.font = "600 38px Lexend, sans-serif"; cx.fillText(topT, 540, 410 + (1 - a0) * 16);
+  vjGlow(cx, 540, 462, 300, 60, top[2], .5); cx.fillStyle = top[2]; cx.font = "800 60px Lexend, sans-serif"; cx.fillText(top[0], 540, 480 + (1 - a0) * 16); cx.restore();
+  const p = rbEase((t - .2) / 1.5), s = .86 + .14 * rbFeder((t - .05) / .8);
+  cx.save(); cx.globalAlpha *= rbEase(t / .4); cx.translate(540, 790); cx.scale(s, s);
+  vjGlow(cx, 0, 0, 360, 360, farbe, .35 + .25 * p); rbRing(cx, 0, 0, 230, 86, liste.length > (du && du.summe ? 4 : 5) ? [...liste.slice(0, (du && du.summe ? 4 : 5) - 1), ["__rest", 0, 100 - liste.slice(0, (du && du.summe ? 4 : 5) - 1).reduce((a, x) => a + x[2], 0)]] : liste, p);
+  if (p > .02 && p < .995) { const w = -Math.PI / 2 + Math.PI * 2 * p; vjFunke(cx, Math.cos(w) * 230, Math.sin(w) * 230, 90, "#fff6dc", 1, t * 3); }
+  cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 140px Lexend, sans-serif"; cx.fillText(pkt(Math.round((+zahl || 0) * p)), 0, 25); cx.fillStyle = "#c9d1ff"; cx.font = "700 44px Lexend, sans-serif"; cx.fillText(zahlT, 0, 85); cx.restore();
+  let y0 = 1100; if (du && du.summe) { y0 = 1250; [[du.s, "Siege", "#ffd27a"], [du.u, "Remis", "#c9d1ff"], [du.n, "Niederlagen", "#ff8a8a"]].forEach(([z, tx, ff], k) => { const x = 110 + k * 295, e = rbFeder((t - .7 - k * .1) / .6), a = rbEase((t - .7 - k * .1) / .4); if (a <= 0) return;
+    cx.save(); cx.globalAlpha *= a; cx.translate(x + 135, 1150); cx.scale(.85 + .15 * e, .85 + .15 * e); cx.translate(-x - 135, -1150); vjKarte(cx, x, 1080, 270, 140, ff, 28);
+    cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 62px Lexend, sans-serif"; cx.fillText(pkt(Math.round(z * p)), x + 135, 1158); cx.fillStyle = ff; cx.font = "700 30px Lexend, sans-serif"; cx.fillText(tx, x + 135, 1200); vjGlanz(cx, x, 1080, 270, 140, 28, (t - 1.8 - k * .1) / .7); cx.restore(); }); }
+  const mx5 = du && du.summe ? 4 : 5, zeilen = liste.length > mx5 ? [...liste.slice(0, mx5 - 1), ["__rest", 0, 100 - liste.slice(0, mx5 - 1).reduce((a, x) => a + x[2], 0)]] : liste; /* Rest als „Weitere“, damit alles 100 % ergibt */
+  zeilen.forEach((e, i) => { const [nm, , f] = rbArt(e[0]), a = rbEase((t - .9 - i * .14) / .55), y = y0 + i * 104; if (a <= 0) return;
+    cx.save(); cx.globalAlpha *= a; cx.translate((1 - a) * 90, 0);
+    vjBild(cx, vjCache("ze" + f, 860, 86, x => { const g = x.createLinearGradient(0, 0, 860, 0); g.addColorStop(0, f + "44"); g.addColorStop(1, "#151b48"); x.fillStyle = g; smRund(x, 0, 0, 860, 86, 43); x.fill(); x.strokeStyle = f + "88"; x.lineWidth = 3; x.stroke();
+      x.fillStyle = f; x.shadowColor = f; x.shadowBlur = 16; x.beginPath(); x.arc(50, 43, 20, 0, Math.PI * 2); x.fill(); }, 20), 110, y);
+    const b = rbEase((t - 1 - i * .14) / 1.1); cx.fillStyle = "#ffffff18"; smRund(cx, 300, y + 62, 520, 10, 5); cx.fill(); cx.fillStyle = f; smRund(cx, 300, y + 62, Math.max(10, 520 * e[2] / 100 * b), 10, 5); cx.fill();
+    cx.textAlign = "left"; cx.fillStyle = "#fff"; cx.font = "700 40px Lexend, sans-serif"; cx.fillText(nm, 205, y + 50); cx.textAlign = "right"; cx.fillStyle = f; cx.font = "900 44px Lexend, sans-serif"; cx.fillText(Math.round(e[2] * b) + " %", 940, y + 52); cx.restore(); });
+}
 const RB_SZENE = {
-  intro(cx, V, t, R) {
-    if (V.vollIntro) t += 2.4; /* 10.71: Video startet mit fertigem Intro (Vorschaubild in WhatsApp) */
+  intro(cx, V, t, R, d) {
+    if (V.vollIntro) t += 3.6; /* 10.157: auch der Vers ist im ersten Bild schon ganz da. 10.71: Video startet mit fertigem Intro (Vorschaubild in WhatsApp) */
     const D = V.D, G = V.gem;
-    { const a = rbEase((t - .1) / .6); cx.save(); cx.globalAlpha *= a; cx.font = "700 40px Lexend, sans-serif"; const w = Math.min(900, cx.measureText(G.name).width + 150);
-      cx.fillStyle = "#0e1230dd"; smRund(cx, 540 - w / 2, 150, w, 96, 48); cx.fill(); cx.strokeStyle = "#f2c14e99"; cx.lineWidth = 3; cx.stroke();
-      if (R.gem) { cx.save(); cx.beginPath(); cx.arc(540 - w / 2 + 50, 198, 38, 0, Math.PI * 2); cx.fillStyle = "#fff"; cx.fill(); cx.clip(); cx.drawImage(R.gem, 540 - w / 2 + 12, 160, 76, 76); cx.restore(); } else rbMedaillon(cx, 540 - w / 2 + 50, 198, 36, "#f2c14e", R.ic.people);
-      cx.textAlign = "left"; cx.fillStyle = "#fff1c2"; cx.fillText(G.name, 540 - w / 2 + 104, 212); cx.restore(); }
-    const s = rbFeder(t / 1) * (V.vollIntro ? 1 + .02 * Math.sin(t * 2.4) : 1); cx.save(); cx.translate(540, 600); cx.scale(s, s);
-    cx.save(); cx.rotate(t * .25); cx.fillStyle = "#f2c14e66"; for (let i = 0; i < 28; i++) { cx.rotate(Math.PI * 2 / 28); cx.fillRect(-5, -262, 10, 48); } cx.restore();
-    cx.shadowColor = "#f2c14e"; cx.shadowBlur = 90; const g = cx.createRadialGradient(0, -50, 20, 0, 0, 200); g.addColorStop(0, "#34408a"); g.addColorStop(1, "#10143a");
-    cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 190, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0; cx.strokeStyle = "#f2c14e"; cx.lineWidth = 14; cx.stroke();
-    if (R.icon) cx.drawImage(R.icon, -120, -120, 240, 240); cx.restore();
-    const a1 = rbEase((t - .45) / .7), a2 = rbEase((t - .7) / .8), a3 = rbEase((t - 1.1) / .7), a4 = rbEase((t - 1.4) / .7), a5 = rbEase((t - 1.8) / .7);
-    cx.textAlign = "center"; cx.save(); cx.globalAlpha *= a1; cx.fillStyle = "#fff1c2"; cx.font = "800 84px Cinzel, Georgia, serif"; cx.fillText("MEIN BIBELJAHR", 540, 960 + (1 - a1) * 40); cx.restore();
-    cx.save(); cx.globalAlpha *= a2; const gy = cx.createLinearGradient(0, 1000, 0, 1220); gy.addColorStop(0, "#ffffff"); gy.addColorStop(.45, "#fff1c2"); gy.addColorStop(.8, "#f2c14e"); gy.addColorStop(1, "#c9902a");
-    cx.fillStyle = gy; cx.shadowColor = "#f2c14e88"; cx.shadowBlur = 40; cx.font = "900 240px Cinzel, Georgia, serif"; cx.translate(540, 1205); const sk = .8 + .2 * a2; cx.scale(sk, sk); cx.fillText(String(D.jahr), 0, 0); cx.restore();
-    cx.save(); cx.globalAlpha *= a3; cx.fillStyle = "#e6eaff"; cx.font = "600 46px Lexend, sans-serif"; cx.fillText(S.lbName ? `Schön, dass du dabei warst, ${S.lbName}!` : "Schön, dass du dabei warst!", 540, 1310); cx.restore();
-    [[D.level, "Level", "#f2c14e"], [D.buecher, "Bücher", "#5fe0b0"], [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "#ff9f5a"]].forEach(([z, tx, f], k) => {
-      const e = rbEase((t - 1.4 - k * .12) / .6), x = 90 + k * 310, y = 1380 + (1 - e) * 40; cx.save(); cx.globalAlpha *= e * a4; rbKarte(cx, x, y, 280, 190, f, 30);
-      cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 80px Lexend, sans-serif"; cx.fillText(pkt(z), x + 140, y + 100); cx.fillStyle = f; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(tx, x + 140, y + 152); cx.restore(); });
-    cx.save(); cx.globalAlpha *= a5; rbVers(cx, "„Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.“", "Psalm 119,105", 1660, "#f2c14e", 38); cx.restore();
+    { const a = rbEase((t - .1) / .6); if (a > 0) { cx.save(); cx.globalAlpha *= a; vjBild(cx, vjCache("gchip" + G.name, 1080, 110, x => { x.font = "700 40px Lexend, sans-serif"; const w = Math.min(900, x.measureText(G.name).width + 150);
+        x.fillStyle = "#0e1230dd"; smRund(x, 540 - w / 2, 7, w, 96, 48); x.fill(); x.strokeStyle = "#f2c14e99"; x.lineWidth = 3; x.stroke();
+        if (R.gem) { x.save(); x.beginPath(); x.arc(540 - w / 2 + 50, 55, 38, 0, Math.PI * 2); x.fillStyle = "#fff"; x.fill(); x.clip(); x.drawImage(R.gem, 540 - w / 2 + 12, 17, 76, 76); x.restore(); } else rbMedaillon(x, 540 - w / 2 + 50, 55, 36, "#f2c14e", R.ic.people);
+        x.textAlign = "left"; x.fillStyle = "#fff1c2"; x.fillText(G.name, 540 - w / 2 + 104, 69); }), 0, 143 - (1 - a) * 20); cx.restore(); } }
+    /* Emblem: Strahlenkranz dreht sich, Schein atmet, Funken kreisen */
+    const s = rbFeder(t / 1), ein = rbEase(t / .5); cx.save(); cx.globalAlpha *= ein; cx.translate(540, 640); cx.scale(s, s);
+    vjGlow(cx, 0, 0, 430 + 25 * Math.sin(t * 1.8), 430 + 25 * Math.sin(t * 1.8), "#f2c14e", .55);
+    cx.save(); cx.rotate(t * .22); vjBild(cx, vjCache("kranz", 560, 560, x => { x.translate(280, 280); x.fillStyle = "#f2c14e70"; for (let i = 0; i < 28; i++) { x.rotate(Math.PI * 2 / 28); x.fillRect(-5, -270, 10, 50); } }), -280, -280); cx.restore();
+    vjBild(cx, vjCache("embl", 400, 400, (x, k) => { x.translate(200, 200); x.shadowColor = "#f2c14e"; x.shadowBlur = 90 * k; const g = x.createRadialGradient(0, -50, 20, 0, 0, 200); g.addColorStop(0, "#34408a"); g.addColorStop(1, "#10143a");
+      x.fillStyle = g; x.beginPath(); x.arc(0, 0, 190, 0, Math.PI * 2); x.fill(); x.shadowBlur = 0; x.strokeStyle = "#f2c14e"; x.lineWidth = 14; x.stroke(); if (R.icon) x.drawImage(R.icon, -120, -120, 240, 240); }, 100), -200, -200);
+    vjGlanz(cx, -190, -190, 380, 380, 190, ((t - 3.4) % 2.6) / .9, true);
+    for (let k = 0; k < 5; k++) { const w = t * .5 + k * Math.PI * 2 / 5; vjFunke(cx, Math.cos(w) * 300, Math.sin(w) * 235, 40 + 18 * Math.sin(t * 2.6 + k * 2), "#fff6dc", .9); }
+    cx.restore();
+    const a1 = rbEase((t - .45) / .7), a2 = rbEase((t - .7) / .8), a5 = 1;
+    cx.textAlign = "center"; cx.save(); cx.globalAlpha *= a1; cx.fillStyle = "#fff1c2"; cx.font = "800 84px Cinzel, Georgia, serif"; if ("letterSpacing" in cx) cx.letterSpacing = Math.round(22 * (1 - a1) + 2) + "px"; cx.fillText("MEIN BIBELJAHR", 540, 1020 + (1 - a1) * 40); if ("letterSpacing" in cx) cx.letterSpacing = "0px"; cx.restore();
+    if (a2 > 0) { cx.save(); cx.globalAlpha *= a2; cx.translate(540, 1265); const sk = .8 + .2 * rbFeder(a2); cx.scale(sk, sk);
+      vjBild(cx, vjCache("jahr" + D.jahr, 760, 260, (x, k) => { const gy = x.createLinearGradient(0, 30, 0, 250); gy.addColorStop(0, "#ffffff"); gy.addColorStop(.45, "#fff1c2"); gy.addColorStop(.8, "#f2c14e"); gy.addColorStop(1, "#c9902a");
+        x.fillStyle = gy; x.shadowColor = "#f2c14e88"; x.shadowBlur = 40 * k; x.font = "900 240px Cinzel, Georgia, serif"; x.textAlign = "center"; x.fillText(String(D.jahr), 380, 225); }, 40), -380, -225);
+      const gp = ((t - 2.7) % 2.6) / 1; if (gp > 0 && gp < 1) { cx.globalCompositeOperation = "lighter"; cx.globalAlpha *= .5 * Math.sin(Math.PI * gp); cx.translate(-380 + 760 * gp, -110); cx.rotate(.3); cx.drawImage(vjBand(), -60, -170, 120, 340); } cx.restore(); }
+    vjWorte(cx, S.lbName ? `Schön, dass du dabei warst, ${S.lbName}!` : "Schön, dass du dabei warst!", 540, 1380, 980, 46, "600 46px Lexend, sans-serif", "#e6eaff", t, 1.1, .08);
+    cx.save(); cx.globalAlpha *= a5 > 0 ? 1 : 0; vjVers(cx, "„Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.“", "Psalm 119,105", 1560, "#f2c14e", 44, t, 1.8); cx.restore();
   },
   zahlen(cx, V, t, R) {
-    rbKopfZ(cx, V, R); const D = V.D; rbTitel(cx, "Mein Jahr in Zahlen", "#7fc8ff");
+    const D = V.D; vjTitel(cx, "Mein Jahr in Zahlen", "#7fc8ff", 330, 46, rbEase(t / .55));
     [[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#b38cff"], [D.level, "Level erreicht", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern", "book", "#5fe0b0"],
-      [D.manna, "Manna gesammelt", "manna", "#ffd27a"], [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"]].forEach(([z, tx, ic, f], k) => {
-      rbKachelV(cx, 80 + (k % 2) * 470, 400 + Math.floor(k / 2) * 420, 450, 390, f, R.ic[ic], z, tx, rbEase((t - .15 - k * .12) / .6), rbEase((t - .3 - k * .12) / 1.3)); });
-    const a = rbEase((t - 1.4) / .7); cx.save(); cx.globalAlpha *= a; rbVers(cx, "Jeder Tag mit Gottes Wort zählt!", "", 1690, "#7fc8ff", 40); cx.restore();
+      [D.manna, "Manna gesammelt", "manna", "#ffd27a"], [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"]].forEach(([z, tx, ic, f], k) =>
+      vjKachel(cx, 80 + (k % 2) * 470, 400 + Math.floor(k / 2) * 420, 450, 390, f, ic, z, tx, t, .15 + k * .12, R));
+    vjWorte(cx, "Jeder Tag mit Gottes Wort zählt!", 540, 1706, 900, 40, "italic 600 40px 'Source Serif 4', Georgia, serif", "#fff8e0", t, 2.1, .1);
   },
-  solo(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Solo", "#c49bff", V.solo.liste, V.solo.summe, V.solo.summe === 1 ? "Spiel" : "Spiele", "Mein Lieblingsspiel", "Noch keine Solo-Spiele"); },
-  duell(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Duelle", "#ff8a5c", V.du.arten, V.du.summe, V.du.summe === 1 ? "Duell" : "Duelle", "Meine liebste Duell-Art", "Noch keine Duelle", V.du); },
+  solo(cx, V, t, R, d) { vjRingSzene(cx, V, t, R, d, "Solo", "#c49bff", V.solo.liste, V.solo.summe, V.solo.summe === 1 ? "Spiel" : "Spiele", "Mein Lieblingsspiel", "Noch keine Solo-Spiele"); },
+  duell(cx, V, t, R, d) { vjRingSzene(cx, V, t, R, d, "Duelle", "#ff8a5c", V.du.arten, V.du.summe, V.du.summe === 1 ? "Duell" : "Duelle", "Meine liebste Duell-Art", "Noch keine Duelle", V.du); },
   gegner(cx, V, t, R) {
-    rbKopfZ(cx, V, R); const f = V.fav, s = rbFeder(t / .9), F = "#ff7fa8"; rbTitel(cx, "Mein Lieblings-Gegner", F);
-    rbKarte(cx, 80, 400, 920, 1260, F);
-    cx.save(); cx.translate(540, 700); cx.scale(s, s); rbAvKreis(cx, 0, 0, 210, F, f.name, R.av[f.pid]); cx.restore();
-    const a = rbEase((t - .6) / .7), b = rbEase((t - 1) / .7), c = rbEase((t - 1.4) / .7);
-    cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; cx.fillStyle = "#fff"; let fs = 100; do { cx.font = `900 ${fs}px Lexend, sans-serif`; } while (cx.measureText(f.name).width > 820 && --fs > 40); cx.fillText(f.name, 540, 1050);
-    cx.fillStyle = "#ffd6e2"; cx.font = "700 48px Lexend, sans-serif"; cx.fillText(`${f.n} ${f.n === 1 ? "Duell" : "Duelle"} gegeneinander`, 540, 1130); cx.restore();
-    [[f.s, "Siege", "#5fe0b0"], [f.u, "Remis", "#c9d1ff"], [f.l, "Niederlagen", "#ff8a8a"]].forEach(([z, tx, ff], k) => { const x = 130 + k * 280; cx.save(); cx.globalAlpha *= b; cx.fillStyle = ff + "22"; smRund(cx, x, 1190, 260, 170, 30); cx.fill(); cx.strokeStyle = ff + "99"; cx.lineWidth = 3; cx.stroke();
-      cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 72px Lexend, sans-serif"; cx.fillText(pkt(z), x + 130, 1280); cx.fillStyle = ff; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(tx, x + 130, 1330); cx.restore(); });
-    cx.save(); cx.globalAlpha *= c; rbVers(cx, "„Eisen schärft Eisen“", "nach Sprüche 27,17", 1470, F, 44); cx.restore();
+    const f = V.fav, F = "#ff7fa8"; vjTitel(cx, "Mein Lieblings-Gegner", F, 330, 46, rbEase(t / .55));
+    { const a = rbEase(t / .5); cx.save(); cx.globalAlpha *= a; vjKarte(cx, 80, 400, 920, 1200, F); cx.restore(); }
+    const s = rbFeder((t - .1) / .9), ein = rbEase((t - .1) / .4); cx.save(); cx.globalAlpha *= ein; cx.translate(540, 700); cx.scale(s, s);
+    vjGlow(cx, 0, 0, 340 + 20 * Math.sin(t * 2.2), 340 + 20 * Math.sin(t * 2.2), F, .6);
+    cx.save(); cx.rotate(t * .35); cx.setLineDash([20, 26]); cx.strokeStyle = "#fff6dcaa"; cx.lineWidth = 6; cx.beginPath(); cx.arc(0, 0, 250, 0, Math.PI * 2); cx.stroke(); cx.setLineDash([]); cx.restore();
+    vjAv(cx, 0, 0, 210, F, f, R);
+    { const wv = (t - .5) / 1.1; if (wv > 0 && wv < 1) { cx.save(); cx.globalAlpha *= (1 - wv) * .8; cx.strokeStyle = F; cx.lineWidth = 10 * (1 - wv) + 2; cx.beginPath(); cx.arc(0, 0, 215 + 100 * rbEase(wv), 0, Math.PI * 2); cx.stroke(); cx.restore(); } } /* Lichtwelle bei der Enthüllung */
+    for (let k = 0; k < 6; k++) { const w = -t * .45 + k * Math.PI / 3; vjFunke(cx, Math.cos(w) * 292, Math.sin(w) * 245, 34 + 16 * Math.sin(t * 3 + k * 1.3), k % 2 ? "#fff6dc" : F, .95); }
+    cx.restore();
+    const a = rbEase((t - .6) / .7), b0 = .95, c0 = 1.55;
+    cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; cx.fillStyle = "#fff"; const fs = vjPasst(cx, f.name, 900, 100, 820, 40); cx.font = `900 ${fs}px Lexend, sans-serif`; cx.translate(540, 1050 + (1 - a) * 30); const sk = .85 + .15 * rbFeder(a); cx.scale(sk, sk); cx.fillText(f.name, 0, 0); cx.restore();
+    cx.save(); cx.globalAlpha *= rbEase((t - .8) / .6); cx.textAlign = "center"; cx.fillStyle = "#ffd6e2"; cx.font = "700 48px Lexend, sans-serif"; cx.fillText(`${f.n} ${f.n === 1 ? "Duell" : "Duelle"} gegeneinander`, 540, 1130); cx.restore();
+    [[f.s, "Siege", "#ffd27a"], [f.u, "Remis", "#c9d1ff"], [f.l, "Niederlagen", "#ff8a8a"]].forEach(([z, tx, ff], k) => { const x = 130 + k * 280, e = rbFeder((t - b0 - k * .1) / .6), a2 = rbEase((t - b0 - k * .1) / .4); if (a2 <= 0) return;
+      cx.save(); cx.globalAlpha *= a2; cx.translate(x + 130, 1275); cx.scale(.85 + .15 * e, .85 + .15 * e); cx.translate(-x - 130, -1275);
+      vjBild(cx, vjCache("sk" + ff, 260, 170, x2 => { x2.fillStyle = ff + "22"; smRund(x2, 0, 0, 260, 170, 30); x2.fill(); x2.strokeStyle = ff + "99"; x2.lineWidth = 3; x2.stroke(); }, 4), x, 1190);
+      cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 72px Lexend, sans-serif"; cx.fillText(pkt(Math.round(z * rbEase((t - b0 - k * .1) / .9))), x + 130, 1280); cx.fillStyle = ff; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(tx, x + 130, 1330);
+      vjGlanz(cx, x, 1190, 260, 170, 30, (t - 2.1 - k * .12) / .7); cx.restore(); });
+    vjVers(cx, "„Eisen schärft Eisen“", "nach Sprüche 27,17", 1470, F, 44, t, c0);
   },
   album(cx, V, t, R) {
-    rbKopfZ(cx, V, R); const D = V.D, F = "#f2c14e", [ag, as, ab] = D.aSt; rbTitel(cx, "Mein Sammelalbum", F);
-    rbKarte(cx, 80, 400, 920, 1260, F);
-    const p = rbEase((t - .3) / 1.3); cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 200px Lexend, sans-serif"; cx.shadowColor = F; cx.shadowBlur = 40; cx.fillText(pkt(Math.round(D.album * p)), 540, 690); cx.shadowBlur = 0;
-    cx.fillStyle = F; cx.font = "700 46px Lexend, sans-serif"; cx.fillText("von 66 Karten gesammelt", 540, 770);
-    const bw = 760, bx = 160, by = 830, e = rbEase((t - .5) / 1.2); cx.fillStyle = "#ffffff14"; smRund(cx, bx, by, bw, 44, 22); cx.fill(); let x = bx;
+    const D = V.D, F = "#f2c14e", [ag, as, ab] = D.aSt; vjTitel(cx, "Mein Sammelalbum", F, 330, 46, rbEase(t / .55));
+    { const a = rbEase(t / .5); cx.save(); cx.globalAlpha *= a; vjKarte(cx, 80, 400, 920, 1170, F); cx.restore(); }
+    const p = rbEase((t - .25) / 1.3), pop = 1 + .06 * Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 1.55) / .35)));
+    cx.save(); cx.globalAlpha *= rbEase((t - .2) / .4); vjGlow(cx, 540, 620, 360, 130, F, .55); cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 200px Lexend, sans-serif"; cx.translate(540, 690); cx.scale(pop, pop); cx.fillText(pkt(Math.round(D.album * p)), 0, 0); cx.restore();
+    cx.save(); cx.globalAlpha *= rbEase((t - .4) / .5); cx.textAlign = "center"; cx.fillStyle = F; cx.font = "700 46px Lexend, sans-serif"; cx.fillText("von 66 Karten gesammelt", 540, 770); cx.restore();
+    const bw = 760, bx = 160, by = 830, e = rbEase((t - .5) / 1.2); cx.save(); cx.globalAlpha *= rbEase((t - .45) / .3); cx.fillStyle = "#ffffff14"; smRund(cx, bx, by, bw, 44, 22); cx.fill(); let x = bx;
     [[ag, "#f2c14e"], [as, "#d8dde8"], [ab, "#d08a4a"]].forEach(([n, f]) => { const w = bw * n / 66 * e; if (w > 1) { cx.fillStyle = f; smRund(cx, x, by, Math.max(w, 10), 44, 22); cx.fill(); } x += w; });
+    if (e > .02 && e < .99) vjFunke(cx, x, by + 22, 80, "#fff6dc", 1, t * 3); cx.restore();
     [[ag, "Gold", ["#fff6c0", "#f2c14e", "#a8741a"]], [as, "Silber", ["#ffffff", "#c9d0dc", "#7a8496"]], [ab, "Bronze", ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, tx, [c1, c2, c3]], k) => {
-      const s = rbFeder((t - .7 - k * .15) / .7), mx = 250 + k * 290, my = 1120; cx.save(); cx.translate(mx, my); cx.scale(s, s);
-      cx.shadowColor = c2; cx.shadowBlur = 40; const g = cx.createRadialGradient(-30, -40, 5, 0, 0, 120); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 115, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0;
-      cx.strokeStyle = c1; cx.lineWidth = 5; cx.beginPath(); cx.arc(0, 0, 96, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = "#1a1430"; cx.font = "900 86px Lexend, sans-serif"; cx.fillText(pkt(n), 0, 30); cx.restore();
-      cx.save(); cx.globalAlpha *= rbEase((t - .9 - k * .15) / .5); cx.fillStyle = c2; cx.font = "800 42px Lexend, sans-serif"; cx.fillText(tx, mx, my + 180); cx.restore(); });
-    const c = rbEase((t - 1.5) / .7); cx.save(); cx.globalAlpha *= c; rbVers(cx, "Alle 66 Bücher – ein Wort Gottes", "", 1480, F, 42); cx.restore();
+      const t0 = .75 + k * .16, fl = Math.max(0, Math.min(1, (t - t0) / .7)); if (fl <= 0) return; const sx = Math.max(.04, Math.abs(Math.sin(fl * Math.PI / 2 + (fl < 1 ? 0 : 0)))), sy = rbFeder(fl), mx = 250 + k * 290, my = 1120;
+      cx.save(); cx.translate(mx, my); cx.scale(sx * (.9 + .1 * sy), .9 + .1 * sy);
+      vjBild(cx, vjCache("st" + tx, 240, 240, (x2, kk) => { x2.translate(120, 120); x2.shadowColor = c2; x2.shadowBlur = 40 * kk; const g = x2.createRadialGradient(-30, -40, 5, 0, 0, 120); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); x2.fillStyle = g; x2.beginPath(); x2.arc(0, 0, 115, 0, Math.PI * 2); x2.fill(); x2.shadowBlur = 0;
+        x2.strokeStyle = c1; x2.lineWidth = 5; x2.beginPath(); x2.arc(0, 0, 96, 0, Math.PI * 2); x2.stroke(); }, 50), -120, -120);
+      cx.textAlign = "center"; cx.fillStyle = "#1a1430"; cx.font = "900 86px Lexend, sans-serif"; cx.fillText(pkt(Math.round(n * rbEase((t - t0) / 1))), 0, 30);
+      vjGlanz(cx, -115, -115, 230, 230, 115, (t - 2 - k * .15) / .7, true); cx.restore();
+      cx.save(); cx.globalAlpha *= rbEase((t - t0 - .2) / .5); cx.textAlign = "center"; cx.fillStyle = c2; cx.font = "800 42px Lexend, sans-serif"; cx.fillText(tx, mx, my + 180); cx.restore(); });
+    vjWorte(cx, "Alle 66 Bücher – ein Wort Gottes", 540, 1480, 880, 42, "italic 600 42px 'Source Serif 4', Georgia, serif", "#fff8e0", t, 1.5, .1);
   },
-  advent(cx, V, t, R) { /* 10.132: geschmückte Stadt + Türchen + Gemeinde-Schmuck (nie der eigene Anteil) */
-    rbKopfZ(cx, V, R); const A = V.D.adv, F = "#ffd27a"; rbTitel(cx, "Advent in Bethlehem", F);
-    const s = .94 + .06 * rbEase(t / 1.2), e = rbEase(t / .7);
-    if (R.stadt) { const w = 700, h = w * R.stadt.height / R.stadt.width, x = 540 - w / 2, y = 380; /* 10.136: kleiner, damit nichts überlappt (MiDo) */ cx.save(); cx.globalAlpha *= e; cx.translate(540, y + h / 2); cx.scale(s, s); cx.translate(-540, -(y + h / 2));
-      cx.shadowColor = "#ffb54a"; cx.shadowBlur = 60; cx.fillStyle = "#000"; smRund(cx, x, y, w, h, 40); cx.fill(); cx.shadowBlur = 0; cx.save(); smRund(cx, x, y, w, h, 40); cx.clip(); cx.drawImage(R.stadt, x, y, w, h); cx.restore();
-      cx.strokeStyle = F; cx.lineWidth = 6; smRund(cx, x, y, w, h, 40); cx.stroke(); cx.restore(); }
-    const ky = R.stadt ? 1110 : 600, n = A.gem ? 2 : 1;
-    rbKachelV(cx, n === 2 ? 80 : 315, ky, 450, 300, F, R.ic.star, A.tueren, `von ${A.von} Türchen`, rbEase((t - .6) / .6), rbEase((t - .7) / 1.2));
-    if (A.gem) rbKachelV(cx, 550, ky, 450, 300, "#ff9f5a", R.ic.people, A.gem, "Schmuck der Gemeinde", rbEase((t - .75) / .6), rbEase((t - .85) / 1.2));
-    const c = rbEase((t - 1.6) / .7); cx.save(); cx.globalAlpha *= c; cx.textAlign = "center"; cx.fillStyle = "#fff1c2"; cx.font = "italic 600 46px 'Source Serif 4', Georgia, serif";
-    cx.fillText(A.voll ? "Gemeinsam haben wir Bethlehem" : A.gem ? "Gemeinsam haben wir Bethlehem" : "Mein Adventskalender", 540, ky + 390); if (A.gem) cx.fillText(A.voll ? "komplett geschmückt!" : "für Weihnachten geschmückt.", 540, ky + 450); cx.restore();
+  advent(cx, V, t, R, d) { /* geschmückte Stadt mit langsamer Kamerafahrt, funkelnde Sterne; Türchen + Gemeinde-Schmuck (nie der eigene Anteil) */
+    const A = V.D.adv, F = "#ffd27a"; vjTitel(cx, "Advent in Bethlehem", F, 330, 46, rbEase(t / .55));
+    const C = R.stadtC;
+    if (C) { const w = 700, h = Math.round(w * C.height / C.width), x = 190, y = 380, e = rbEase(t / .6), s = .94 + .06 * rbEase(t / 1);
+      cx.save(); cx.globalAlpha *= e; cx.translate(540, y + h / 2); cx.scale(s, s); cx.translate(-540, -(y + h / 2));
+      vjBild(cx, vjCache(`sg${w}x${h}`, w, h, (x2, k) => { x2.shadowColor = "#ffb54a"; x2.shadowBlur = 60 * k; x2.fillStyle = "#000"; smRund(x2, 0, 0, w, h, 40); x2.fill(); }, 70), x, y);
+      const z = 1 + .05 * rbEase(t / d), sw = C.width / z, sh = C.height / z, px = vjZw(.47, .53, t / d), py = 1 - .5 / z; /* unten verankert: Tür 24 bleibt ganz sichtbar */ /* ganze Stadt sichtbar, nur sanfte Fahrt */
+      cx.save(); smRund(cx, x, y, w, h, 40); cx.clip(); cx.drawImage(C, Math.max(0, Math.min(C.width - sw, px * C.width - sw / 2)), Math.max(0, Math.min(C.height - sh, py * C.height - sh / 2)), sw, sh, x, y, w, h);
+      for (let k = 0; k < 14; k++) vjFunke(cx, x + 30 + vjH(5, k) * (w - 60), y + 25 + vjH(9, k) * h * .32, 22 + 18 * vjH(3, k), "#fff6dc", .25 + .75 * Math.max(0, Math.sin(t * (1.6 + vjH(2, k)) + k * 2)));
+      cx.restore(); cx.strokeStyle = F; cx.lineWidth = 6; smRund(cx, x, y, w, h, 40); cx.stroke(); cx.restore(); }
+    const ky = C ? 1110 : 600, n = A.gem ? 2 : 1;
+    vjKachel(cx, n === 2 ? 80 : 315, ky, 450, 300, F, "star", A.tueren, `von ${A.von} Türchen`, t, .6, R);
+    if (A.gem) vjKachel(cx, 550, ky, 450, 300, "#ff9f5a", "people", A.gem, "Schmuckstücke der Gemeinde", t, .75, R);
+    const z1 = A.gem ? "Gemeinsam haben wir Bethlehem" : "Mein Adventskalender", z2 = A.gem ? (A.voll ? "komplett geschmückt!" : "für Weihnachten geschmückt.") : "";
+    const r = vjWorte(cx, z1, 540, ky + 390, 960, 46, "italic 600 46px 'Source Serif 4', Georgia, serif", "#fff1c2", t, 1.7, .09); if (z2) vjWorte(cx, z2, 540, ky + 450, 960, 46, "italic 600 46px 'Source Serif 4', Georgia, serif", "#fff1c2", t, r.ende - .3, .09);
   },
   gemeinsam(cx, V, t, R) {
-    rbKopfZ(cx, V, R); const G = V.gem, F = "#5fe0b0"; rbTitel(cx, "Gemeinsam", F);
-    const s = rbFeder(t / .9); cx.save(); cx.translate(540, 500); cx.scale(s, s);
-    if (R.gem) { cx.shadowColor = F; cx.shadowBlur = 50; cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(0, 0, 100, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0; cx.save(); cx.beginPath(); cx.arc(0, 0, 96, 0, Math.PI * 2); cx.clip(); cx.drawImage(R.gem, -96, -96, 192, 192); cx.restore(); }
-    else rbMedaillon(cx, 0, 0, 100, F, R.ic.people); cx.restore();
-    const a = rbEase((t - .4) / .6); cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; cx.fillStyle = "#fff"; let fs = 58; do { cx.font = `800 ${fs}px Lexend, sans-serif`; } while (cx.measureText(G.name).width > 900 && --fs > 30); cx.fillText(G.name, 540, 680); cx.restore();
-    [[G.spieler, G.gast ? "Spieler" : "Spieler", "people", F], [G.xp, "XP zusammen", "star", "#b38cff"], [String(G.anteil).replace(".", ",") + " %", "davon von mir", "user", "#f2c14e"]].forEach(([z, tx, ic, f], k) =>
-      rbKachelV(cx, 80 + k * 312, 730, 296, 330, f, R.ic[ic], z, tx, rbEase((t - .55 - k * .12) / .6), rbEase((t - .65 - k * .12) / 1.2)));
-    const L = (G.partner || []).slice(0, 12); if (L.length) { const b = rbEase((t - 1.1) / .6); cx.save(); cx.globalAlpha *= b; rbKarte(cx, 80, 1110, 920, L.length > 6 ? 560 : 360, F, 36);
-      cx.textAlign = "center"; cx.fillStyle = F; cx.font = "800 30px Lexend, sans-serif"; if ("letterSpacing" in cx) cx.letterSpacing = "2px"; cx.fillText("MIT DIESEN MENSCHEN HABE ICH GESPIELT", 540, 1175); if ("letterSpacing" in cx) cx.letterSpacing = "0px";
-      L.forEach((g, i) => { const e = rbFeder((t - 1.2 - i * .06) / .5), mx = 170 + (i % 6) * 148, my = 1270 + Math.floor(i / 6) * 200; cx.save(); cx.translate(mx, my); cx.scale(e, e); rbAvKreis(cx, 0, 0, 58, F, g.name, R.av[g.pid]); cx.restore();
-        cx.fillStyle = "#e6eaff"; let f2 = 28; do { cx.font = `600 ${f2}px Lexend, sans-serif`; } while (cx.measureText(g.name).width > 140 && --f2 > 16); cx.fillText(g.name, mx, my + 95); });
+    const G = V.gem, F = "#7acf5e"; vjTitel(cx, "Gemeinsam", F, 330, 46, rbEase(t / .55));
+    const s = rbFeder(t / .9); cx.save(); cx.globalAlpha *= rbEase(t / .4); cx.translate(540, 500); cx.scale(s, s); vjGlow(cx, 0, 0, 190 + 10 * Math.sin(t * 2.4), 190 + 10 * Math.sin(t * 2.4), F, .6);
+    if (R.gem) vjBild(cx, vjCache("glogo", 200, 200, (x, k) => { x.translate(100, 100); x.shadowColor = F; x.shadowBlur = 50 * k; x.fillStyle = "#fff"; x.beginPath(); x.arc(0, 0, 100, 0, Math.PI * 2); x.fill(); x.shadowBlur = 0; x.save(); x.beginPath(); x.arc(0, 0, 96, 0, Math.PI * 2); x.clip(); x.drawImage(R.gem, -96, -96, 192, 192); x.restore(); }, 50), -100, -100);
+    else vjMed(cx, 0, 0, 100, F, "people", R);
+    cx.restore();
+    { const a = rbEase((t - .4) / .6); cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; cx.fillStyle = "#fff"; const fs = vjPasst(cx, G.name, 800, 58, 900, 30); cx.font = `800 ${fs}px Lexend, sans-serif`; cx.fillText(G.name, 540, 680 + (1 - a) * 20); cx.restore(); }
+    { const kz = [[G.spieler, "Spieler", "people", F], [G.xp, "XP zusammen", "star", "#b38cff"], [String(G.anteil).replace(".", ",") + " %", "mein Anteil", "user", "#f2c14e"]];
+      const fsG = Math.min(...kz.map(([z]) => vjPasst(cx, typeof z === "string" ? z : pkt(Math.round(+z || 0)), 900, 96, 220))); /* gleiche Zahlengröße in allen drei Kacheln */
+      kz.forEach(([z, tx, ic, f], k) => vjKachel(cx, 80 + k * 312, 730, 296, 330, f, ic, z, tx, t, .55 + k * .12, R, fsG)); }
+    const L = G.partner || []; if (!L.length) { vjVers(cx, "„Ihr seid der Leib des Christus“", "nach 1. Korinther 12,27", 1200, F, 40, t, 1.7); return; }
+    const viele = L.length > 12, hoch = L.length > 6 ? 560 : 360, b = rbEase((t - 1.1) / .6); if (b <= 0) return;
+    cx.save(); cx.globalAlpha *= b; cx.translate(0, (1 - b) * 40); vjKarte(cx, 80, 1110, 920, hoch, F, 36);
+    cx.textAlign = "center"; cx.fillStyle = F; cx.font = "800 30px Lexend, sans-serif"; if ("letterSpacing" in cx) cx.letterSpacing = "2px"; cx.fillText("MIT DIESEN MENSCHEN HABE ICH GESPIELT", 540, 1175); if ("letterSpacing" in cx) cx.letterSpacing = "0px";
+    const person = (g, mx, my, e) => { if (e <= .01) return; cx.save(); cx.translate(mx, my); cx.scale(e, e); vjAv(cx, 0, 0, 58, F, g, R); cx.restore();
+      const na = cx.globalAlpha; cx.globalAlpha = na * Math.max(0, Math.min(1, e)); cx.fillStyle = "#e6eaff"; const f2 = vjPasst(cx, g.name, 600, 30, 144, 24); cx.font = `600 ${f2}px Lexend, sans-serif`; cx.fillText(g.name, mx, my + 95); cx.globalAlpha = na; };
+    if (!viele) L.forEach((g, i) => person(g, 170 + (i % 6) * 148, 1270 + Math.floor(i / 6) * 200, rbFeder((t - 1.2 - i * .06) / .5)));
+    else { /* mehr als 12: zwei Reihen laufen langsam in dieselbe Richtung durch (wie die Folie) – niemand fehlt */
+      cx.save(); smRund(cx, 96, 1190, 888, hoch - 100, 20); cx.clip(); const reihen = [L.filter((_, i) => i % 2 === 0), L.filter((_, i) => i % 2 === 1)];
+      reihen.forEach((r, j) => { const len = Math.max(r.length * 148, 888), off = (t * 70 + j * 74) % len; for (let i = 0; i < r.length; i++) { let mx = 170 + i * 148 - off; if (mx < 40) mx += len; if (mx > 1040) continue; const ga = cx.globalAlpha; cx.globalAlpha = ga * Math.max(0, Math.min(1, (mx - 110) / 120, (970 - mx) / 120)); /* weich am Rand */ person(r[i], mx, 1270 + j * 200, rbFeder((t - 1.2 - (i % 6) * .06) / .5)); cx.globalAlpha = ga; } });
       cx.restore(); }
-    if (L.length <= 6) { const c = rbEase((t - 1.7) / .7); cx.save(); cx.globalAlpha *= c; rbVers(cx, "„Ihr seid der Leib des Christus“", "nach 1. Korinther 12,27", L.length ? 1560 : 1200, F, 40); cx.restore(); }
+    cx.restore();
+    if (L.length <= 6) vjVers(cx, "„Ihr seid der Leib des Christus“", "nach 1. Korinther 12,27", 1560, F, 40, t, 1.7);
   },
-  outro(cx, V, t, R) { /* 10.132: Schluss motiviert zum Teilen (wie die Teilen-Folie) */
-    rbKopfZ(cx, V, R); const F = "#f2c14e", a = rbEase(t / .7), q = rbFeder((t - .5) / .9), c = rbEase((t - 1.1) / .7);
-    cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; const g = cx.createLinearGradient(0, 300, 0, 400); g.addColorStop(0, "#ffffff"); g.addColorStop(.5, "#fff1c2"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g;
-    cx.shadowColor = "#f2c14e88"; cx.shadowBlur = 30; cx.font = "900 92px Cinzel, Georgia, serif"; cx.fillText("Spiel mit mir!", 540, 380); cx.shadowBlur = 0;
-    rbVers(cx, "„Erzählt unter den Völkern von seiner Herrlichkeit, unter allen Nationen von seinen Wundern!“", "nach Psalm 96,3", 480, F, 42, 900); cx.restore();
-    if (R.qr) { cx.save(); cx.translate(540, 1040); cx.scale(q, q); cx.rotate(Math.sin(t * 2) * .01);
-      const rg = cx.createLinearGradient(-270, -270, 270, 270); ["#f2c14e", "#fff6dc", "#ff7fa8", "#c49bff", "#7fc8ff", "#f2c14e"].forEach((f, i) => rg.addColorStop(i / 5, f)); cx.shadowColor = "#f2c14e"; cx.shadowBlur = 70; cx.fillStyle = rg; smRund(cx, -262, -262, 524, 524, 48); cx.fill(); cx.shadowBlur = 0;
-      cx.fillStyle = "#fff"; smRund(cx, -244, -244, 488, 488, 36); cx.fill(); cx.drawImage(R.qr, -220, -220, 440, 440); cx.restore(); }
-    cx.save(); cx.globalAlpha *= c; cx.textAlign = "center"; cx.fillStyle = "#fff1c2"; cx.font = "800 58px Lexend, sans-serif"; cx.fillText("Lerne die 66 Bücher der Bibel", 540, 1410); cx.fillStyle = "#fff"; cx.fillText("– spiel mit mir!", 540, 1482);
-    const lk = rbLinkKurz(); cx.font = "800 44px Lexend, sans-serif"; const lw = Math.min(980, cx.measureText(lk).width + 80);
-    const pg = cx.createLinearGradient(0, 1560, 0, 1650); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#e0a83a"); cx.fillStyle = pg; cx.shadowColor = "#f2c14e"; cx.shadowBlur = 30 + 15 * Math.sin(t * 4); smRund(cx, 540 - lw / 2, 1560, lw, 92, 46); cx.fill(); cx.shadowBlur = 0; cx.fillStyle = "#2a1a00"; cx.fillText(lk, 540, 1622);
-    cx.fillStyle = "#c9d1ff"; cx.font = "600 36px Lexend, sans-serif"; cx.fillText("QR-Code scannen oder Link öffnen", 540, 1730); cx.restore();
+  outro(cx, V, t, R) { /* Schluss motiviert zum Teilen: großer QR im Regenbogenrahmen, Konfetti, leuchtender Link */
+    const F = "#f2c14e", a = rbEase(t / .6), q = rbFeder((t - .45) / .9), qa = rbEase((t - .45) / .35);
+    cx.save(); cx.globalAlpha *= a; cx.translate(540, 350); const sk = .85 + .15 * rbFeder(a); cx.scale(sk, sk);
+    vjBild(cx, vjCache("spiel", 1000, 130, (x, k) => { x.textAlign = "center"; const g = x.createLinearGradient(0, 20, 0, 120); g.addColorStop(0, "#ffffff"); g.addColorStop(.5, "#fff1c2"); g.addColorStop(1, "#f2c14e"); x.fillStyle = g; x.shadowColor = "#f2c14e88"; x.shadowBlur = 30 * k; x.font = "900 92px Cinzel, Georgia, serif"; x.fillText("Spiel mit mir!", 500, 95); }, 30), -500, -65);
+    const gp = (t - 1.2) / .9; if (gp > 0 && gp < 1) { cx.globalCompositeOperation = "lighter"; cx.globalAlpha *= .5 * Math.sin(Math.PI * gp); cx.translate(-420 + 840 * gp, 0); cx.rotate(.3); cx.drawImage(vjBand(), -50, -110, 100, 220); }
+    cx.restore();
+    vjVers(cx, "„Erzählt unter den Völkern von seiner Herrlichkeit, unter allen Nationen von seinen Wundern!“", "nach Psalm 96,3", 480, F, 42, t, .3, 900);
+    vjKonfetti(cx, t - .5, 540, 1040, 70, 31, 0, 3.7, .55, .8, .75); /* Konfetti hinter dem QR-Code, ist weg bevor der Text kommt */
+    if (R.qr && qa > 0) { cx.save(); cx.globalAlpha *= qa; cx.translate(540, 1040); cx.scale(q, q); cx.rotate(Math.sin(t * 1.6) * .008);
+      vjGlow(cx, 0, 0, 430 + 22 * Math.sin(t * 2.5), 430 + 22 * Math.sin(t * 2.5), F, .6);
+      const w = t * .9, rg = cx.createLinearGradient(-Math.cos(w) * 380, -Math.sin(w) * 380, Math.cos(w) * 380, Math.sin(w) * 380); ["#f2c14e", "#fff6dc", "#ff7fa8", "#c49bff", "#7fc8ff", "#7acf5e", "#f2c14e"].forEach((f, i) => rg.addColorStop(i / 6, f));
+      cx.fillStyle = rg; smRund(cx, -262, -262, 524, 524, 48); cx.fill();
+      vjBild(cx, vjCache("qr", 488, 488, x => { x.fillStyle = "#fff"; smRund(x, 0, 0, 488, 488, 36); x.fill(); x.imageSmoothingEnabled = false; x.drawImage(R.qr, 24, 24, 440, 440); }), -244, -244);
+      for (let k = 0; k < 4; k++) vjFunke(cx, (k % 2 ? 1 : -1) * 262, (k < 2 ? -1 : 1) * 262, 60 + 26 * Math.sin(t * 3 + k * 1.6), "#fff6dc", .95, t);
+      cx.restore(); }
+    const nm = S.lbName ? `– spiel mit ${S.lbName}!` : "– spiel mit mir!";
+    vjWorte(cx, "Lerne die 66 Bücher der Bibel", 540, 1400, 980, 58, "800 58px Lexend, sans-serif", "#fff1c2", t, 1.9, .08);
+    vjWorte(cx, nm, 540, 1474, 980, 58, "800 58px Lexend, sans-serif", "#ffffff", t, 2.2, .1);
+    const c = rbEase((t - 2.45) / .6); if (c > 0) { cx.save(); cx.globalAlpha *= c; cx.translate(0, (1 - c) * 30);
+      const pul = .5 + .5 * Math.sin(t * 3.2); vjGlow(cx, 540, 1586, 470, 90, F, .35 + .3 * pul);
+      vjBild(cx, vjCache("lpill", 1000, 92, x => { const lk = rbLinkKurz(); x.textAlign = "center"; x.font = "800 44px Lexend, sans-serif"; const lw = Math.min(980, x.measureText(lk).width + 80);
+        const pg = x.createLinearGradient(0, 0, 0, 92); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#e0a83a"); x.fillStyle = pg; smRund(x, 500 - lw / 2, 0, lw, 92, 46); x.fill(); x.fillStyle = "#2a1a00"; x.fillText(lk, 500, 62); }), 40, 1540);
+      { cx.font = "800 44px Lexend, sans-serif"; const lw = Math.min(980, cx.measureText(rbLinkKurz()).width + 80); vjGlanz(cx, 540 - lw / 2, 1540, lw, 92, 46, ((t - 3.3) % 1.6) / .9); } /* Glanz läuft immer wieder über den Link */
+      cx.restore(); }
+    const g = rbEase((t - 2.75) / .6), G = V.gem; if (g > 0) { cx.save(); cx.globalAlpha *= g; /* Gemeinde-Logo auch im Schlussbild */
+      vjBild(cx, vjCache("gchipE" + G.name, 1080, 110, x => { x.font = "700 38px Lexend, sans-serif"; const w = Math.min(900, x.measureText(G.name).width + 140);
+        x.fillStyle = "#0e1230dd"; smRund(x, 540 - w / 2, 7, w, 92, 46); x.fill(); x.strokeStyle = "#f2c14e99"; x.lineWidth = 3; x.stroke();
+        if (R.gem) { x.save(); x.beginPath(); x.arc(540 - w / 2 + 48, 53, 36, 0, Math.PI * 2); x.fillStyle = "#fff"; x.fill(); x.clip(); x.drawImage(R.gem, 540 - w / 2 + 12, 17, 72, 72); x.restore(); } else rbMedaillon(x, 540 - w / 2 + 48, 53, 34, "#f2c14e", R.ic.people);
+        x.textAlign = "left"; x.fillStyle = "#fff1c2"; x.fillText(G.name, 540 - w / 2 + 98, 66); }), 0, 1672 + (1 - g) * 20); cx.restore(); }
   }
 };
-function rbRingSzene(cx, V, t, R, titel, farbe, liste, zahl, zahlT, topT, leer, du) {
-  rbKopfZ(cx, V, R); rbTitel(cx, titel, farbe, 330, 60);
-  if (!liste.length) { cx.textAlign = "center"; cx.fillStyle = "#c9d1ff"; cx.font = "600 52px Lexend, sans-serif"; cx.fillText(leer, 540, 900); return; }
-  const top = rbArt(liste[0][0]); cx.save(); cx.globalAlpha *= rbEase((t - .2) / .6); cx.textAlign = "center"; cx.fillStyle = "#c9d1ff"; cx.font = "600 38px Lexend, sans-serif"; cx.fillText(topT, 540, 410);
-    cx.fillStyle = top[2]; cx.shadowColor = top[2]; cx.shadowBlur = 24; cx.font = "800 60px Lexend, sans-serif"; cx.fillText(top[0], 540, 480); cx.restore();
-  const p = rbEase((t - .2) / 1.4); cx.save(); cx.shadowColor = farbe; cx.shadowBlur = 50; rbRing(cx, 540, 790, 230, 86, liste, p); cx.restore();
-  cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 140px Lexend, sans-serif"; cx.fillText(pkt(Math.round((+zahl || 0) * p)), 540, 815); cx.fillStyle = "#c9d1ff"; cx.font = "700 44px Lexend, sans-serif"; cx.fillText(zahlT, 540, 875);
-  let y0 = 1100; if (du && du.summe) { y0 = 1250; [[du.s, "Siege", "#5fe0b0"], [du.u, "Remis", "#c9d1ff"], [du.n, "Niederlagen", "#ff8a8a"]].forEach(([z, tx, ff], k) => { const x = 110 + k * 295, e = rbEase((t - .7 - k * .1) / .5); cx.save(); cx.globalAlpha *= e; rbKarte(cx, x, 1080, 270, 140, ff, 28);
-    cx.fillStyle = "#fff"; cx.font = "900 62px Lexend, sans-serif"; cx.fillText(pkt(Math.round(z * p)), x + 135, 1158); cx.fillStyle = ff; cx.font = "700 30px Lexend, sans-serif"; cx.fillText(tx, x + 135, 1200); cx.restore(); }); }
-  liste.slice(0, du && du.summe ? 4 : 5).forEach((e, i) => { const [nm, , f] = rbArt(e[0]), a = rbEase((t - .9 - i * .15) / .5), y = y0 + i * 104;
-    cx.save(); cx.globalAlpha *= a; cx.translate((1 - a) * 80, 0); const g = cx.createLinearGradient(110, 0, 970, 0); g.addColorStop(0, f + "44"); g.addColorStop(1, "#151b48"); cx.fillStyle = g; smRund(cx, 110, y, 860, 86, 43); cx.fill(); cx.strokeStyle = f + "88"; cx.lineWidth = 3; cx.stroke();
-    cx.fillStyle = "#ffffff18"; smRund(cx, 300, y + 62, 520, 10, 5); cx.fill(); cx.fillStyle = f; smRund(cx, 300, y + 62, Math.max(10, 520 * e[2] / 100 * p), 10, 5); cx.fill();
-    cx.fillStyle = f; cx.shadowColor = f; cx.shadowBlur = 16; cx.beginPath(); cx.arc(160, y + 43, 20, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0;
-    cx.textAlign = "left"; cx.fillStyle = "#fff"; cx.font = "700 40px Lexend, sans-serif"; cx.fillText(nm, 205, y + 50); cx.textAlign = "right"; cx.fillStyle = f; cx.font = "900 44px Lexend, sans-serif"; cx.fillText(e[2] + " %", 940, y + 52); cx.textAlign = "center"; cx.restore(); });
-}
-/* 10.72: GitHub-Link in jeder Szene als goldenes Band unten */
-function rbLinkBand(cx) {
-  const lk = rbLinkKurz(); cx.save(); cx.textAlign = "center"; cx.font = "700 36px Lexend, sans-serif"; const w = Math.min(960, cx.measureText(lk).width + 70);
-  cx.fillStyle = "#0e1230e6"; smRund(cx, 540 - w / 2, 1770, w, 66, 33); cx.fill(); cx.strokeStyle = "#f2c14e99"; cx.lineWidth = 3; cx.stroke(); cx.fillStyle = "#f2c14e"; cx.fillText(lk, 540, 1815); cx.restore();
-}
+/* Ein Bild des Videos: Hintergrund mit überblendeter Szenenfarbe, Szenen mit Kamerafahrt, beim Wechsel Lichtwisch */
 function rbFrame(cx, Wpx, Hpx, plan, T, V, R) {
-  cx.setTransform(Wpx / 1080, 0, 0, Hpx / 1920, 0, 0); cx.globalAlpha = 1;
-  let s = 0; for (let i = 0; i < plan.length; i++) { const [id, d] = plan[i]; if (T < s + d || i === plan.length - 1) { const t = Math.min(d, T - s);
-    rbHintergrund(cx, T, RB_VFARBE[id] || "#f2c14e");
-    const a = Math.min(i ? Math.min(1, t / .35) : 1, i < plan.length - 1 ? Math.min(1, (d - t) / .35) : 1); cx.save(); cx.globalAlpha = Math.max(0, a); RB_SZENE[id](cx, V, t, R); cx.restore();
-    if (id !== "outro" && id !== "intro") rbLinkBand(cx); return; } s += d; }
+  if (Math.abs(vjK - Wpx / 1080) > .001) { vjK = Wpx / 1080; }
+  vjDauer = plan.reduce((a, x) => a + x[1], 0);
+  cx.setTransform(Wpx / 1080, 0, 0, Hpx / 1920, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over";
+  const st = []; let s = 0; plan.forEach(([, d]) => { st.push(s); s += d; });
+  let i = plan.length - 1; for (let k = 0; k < plan.length; k++) if (T < st[k] + plan[k][1]) { i = k; break; }
+  const t = T - st[i], d = plan[i][1], h = VJ_TR / 2;
+  /* Übergang zur nächsten (u > 0) bzw. von der vorigen Szene */
+  let j = -1, u = 0; if (i < plan.length - 1 && t > d - h) { j = i + 1; u = (t - (d - h)) / VJ_TR; } else if (i > 0 && t < h) { j = i; i = i - 1; u = (t + h) / VJ_TR; }
+  const fA = RB_VFARBE[plan[i][0]] || "#f2c14e", fB = j >= 0 ? RB_VFARBE[plan[j][0]] || "#f2c14e" : fA, uu = j >= 0 ? rbEase(u) : 0;
+  vjHg(cx, T, fA, fB, uu);
+  const kopf = id => id !== "intro", band = id => id !== "outro";
+  const kA = kopf(plan[i][0]) ? 1 : 0, kB = j >= 0 ? (kopf(plan[j][0]) ? 1 : 0) : kA, ka = kA + (kB - kA) * rbEase(Math.max(0, (u - .5) / .5));
+  if (ka > .01) { cx.globalAlpha = ka; vjKopf(cx, V, R); cx.globalAlpha = 1; }
+  /* Übergang nacheinander (nie zwei Szenen deckend übereinander): erst gleitet die alte weg, dann kommt die neue – drei Arten im Wechsel */
+  const art = j >= 0 ? j % 3 : 0;
+  const szene = (k, tl, al, rein, v) => { if (al <= .01) return; const [id, dd] = plan[k], cam = 1 + .05 * Math.max(0, Math.min(1, tl / dd)), dy = -20 * Math.max(0, Math.min(1, tl / dd));
+    cx.save(); cx.globalAlpha = al; let sc = 1, ox = 0, oy = dy;
+    if (art === 0) sc = rein ? .94 + .06 * v : 1 + .07 * v; else if (art === 1) ox = rein ? 140 * (1 - v) : -140 * v; else oy += rein ? 110 * (1 - v) : 80 * v; /* nie nach oben in die Kopfzeile */
+    cx.translate(540 + ox, 1000 + oy); cx.scale(cam * sc, cam * sc); cx.translate(-540, -1000); RB_SZENE[id](cx, V, tl + (k ? .25 : 0), R, dd); cx.restore(); }; /* neue Szene beginnt schon im Aufbau → kein leerer Moment */
+  if (j < 0) szene(i, t, 1, false, 0);
+  else { const tA = T - st[i], tB = T - st[j], sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, vo = sm(u / .45), vi = sm((u - .3) / .7); /* sanft anlaufen, kurze Überschneidung nur bei schwacher Deckkraft */ szene(i, tA, 1 - vo, false, vo); szene(j, tB, vi, true, vi); }
+  const bA = band(plan[i][0]) ? 1 : 0, bB = j >= 0 ? (band(plan[j][0]) ? 1 : 0) : bA, ba = bB > bA ? bB * rbEase(Math.max(0, (u - .5) / .5)) : bA - (bA - bB) * rbEase(Math.min(1, u / .5));
+  if (ba > .01) { cx.globalAlpha = ba; vjLinkBand(cx); cx.globalAlpha = 1; }
+  if (j >= 0 && u > 0 && u < 1) { /* Lichtwisch quer übers Bild */
+    cx.save(); cx.globalCompositeOperation = "lighter"; cx.globalAlpha = .3 * Math.sin(Math.PI * u); cx.translate(-500 + 2080 * rbEase(u), 960); cx.rotate(.35); cx.drawImage(vjBand(), -260, -1500, 520, 3000); cx.restore(); }
 }
 async function rbTeilenDateien(dateien, text, D) {
   const m = smInit(); let ok = false;
@@ -1700,7 +1878,8 @@ async function rbVideoErzeugen(V, plan, dauer, R, cx, onProg, abgebrochen, vcode
     audio: ton ? { codec: "aac", numberOfChannels: 2, sampleRate: 48000 } : undefined, fastStart: "in-memory", firstTimestampBehavior: "offset" });
   let fehler = null;
   if (ton) {
-    const oac = new OfflineAudioContext(2, Math.ceil(dauer * 48000), 48000), aus = oac.createGain(); aus.gain.value = .9; aus.connect(oac.destination);
+    const oac = new OfflineAudioContext(2, Math.ceil(dauer * 48000), 48000), aus = oac.createGain(); aus.gain.value = 1.0; /* 10.157: lauter (ca. -15 LUFS), Begrenzer gegen Übersteuern */
+    const lim = oac.createDynamicsCompressor(); lim.threshold.value = -7; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .15; aus.connect(lim); lim.connect(oac.destination);
     rbMusik(oac, aus, plan, .02); const buf = await oac.startRendering();
     const ae = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => { fehler = e; } });
     ae.configure({ codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 });
@@ -1749,7 +1928,7 @@ async function rbVideoStart() {
   if (ab) return;
   if (frueher && frueher.blob && frueher.blob.size > 1000) { fertig(frueher.blob, frueher.ton, frueher.dauer, true); return; } /* 10.75: heute schon erstellt → nicht nochmal */
   try { await document.fonts.ready; } catch (e) {}
-  const R = await rbVideoRes(V); /* 10.132 */
+  const R = await rbVideoRes(V); /* 10.132 */ vjC = new Map(); vjL = new Map(); vjFs.clear(); /* 10.157: Zwischenbilder neu */
   const vcodec = await rbVideoCodec(), muxOk = vcodec && await rbMuxerLaden(), ton = muxOk && await rbAacOk();
   rbFrame(cx, 720, 1280, plan, 1.6, V, R); if (ton) txt.textContent = "Musik wird erzeugt …"; /* sofort ein Bild statt schwarzer Fläche */
   if (muxOk) {
