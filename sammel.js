@@ -332,6 +332,7 @@ function smHud(neu) {
    hudNameAnpassen (spiel.js) wird dafür umhüllt – so greift es auch, wenn die Schrift später nachlädt. */
 const smNameOrig = hudNameAnpassen;
 hudNameAnpassen = function () {
+  if (!window.BQ_STAND && document.readyState === "loading") return; /* 10.163: Solange die Dateien laden, nicht messen (jede Messung rechnet die ganze Startseite durch) – bedienung.js holt es einmal nach */
   const hud = document.querySelector(".hud"), t = $("hTitle");
   if (!hud || !t || !t.clientWidth) return smNameOrig();
   hud.classList.remove("eng"); t.classList.remove("zwei"); t.parentElement.classList.remove("zweizeilig"); t.style.fontSize = "";

@@ -1,7 +1,7 @@
 /* 10.146 Diese Datei lädt als letzte App-Datei: Passt ihr Stand nicht zu index.html (data-v) und daten.js (APP_VERSION), sind alte und neue Dateien
    gemischt → neu laden (BQ_HEILEN in index.html; eine index.html vor 10.146 kennt das noch nicht, darum hier der einfache Ersatz).
    Version immer mit job/version.sh hochzählen. */
-window.BQ_STAND = "10.161";
+window.BQ_STAND = "10.163";
 if (document.documentElement.dataset.v !== window.BQ_STAND && !window.BQ_HEILEN) try {
   const k = "bq-heil" + location.pathname, z = JSON.parse(sessionStorage.getItem(k) || "{}");
   if (navigator.onLine && !(Date.now() - z.t < 6e5)) { sessionStorage.setItem(k, JSON.stringify({ n: 1, t: Date.now() })); location.reload(); }
@@ -17,7 +17,7 @@ if (document.documentElement.dataset.v !== window.BQ_STAND && !window.BQ_HEILEN)
   document.addEventListener("focusin", e => { if (!e.target.closest(FENSTER)) vorher = e.target; });
   new MutationObserver(() => {
     const offen = [...document.body.children].filter(e => e.matches(FENSTER)), oben = offen[offen.length - 1];
-    ["app", "tabbar"].forEach(id => { const e = $(id); if (e && e.inert !== !!oben) e.inert = !!oben; });
+    ["app", "tabbar"].forEach(id => { const e = $(id); if (e && e.inert !== !!oben) e.inert = !!oben; if (e) e.classList.toggle("ruht", offen.some(o => o.matches(".sb-ov"))); }); /* 10.163: deckt das Duell-Ergebnis alles zu, ruhen die Animationen dahinter */
     if (!oben) { if (vorher && vorher.isConnected && document.activeElement === document.body) vorher.focus({ preventScroll: true }); vorher = null; return; }
     if (bekannt.has(oben)) return; bekannt.add(oben);
     const d = oben.matches("[role=dialog]") ? oben : oben.querySelector("[role=dialog]") || oben, h = d.querySelector("h1, h2, h3, .label");
@@ -82,3 +82,6 @@ if (document.documentElement.dataset.v !== window.BQ_STAND && !window.BQ_HEILEN)
     document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
   });
 })();
+
+/* 10.163: Alle Dateien sind da – den Namen in der Kopfzeile jetzt einmal einpassen (während des Ladens übersprungen, siehe hudNameAnpassen) */
+try { hudNameAnpassen(); } catch (e) {}

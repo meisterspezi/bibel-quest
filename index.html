@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.161">
+<html lang="de" data-v="10.163">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -1668,6 +1668,8 @@ body[data-acc="saphir"]::after{-webkit-mask:linear-gradient(transparent 38%,#000
 @keyframes sbPuls{50%{box-shadow:0 0 0 6px #f2c14e33}}
 .sb-ov{position:fixed;inset:0;z-index:35;overflow:auto;background:radial-gradient(120% 70% at 50% 0%,#1f2a62 0%,var(--bg) 60%);padding:calc(24px + var(--sat)) 16px calc(24px + var(--sab));display:flex;justify-content:center}
 .sb-ov .sb-ende{max-width:420px;width:100%}
+/* 10.163: Das Duell-Ergebnis deckt alles zu – solange ruhen die Dauer-Animationen dahinter (Akku) */
+.ruht *,.ruht *::before,.ruht *::after{animation-play-state:paused!important}
 .du-verdeckt{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.sb-k,.sb-krone,.sb-spaet{transition:none}.btn.puls{animation:none}}
 /* 6.66 Hinweis „App installieren“ – Heimkehr-Karte über der Fußleiste */
@@ -4652,7 +4654,7 @@ summary{min-height:28px}
     if (fertig && n >= 66 && zeit >= 1) { aus(); return; }
     requestAnimationFrame(takt);
   }
-  window.SPL = { set: function (p) { if (p > ziel) ziel = p; }, done: function () { fertig = true; ziel = 1; if (performance.now() - t0 < 900) aus(); } }; /* 10.112: kommt die App schnell aus dem Offline-Speicher, Startbild sofort weg */
+  window.SPL = { set: function (p) { if (p > ziel) ziel = p; }, done: function () { fertig = true; ziel = 1; el.style.setProperty("--p", "1"); zahl.innerHTML = "66 <small>/ 66</small>"; txt.textContent = BUECHER[65]; aus(); } }; /* 10.163: fertig geladen = Startbild sofort weg (vorher lief bei langsamen Handys der Balken erst noch zu Ende) */
   requestAnimationFrame(takt);
   setTimeout(function () { window.SPL.done(); }, 9000); /* Notausgang: nie hängen bleiben */
   setTimeout(aus, 14000);
