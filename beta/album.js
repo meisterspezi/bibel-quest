@@ -73,13 +73,13 @@ function saLeiste() {
     <button class="smt-sack goldsack${g ? " da" : ""}" data-sack="3" style="--c:${SM_RC[SM_MAX]}" aria-label="Goldsack: ${g} Goldkarten">${SM_GOLDSACK}<b>${smSackZahl(g)}</b></button>`;
 }
 /* Eine Zeile: Krug öffnen, Geschenk-Krüge (mit dem Weg zum Silber- und Goldkrug), Regenbogen-Quiz */
-function saKrugKarte(k) {
+function saKrugKarte() {
   const m = smInit(), art = smKrugMoeglich(), gold = smGold(), st = smKrugStand(), heute = Math.min(SM_KRUG_TAG, st.n), offline = art === "tag" && !st.t, gN = smGeschenke(), best = SM_GESCH_STIL[smGeschenkBest()] || "silber";
   const siebter = (m.kz + 1) % SM_TREUE === 0, ic = smKrugIc(siebter ? "silber" : "bronze");
   const knopf = art === "tag" ? `<p class="sa-fertig"><b>${offline ? "Kein Internet" : "Heute erledigt ✓"}</b><small>${offline ? "Für neue Krüge kurz verbinden" : "Neue Krüge " + smNeueKruegeText()}</small></p>`
     : art === "arm" ? `<button class="sa-los arm" id="saSpielen">${ic}<span>Spiel eine Runde<small>Noch ${SM_KRUG_PREIS - gold} Manna bis zum Krug</small></span></button>`
     : `<button class="sa-los" id="saKrugKn">${ic}<span>${siebter ? "Silberkrug" : "Krug"} öffnen<small>${SM_KRUG_PREIS} Manna · noch ${SM_KRUG_TAG - heute} heute</small></span></button>`;
-  return `<div class="sa-krug">${knopf}<button class="sa-ge g-${best}${gN ? "" : " leer"}" id="saGeschenkKn" aria-label="${gN ? `Geschenk-Krüge: ${gN} bereit` : "Geschenk-Krüge, wie bekomme ich sie?"}">${smKrugIc(best)}${gN ? `<i>${gN}</i>` : ""}</button>${rqLeiste(k)}</div>`;
+  return `<div class="sa-krug">${knopf}<button class="sa-ge g-${best}${gN ? "" : " leer"}" id="saGeschenkKn" aria-label="${gN ? `Geschenk-Krüge: ${gN} bereit` : "Geschenk-Krüge, wie bekomme ich sie?"}">${smKrugIc(best)}${gN ? `<i>${gN}</i>` : ""}</button>${rqLeiste()}</div>`;
 }
 /* Fenster hinter dem Geschenk-Krug: öffnen, der Weg zum nächsten Silber- und Goldkrug, kurze Regeln */
 function saKrugFenster(oeffnen) {
@@ -101,7 +101,7 @@ let saGr = "b0", saVon = "";
 function saAnsicht(k) {
   saAutoTausch(); const m = smInit(), gr = SA[k].gruppen();
   screen.innerHTML = `<h1 class="sa-nurlaut">Sammelalbum</h1><div class="sa-tab" role="tablist" aria-label="Alben">${saReiter(k)}</div>
-    ${saKrugKarte(k)}
+    ${saKrugKarte()}
     <div class="sa-saecke" id="saLeiste">${saLeiste()}</div>
     ${saKacheln(k, gr)}`;
   wireGo(); saVerdrahten(k);
@@ -145,7 +145,7 @@ function saLeisteVerdrahten(k) {
 function saErklaerung(zu) {
   pkInit().ah = 1; smInit().tour = 1; save();
   modal(`<div class="smt-info pers-neu"><div class="label">Neu ab 1. Januar</div><h2>Personen der Bibel</h2><div class="pers-neu-k">${[7, 8, 3].map((i, j) => pkKarteHtml(i, [2, 4, 3][j])).join("")}</div>
-    <p><b>Zwei Alben, ein Krug:</b> In jedem Krug stecken jetzt Bücher und Personen. Fehlende Karten kommen zuerst.</p><p><b>Das ganze Jahr:</b> Alle zwei Wochen startet eine neue Gruppe, bis alle ${PERSONEN.length} Personen da sind.</p><p><b>Regenbogen-Quiz:</b> Ist ein Album ganz in Gold, bringst du dort einmal am Tag mit 3 Fragen eine Karte zum Leuchten.</p></div><button class="btn primary" data-close="los">${zu ? "Zum Album" : "Los geht’s"}</button>${zu ? `<button class="btn ghost" data-close="">Später</button>` : ""}`, a => { if (zu && a === "los") go("personen"); }).dataset.frei = "1";
+    <p><b>Zwei Alben, ein Krug:</b> In jedem Krug stecken jetzt Bücher und Personen. Fehlende Karten kommen zuerst.</p><p><b>Das ganze Jahr:</b> Alle zwei Wochen startet eine neue Gruppe, bis alle ${PERSONEN.length} Personen da sind.</p><p><b>Regenbogen-Quiz:</b> Ist ein Abschnitt ganz in Gold, bringst du dort einmal am Tag mit 3 Fragen eine Karte zum Leuchten.</p></div><button class="btn primary" data-close="los">${zu ? "Zum Album" : "Los geht’s"}</button>${zu ? `<button class="btn ghost" data-close="">Später</button>` : ""}`, a => { if (zu && a === "los") go("personen"); }).dataset.frei = "1";
 }
 /* Einmaliger Hinweis auf der Startseite, sobald die Personenkarten da sind */
 function saAnkuendigen() {
@@ -153,11 +153,11 @@ function saAnkuendigen() {
   setTimeout(() => { if (current === "home" && !pkInit().ah && !document.querySelector(".modal, .sm-ov, .sm-tour, .bwp, .rv-ov")) saErklaerung(true); }, 1500);
 }
 function pkKarteZeigen(i) {
-  const s = saStufe("p", i), [, n, , stelle, g] = PERSONEN[i], quiz = rqKartenKnopf("p" + i);
+  const s = saStufe("p", i), [, n, , stelle, g] = PERSONEN[i];
   const text = !s ? `<p class="muted">${esc(n)} steckt noch in einem der Krüge.</p>` : s === 4 ? `<p class="pers-glanz">Quiz gelöst: Regenbogen-Glanz!</p>`
     : s === 3 ? "" : `<p class="small muted">Nächste Stufe: ${SM_STUFE[s + 1]}, über Krüge oder das Säckchen.</p>`;
   const lesen = `<a class="ad-link sa-lesen" href="${rqLink(stelle)}" target="_blank" rel="noopener">${esc(stelle)} lesen ›</a>`;
-  const d = modal(`<div class="pers-gross">${pkKarteHtml(i, s, true)}</div><p class="pers-gr">${esc(PK_GRUPPEN[g][0])}</p>${text}${s ? lesen : ""}${quiz}<button class="btn${quiz ? " ghost" : " primary"}" data-close="zu">Schließen</button>`, a => { if (a === "quiz") rqStarten("p" + i); });
+  const d = modal(`<div class="pers-gross">${pkKarteHtml(i, s, true)}</div><p class="pers-gr">${esc(PK_GRUPPEN[g][0])}</p>${text}${s ? lesen : ""}<button class="btn primary" data-close="zu">Schließen</button>`);
   d.dataset.frei = "1"; d.classList.add("pers-modal");
 }
 
