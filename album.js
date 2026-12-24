@@ -62,9 +62,10 @@ function saBalken(k, idx = saOffen(k)) {
   const z = saZaehlen(k, idx);
   return `<div class="sa-band" aria-hidden="true">${saBand(z, idx.length)}</div><div class="sa-leg">${z.map((x, j) => `<span><i style="background:${SA_F[4 - j]}"></i>${SM_STUFE[4 - j]} ${x}</span>`).join("")}</div>`;
 }
+const saTagKurz = z => { const [t, m] = pkTagText(z).split(" "); return `${t} ${m.length > 4 ? m.slice(0, 3) + "." : m}`; }; /* „12. Feb.“ */
 function saKachel(k, g, gi) {
   const n = g.idx.length, bild = `<img src="personen/klein/${g.bild}.webp" alt="" loading="lazy" decoding="async" width="300" height="420">`;
-  if (g.ab) return `<button class="sa-k zu" data-gr="${k + gi}" aria-label="${g.n}, kommt am ${pkTagText(g.ab)}">${bild}<span class="sa-sl">${SA_SCHLOSS}ab ${pkTagText(g.ab)}</span><span class="sa-u"><b>${g.n}</b></span></button>`;
+  if (g.ab) return `<button class="sa-k zu" data-gr="${k + gi}" aria-label="${g.n}, kommt am ${pkTagText(g.ab)}">${bild}<span class="sa-sl">${SA_SCHLOSS}ab ${saTagKurz(g.ab)}</span><span class="sa-u"><b>${g.n.replace("Auferstehung", "Aufer\u00adstehung")}</b></span></button>`;
   const z = saZaehlen(k, g.idx), da = n - g.idx.filter(i => !saStufe(k, i)).length, voll = z[0] + z[1] === n;
   return `<button class="sa-k${voll ? " voll" : ""}" data-gr="${k + gi}" style="--rb:${g.farbe}" aria-label="${g.n}, ${da} von ${n} gefunden">${bild}<span class="sa-z">${voll ? "✓ " : ""}${da}/${n}</span><span class="sa-u"><b>${g.n}</b><span class="sa-b">${saBand(z, n)}</span></span></button>`;
 }
@@ -90,6 +91,12 @@ function saKrugFenster(oeffnen) {
     <p class="small muted">In jedem Krug sind ${SM_KRUG_KARTEN} Karten, Bücher und Personen gemischt, fehlende zuerst. Bis zu ${SM_KRUG_TAG} Krüge am Tag für je ${SM_KRUG_PREIS} Manna, neue jeden Morgen um ${SM_KRUG_STUNDE} Uhr. Geschenk-Krüge kosten nichts.</p></div>${gN ? `<button class="btn primary" data-close="auf">Geschenk-Krug öffnen${gN > 1 ? ` (${gN})` : ""}</button><button class="btn ghost" data-close="">Später</button>` : `<button class="btn primary" data-close="">Verstanden</button>`}`, w => { if (w === "auf") oeffnen(); }).dataset.frei = "1";
 }
 
+/* Gesperrte Gruppen: Live zeigt nur die nächste, damit man nicht erschlagen wird; die Beta zeigt darunter auch alle späteren */
+function saKacheln(k, gr) {
+  const naechste = Math.min(...gr.filter(g => g.ab).map(g => g.ab)), feld = l => `<div class="sa-kacheln">${l.map(gi => saKachel(k, gr[gi], gi)).join("")}</div>`, alle = gr.map((g, gi) => gi), spaeter = alle.filter(gi => gr[gi].ab > naechste);
+  return feld(alle.filter(gi => !spaeter.includes(gi))) + (BETA && spaeter.length ? `<h2 class="sa-spaeter">Spätere Gruppen<small>Nur in der Beta sichtbar</small></h2>${feld(spaeter)}` : "");
+}
+
 /* ---------- Ansichten: Album mit Bildkacheln, Gruppe mit großen Karten ---------- */
 const saRoll = {}; /* Scroll-Stand der Kacheln, damit man nach einer Gruppe an derselben Stelle weitersieht */
 let saGr = "b0", saVon = "";
@@ -98,7 +105,7 @@ function saAnsicht(k) {
   screen.innerHTML = `<h1 class="sa-nurlaut">Sammelalbum</h1><div class="sa-tab" role="tablist" aria-label="Alben">${saReiter(k)}</div>
     ${saKrugKarte()}
     <div class="sa-saecke" id="saLeiste">${saLeiste(k)}</div>
-    <div class="sa-kacheln">${gr.map((g, gi) => saKachel(k, g, gi)).join("")}</div>`;
+    ${saKacheln(k, gr)}`;
   wireGo(); saVerdrahten(k);
   if (saVon === SA[k].ansicht) scrollTo(0, saRoll[k] | 0); saVon = "";
   if (saFliegt) return;
@@ -111,8 +118,8 @@ VIEWS.albumgruppe = arg => {
   if (/^[bp]\d+$/.test(arg || "")) saGr = arg;
   const k = saGr[0], g = SA[k].gruppen()[+saGr.slice(1)]; if (!g || g.ab) { go(SA[k].ansicht); return; }
   const da = g.idx.filter(i => saStufe(k, i)).length;
-  screen.innerHTML = `${backBtn(SA[k].ansicht)}<div class="sa-kopf"><h1>${g.n}</h1><span>${da} von ${g.idx.length}</span></div>${saBalken(k, g.idx)}
-    <div class="sm-raster sa-raster">${g.idx.map(i => SA[k].karte(i, saStufe(k, i))).join("")}</div>`;
+  screen.innerHTML = `<div class="sa-kopf">${backBtn(SA[k].ansicht).replace("<button", `<button aria-label="Zurück zum Album"`)}<h1>${g.n}</h1><span>${da} von ${g.idx.length}</span></div>${saBalken(k, g.idx)}
+    <div class="sm-raster sa-raster" style="--gc:${g.farbe}">${g.idx.map(i => SA[k].karte(i, saStufe(k, i))).join("")}</div>`;
   wireGo(); saVon = SA[k].ansicht;
   saKartenWaehlen(screen.querySelector(".sa-raster"), k, i => { SFX.tap(); SA[k].zeigen(i); });
 };
