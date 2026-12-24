@@ -1,5 +1,5 @@
 /* Bibelbuch-Quest – 10.153: Regenbogen-Quiz, einmal am Tag für beide Alben
-   - 10.159 (MiDo): Ein Abschnitt ganz in Gold genügt, also eine Buchgruppe oder eine Personengruppe. Das Quiz lost dort eine Goldkarte aus, man sucht sie nicht selbst aus. Kein Einsatz.
+   - 10.160 (MiDo): Ein Abschnitt ganz in Gold genügt, also eine Buchgruppe oder eine Personengruppe. Das Quiz lost dort eine Goldkarte aus, man sucht sie nicht selbst aus. Kein Einsatz.
    - 3 Fragen mit je 4 Antworten, alle 3 müssen stimmen. Einmal je Quiz hilft der Bibel-Joker: Er nennt die Stelle und führt zum Nachlesen (Schlachter 2000).
    - Je Karte gibt es 6 Fragen (fragen-buecher.js, fragen-personen.js, laden erst beim Quiz). Nach einem Fehlversuch kommen beim nächsten Mal die anderen 3.
    - Der Stand liegt in smInit().rq: kt = Krug-Tag des letzten Quiz, n/e = begonnene/beendete Quiz, b = Bücher im Regenbogen-Glanz (Personen: Stufe 4 im Album),
