@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.155">
+<html lang="de" data-v="10.156">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -4552,8 +4552,8 @@ summary{min-height:28px}
 .pkk.waehlbar{animation:smWaehl 1s ease-in-out infinite;outline:2px solid #fff;outline-offset:2px;border-radius:6cqw}
 .sm-gelandet .pkk-rm{animation:smGelandet 1.1s ease-out}.sm-flieger .pkk,.sm-vorne .pkk{width:100%;height:100%}
 /* Karten der Bücher dürfen im Krug und in den Gruppen so groß sein wie die Personen */
-.sa-raster{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 7px}
-.sa-raster .pkk-gn,.sa-raster .pkk-t b{font-size:calc(var(--w)*1cqw);line-height:1.12;letter-spacing:.02em}.sa-raster .pkk-t b{padding:0 3cqw}.sa-raster .pkk-sl{inset:50% 0 0}.sa-raster .pkk-nr{width:23cqw;height:23cqw}.sa-raster .pkk-nr i{font-size:10.5cqw}
+.sa-raster{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 9px}
+.sa-raster .pkk-gn,.sa-raster .pkk-t b{font-size:calc(var(--w)*1cqw);line-height:1.12;letter-spacing:.02em}.sa-raster .pkk-t b{padding:0 3cqw}.sa-raster .pkk-sl{inset:50% 0 0}
 .sa-raster .smk-gr{display:none}.sa-raster .smk.grau .smk-in{border-color:color-mix(in srgb,var(--gc) 60%,#3a4380);background:color-mix(in srgb,var(--gc) 12%,#10142e)}.sa-raster .smk.grau .smk-fr{color:color-mix(in srgb,var(--gc) 55%,#5a64a0)}.sa-raster .smk.grau .smk-nm{color:#b4bbe4}
 .sa-raster .smk{aspect-ratio:5/7}.a-beide .sm-vorne .smk{width:100%;height:100%}
 .sa-krug{display:flex;gap:8px;align-items:center;margin:0 0 9px}.sa-nurlaut{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
@@ -4573,7 +4573,7 @@ summary{min-height:28px}
 .sa-band{display:flex;height:9px;border-radius:6px;overflow:hidden;background:#0c1030;margin:0 2px 5px}.sa-band i{display:block}
 .sa-leg{display:flex;justify-content:space-between;gap:4px;margin:0 3px 12px;font:700 .72rem var(--body);color:#c9cff2;white-space:nowrap}.sa-leg i{display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:50%;vertical-align:-1px}
 @media (max-width:350px){.sa-leg{font-size:.62rem}.sa-leg i{margin-right:2px}}
-.sa-kacheln{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding-bottom:6px}
+.sa-kacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding-bottom:6px}
 .sa-k{position:relative;display:block;width:100%;aspect-ratio:1/1;padding:0;border:2px solid var(--rb,#3a4380);border-radius:15px;overflow:hidden;background:color-mix(in srgb,var(--rb,#3a4380) 45%,#11163a);box-shadow:0 4px 10px #0007;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sa-k.voll{border-color:#f2c14e}.sa-k:active{transform:scale(.97)}
 .sa-k img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
@@ -4583,10 +4583,8 @@ summary{min-height:28px}
 .sa-z{position:absolute;top:6px;right:6px;padding:0 7px;border-radius:9px;background:#0e1226dd;font:800 .7rem/1.6 var(--body)}
 .sa-k.zu img{filter:grayscale(1) brightness(.38)}.sa-sl{position:absolute;inset:0 0 34%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#ffd97a;font:800 .74rem/1.2 var(--body)}.sa-sl svg{width:26px;height:26px}
 .sa-kopf{display:flex;align-items:center;gap:10px;margin:0 3px 8px}.sa-kopf .back{flex:none;justify-content:center;width:44px;height:44px;margin:0;padding:0}.sa-kopf .back span{display:none}.sa-kopf h1{flex:1;min-width:0;margin:0;font:800 1.1rem/1.15 var(--display);color:#ffd97a;text-transform:none;letter-spacing:.02em}.sa-kopf>span{flex:none;font:700 .86rem var(--body);color:#c3c9ee}
-/* vier Kacheln je Reihe (10.155) */
 .sa-spaeter{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 3px 8px;font:800 .92rem/1.2 var(--display);color:#c9cff2}.sa-spaeter small{flex:none;white-space:nowrap;padding:3px 9px;border-radius:9px;background:#f2c14e;color:#2a1d00;font:800 .7rem/1.3 var(--body)}
-.sa-k{border-radius:12px}.sa-u{padding:16px 3px 6px}.sa-u b{font-size:.62rem;min-height:1.42rem}.sa-z{top:4px;right:4px;padding:0 5px;font-size:.64rem}.sa-b{height:5px;margin:4px 3px 0}.sa-sl{inset:0 0 46%;gap:0;font-size:.64rem}.sa-sl svg{width:20px;height:20px}
-@media (max-width:350px){.sa-u b{font-size:.52rem}.sa-k .sa-sl{font-size:.52rem}.sa-z{font-size:.56rem}}
+@media (max-width:350px){.sa-k .sa-sl{font-size:.62rem;inset:0 0 46%;gap:0}.sa-k .sa-sl svg{width:20px;height:20px}}
 .sa-wk{display:flex;justify-content:space-between;gap:10px}.sa-wk h2{margin:4px 0;color:#ffe9a0;font:800 1.15rem/1.25 var(--display);text-align:left}.sa-wk p{margin:0;color:#dfe4ff;font-size:.94rem}.sa-wt{font:800 .88rem var(--display);letter-spacing:.05em;text-transform:uppercase;color:#fff1c2}.sa-wahl{align-content:start}
 .rq-ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:conic-gradient(#ff8a8a,#ffd95c,#5fe0b0,#7fc8ff,#c49bff,#ff8a8a);color:#1b1548;font:900 1.2rem/1 var(--display)}
 .btn.rq-knopf{background:linear-gradient(100deg,#b52e5c,#6a42c8 52%,#1b6fb4);color:#fff;border-color:transparent}
