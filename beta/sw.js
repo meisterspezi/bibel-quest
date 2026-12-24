@@ -2,16 +2,18 @@
 // 9.60 Beta-Kanal: Dieselbe Datei liegt auch unter beta/ – dort bekommt sie einen eigenen Speicher („bibel-quest-beta-v…“),
 // damit sich Live und Beta nicht gegenseitig die Offline-Kopien löschen.
 const BETA = self.location.pathname.includes("/beta/");
-const VERSION = "bibel-quest-v10-152".replace("-v", BETA ? "-beta-v" : "-v");
-const APP = ["index.html", "uhr.js", "daten.js", "rechtliches.js", "bibelquiz.js", "symbole.js", "editionen-daten.js", "editionen.js", "tk-bilder.js", "erlebnis.js", "spiel.js", "karten-motive.js", "sammel.js", "personen-daten.js", "personen.js", "fragen-personen.js", "advent-daten.js", "advent.js", "schaetz.js", "bau.js", "bau-daten.js", "testlabor.js", "bedienung.js", "mp4-muxer.js", "logo.png", "qrcode.js", "firebase-config.js", "leaderboard.js", "joker.enc", "manifest.webmanifest",
+const VERSION = "bibel-quest-v10-153".replace("-v", BETA ? "-beta-v" : "-v");
+const APP = ["index.html", "uhr.js", "daten.js", "rechtliches.js", "bibelquiz.js", "symbole.js", "editionen-daten.js", "editionen.js", "tk-bilder.js", "erlebnis.js", "spiel.js", "karten-motive.js", "sammel.js", "personen-daten.js", "personen.js", "album.js", "regenbogen.js", "advent-daten.js", "advent.js", "schaetz.js", "bau.js", "testlabor.js", "bedienung.js", "mp4-muxer.js", "logo.png", "qrcode.js", "firebase-config.js", "leaderboard.js", "joker.enc", "manifest.webmanifest",
   "icons/icon-192.png", "icons/splash.webp", "icons/icon-180.png", "icons/favicon-32.png", "icons/biblionaer-logo.webp", "icons/gem-fbg.png", "ci/ci.css", "schrift/schrift.css"];
+if (BETA) APP.push("bau-daten.js"); // Bibelreise: in Live noch nicht sichtbar, darum dort nicht vorab laden
 // 10.143 Schriften liegen in der App. Sie ändern sich nicht: Beim Update kommen sie aus dem alten Speicher, statt jedes Mal neu geladen zu werden.
 // Ändert sich doch einmal eine Schrift, bekommt die Datei einen neuen Namen.
 const SCHRIFTEN = ["lexend.woff2", "cinzel.woff2", "source-serif.woff2", "source-serif-kursiv.woff2", "dancing-script.woff2", "lexend-ext.woff2"].map(f => "schrift/" + f);
 const schriftMerken = (c, u) => caches.match(u).then(alt => alt || fetch(new Request(u, { cache: "reload" }))).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); });
-// 10.147 Bilder der Personenkarten (rund 6 MB): nicht vorab laden, sondern erst beim Ansehen merken. Eigener Speicher, der neue Versionen übersteht.
+// Die Quizfragen (fragen-*.js, 350 KB) laden erst beim ersten Quiz.
+// 10.147 Bilder der Personenkarten (rund 10 MB): nicht vorab laden, sondern erst beim Ansehen merken. Eigener Speicher, der neue Versionen übersteht.
 // Ändert sich ein Bild, bekommt der Speicher eine neue Nummer.
-const BILDER = BETA ? "bibel-quest-beta-personen-1" : "bibel-quest-personen-1";
+const BILDER = BETA ? "bibel-quest-beta-personen-2" : "bibel-quest-personen-2";
 // Fremde Dateien, die offline mitgespeichert werden dürfen (Firebase-Bibliothek).
 // Die Ranglisten-Daten selbst (googleapis.com) werden NIE zwischengespeichert.
 const CACHE_HOSTS = ["www.gstatic.com"];

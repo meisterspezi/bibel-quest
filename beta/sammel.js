@@ -92,7 +92,7 @@ const smSackText = (n, N) => n >= N ? smSackZahl(n) : n + "/" + N; /* unter der 
 /* Goldsack: doppelte Goldkarten. SM_WEITER: Auch mit 66 × Gold gibt es weiter Krüge – neues Gold und 4 übrige Silberkarten landen im Goldsack */
 const SM_WEITER = true;
 const smVoll = () => smInit().album.every(s => s >= SM_MAX);
-const smGoldsack = () => Object.values(smInit().gs).reduce((a, b) => a + b, 0);
+const smGoldsack = () => { const m = smInit(), z = o => Object.values(o).reduce((a, b) => a + b, 0); return Math.max(0, z(m.gs) - z(m.gx)); }; /* 10.153: gs bekommen, gx fürs Regenbogen-Quiz ausgegeben */
 function smGoldsackDazu(i) { const m = smInit(); m.gs[i] = (m.gs[i] | 0) + 1; }
 const SM_TAUSCH = { 1: 4, 2: 4 };                             /* 4 Bronze → Silber, 4 Silber → Gold */
 const SM_W = { 1: 0.75, 2: 0.20, 3: 0.05 };         /* Seltenheit je Karte */
@@ -115,7 +115,7 @@ const smSiebterStil = () => smRegel2() ? "silber" : "gold";
 const SM_GESCH_ARTEN = ["ggold", "geschenk", "gbronze"]; /* Reihenfolge beim Öffnen: bester zuerst */
 const SM_GESCH_STIL = { ggold: "gold", geschenk: "silber", gbronze: "bronze" };
 const smProz = w => [1, 2, 3].map(r => Math.round(w[r] * 100) + " %");
-const SM_STUFE = ["Grau", "Bronze", "Silber", "Gold"];
+const SM_STUFE = ["Grau", "Bronze", "Silber", "Gold", "Regenbogen"]; /* Regenbogen (10.153) nur durch das Quiz */
 const SM_RC = { 1: "#d58b4f", 2: "#bfe3ff", 3: "#f2c14e", 4: "#ff9ee8" };
 const SM_GC = { geschichte: "#f0b85a", lehre: "#7fc8ff", prophetie: "#c49bff" };
 const SM_GRUPPEN_LOHN = { 1: 5, 2: 10, 3: 20 };   /* 10.5: Manna (statt Talente), wenn eine Buchreihe komplett ist; in Gold zusätzlich ein Avatar */
@@ -147,8 +147,8 @@ function smInit() {
     setTimeout(() => { try { toast(`${smKrugIc("silber")}<div><b>Geschenk-Krug als Ausgleich</b><div class="small muted">Dein Startkrug hat einen Tageskrug verbraucht – hier ist er zurück.</div></div>`); } catch (e) {} }, 2500);
   }
   ["be", "ba"].forEach(k => { if (!m[k] || typeof m[k] !== "object") m[k] = { 1: 0, 2: 0, 3: 0 }; });
-  if (!m.gs || typeof m.gs !== "object" || Array.isArray(m.gs)) m.gs = {};
-  Object.keys(m.gs).forEach(i => { const n = Math.floor(+m.gs[i]); if (+i >= 0 && +i < 66 && n > 0) m.gs[i] = n; else delete m.gs[i]; });
+  ["gs", "gx"].forEach(k => { if (!m[k] || typeof m[k] !== "object" || Array.isArray(m[k])) m[k] = {};
+    Object.keys(m[k]).forEach(i => { const n = Math.floor(+m[k][i]); if (+i >= 0 && +i < 66 && n > 0) m[k][i] = n; else delete m[k][i]; }); });
   if (!Array.isArray(m.lohn)) m.lohn = [];
   if (!m.rb || typeof m.rb !== "object") m.rb = {};
   if (m.offen && !Array.isArray(m.offen.z)) m.offen = null;
@@ -200,13 +200,15 @@ function smKrugTag() {
   return d.getUTCFullYear() + "-" + (d.getUTCMonth() + 1) + "-" + d.getUTCDate();
 }
 /* { t: gültiger Krug-Tag, n: davon schon geöffnet } */
-function smKrugStand(m = smInit(), max = SM_KRUG_TAG) { /* 10.147: auch für den Personenkrug (personen.js) mit eigenem Zähler */
-  const t = smKrugTag(), a = smTagZahl(t), b = smTagZahl(m.kt);
+function smKrugStand() {
+  const m = smInit(), max = SM_KRUG_TAG, t = smKrugTag(), a = smTagZahl(t), b = smTagZahl(m.kt);
   if (!a) return b ? { t: m.kt, n: m.kn } : { t: null, n: max }; /* offline: nur Rest des gespeicherten Tages */
   if (a > b) return { t, n: 0 };
   if (a === b) return { t, n: m.kn };
   return { t, n: max, zukunft: 1 };
 }
+/* 10.153: Ab dem Start der Personenkarten sind Bücher und Personen in denselben Krügen (album.js). Funktion, weil smHud sie schon beim Laden nutzt */
+function smGemischt() { return typeof pkFrei === "function" && pkFrei(); }
 function smHeuteKruege() { return smKrugStand().n; } /* Funktion (nicht const): smHud nutzt sie schon beim Laden */
 const smNeueKruegeText = () => { const ms = smJetzt(); return (ms != null && smBerlin(ms).hour < SM_KRUG_STUNDE ? "heute" : "morgen") + " um " + SM_KRUG_STUNDE + " Uhr"; };
 function smUhrGeaendert(erstesMal) {
@@ -227,7 +229,8 @@ function smMischen(r) {
   [["gt", "gn"], ["kt", "kn"]].forEach(([t, n]) => { const a = smTagZahl(o[t]), b = smTagZahl(m[t]); /* 10.26: als Zahl vergleichen */
     if (a > b) { m[t] = o[t]; m[n] = +o[n] || 0; } else if (a && a === b) m[n] = Math.max(m[n], +o[n] || 0); });
   ["be", "ba"].forEach(k => { [1, 2].forEach(x => { m[k][x] = Math.max(m[k][x] | 0, ((o[k] || {})[x]) | 0); }); });
-  Object.entries(o.gs && typeof o.gs === "object" ? o.gs : {}).forEach(([i, n]) => { if (+i >= 0 && +i < 66 && +n > 0) m.gs[i] = Math.max(m.gs[i] | 0, Math.floor(+n)); });
+  ["gs", "gx"].forEach(k => Object.entries(o[k] && typeof o[k] === "object" ? o[k] : {}).forEach(([i, n]) => { if (+i >= 0 && +i < 66 && +n > 0) m[k][i] = Math.max(m[k][i] | 0, Math.floor(+n)); }));
+  if (typeof rqMischen === "function") rqMischen(o.rq); /* 10.153: Regenbogen-Quiz */
   m.lohn = [...new Set([...m.lohn, ...(Array.isArray(o.lohn) ? o.lohn : [])])];
   if (o.rb) Object.keys(o.rb).forEach(k => { if (m.rb[k] === undefined) m.rb[k] = o.rb[k]; });
 }
@@ -320,7 +323,7 @@ const smNeuZeigen = () => { try { return (typeof edTag === "function" ? edTag() 
 function smHud(neu) {
   const b = $("hGoldBtn"); if (!b) return;
   $("hGold").textContent = typeof hudZahl === "function" ? hudZahl(smGold()) : smGold(); b.title = smGold().toLocaleString("de-DE") + " Manna"; b.setAttribute("aria-label", b.title + " – zum Sammelalbum");
-  const kann = smKrugMoeglich() === "gold" || smGeschenkBereit() || (typeof pkBereit === "function" && pkBereit());
+  const kann = smKrugMoeglich() === "gold" || smGeschenkBereit();
   const p = $("tbKrug"); if (p) p.hidden = !kann;
   const nf = $("smNeu"); if (nf) nf.hidden = !smNeuZeigen();
   if (neu > 0) { b.classList.remove("sm-plus"); void b.offsetWidth; b.classList.add("sm-plus"); try { const r = b.getBoundingClientRect(); floatText("+" + neu + " Manna", r.left + r.width / 2, r.top + r.height + 18); } catch (e) {} }
@@ -356,7 +359,7 @@ try { document.fonts.ready.then(() => { try { smHudPlatz(); } catch (e) {} }); d
   b.innerHTML = `${SM_GOLD_SVG}<span id="hGold">0</span><span class="hud-album" aria-hidden="true">${SM_ALBUM_SVG}</span><span class="tb-punkt" id="tbKrug" hidden aria-label="Ein Krug kann geöffnet werden"></span>`
     + `<span class="sm-funk f1" aria-hidden="true">✦</span><span class="sm-funk f2" aria-hidden="true">✦</span><span class="sm-neu" id="smNeu" hidden>NEU</span>`; /* 10.4: Funkeln immer, NEU bis zum 1. Advent */
   tal.insertAdjacentElement("afterend", b); /* 9.90: nebeneinander in #hKasse */
-  b.onclick = () => { SFX.tap(); go(typeof pkZuerst === "function" && pkZuerst() ? "personen" : "album"); };
+  b.onclick = () => { SFX.tap(); go(smGemischt() && smVoll() ? "personen" : "album"); };
   smHud(0); setTimeout(() => { try { smHudPlatz(); } catch (e) {} }, 300);
 })();
 
@@ -381,7 +384,7 @@ function smZiehen(album, nr, w, sicher, genau, weiter) { /* weiter: auch bei lau
 /* 10.5: normaler Krug (3 am Tag) – der Geschenk-Krug ist zusätzlich und zählt nicht mit */
 function smKrugMoeglich() { if (!SM_WEITER && smVoll()) return "fertig"; if (smHeuteKruege() >= SM_KRUG_TAG) return "tag"; if (smGold() >= SM_KRUG_PREIS) return "gold"; return "arm"; }
 function smGeschenkBereit() { return smGeschenke() > 0 && (SM_WEITER || !smVoll()); } /* Funktion (nicht const): smHud nutzt sie schon beim Laden */
-/* Geschenk-Krug als geöffnet zählen; Ergebnis = Herkunft. Geschenke gelten für alle Alben: Wo man sie öffnet, dort kommen die Karten her (10.147) */
+/* Geschenk-Krug als geöffnet zählen; Ergebnis = Herkunft */
 function smGeschenkNehmen(art) {
   const m = smInit();
   if (art === "geschenk") m.kga++;
@@ -403,10 +406,13 @@ function smKrugKaufen(wahl) {
   const r2 = smRegel2(), sieben = m.kz % SM_TREUE === 0;
   /* sicher: Goldkrug 1 Gold; alter 7. Krug 1 Gold; Silberkrug und (ab 10.22) 7. Krug 1 Silber; Bronze-Krug nichts */
   const sicher = art === "ggold" || (sieben && !r2) ? SM_MAX : art === "geschenk" || sieben ? 2 : 0;
-  const vor = m.album.slice(), zug = smZiehen(m.album, m.kz, smGewichte(art, sieben, r2), sicher, sicher === 2 && smRegel3(), SM_WEITER); /* 10.14: nur der Silberkrug hat 1 Silber sicher */
-  zug.forEach(c => { if (!c.d) return; if (c.s < SM_MAX) m.be[c.s] = (m.be[c.s] | 0) + 1; else smGoldsackDazu(c.i); });
-  if (smAltInBeutel()) zug.forEach(c => { if (!c.d && c.v > 0 && c.v < SM_MAX) { m.be[c.v] = (m.be[c.v] | 0) + 1; c.a = 1; } }); /* 10.19: alte Karte → Säckchen */
-  m.offen = { z: zug, vor, nr: m.kz, art, r2: r2 ? 1 : 0, q }; /* Ergebnis wird VOR der Animation gespeichert – Schließen der App würfelt nichts neu */
+  const mix = smGemischt(), vor = mix ? undefined : m.album.slice(), genau = sicher === 2 && smRegel3(); /* 10.14: nur der Silberkrug hat 1 Silber sicher */
+  const zug = mix ? saZiehen(m.kz, smGewichte(art, sieben, r2), sicher, genau) : smZiehen(m.album, m.kz, smGewichte(art, sieben, r2), sicher, genau, SM_WEITER);
+  if (!mix) {
+    zug.forEach(c => { if (!c.d) return; if (c.s < SM_MAX) m.be[c.s] = (m.be[c.s] | 0) + 1; else smGoldsackDazu(c.i); });
+    if (smAltInBeutel()) zug.forEach(c => { if (!c.d && c.v > 0 && c.v < SM_MAX) { m.be[c.v] = (m.be[c.v] | 0) + 1; c.a = 1; } }); /* 10.19: alte Karte → Säckchen */
+  }
+  m.offen = { z: zug, vor, nr: m.kz, art, r2: r2 ? 1 : 0, q, mix: mix ? 1 : undefined }; /* Ergebnis wird VOR der Animation gespeichert – Schließen der App würfelt nichts neu */
   save(); smHud(0); lbSync();
   return m.offen;
 }
@@ -444,14 +450,8 @@ function smKarteHtml(i, s, extra) {
 }
 
 /* ---------- Ansicht: Sammelalbum ---------- */
-/* 10.147: Krug-Bühne, Einsortieren und Tauschen gelten für mehrere Alben. A beschreibt das Album (Vorgabe: die 66 Bücher, sonst z. B. PK_ALBUM in personen.js) */
+/* Krug-Bühne und Tauschen gelten für mehrere Alben. A beschreibt das Album (Vorgabe: die 66 Bücher, gemischte Krüge: SA_KRUG in album.js) */
 const SM_BUECHER = { id: "album", goldsack: true, wahl: ".smk", ruecken: "<b>66</b>", init: () => smInit(), karte: (i, s, x) => smKarteHtml(i, s, x), name: i => ALL[i].b, beutel: r => smBeutel(r), danach: () => { smNeuBanner(smGruppenPruefen()); smHud(0); } };
-/* Reiter im Sammelalbum: weitere Alben tragen sich hier ein ({ id: Ansicht, t: Titel, frei: () => bool, punkt: () => bool }). Ein Album allein zeigt keine Reiter */
-const SM_REITER = [{ id: "album", t: "Die 66 Bücher", frei: () => true, punkt: () => smKrugMoeglich() === "gold" || smGeschenkBereit() }];
-function smReiterHtml(an) {
-  const l = SM_REITER.filter(r => r.frei()); if (l.length < 2) return "";
-  return `<div class="sm-reiter" role="tablist" aria-label="Alben">${l.map(r => `<button role="tab" aria-selected="${r.id === an}" class="${r.id === an ? "an" : ""}" ${r.id === an ? "" : `data-go="${r.id}"`}>${r.t}${r.id !== an && r.punkt() ? `<i aria-label="Krug bereit"></i>` : ""}</button>`).join("")}</div>`;
-}
 let smWahl = 0; /* Tauschen: Stufe, deren Karte gerade gewählt wird */
 const SM_SACK = `<svg class="sack" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="60" rx="19" ry="3" fill="#0006"/><path class="sk-k" d="M21 24C9 31 7 54 18 58.5h28C57 54 55 31 43 24z"/><path d="M17 33c-2 7-1 15 3 20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".35"/><path class="sk-k2" d="M21 24l-4-9c5 2 9 3 15 3s10-1 15-3l-4 9c-7 3-15 3-22 0z"/><path d="M19.5 22.5c8 3.6 17 3.6 25 0" fill="none" stroke="#3a2410" stroke-width="3" stroke-linecap="round"/><path d="M19.5 22.5c8 3.6 17 3.6 25 0" fill="none" stroke="#e8c27a" stroke-width="1.4" stroke-linecap="round"/><path d="M33 25.5c3 4 6 6 9 6M33 25.5c-1 4-3 7-6 8" fill="none" stroke="#e8c27a" stroke-width="1.6" stroke-linecap="round"/><circle cx="33" cy="25.5" r="2.2" fill="#e8c27a" stroke="#3a2410" stroke-width="1"/><path class="sk-m" d="M32 37l2.6 5.3 5.8.8-4.2 4.1 1 5.8L32 50.3 26.8 53l1-5.8-4.2-4.1 5.8-.8z"/></svg>`;
 /* Goldsack: goldener Sack mit Stern-Münze und Goldkarten, die oben herausschauen */
@@ -467,6 +467,7 @@ function smBeutelHtml() {
 }
 VIEWS.album = () => {
   if (!smFrei()) { go("home"); return; }
+  if (smGemischt()) { saAnsicht("b"); return; } /* 10.153: gemeinsames Album mit den Personen */
   const m = smInit();
   if (m.offen) { smKrugBuehne(m.offen, true); }
   const art = smKrugMoeglich(), gold = smGold(), heute = smHeuteKruege(), bisGold = SM_TREUE - (m.kz % SM_TREUE); /* der nächste Krug hat die Nummer kz+1; jeder 7. ist sicher Gold */
@@ -498,7 +499,6 @@ VIEWS.album = () => {
   const gruppen = GROUPS.map((g, gi) => { const idx = ALL.map((b, i) => b.gi === gi ? i : -1).filter(i => i >= 0), n = idx.filter(i => m.album[i] > 0).length;
     return `<section class="sm-gruppe"><div class="sm-gk"><b>${esc(g.name)}</b><span>${n} / ${idx.length}</span></div><div class="sm-raster">${idx.map(i => smKarteHtml(i, m.album[i])).join("")}</div></section>`; }).join("");
   screen.innerHTML = `${bereichKopf("home", { ic: "book", t: "Sammelalbum", sub: smKopfStufen() })}
-    ${smReiterHtml("album")}
     ${SM_WEITER && smVoll() ? `<p class="sm-hinw">Alle 66 Karten in Gold – dein Album ist vollendet! Neues Gold sammelst du im Goldsack.</p>` : ""}
     ${krugKarte}
     ${leiste}
@@ -522,22 +522,22 @@ VIEWS.album = () => {
   if (!m.tour && !m.offen) setTimeout(smTour, 450);
 };
 function smKarteZeigen(i) {
-  const m = smInit(), s = m.album[i], T = ALBUM_TEXT[i] || {}, b = ALL[i];
+  const mix = smGemischt(), s = mix ? saStufe("b", i) : smInit().album[i], T = ALBUM_TEXT[i] || {}, b = ALL[i];
   /* 9.94: ab Bronze alle Infos (Gruppe, Kapitel, Kernaussage, Verfasser, Schlüsselstelle) */
-  const info = !s ? `<p class="muted">Noch nicht gefunden – diese Karte steckt in einem der goldenen Krüge.</p>`
+  const info = !s ? `<p class="muted">Noch nicht gefunden – diese Karte steckt in einem der Krüge.</p>`
     : `<dl class="sm-info"><dt>Gruppe</dt><dd>${esc(GROUPS[b.gi].name)} · ${b.t === "AT" ? "Altes" : "Neues"} Testament</dd><dt>Kapitel</dt><dd>${T.k}</dd>
       <dt>Worum es geht</dt><dd>${esc(T.t)}</dd><dt>Verfasser</dt><dd>${esc(T.v)}</dd>
       <dt>Schlüsselstelle</dt><dd><b>${esc(T.s)}</b> – ${esc(T.z)}</dd></dl>
       ${s < SM_MAX ? `<p class="small muted" style="margin:6px 0 0">Nächste Stufe: ${SM_STUFE[s + 1]} – über Krüge oder den Tauschbeutel.</p>` : ""}`;
-  modal(`<div class="sm-gross">${smKarteHtml(i, s)}</div>${info}<button class="btn primary" data-close="1">Schließen</button>`).dataset.frei = "1";
+  modal(`<div class="sm-gross">${smKarteHtml(i, s)}</div>${info}${mix ? rqKartenKnopf("b" + i) : ""}<button class="btn${mix && rqKartenKnopf("b" + i) ? " ghost" : " primary"}" data-close="1">Schließen</button>`, a => { if (a === "quiz") rqStarten("b" + i); }).dataset.frei = "1";
 }
 
 /* ---------- Tauschen ---------- */
 /* Goldsack öffnen: alle doppelten Goldkarten mit Anzahl, in Album-Reihenfolge */
 function smGoldsackZeigen() {
-  const gs = smInit().gs, l = Object.keys(gs).map(Number).sort((a, b) => a - b), n = smGoldsack();
+  const gs = smInit().gs, gx = smInit().gx, rest = i => gs[i] - (gx[i] | 0), l = Object.keys(gs).map(Number).filter(i => rest(i) > 0).sort((a, b) => a - b), n = smGoldsack();
   const wie = smVoll() ? `Jede Goldkarte aus einem Krug kommt hier hinein. ${SM_TAUSCH[2]} Silberkarten aus dem Säckchen tauschst du gegen 1 Goldkarte.` : `Hier landet jede Goldkarte, die du schon hast. Krüge schenken dir zuerst fehlende Karten – richtig voll wird der Sack, wenn dein Album ganz in Gold ist.`;
-  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "doppelte Goldkarte" : "doppelte Goldkarten"}</p>${l.length ? `<div class="sm-raster gs-raster">${l.map(i => `<span class="gs-k">${smKarteHtml(i, SM_MAX)}<b>×${gs[i]}</b></span>`).join("")}</div>` : ""}<p class="small muted">${wie}</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
+  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "doppelte Goldkarte" : "doppelte Goldkarten"}</p>${l.length ? `<div class="sm-raster gs-raster">${l.map(i => `<span class="gs-k">${smKarteHtml(i, SM_MAX)}<b>×${rest(i)}</b></span>`).join("")}</div>` : ""}<p class="small muted">${wie}</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
 }
 function smTauschStart(r) {
   if (r === SM_MAX) { SFX.tap(); return smGoldsackZeigen(); }
@@ -613,7 +613,7 @@ function smStaub(cv) {
     cx.globalAlpha = 1; if (teile.length) requestAnimationFrame(tick); else laeuft = false; }
   return (x, y, n, farben, kraft) => { if (smRm()) return; kraft = kraft || 4; for (let i = 0; i < n; i++) { const w = Math.random() * 6.283, v = (.6 + Math.random()) * kraft; teile.push({ x, y, vx: Math.cos(w) * v, vy: Math.sin(w) * v - kraft * .8, r: 1 + Math.random() * 2.6, a: 1, f: farben[i % farben.length], d: .008 + Math.random() * .012 }); } if (!laeuft) { laeuft = true; zeit = 0; requestAnimationFrame(tick); } };
 }
-function smKrugBuehne(offen, wieder, A = SM_BUECHER) {
+function smKrugBuehne(offen, wieder, A = offen.mix ? SA_KRUG : SM_BUECHER) {
   if (document.querySelector(".sm-ov")) return;
   const rm = smRm(), zug = offen.z, ov = document.createElement("div");
   /* 10.13: Treue-Krug (jeder 7., sicher Gold) – eigener Auftritt: Wachssiegel mit „7“, goldene Strahlen, kreisende Funken; beim Antippen bricht das Siegel */
@@ -670,10 +670,10 @@ function smKrugBuehne(offen, wieder, A = SM_BUECHER) {
   q('[data-k="fertig"]').onclick = () => {
     if (phase !== "offen") return;
     phase = "sortieren";
-    const m = A.init(), vor = (offen.vor || m.album).slice();
+    const m = smInit(), vor = (offen.vor || m.album).slice();
     m.offen = null; save();
     ov.remove(); document.body.classList.remove("spiel-laeuft");
-    smEinfliegen(zug, vor, A.danach, A);
+    if (offen.mix) saEinsortieren(zug); else smEinfliegen(zug, vor, A.danach, A);
   };
   const tippen = () => { /* 9.92: goldener Krug – einmal tippen, Deckel hebt sich, Manna rieselt */
     if (phase !== "krug") return;
@@ -709,7 +709,7 @@ function smKrugBuehne(offen, wieder, A = SM_BUECHER) {
 }
 function smVerschmelzen(r, i, fertig, A = SM_BUECHER) {
   const rm = smRm(), ov = document.createElement("div"), N = SM_TAUSCH[r];
-  ov.className = "sm-ov"; ov.innerHTML = `<div class="sm-ov-in"><div class="sm-ov-kopf"><b>Tauschen</b><span>${N} ${SM_STUFE[r]} → 1 ${SM_STUFE[r + 1]}</span></div><div class="sm-buehne"><div class="sm-kegel"></div><div class="sm-fan"></div><canvas class="sm-fx"></canvas></div><div class="sm-ov-kn"><button class="btn primary" data-k="ok" hidden>Ins Album</button></div></div>`;
+  ov.className = "sm-ov a-" + A.id; ov.innerHTML = `<div class="sm-ov-in"><div class="sm-ov-kopf"><b>Tauschen</b><span>${N} ${SM_STUFE[r]} → 1 ${SM_STUFE[r + 1]}</span></div><div class="sm-buehne"><div class="sm-kegel"></div><div class="sm-fan"></div><canvas class="sm-fx"></canvas></div><div class="sm-ov-kn"><button class="btn primary" data-k="ok" hidden>Ins Album</button></div></div>`;
   document.body.appendChild(ov);
   const buehne = ov.querySelector(".sm-buehne"), fan = ov.querySelector(".sm-fan"), staub = smStaub(ov.querySelector(".sm-fx"));
   const W = buehne.getBoundingClientRect().width;
@@ -1044,7 +1044,7 @@ function smAnkuendigen() {
     m.ah = 1; save();
     const karten = [[0, 1], [18, 2], [42, 3]].map(([i, st]) => `<span class="sm-ank-k">${smKarteHtml(i, st)}</span>`).join("");
     modal(`<div class="rb-fenster sm-ank"><div class="sm-ank-f">${karten}</div><small class="sm-ank-neu">NEU</small><h2>Das Sammelalbum</h2>
-      <p>Sammle alle 66 Bibelbücher als Karten – von Bronze bis Gold. Beim Spielen sammelst du <b>Manna</b>, damit öffnest du goldene Krüge mit je 4 Karten.</p>
+      <p>Sammle ${smGemischt() ? `66 Bibelbücher und ${PERSONEN.length} Personen der Bibel` : "alle 66 Bibelbücher"} als Karten – von Bronze bis Gold. Beim Spielen sammelst du <b>Manna</b>, damit öffnest du goldene Krüge mit je 4 Karten.</p>
       <p class="sm-ank-g">${smKrugIc("silber")}<span>Dein <b>erster Krug</b> ist ein Geschenk!</span></p>
       <button class="btn primary" data-close="los">Startkrug öffnen</button><button class="btn ghost" data-close="">Später</button></div>`,
       w => { if (w === "los") go("album"); }).dataset.frei = "1";
@@ -1869,7 +1869,7 @@ function rbZumSymbol() {
   const alt = VIEWS.home;
   VIEWS.home = function (a) {
     alt(a);
-    smAnkuendigen();
+    smAnkuendigen(); if (typeof saAnkuendigen === "function") saAnkuendigen();
     const jahr = rbEv(); if (!jahr) return;
     const m = smInit();
     if (rbJahr() && m.rb.f !== jahr) rbAnkuendigen(jahr);
@@ -1905,8 +1905,7 @@ function bibPreisUebergabe(vw, punkte, vorschau, versuch, platz) {
   const kopf = ed ? `${EDITIONEN[ed.id].adj}-Biblionär der Woche` : "Biblionär der Woche", wann = ed ? `in der Runde „${edRundeName(ed.id, ed.r)}“` : `in der ${esc(kw)}. KW`;
   const st = ["gold", "silber", "bronze"][platz - 1], typ = ["ggold", "geschenk", "gbronze"][platz - 1], name = { gold: "Goldkrug", silber: "Silberkrug", bronze: "Bronzekrug" }[st];
   const vorteil = { gold: "1 Goldkarte sicher, doppelte Gold-Chance", silber: "1 Silberkarte sicher, doppelte Silber-Chance", bronze: "zusätzlich zu deinen Krügen am Tag" }[st];
-  const kannPk = (smVoll() || !smGeschenkBereit()) && typeof pkGeschenkBereit === "function" && pkGeschenkBereit(); /* 10.147: Bücher-Album voll → Personen */
-  const kannAuf = !vorschau && (smGeschenkBereit() || kannPk) && smGeschenkArten()[typ] > 0;
+  const kannAuf = !vorschau && smGeschenkBereit() && smGeschenkArten()[typ] > 0;
   ov.className = "bwp p" + platz + (rm ? " ruhig" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", `${kopf} – Platz ${platz} – dein Preis`);
   ov.innerHTML = `<div class="bwp-strahlen"></div><div class="bwp-in">
     <div class="bwp-krone">${platz === 1 ? svg("crown") : `<span class="bwp-med">${platz}</span>`}</div>
@@ -1921,7 +1920,7 @@ function bibPreisUebergabe(vw, punkte, vorschau, versuch, platz) {
   try { SFX.badge(); } catch (e) {}
   setTimeout(() => { try { SFX.win(); if (!rm) rain(platz === 1 ? 120 : 80); } catch (e) {} }, rm ? 0 : 1250);
   const zu = was => { ov.classList.add("weg"); setTimeout(() => ov.remove(), 350);
-    if (was === "auf") { const o = kannPk ? pkKrugKaufen(typ) : smKrugKaufen(typ); if (o) setTimeout(() => smKrugBuehne(o, false, kannPk ? PK_ALBUM : SM_BUECHER), 380); }
+    if (was === "auf") { const o = smKrugKaufen(typ); if (o) setTimeout(() => smKrugBuehne(o, false), 380); }
     else if (!vorschau) setTimeout(() => { try { toast(`${smKrugIc(st)}<div><b>Dein ${name} wartet</b><div class="small muted">Öffne ihn im Sammelalbum</div></div>`); } catch (e) {} }, 400); };
   ov.querySelectorAll("[data-bwp]").forEach(b => b.onclick = () => { SFX.tap(); zu(b.dataset.bwp); });
 }
