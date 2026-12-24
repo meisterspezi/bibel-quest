@@ -529,7 +529,7 @@ function smKarteZeigen(i) {
       <dt>Worum es geht</dt><dd>${esc(T.t)}</dd><dt>Verfasser</dt><dd>${esc(T.v)}</dd>
       <dt>Schlüsselstelle</dt><dd><b>${esc(T.s)}</b> – ${esc(T.z)}</dd></dl>
       ${s < SM_MAX ? `<p class="small muted" style="margin:6px 0 0">Nächste Stufe: ${SM_STUFE[s + 1]} – über Krüge oder den Tauschbeutel.</p>` : ""}`;
-  modal(`<div class="sm-gross">${smKarteHtml(i, s)}</div>${info}${mix ? rqKartenKnopf("b" + i) : ""}<button class="btn${mix && rqKartenKnopf("b" + i) ? " ghost" : " primary"}" data-close="1">Schließen</button>`, a => { if (a === "quiz") rqStarten("b" + i); }).dataset.frei = "1";
+  modal(`<div class="sm-gross">${smKarteHtml(i, s)}</div>${info}<button class="btn primary" data-close="1">Schließen</button>`).dataset.frei = "1";
 }
 
 /* ---------- Tauschen ---------- */
