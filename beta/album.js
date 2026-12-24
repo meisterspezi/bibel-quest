@@ -23,7 +23,7 @@ const saSackTeil = (k, r) => k === "b" ? Math.max(0, (smInit().be[r] | 0) - (smI
 const saSack = r => Math.max(0, r === SM_MAX ? saGoldsack() - (saFehlt.g | 0) : saSackEcht(r) - (saFehlt["b" + r] | 0) - (saFehlt["p" + r] | 0));
 /* n Karten aus dem gemeinsamen Säckchen nehmen, zuerst die der Bücher */
 function saSackNehmen(r, n) { ["b", "p"].forEach(k => { const x = Math.min(n, saSackTeil(k, r)), m = SA[k].init(); m.ba[r] = (m.ba[r] | 0) + x; n -= x; }); }
-/* Goldsack: die doppelten Goldkarten beider Alben zusammen (gx = in der Beta bis 10.157 fürs Quiz ausgegeben) */
+/* Goldsack: die doppelten Goldkarten beider Alben zusammen (gs bekommen, gx im Regenbogen-Quiz ausgegeben) */
 const saGoldRest = k => { const m = SA[k].init(); return Object.keys(m.gs).map(i => [+i, m.gs[i] - (m.gx[i] | 0)]).filter(x => x[1] > 0); };
 const saGoldsack = () => ["b", "p"].reduce((n, k) => n + saGoldRest(k).reduce((a, x) => a + x[1], 0), 0);
 function saGoldDazu(k, i) { const m = SA[k].init(); m.gs[i] = (m.gs[i] | 0) + 1; }
@@ -202,10 +202,15 @@ function saTauschTun(k, r, i) {
   saSackNehmen(r, SM_TAUSCH[r]); m.album[i] = r + 1; save();
   smVerschmelzen(r, k === "b" ? i : 66 + i, () => { if (["album", "personen"].includes(current)) frisch(); saGruppenPruefen(); smHud(0); }, SA_KRUG);
 }
+/* Eine Goldkarte aus dem Sack ausgeben, die mit den meisten Doppelten. Ergebnis: Karte („b12“) oder leer */
+function saGoldNehmen() {
+  const l = ["b", "p"].flatMap(k => saGoldRest(k).map(([i, n]) => [k, i, n])).sort((a, b) => b[2] - a[2]); if (!l.length) return "";
+  const [k, i] = l[0], m = SA[k].init(); m.gx[i] = (m.gx[i] | 0) + 1; return k + i;
+}
 function saGruppenPruefen() { smNeuBanner(smGruppenPruefen()); pkGruppenPruefen(); }
 function saGoldsackZeigen() {
   const n = saGoldsack();
-  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "Goldkarte" : "Goldkarten"}</p>${n ? `<div class="sm-raster gs-raster">${["b", "p"].flatMap(k => saGoldRest(k).sort((a, b) => a[0] - b[0]).map(([i, x]) => `<span class="gs-k">${SA[k].karte(i, SM_MAX)}<b>×${x}</b></span>`)).join("")}</div>` : ""}<p class="small muted">Hier landen doppelte Goldkarten aus beiden Alben. Sind alle Karten in beiden Alben Gold, werden auch ${SM_TAUSCH[2]} Silberkarten im Säckchen von selbst zu 1 Goldkarte.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
+  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "Goldkarte" : "Goldkarten"} für das Regenbogen-Quiz</p><div class="rq-hilfe"><span><b>Gold-Joker</b><small>2 falsche Antworten weg</small>${rqPreis()}</span><span><b>Noch ein Versuch</b><small>wenn du verloren hast</small>${rqPreis()}</span></div>${n ? `<div class="sm-raster gs-raster">${["b", "p"].flatMap(k => saGoldRest(k).sort((a, b) => a[0] - b[0]).map(([i, x]) => `<span class="gs-k">${SA[k].karte(i, SM_MAX)}<b>×${x}</b></span>`)).join("")}</div>` : ""}<p class="small muted">Hier landen deine doppelten Goldkarten.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
 }
 
 /* ---------- Einsortieren: Die Karten fliegen auf ihre Kachel oder in ihr Säckchen, zuerst die Bücher, dann die Personen ---------- */
