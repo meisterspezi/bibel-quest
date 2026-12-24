@@ -210,7 +210,7 @@ function saGoldNehmen() {
 function saGruppenPruefen() { smNeuBanner(smGruppenPruefen()); pkGruppenPruefen(); }
 function saGoldsackZeigen() {
   const n = saGoldsack();
-  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "Goldkarte" : "Goldkarten"} für das Regenbogen-Quiz</p><div class="rq-hilfe"><span><b>Gold-Joker</b><small>2 falsche Antworten weg</small>${rqPreis()}</span><span><b>Noch ein Versuch</b><small>wenn du verloren hast</small>${rqPreis()}</span></div>${n ? `<div class="sm-raster gs-raster">${["b", "p"].flatMap(k => saGoldRest(k).sort((a, b) => a[0] - b[0]).map(([i, x]) => `<span class="gs-k">${SA[k].karte(i, SM_MAX)}<b>×${x}</b></span>`)).join("")}</div>` : ""}<p class="small muted">Hier landen deine doppelten Goldkarten.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
+  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "Goldkarte" : "Goldkarten"} für das Regenbogen-Quiz</p><div class="rq-hilfe"><span><b>Quiz verloren?</b><small>Noch ein Versuch, 3 neue Fragen</small></span>${rqPreis()}</div>${n ? `<div class="sm-raster gs-raster">${["b", "p"].flatMap(k => saGoldRest(k).sort((a, b) => a[0] - b[0]).map(([i, x]) => `<span class="gs-k">${SA[k].karte(i, SM_MAX)}<b>×${x}</b></span>`)).join("")}</div>` : ""}<p class="small muted">Hier landen deine doppelten Goldkarten.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
 }
 
 /* ---------- Einsortieren: Die Karten fliegen auf ihre Kachel oder in ihr Säckchen, zuerst die Bücher, dann die Personen ---------- */
