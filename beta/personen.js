@@ -53,7 +53,7 @@ function pkGruppenPruefen() {
 /* ---------- Karte ---------- */
 /* lange Namen kleiner: grobe Breite in Cinzel, damit nichts abgeschnitten wird */
 function pkNameGroesse(n, max) { let w = 0; for (const c of n.toUpperCase()) w += "MW".includes(c) ? 1.25 : "IJ. ".includes(c) ? .5 : "OQGDHNÖ".includes(c) ? 1.05 : .88; return w * max > 92 ? Math.max(5, 92 / w).toFixed(2) : max; }
-/* Vier Karten je Reihe (10.155): Der Name darf umbrechen, die Größe richtet sich nach dem längsten Teil. Trennstellen sehr langer Namen mit weichem Trennstrich */
+/* Kartenraster (10.155): Der Name darf umbrechen, die Größe richtet sich nach dem längsten Teil. Trennstellen sehr langer Namen mit weichem Trennstrich */
 const PK_TRENN = [["Melchisedek", 6], ["Zelophchads", 6], ["Mephiboseth", 6], ["Schunamitin", 6], ["Nebukadnezar", 5], ["Serubbabel", 5], ["Bartholomäus", 6], ["Blutflüssige", 4], ["Syrophönizierin", 5], ["Taubstumme", 4], ["Blindgeborene", 5], ["Jakobsbrunnen", 6], ["Kerkermeister", 6], ["Epaphroditus", 6], ["Aristarchus", 6], ["Onesiphorus", 5], ["Mundschenk", 4], ["Hofmeister", 3], ["Ischboseth", 4], ["Methusalah", 5], ["Gibeoniter", 4], ["Verbrecher", 3], ["Königlicher", 5], ["Aussätzige", 3]];
 const pkTrennen = n => PK_TRENN.reduce((t, [w, i]) => t.replace(w, w.slice(0, i) + "\u00ad" + w.slice(i)), n);
 const pkTeilGroesse = t => Math.min(...t.split(/[ \u00ad]/).map(x => pkNameGroesse(x + (t.includes(x + "\u00ad") ? "." : ""), 13)));

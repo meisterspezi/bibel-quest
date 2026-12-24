@@ -68,10 +68,15 @@ if (!configured) {
     // 9.85 Sammelalbum: Anzahl der Glanz-Karten (eigene kleine Sammlung – die Regel für „spieler“ ist an ihrer Rechengrenze)
     /* 10.2: zusätzlich sk = Album-Stand kompakt (22 Zeichen) für Album-Rangliste und Schaufenster.
        Lehnen die Regeln sk noch ab (alte Regeln), wird nur gl gespeichert und "alt" zurückgegeben. */
-    LB.albumSetzen = async (pid, gl, sk) => {
+    /* 10.158: px = Regenbogen-Bücher und Personen je Stufe („2.1.4.5.3“). Kennen die Regeln px noch nicht, geht es ohne weiter ("neu" statt "px"). */
+    LB.albumSetzen = async (pid, gl, sk, px) => {
       await LB.signIn();
       const d = { gl: Math.max(0, Math.min(66, gl | 0)), updated: fs.serverTimestamp() };
       if (typeof sk === "string" && /^[A-Za-z0-9_-]{22}$/.test(sk)) {
+        if (typeof px === "string" && /^[0-9]{1,2}(\.[0-9]{1,3}){4}$/.test(px)) {
+          try { await fs.setDoc(ref("album", pid), Object.assign({ sk, px }, d)); return "px"; }
+          catch (e) { if (!/permission/i.test(String(e && (e.code || e.message)))) throw e; }
+        }
         try { await fs.setDoc(ref("album", pid), Object.assign({ sk }, d)); return "neu"; }
         catch (e) { if (!/permission/i.test(String(e && (e.code || e.message)))) throw e; }
         await fs.setDoc(ref("album", pid), d); return "alt";
@@ -261,7 +266,7 @@ if (!configured) {
     const SAMMEL_ALT = 3 * 3600e3;
     // 10.6 Notlösung: Ist die Sammel-Rangliste zu alt, bleiben ihre Album-Werte trotzdem nutzbar (bis 14 Tage) – sonst hätten
     //      beim direkten Lesen alle anderen 0 Album-Punkte (die Album-Werte stehen nur in der Sammel-Rangliste). Kein Lesezugriff mehr.
-    const SAMMEL_ALBUM_ALT = 14 * 864e5, ALBUM_FELDER = ["gl", "ab", "aw", "awk", "awb", "rs"];
+    const SAMMEL_ALBUM_ALT = 14 * 864e5, ALBUM_FELDER = ["gl", "ab", "aw", "awk", "awb", "rs", "ax", "awx"];
     let sammelAltAlbum = null;
     const EX_KEY = "bq-sammel-extra";
     /* Zusatzdaten der Sammel-Rangliste (Biblionär, Abgleich): nur, wenn frisch genug – sonst null (dann direkt lesen wie früher) */
@@ -622,7 +627,7 @@ if (!configured) {
           }
           else { /* aus der gemeinsamen Spielerliste (eine Abfrage für alle Ranglisten) – wie die Datenbank-Sortierung: nur Einträge mit dem Feld */
             const f = FELD[kind] || "xp", alle = await LB.alleSpieler();
-            rows = kind === "woche" ? alle.filter(r => r.week === week) : kind === "album" || kind === "albumWoche" ? alle.filter(r => r.ab || r.gl) /* 10.2: sortiert die App */ : alle.filter(r => r[f] !== undefined).sort((a, b) => (b[f] || 0) - (a[f] || 0)).slice(0, 100);
+            rows = kind === "woche" ? alle.filter(r => r.week === week) : kind === "album" || kind === "albumWoche" ? alle.filter(r => r.ab || r.gl || r.ax) /* 10.2: sortiert die App */ : alle.filter(r => r[f] !== undefined).sort((a, b) => (b[f] || 0) - (a[f] || 0)).slice(0, 100);
           }
           if (kind === "bibWoche") zsMerken(k, rows); geben(rows);
         } catch (e) { if (!weg && onErr) onErr(e); }
