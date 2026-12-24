@@ -867,7 +867,7 @@ async function smTeilenAlbum() {
 /* ---------- 9.85/9.92: Goldkarten für die Rangliste (Feld gl, Sammlung album) ----------
    Eigene kleine Sammlung album/{pid} = { gl, updated } – die Ranglisten-Regel für „spieler“ ist an der Grenze von 1000 Rechenschritten.
    Geschrieben wird nur, wenn sich die Zahl ändert (höchstens 66-mal je Spieler). Der Sammel-Job trägt gl in die Rangliste ein. */
-let smGlLaeuft = false, smStAlt = false;
+let smGlLaeuft = false, smStAlt = false, smPxAlt = false; /* …Alt = die Datenbank-Regeln kennen das Feld noch nicht */
 /* 10.2: Album-Stand. Auf dem Gerät als 66 Ziffern (0 = fehlt, 1 Bronze, 2 Silber, 3 Gold), in der Datenbank kompakt als sk = 22 Zeichen
    (je Zeichen 3 Bücher à 2 Bit, Alphabet A–Z a–z 0–9 - _) – ein Drittel der Größe. */
 const SM_SK_ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -882,10 +882,11 @@ function smGlanzSenden(L, jetzt) {
   if (BETA) return; /* 9.93: Beta-Album nicht in die Rangliste */
   const m = smInit(), n = smGlanz(), st = smStText(), sk = smPack(st), leer = !/[1-3]/.test(st);
   const skNeu = !smStAlt && m.sts !== sk && !(leer && !m.sts), glNeu = (m.gls | 0) !== n && !(!n && !m.gls);
-  if (!S.pid || !L || !L.albumSetzen || smGlLaeuft || (!skNeu && !glNeu)) return;
+  const px = albumPx(), pxNeu = !smPxAlt && !!px && m.pxs !== px; /* 10.158: Personen und Regenbogen */
+  if (!S.pid || !L || !L.albumSetzen || smGlLaeuft || (!skNeu && !glNeu && !pxNeu)) return;
   if (!jetzt && m.sz && Date.now() - m.sz < SM_SENDE_ABSTAND) return;
   smGlLaeuft = true;
-  L.albumSetzen(S.pid, n, smStAlt ? null : sk).then(w => { m.gls = n; m.sz = Date.now(); if (w === "alt") smStAlt = true; else m.sts = sk; save(); }).catch(() => {}).finally(() => { smGlLaeuft = false; });
+  L.albumSetzen(S.pid, n, smStAlt ? null : sk, px).then(w => { m.gls = n; m.sz = Date.now(); if (w === "alt") smStAlt = true; else m.sts = sk; if (w === "px") m.pxs = px; else if (px) smPxAlt = true; save(); }).catch(() => {}).finally(() => { smGlLaeuft = false; });
 }
 /* ---------- 10.2: Album in der Rangliste (Kachel „Album“) und im Spielerprofil (Reiter „Album“) ----------
    Rangliste: Feld ab = "Gold.Silber.Bronze" in der Sammel-Rangliste (kein zusätzlicher Lesevorgang).
@@ -894,13 +895,26 @@ const smIch = r => r && r.id === S.pid && smFrei();
 /* 10.122: Kopf im eigenen Album – Karten je höchste Stufe statt „66 / 66 gefunden“ */
 function smKopfStufen() { const st = smStText(), z = [3, 2, 1].map(x => st.split("").filter(c => +c === x).length), f = 66 - z[0] - z[1] - z[2];
   return z[0] >= 66 ? "Alle 66 in Gold" : `Gold ${z[0]} · Silber ${z[1]} · Bronze ${z[2]}${f ? ` · ${f} fehlen` : ""}`; }
-function albumZahlen(r) { /* [Gold, Silber, Bronze] oder null */
-  if (smIch(r)) { const st = smStText(); return [3, 2, 1].map(s => st.split("").filter(c => +c === s).length); }
-  if (r && typeof r.ab === "string" && /^\d+\.\d+\.\d+$/.test(r.ab)) return r.ab.split(".").map(Number);
+/* 10.158: Ab dem Start der Personenkarten zählt eine gemeinsame Rangliste beide Alben und die Stufe Regenbogen (4 Punkte).
+   ab bleibt „Gold.Silber.Bronze“ der Bücher (Regenbogen zählt dort als Gold, damit ältere App-Versionen weiterlaufen),
+   dazu kommt ax = „Regenbogen-Bücher . Personen Regenbogen . Gold . Silber . Bronze“. awb und awx sind dieselben Werte zu Wochenbeginn. */
+const AX_RE = /^\d{1,2}(\.\d{1,3}){4}$/, albumMitPers = () => typeof pkFrei === "function" && pkFrei();
+const albumGesamt = () => 66 + (albumMitPers() ? pkOffene().length : 0);
+function albumPx() { /* eigener Stand für ax, "" = nichts zu melden */
+  if (!albumMitPers()) return "";
+  const a = pkInit().album, t = [rqStand().b.length, ...[4, 3, 2, 1].map(s => a.filter(x => x === s).length)];
+  return t.some(x => x) ? t.join(".") : "";
+}
+const albumDazu = (ab, ax) => { const [g, s, b] = ab.split(".").map(Number), [rb, pr, pg, ps, pb] = albumMitPers() && AX_RE.test(ax || "") ? ax.split(".").map(Number) : [0, 0, 0, 0, 0], r = Math.min(rb, g); return [r + pr, g - r + pg, s + ps, b + pb]; };
+function albumAx(r) { return smIch(r) ? albumPx() : r && r.ax; }
+function albumZahlen(r) { /* [Regenbogen, Gold, Silber, Bronze] je höchste Stufe, beide Alben zusammen, oder null */
+  if (smIch(r)) { const st = smStText(); return albumDazu([3, 2, 1].map(s => st.split("").filter(c => +c === s).length).join("."), albumPx()); }
+  if (r && typeof r.ab === "string" && /^\d+\.\d+\.\d+$/.test(r.ab)) return albumDazu(r.ab, r.ax);
+  if (albumMitPers() && r && AX_RE.test(r.ax || "")) return albumDazu("0.0.0", r.ax);
   return null;
 }
 function albumPunkte(r) {
-  const z = albumZahlen(r); if (z) return z[0] * 3 + z[1] * 2 + z[2];
+  const z = albumZahlen(r); if (z) return z[0] * 4 + z[1] * 3 + z[2] * 2 + z[3];
   return r && +r.gl > 0 ? Math.min(66, r.gl | 0) * 3 : 0; /* ältere App-Version: Goldkarten × 3 als Untergrenze */
 }
 /* 10.20: In der Startwoche des Albums (KW 47/2026) begannen alle bei 0 – die Basis des Sammel-Jobs (aw beim ersten Sehen,
@@ -909,6 +923,7 @@ const SM_START_WOCHE = weekKey(SM_START);
 const albumStartwoche = r => r && weekKey() === SM_START_WOCHE && (r.awk === SM_START_WOCHE || smIch(r));
 function albumWoche(r) {
   if (albumStartwoche(r)) return albumPunkte(r);
+  if (albumMitPers()) { const d = albumWocheStufen(r); if (d) return d.reduce((a, x) => a + x, 0); }
   if (!r || r.awk !== weekKey() || r.aw === "" || r.aw == null || !(+r.aw >= 0)) return 0;
   return Math.max(0, albumPunkte(r) - (r.aw | 0));
 }
@@ -919,51 +934,50 @@ function albumWoche(r) {
 /* 10.122 (Michaels Wahl 18.12.2026): In „Gesamt“ zählt jede Karte nur in ihrer HÖCHSTEN Stufe – viele haben alle 66,
    „Bronze 66“ sagte dann nichts mehr. Jetzt z. B. Gold 41 · Silber 18 · Bronze 7. Punkte bleiben Gold 3 / Silber 2 / Bronze 1.
    „Diese Woche“ zählt weiter stufenweise (neu gefunden / neu Silber / neu Gold) – so ergibt die Summe die Wochenpunkte. */
-function albumStufen(r) { const z = albumZahlen(r); return z ? [z[2], z[1], z[0]] : null; } /* [Bronze, Silber, Gold] je höchste Stufe */
-function albumStufenKum(r) { const z = albumZahlen(r); return z ? [z[2] + z[1] + z[0], z[1] + z[0], z[0]] : null; } /* stufenweise (für die Woche) */
-/* Gleichstand in der Album-Rangliste: zuerst Gold, dann Silber (Woche: neu Gold, dann neu Silber). > 0 = b vor a */
+function albumStufen(r) { const z = albumZahlen(r); return z ? [z[3], z[2], z[1], z[0]] : null; } /* [Bronze, Silber, Gold, Regenbogen] je höchste Stufe */
+function albumStufenKum(r) { const z = albumZahlen(r); return z ? [z[3] + z[2] + z[1] + z[0], z[2] + z[1] + z[0], z[1] + z[0], z[0]] : null; } /* stufenweise (für die Woche) */
+/* Gleichstand in der Album-Rangliste: zuerst Regenbogen, dann Gold, dann Silber (Woche: neu dazu). > 0 = b vor a */
 function albumRangVgl(a, b, woche) {
-  const f = r => (woche ? albumWocheStufen(r) : albumStufen(r)) || [0, 0, 0];
-  const x = f(a), y = f(b); return (y[2] - x[2]) || (y[1] - x[1]);
+  const f = r => (woche ? albumWocheStufen(r) : albumStufen(r)) || [0, 0, 0, 0];
+  const x = f(a), y = f(b); return (y[3] - x[3]) || (y[2] - x[2]) || (y[1] - x[1]);
 }
-function albumStufenVor(r) { /* Stand zu Wochenbeginn [Bronze, Silber, Gold] oder null */
-  if (albumStartwoche(r)) return [0, 0, 0];
+function albumStufenVor(r) { /* Stand zu Wochenbeginn [Bronze, Silber, Gold, Regenbogen] stufenweise, oder null */
+  if (albumStartwoche(r)) return [0, 0, 0, 0];
   if (!r || r.awk !== weekKey() || typeof r.awb !== "string" || !/^\d+\.\d+\.\d+$/.test(r.awb)) return null;
-  const [g, s, b] = r.awb.split(".").map(Number); return [g + s + b, g + s, g];
+  const [x, g, s, b] = albumDazu(r.awb, r.awx); return [x + g + s + b, x + g + s, x + g, x];
 }
-const SM_STUFE_N = ["Bronze", "Silber", "Gold"];
+const SM_STUFE_N = ["Bronze", "Silber", "Gold", "Regenbogen"], albumReihe = () => albumMitPers() ? [3, 2, 1, 0] : [2, 1, 0]; /* höchste Stufe links */
 function albumBalken(r, woche) {
   const n = albumStufenKum(r); if (!n) return woche ? `<span class="alb-bar alb-st"></span>` : "";
   const w = (x, g) => (Math.min(g, x) / g * 100).toFixed(1) + "%";
   if (woche) { /* 10.22: „Diese Woche“ zeigt nur, was diese Woche dazukam – Gold · Silber · Bronze nebeneinander (wie in „Gesamt“ links Gold) */
     const d = albumWocheStufen(r); if (!d) return `<span class="alb-bar alb-st"></span>`;
-    const g = Math.max(66, d[0] + d[1] + d[2]); let x = 0;
-    const t = d.map((z, i) => `${z} ${SM_STUFE_N[i]}`).join(" · ");
-    return `<span class="alb-bar alb-st" title="Diese Woche: ${t}">${[2, 1, 0].map(i => { const von = x; x += d[i]; return d[i] > 0 ? `<i class="b${i + 1}" style="left:${w(von, g)};width:${w(d[i], g)}"></i>` : ""; }).join("")}</span>`;
+    const g = Math.max(66, d.reduce((a, z) => a + z, 0)); let x = 0;
+    const t = d.slice(0, albumReihe().length).map((z, i) => `${z} ${SM_STUFE_N[i]}`).join(" · ");
+    return `<span class="alb-bar alb-st" title="Diese Woche: ${t}">${albumReihe().map(i => { const von = x; x += d[i]; return d[i] > 0 ? `<i class="b${i + 1}" style="left:${w(von, g)};width:${w(d[i], g)}"></i>` : ""; }).join("")}</span>`;
   }
-  const h = albumStufen(r), t = [2, 1, 0].map(i => `${SM_STUFE_N[i]} ${h[i]}`).join(" · "); /* 10.122: Titel je höchste Stufe, Leiste unverändert */
-  return `<span class="alb-bar alb-st" title="${t}">${[0, 1, 2].map(i => n[i] > 0 ? `<i class="b${i + 1}" style="left:0;width:${w(n[i], 66)}"></i>` : "").join("")}</span>`;
+  const h = albumStufen(r), ges = albumGesamt(), t = albumReihe().map(i => `${SM_STUFE_N[i]} ${h[i]}`).join(" · "); /* 10.122: Titel je höchste Stufe, Leiste unverändert */
+  return `<span class="alb-bar alb-st" title="${t}">${albumReihe().reverse().map(i => n[i] > 0 ? `<i class="b${i + 1}" style="left:0;width:${w(n[i], ges)}"></i>` : "").join("")}</span>`;
 }
 /* 10.22: Zuwachs dieser Woche je Stufe [Bronze, Silber, Gold] (stufenweise wie albumStufen) oder null */
 function albumWocheStufen(r) { const n = albumStufenKum(r), v = albumStufenVor(r); return n && v ? n.map((x, i) => Math.max(0, x - v[i])) : null; }
-/* „Diese Woche“: Zuwachs je Stufe [Gold, Silber, Bronze] (für Texte), Summe = Wochenpunkte */
+/* „Diese Woche“: Zuwachs je Stufe, höchste zuerst (für Texte), Summe = Wochenpunkte */
 function albumWocheZahlen(r) {
   const n = albumStufenKum(r), v = albumStufenVor(r); if (!n || !v) return null;
-  return [2, 1, 0].map(i => Math.max(0, n[i] - v[i]));
+  return albumReihe().map(i => Math.max(0, n[i] - v[i]));
 }
 let albWMax = 1; /* höchster Wochenwert der Liste (für ältere Aufrufer) */
 function albumWocheBalken(r) { return albumBalken(r, true); }
-const albumWocheText = z => [z[2] && `+${z[2]} Bronze`, z[1] && `+${z[1]} Silber`, z[0] && `+${z[0]} Gold`].filter(Boolean).join(" · ") || "noch nichts Neues";
 /* Zahlen als Farbpunkte – Bronze · Silber · Gold (lang = mit Wörtern, fürs Podest Platz 1); Woche mit grünem + */
 function albumPunkteHtml(r, woche, lang) {
   const n = woche ? albumWocheStufen(r) : albumStufen(r); /* 10.22: in „Diese Woche“ nur der Zuwachs der Woche – ohne grünes Plus */
   if (!n) return woche && albumWoche(r) ? `<span class="ap-z"><span>${albumWoche(r)} Punkte</span></span>` : "";
-  return `<span class="ap-z">${[2, 1, 0].map(i => `<span class="${n[i] ? "" : "aus"}"><i class="d${i + 1}"></i>${lang ? SM_STUFE_N[i] + " " : ""}<b class="n">${n[i]}</b></span>`).join("")}</span>`; /* 10.122: Gold · Silber · Bronze */
+  return `<span class="ap-z">${albumReihe().map(i => `<span class="${n[i] ? "" : "aus"}"><i class="d${i + 1}"></i>${lang ? SM_STUFE_N[i] + " " : ""}<b class="n">${n[i]}</b></span>`).join("")}</span>`; /* 10.122: Gold · Silber · Bronze */
 }
-const albumAnzahl = r => { const z = albumZahlen(r); return z ? z[0] + z[1] + z[2] : 0; };
+const albumAnzahl = r => { const z = albumZahlen(r); return z ? z.reduce((a, x) => a + x, 0) : 0; };
 /* 10.122: statt „66 / 66 · 100 %“ die Goldzahl – „Gold 41 von 66“ bzw. „Alle in Gold“ (kurz = „Gold 41/66“) */
-function albumGoldText(r, kurz) { const z = albumZahlen(r), g = z ? z[0] : 0;
-  return g >= 66 ? "Alle in Gold" : kurz ? `Gold ${g}/66` : `Gold ${g} von 66`; }
+function albumGoldText(r, kurz) { const z = albumZahlen(r), g = z ? z[0] + z[1] : 0, n = albumGesamt(); /* Regenbogen ist mindestens Gold */
+  return z && z[0] >= n ? "Alles Regenbogen" : g >= n ? "Alle in Gold" : kurz ? `Gold ${g}/${n}` : `Gold ${g} von ${n}`; }
 /* 10.7: Podest der Album-Rangliste. Platz 1 groß (bis 3 nebeneinander), Platz 2/3 als Karten; geteilte Plätze als
    schmale Zeilen – mehr als 4 laufen langsam durch (albumRotieren). */
 function albumPodest(g1, g2, g3, wert, me, woche) {
@@ -975,7 +989,7 @@ function albumPodest(g1, g2, g3, wert, me, woche) {
   const mehr = g => g.length > 1 ? ` · ${g.length}×` : "";
   /* 10.85: im Raster je Spieler Mini-Leiste + Bronze · Silber · Gold (Woche: Zuwachs) */
   const miniAb = r => { const n = woche ? albumWocheStufen(r) : albumStufen(r);
-    return `<span class="gk-ab">${albumBalken(r, woche)}${n ? `<small class="gk-az">${[2, 1, 0].map(i => `<b class="z${i + 1}${n[i] ? "" : " aus"}">${n[i]}</b>`).join("<i>·</i>")}</small>` : `<small class="ap-gz">${zahl(r)}</small>`}</span>`; };
+    return `<span class="gk-ab">${albumBalken(r, woche)}${n ? `<small class="gk-az${albumMitPers() ? " vier" : ""}">${albumReihe().map(i => `<b class="z${i + 1}${n[i] ? "" : " aus"}">${n[i]}</b>`).join("<i>·</i>")}</small>` : `<small class="ap-gz">${zahl(r)}</small>`}</span>`; };
   let eins;
   if (g1.length === 1) { const r = g1[0], z = albumZahlen(r), n = albumAnzahl(r);
     eins = `<button class="ap-eins ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${avatarLv(r, 50)}<b class="ap-n1">${name(r)}</b>
@@ -1012,17 +1026,25 @@ function albumRotieren(box) {
   }, 3200);
 }
 /* Schaufenster: Mini-Album mit 66 Plätzen. st = 66 Ziffern (eigenes Album vom Gerät, sonst aus der Albumliste) */
+/* 10.158: Personen im Spielerprofil, als Zahlen je Stufe (welche Karten jemand hat, steht nicht in der Rangliste) */
+function albumPersonenHtml(r) {
+  if (!albumMitPers()) return ""; const ax = albumAx(r); if (!AX_RE.test(ax || "")) return "";
+  const [, x, g, s, b] = ax.split(".").map(Number), n = pkOffene().length, da = x + g + s + b, w = z => (Math.min(1, z / n) * 100).toFixed(1) + "%"; if (!da) return "";
+  return `<div class="alb-pers"><p class="small" style="margin:10px 0 5px"><b>Personen der Bibel</b> <span class="muted">${da} von ${n}</span></p><span class="alb-bar alb-st">${[da, x + g + s, x + g, x].map((z, i) => z ? `<i class="b${i + 1}" style="left:0;width:${w(z)}"></i>` : "").join("")}</span>
+    <div class="alb-zahl">${x ? `<span class="z4">${x} Regenbogen</span>` : ""}<span class="z3">${g} Gold</span><span class="z2">${s} Silber</span><span class="z1">${b} Bronze</span></div></div>`;
+}
 function albumSchaufenster(r, istIch, st) {
   if (smIch(r)) st = smStText();
-  if (!st || !/[1-3]/.test(st)) return `<p class="small muted" style="margin:8px 0 0">${istIch ? "Dein Album ist noch leer." : `${esc(r.name)} hat noch keine Karten im Album – oder sie sind noch nicht übertragen (bis zu ein paar Stunden).`}</p>`;
+  const pers = albumPersonenHtml(r), rb = smIch(r) && albumMitPers() ? rqStand().b : [], nR = albumMitPers() && AX_RE.test(albumAx(r) || "") ? parseInt(albumAx(r), 10) : 0;
+  if (!st || !/[1-3]/.test(st)) return pers || `<p class="small muted" style="margin:8px 0 0">${istIch ? "Dein Album ist noch leer." : `${esc(r.name)} hat noch keine Karten im Album – oder sie sind noch nicht übertragen (bis zu ein paar Stunden).`}</p>`;
   const z = [3, 2, 1].map(s => st.split("").filter(c => +c === s).length), [g, s, b] = z, ich = istIch ? "" : smStText();
-  const plaetze = st.split("").map((c, i) => `<i class="alb-p s${c}" style="--gl:${SM_GLAS[ALL[i].gi]}" title="${esc(ALL[i].b)} · ${c > 0 ? SM_STUFE[c] : "fehlt"}"></i>`).join("");
+  const plaetze = st.split("").map((c, i) => `<i class="alb-p s${rb.includes(i) ? 4 : c}" style="--gl:${SM_GLAS[ALL[i].gi]}" title="${esc(ALL[i].b)} · ${rb.includes(i) ? "Regenbogen" : c > 0 ? SM_STUFE[c] : "fehlt"}"></i>`).join("");
   const meister = GROUPS.map((gr, gi) => ALL.map((x, i) => [x, i]).filter(([x]) => x.gi === gi).every(([, i]) => st[i] === "3") ? gr.name : "").filter(Boolean);
   const nurEr = ich ? st.split("").map((c, i) => c === "3" && ich[i] !== "3" ? ALL[i].b : "").filter(Boolean) : [];
-  return `<div class="alb-sf"><div class="alb-raster">${plaetze}</div>
-    <div class="alb-zahl"><span class="z3">${g} Gold</span><span class="z2">${s} Silber</span><span class="z1">${b} Bronze</span><span>${66 - b - s - g} fehlen</span></div>
+  return `<div class="alb-sf">${pers ? `<p class="small" style="margin:0 0 5px"><b>Bücher</b></p>` : ""}<div class="alb-raster">${plaetze}</div>
+    <div class="alb-zahl">${nR ? `<span class="z4">${nR} Regenbogen</span>` : ""}<span class="z3">${Math.max(0, g - nR)} Gold</span><span class="z2">${s} Silber</span><span class="z1">${b} Bronze</span><span>${66 - b - s - g} fehlen</span></div>
     ${meister.length ? `<p class="small" style="margin:6px 0 0"><b>Ganz in Gold:</b> ${esc(meister.join(", "))}</p>` : ""}
-    ${nurEr.length ? `<p class="small muted" style="margin:4px 0 0">In Gold, was dir noch fehlt: ${esc(nurEr.slice(0, 6).join(", "))}${nurEr.length > 6 ? ` und ${nurEr.length - 6} weitere` : ""}</p>` : ""}</div>`;
+    ${nurEr.length ? `<p class="small muted" style="margin:4px 0 0">In Gold, was dir noch fehlt: ${esc(nurEr.slice(0, 6).join(", "))}${nurEr.length > 6 ? ` und ${nurEr.length - 6} weitere` : ""}</p>` : ""}${pers}</div>`;
 }
 async function albumVonSpieler(r) { /* 66 Ziffern oder "" */
   if (smIch(r)) return smStText();
