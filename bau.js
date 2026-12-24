@@ -1,5 +1,5 @@
 /* ---------- 10.147 Bibelreise 2027: 37 Bibel-Bauprojekte, ein Bautag mit Bild jeden Tag (Plan: Claude Doc „Bibel-Bauprojekte 2027“) ----------
-   Fr–So 1.–3.1.2027 Auftakt, ab Mo 4.1. Station 1, bis So 21.11.2027 Station 37.
+   24.12.2026 MiDo: Start verschoben auf 1.7.2027. Do–So 1.–4.7.2027 Auftakt, ab Mo 5.7. Station 1, bis So 21.5.2028 Station 37.
    Stand je Spieler in S.bau = { g: { "<Station>": "0120…" }, a: { "<Station>": "02" } }
      g: je Bautag ein Zeichen – 0 offen, 1 nachgeholt, 2 pünktlich (am Tag selbst gelesen)
      a: je Woche der Station die Bauabnahme – 0 offen, 1 beantwortet, 2 richtig
@@ -7,8 +7,8 @@
    Belohnung: die Sammelkarte der Station – pünktliche Bautage 1/3/5/7 (zweiwöchig 2/6/10/14) = Bronze/Silber/Gold/Vollendet.
    Testdatum (Testlabor, nur Beta/localhost): dann zählt ein eigener Stand nur in dieser Sitzung, der echte Spielstand bleibt unberührt.
    Inhalte: bau-daten.js (wird erst beim Öffnen geladen), Tagesbilder: bau/bild/<Station>-<Tag>.svg (werden beim Ansehen geladen und gemerkt). */
-const BAU_PLAN = [[1,"Die Schöpfung",20822,7],[2,"Der Garten Eden",20829,7],[3,"Abels Altar",20836,7],[4,"Arche Noah",20843,14],[5,"Abrahams Zelt und Altar",20857,14],[6,"Jakobs Stein in Bethel",20871,7],[7,"Josefs Kornspeicher",20878,14],[8,"Moses Körbchen",20892,7],[9,"Das Passah-Haus",20899,7],[10,"Die Gesetzestafeln",20906,7],[11,"Die Stiftshütte",20913,14],[12,"Rahabs Haus an der Mauer",20927,7],[13,"Die zwölf Steine aus dem Jordan",20934,7],[14,"Gideons Altar",20941,7],[15,"Ruth auf dem Feld des Boas",20948,7],[16,"Davids Zelt für die Lade",20955,7],[17,"Salomos Tempel",20962,14],[18,"Elias Altar auf dem Karmel",20976,7],[19,"Elisas Dachkammer",20983,7],[20,"Jonas Hütte vor Ninive",20990,7],[21,"Hiskias Tunnel",20997,7],[22,"Daniels offenes Fenster",21004,7],[23,"Serubbabels Altar und Tempel",21011,7],[24,"Esthers Festsaal",21018,7],[25,"Nehemias Mauer",21025,7],[26,"Die Zimmermannswerkstatt in Nazareth",21032,7],[27,"Das Haus auf dem Felsen",21039,14],[28,"Der Jakobsbrunnen bei Sichar",21053,7],[29,"Petrus’ Boot",21060,7],[30,"Das Haus in Kapernaum",21067,7],[31,"Zachäus’ Haus",21074,7],[32,"Der Abendmahlssaal",21081,7],[33,"Der Eckstein",21088,14],[34,"Die Gemeinde aus lebendigen Steinen",21102,14],[35,"Der Korb an der Mauer",21116,7],[36,"Das Schiff vor Malta",21123,7],[37,"Das neue Jerusalem",21130,14]];
-const BAU_AUFTAKT = dayNum("2027-1-1");
+const BAU_PLAN = [[1,"Die Schöpfung",21004,7],[2,"Der Garten Eden",21011,7],[3,"Abels Altar",21018,7],[4,"Arche Noah",21025,14],[5,"Abrahams Zelt und Altar",21039,14],[6,"Jakobs Stein in Bethel",21053,7],[7,"Josefs Kornspeicher",21060,14],[8,"Moses Körbchen",21074,7],[9,"Das Passah-Haus",21081,7],[10,"Die Gesetzestafeln",21088,7],[11,"Die Stiftshütte",21095,14],[12,"Rahabs Haus an der Mauer",21109,7],[13,"Die zwölf Steine aus dem Jordan",21116,7],[14,"Gideons Altar",21123,7],[15,"Ruth auf dem Feld des Boas",21130,7],[16,"Davids Zelt für die Lade",21137,7],[17,"Salomos Tempel",21144,14],[18,"Elias Altar auf dem Karmel",21158,7],[19,"Elisas Dachkammer",21165,7],[20,"Jonas Hütte vor Ninive",21172,7],[21,"Hiskias Tunnel",21179,7],[22,"Daniels offenes Fenster",21186,7],[23,"Serubbabels Altar und Tempel",21193,7],[24,"Esthers Festsaal",21200,7],[25,"Nehemias Mauer",21207,7],[26,"Die Zimmermannswerkstatt in Nazareth",21214,7],[27,"Das Haus auf dem Felsen",21221,14],[28,"Der Jakobsbrunnen bei Sichar",21235,7],[29,"Petrus’ Boot",21242,7],[30,"Das Haus in Kapernaum",21249,7],[31,"Zachäus’ Haus",21256,7],[32,"Der Abendmahlssaal",21263,7],[33,"Der Eckstein",21270,14],[34,"Die Gemeinde aus lebendigen Steinen",21284,14],[35,"Der Korb an der Mauer",21298,7],[36,"Das Schiff vor Malta",21305,7],[37,"Das neue Jerusalem",21312,14]];
+const BAU_AUFTAKT = dayNum("2027-7-1");
 const BAU_ENDE = BAU_PLAN[BAU_PLAN.length - 1][2] + BAU_PLAN[BAU_PLAN.length - 1][3] - 1;
 const BAU_STUFEN = ["", "Bronze", "Silber", "Gold", "Vollendet"];
 const BAU_WT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
@@ -72,7 +72,7 @@ function bauEv() {
   if (current !== "home" || !bauFrei() || typeof evSetzen !== "function") return;
   const d = bauHeute(), pos = bauPos(d), b = bauStand();
   let o = { ord: 1, farbe: "#f2c14e", titel: "Bibelreise", sym: BAU_SYM, klick: () => go("bau") };
-  if (pos.art === "vor") o = Object.assign(o, { sub: "ab 1. Januar", neu: true });
+  if (pos.art === "vor") o = Object.assign(o, { sub: "ab 1. Juli", neu: true });
   else if (pos.art === "auftakt") o = Object.assign(o, { sub: "ab Montag", zahl: "!", neu: true });
   else if (pos.art === "ende") o = Object.assign(o, { sub: "geschafft ✓", grau: true });
   else { const n = pos.p[0], heute = bauTagStand(b, n, pos.k) > 0, nach = [...Array(pos.k - 1).keys()].reverse().find(i => bauTagStand(b, n, i + 1) > 0);
@@ -155,7 +155,7 @@ VIEWS.bau = arg => {
 };
 function bauTestHtml() {
   if (!((typeof BETA !== "undefined" && BETA) || bauLokal())) return "";
-  return `<label class="bau-test" style="display:block">Testdatum (nur Beta, zählt nicht im Spielstand): <input type="date" id="bauTestD" min="2027-01-01" max="2027-11-21" value="${(() => { const p = bauHeuteStr().split("-"); return p[0] + "-" + p[1].padStart(2, "0") + "-" + p[2].padStart(2, "0"); })()}"></label>`;
+  return `<label class="bau-test" style="display:block">Testdatum (nur Beta, zählt nicht im Spielstand): <input type="date" id="bauTestD" min="2027-07-01" max="2028-05-21" value="${(() => { const p = bauHeuteStr().split("-"); return p[0] + "-" + p[1].padStart(2, "0") + "-" + p[2].padStart(2, "0"); })()}"></label>`;
 }
 function bauTestVerdrahten() {
   const i = $("bauTestD"); if (!i) return;
@@ -169,9 +169,9 @@ function bauZeichnen(D, arg) {
     const s1 = D[0], erst = pos.art === "vor" || pos.art === "auftakt";
     const rest = BAU_PLAN[0][2] - d;
     box.innerHTML = bereichKopf("home", { ic: "book", t: "Bibelreise", sub: erst ? "37 Bauwerke der Bibel" : "Alle 37 Stationen geschafft", ring: erst ? [Math.max(0, rest), rest === 1 ? "Tag" : "Tage"] : ["37", "Stationen"] })
-      + (erst ? `<div class="card bau-heute"><div class="bau-bild bau-zu"><img src="${bauBild(1, 1)}" alt=""></div><h2>${pos.art === "vor" ? "Ab 1. Januar 2027" : "Auftakt"}</h2>
+      + (erst ? `<div class="card bau-heute"><div class="bau-bild bau-zu"><img src="${bauBild(1, 1)}" alt=""></div><h2>${pos.art === "vor" ? "Ab 1. Juli 2027" : "Auftakt"}</h2>
         <div class="bau-text">${(s1.auf ? s1.auf.x : []).map(x => `<p>${esc(x)}</p>`).join("")}<p>Jeden Tag ein Bautag: ein Stück der Geschichte, ein Vers und ein Bild. Wer am Tag selbst dabei ist, sammelt die Karte der Station.</p></div>
-        ${s1.auf && s1.auf.v ? `<p class="bau-vers">${esc(s1.auf.v)}</p>` : ""}<p class="bau-st">Station 1 · Die Schöpfung beginnt am Montag, 4. Januar.</p></div>` : "")
+        ${s1.auf && s1.auf.v ? `<p class="bau-vers">${esc(s1.auf.v)}</p>` : ""}<p class="bau-st">Station 1 · Die Schöpfung beginnt am Montag, 5. Juli.</p></div>` : "")
       + bauListeHtml(D, b, d) + bauTestHtml();
     bauListeVerdrahten(); bauTestVerdrahten(); return;
   }
