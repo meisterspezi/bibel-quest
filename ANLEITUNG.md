@@ -13,11 +13,10 @@ Teil A: App auf GitHub Pages bringen · Teil B: Gemeinde-Rangliste einrichten (e
 2. Name: `bibel-quest` · Sichtbarkeit: **Public** · auf **Create repository** klicken.
 
 ## 3. Dateien hochladen
-1. Die ZIP-Datei auf dem PC entpacken.
-2. Im neuen Repository auf **uploading an existing file** (bzw. **Add file → Upload files**) klicken.
-3. **Den Inhalt** des Ordners (index.html, logo.png, sw.js, qrcode.js, leaderboard.js, firebase-config.js, manifest.webmanifest, .nojekyll, README.md und den Ordner `icons`) per Drag-and-drop ins Browserfenster ziehen – nicht den Ordner selbst.
-   Hinweis: `.nojekyll` ist eine versteckte Datei. Falls sie nicht mitkommt, ist das nicht schlimm.
-4. Unten auf **Commit changes** klicken.
+Die App besteht aus vielen Dateien und Unterordnern. Am sichersten geht es mit Git:
+1. Dieses Repository klonen oder als ZIP herunterladen und entpacken.
+2. Den gesamten Inhalt in das neue Repository legen, auch alle Unterordner.
+3. Committen und auf den Zweig `main` pushen.
 
 ## 4. GitHub Pages einschalten
 1. Im Repository auf **Settings** → links **Pages**.
@@ -31,16 +30,20 @@ Teil A: App auf GitHub Pages bringen · Teil B: Gemeinde-Rangliste einrichten (e
    - iPhone: Teilen-Symbol → „Zum Home-Bildschirm“
    - Android: Menü ⋮ → „App installieren“
 
-**Nur mit dem Handy (Chrome, nicht die GitHub-App):** Erst alle Dateien ohne Ordner hochladen, dann die vier Bilder über
-https://github.com/meisterspezi/bibel-quest/upload/main/icons hochladen – sie landen so automatisch im Ordner `icons`.
-
 ## Später etwas ändern
-1. Geänderte Datei im Repository hochladen (gleicher Name ersetzt die alte).
-2. In `sw.js` die Zeile `const VERSION = "bibel-quest-v1";` auf `v2`, `v3` … erhöhen, damit alle Handys das Update laden.
+1. Auf einem eigenen Zweig arbeiten, nie direkt auf `main`.
+2. Nächste freie Versionsnummer setzen: `sh job/version.sh 10.xyz`. Das Skript trägt sie in `daten.js`, `sw.js`, `index.html` und `bedienung.js` ein.
+   Alle vier müssen gleich sein. Ohne neue Nummer bekommt kein Handy die Änderung.
+3. Neue Dateien in `index.html` und in die `APP`-Liste von `sw.js` eintragen.
+4. Prüfen: `node pruefung/pruefen.mjs` (einmal vorher `npm install` im Ordner `pruefung`).
+5. Erst in die Beta: `sh job/beta-kopieren.sh <zweig>` kopiert den Stand nach `beta/`. Nach dem Testen den Zweig in `main` übernehmen.
+6. GitHub Pages braucht 1 bis 15 Minuten. Die Geräte holen sich das Update danach von selbst.
+
+Vorsicht: Ist die Beta neuer als Live, `beta-kopieren.sh` nicht mit dem Live-Stand aufrufen. Sonst verschwindet das Neue aus der Beta.
 
 ## Gut zu wissen
 - Jeder Spieler hat seinen eigenen Spielstand im Browser seines Geräts.
-- Wer die Websitedaten löscht, beginnt von vorn.
+- Mit Spielernamen und Verbindung wird der Spielstand auch online gesichert. Ohne diese Sicherung beginnt von vorn, wer die Websitedaten löscht.
 - Die App funktioniert nach dem ersten Öffnen auch offline.
 
 
@@ -71,18 +74,19 @@ Die App läuft auch ohne diesen Teil. Die Rangliste zeigt dann „Noch nicht ein
 5. Die geänderte `firebase-config.js` bei GitHub hochladen (ersetzt die alte).
 
 ## 5. Testen
-1. App öffnen → **Gemeinde-Rangliste** → Spitzname eingeben → **Beitreten**.
+1. App öffnen, einen Namen eingeben und eine Runde spielen.
 2. In der Firebase-Konsole unter Firestore erscheint jetzt ein Eintrag in `spieler`.
 
 ## So funktioniert die Rangliste
-- **Woche:** Wer sammelt diese Kalenderwoche die meisten XP? Startet jeden Montag neu.
-- **Gesamt:** Alle XP seit Beginn.
-- **Kette:** Längste fehlerfreie Kette (max. 66 Bücher).
-- Jeder sieht nur Spitznamen, Level und Punkte – keine E-Mail, kein Klarname.
-- Jeder kann jederzeit **Austreten**; sein Eintrag wird dann gelöscht.
+- Kategorien: Erfahrung, Kette, Blitz, Biblionär, Arena, Ausdauer und Album, zum Teil für diese Woche und insgesamt. Die Woche beginnt am Montag neu.
+- Andere Spieler sehen den Spielernamen, den Avatar, die Gemeinde und die Spielwerte, keine E-Mail-Adresse.
+- Im Profil lässt sich das eigene Profil löschen. Details stehen in der App unter Datenschutz.
 
 ## Verwalten
 - Unpassende Namen löschen: Firebase-Konsole → Firestore → `spieler` → Eintrag → **Dokument löschen**.
-- Kosten: Der kostenlose Spark-Tarif reicht für eine Gemeinde bei weitem (50.000 Lesevorgänge pro Tag).
+- Neue Sicherheitsregeln: Inhalt von `firestore-regeln.txt` in der Firebase-Konsole unter **Regeln** einfügen und veröffentlichen. Das geht nicht automatisch.
+- Der Sammel-Job (`job/sammeln.mjs`) fasst die Ranglisten alle 30 Minuten zusammen. Das spart Lesezugriffe, damit der kostenlose Spark-Tarif reicht
+  (50.000 Lesevorgänge am Tag).
+- Job und Worker brauchen Zugangsdaten. Sie gehören nur in die Secrets von GitHub und Cloudflare, nie in dieses öffentliche Repository.
 - Die Regeln verhindern unsinnige Werte, aber ein technisch versierter Spieler könnte seine Punkte fälschen.
   Für eine Gemeinde-Rangliste unter Freunden ist das vertretbar.
