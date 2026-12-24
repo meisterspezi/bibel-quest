@@ -83,6 +83,7 @@ Die App läuft auch ohne diesen Teil. Die Rangliste zeigt dann „Noch nicht ein
 - Im Profil lässt sich das eigene Profil löschen. Details stehen in der App unter Datenschutz.
 
 ## Verwalten
+- Unpassende Namen löschen: Firebase-Konsole → Firestore → `spieler` → Eintrag → **Dokument löschen**.
 - Neue Sicherheitsregeln: Inhalt von `firestore-regeln.txt` in der Firebase-Konsole unter **Regeln** einfügen und veröffentlichen. Das geht nicht automatisch.
 - Der Sammel-Job (`job/sammeln.mjs`) fasst die Ranglisten alle 30 Minuten zusammen. Das spart Lesezugriffe, damit der kostenlose Spark-Tarif reicht
   (50.000 Lesevorgänge am Tag).

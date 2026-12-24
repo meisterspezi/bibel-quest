@@ -8,7 +8,7 @@ Läuft als installierbare Web-App (PWA) auf Android, iPhone und PC, auch offline
 ## Was drin ist
 - **Lektionen** mit Sternen, **Solo-Spiele** (Blitz-Runde, Kette, Lernverse) und „Wer wird Biblionär?“
 - **Arena** mit Duellen gegen andere Spieler, **Rangliste** und Gemeinden
-- **Sammelalbum** mit Manna und Krügen, Schätzfrage der Woche, Adventskalender
+- **Sammelalbum** mit Manna und Krügen (ab 1.1.2027 auch mit 309 Personen der Bibel), Schätzfrage der Woche, Adventskalender
 
 ## Aufbau
 Statische Dateien ohne Build-Schritt. GitHub Pages liefert den Zweig `main` aus.
