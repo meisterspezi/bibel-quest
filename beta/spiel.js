@@ -1705,6 +1705,7 @@ function xpInfoHtml(kompakt) {
 /* Kopfzeile: langer Spielername. Erst die Schrift schrittweise verkleinern, passt er dann noch nicht, in zwei Zeilen
    (kleinere Schrift) – die Höhe der Kopfzeile bleibt gleich. */
 function hudNameAnpassen() {
+  if (!window.BQ_STAND && document.readyState === "loading") return; /* 10.163: Solange die Dateien laden, nicht messen (jede Messung rechnet die ganze Startseite durch) – bedienung.js holt es einmal nach */
   const el = $("hTitle"), hud = document.querySelector(".hud"); if (!el || !hud || !el.clientWidth) return;
   const box = el.parentElement; el.classList.remove("zwei"); box.classList.remove("zweizeilig"); el.style.fontSize = "";
   const basis = hud.offsetHeight;
