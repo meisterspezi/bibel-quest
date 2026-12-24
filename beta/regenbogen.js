@@ -1,5 +1,5 @@
 /* Bibelbuch-Quest – 10.153: Regenbogen-Quiz, einmal am Tag für beide Alben
-   - Einsatz: 1 Goldkarte aus dem Goldsack. Sie ist damit ausgegeben, egal wie das Quiz ausgeht. Der Spieler wählt, welche Goldkarte im Album leuchten soll.
+   - 10.160 (MiDo): Ein Abschnitt ganz in Gold genügt, also eine Buchgruppe oder eine Personengruppe. Das Quiz lost dort eine Goldkarte aus, man sucht sie nicht selbst aus. Kein Einsatz.
    - 3 Fragen mit je 4 Antworten, alle 3 müssen stimmen. Einmal je Quiz hilft der Bibel-Joker: Er nennt die Stelle und führt zum Nachlesen (Schlachter 2000).
    - Je Karte gibt es 6 Fragen (fragen-buecher.js, fragen-personen.js, laden erst beim Quiz). Nach einem Fehlversuch kommen beim nächsten Mal die anderen 3.
    - Der Stand liegt in smInit().rq: kt = Krug-Tag des letzten Quiz, n/e = begonnene/beendete Quiz, b = Bücher im Regenbogen-Glanz (Personen: Stufe 4 im Album),
@@ -22,31 +22,25 @@ function rqMischen(o) {
 const rqLink = s => "https://www.bibleserver.com/SLT/" + encodeURIComponent(s.split(";")[0].replace("Hohelied", "Hoheslied").replace(/ /g, "").replace(/\./g, "").replace(/–/g, "-"));
 /* frei = heute noch möglich, heute = schon gespielt, zeit = Krug-Tag nicht gesichert (offline) */
 function rqTag() { const t = smKrugTag(); return !t ? "zeit" : smTagZahl(rqStand().kt) >= smTagZahl(t) ? "heute" : "frei"; }
-const rqGold = k => saOffen(k).filter(i => saStufe(k, i) === SM_MAX);
+/* Abschnitte ganz in Gold aus beiden Alben: { n: Name, frei: Goldkarten, die noch nicht leuchten } */
+const rqAbschnitte = () => ["b", "p"].flatMap(k => SA[k].gruppen().filter(g => !g.ab && g.idx.every(i => saStufe(k, i) >= SM_MAX)).map(g => ({ n: g.n, frei: g.idx.filter(i => saStufe(k, i) === SM_MAX).map(i => k + i) })));
+/* Erst den Abschnitt auslosen, dann die Karte darin */
+function rqLosen() { const z = l => l[Math.floor(Math.random() * l.length)], a = z(rqAbschnitte().filter(x => x.frei.length)); return a ? z(a.frei) : ""; }
 const rqName = k => SA[k[0]].titel(+k.slice(1));
 
-/* Leiste im Album. Sie erscheint, sobald es eine Goldkarte gibt */
+/* Knopf im Album, sobald es einen Abschnitt ganz in Gold gibt */
 function rqLeiste() {
-  const l = rqStand().lauf, tag = rqTag(), n = saGoldsack();
-  if (!l && !rqGold("b").length && !rqGold("p").length) return "";
-  const [t, u, an] = l ? [`Weiter mit ${esc(rqName(l.k))}`, `Frage ${Math.min(3, l.r.length + 1)} von 3 wartet auf dich`, 1]
-    : tag === "heute" ? ["Regenbogen-Quiz", "Heute gespielt · neu " + smNeueKruegeText(), 0]
-    : tag === "zeit" ? ["Regenbogen-Quiz", "Kurz mit dem Internet verbinden", 0]
-    : n ? ["Regenbogen-Quiz", "3 Fragen · Einsatz 1 Goldkarte", 1] : ["Regenbogen-Quiz", "Dir fehlt noch 1 Goldkarte im Goldsack", 0];
-  return `<button class="rq-leiste${an ? " an" : ""}" id="rqLeiste"><span class="rq-ic" aria-hidden="true">?</span><span><b>${t}</b><small>${u}</small></span></button>`;
+  const l = rqStand().lauf, gold = rqAbschnitte(); if (!l && !gold.length) return "";
+  const tag = rqTag(), an = l || (tag === "frei" && gold.some(x => x.frei.length));
+  const t = l ? `Regenbogen-Quiz fortsetzen, Frage ${Math.min(3, l.r.length + 1)} von 3` : an ? "Regenbogen-Quiz starten" : tag === "heute" ? "Regenbogen-Quiz, heute gespielt" : "Regenbogen-Quiz, so geht es";
+  return `<button class="rq-kn${an ? " an" : ""}" id="rqLeiste" aria-label="${t}"><span class="rq-ic" aria-hidden="true">?</span>${l ? "<i>!</i>" : tag === "heute" ? `<i class="ok">✓</i>` : ""}</button>`;
 }
-const RQ_REGELN = `<p>Einmal am Tag kannst du eine Goldkarte in deinem Album zum Leuchten bringen:</p><p><b>3 Fragen</b>, alle müssen stimmen. Einmal hilft dir der <b>Bibel-Joker</b>: Er zeigt die Stelle, und du liest nach.</p><p>Der Einsatz ist <b>1 Goldkarte aus dem Goldsack</b>. Dort landen doppelte Goldkarten, und 4 Silberkarten aus dem Säckchen tauschst du jederzeit gegen 1 Goldkarte.</p>`;
+const RQ_REGELN = `<p>Ist ein Abschnitt ganz in Gold, bringst du dort einmal am Tag eine Karte zum Leuchten. Welche, entscheidet das Los.</p><p><b>3 Fragen</b>, alle müssen stimmen. Einmal hilft dir der <b>Bibel-Joker</b>: Er zeigt die Stelle, und du liest nach.</p>`;
 function rqTippen() {
   if (rqStand().lauf) { rqFortsetzen(); return; }
-  const tag = rqTag(); if (tag !== "frei" || !saGoldsack()) { saInfo("Regenbogen-Quiz", RQ_REGELN + (tag === "heute" ? `<p>Heute hast du schon gespielt. Das nächste Quiz gibt es ${smNeueKruegeText()}.</p>` : tag === "zeit" ? "<p>Für das Quiz bitte kurz mit dem Internet verbinden.</p>" : "")); return; }
-  const an = current === "personen" ? ["p", "b"] : ["b", "p"];
-  saWaehler("Welche Karte soll leuchten?", "3 Fragen zu dieser Karte. Einsatz: 1 Goldkarte aus dem Goldsack.", an.map(k => ({ t: SA[k].name, k, idx: rqGold(k), s: SM_MAX })), (k, i) => rqStarten(k + i));
-}
-/* Knopf im Fenster einer Goldkarte */
-function rqKartenKnopf(k) {
-  if (saStufe(k[0], +k.slice(1)) !== SM_MAX || rqStand().lauf) return "";
-  const tag = rqTag(); if (tag === "zeit") return "";
-  return tag === "heute" ? `<p class="small muted">Das nächste Regenbogen-Quiz gibt es ${smNeueKruegeText()}.</p>` : saGoldsack() ? `<button class="btn rq-knopf" data-close="quiz">Regenbogen-Quiz starten</button>` : `<p class="small muted">Für das Regenbogen-Quiz brauchst du 1 Goldkarte im Goldsack.</p>`;
+  const tag = rqTag(), frei = rqAbschnitte().some(x => x.frei.length);
+  if (tag === "frei" && frei) { rqStarten(); return; }
+  saInfo("Regenbogen-Quiz", RQ_REGELN + (!frei ? "<p><b>In deinen goldenen Abschnitten leuchten schon alle Karten.</b></p>" : tag === "heute" ? `<p>Heute hast du schon gespielt. Das nächste Quiz gibt es ${smNeueKruegeText()}.</p>` : "<p>Für das Quiz bitte kurz mit dem Internet verbinden.</p>"));
 }
 
 /* ---------- Fragen ---------- */
@@ -63,15 +57,17 @@ function rqFragen(k, h) {
 }
 const rqNetz = () => toast("Das Quiz lädt gerade nicht. Bitte kurz mit dem Internet verbinden.");
 let rqLaedt = false;
-async function rqStarten(k) {
-  const geht = () => !rqLaedt && !document.querySelector(".pers-ov") && !rqStand().lauf && rqTag() === "frei" && saGoldsack() > 0 && saStufe(k[0], +k.slice(1)) === SM_MAX;
+async function rqStarten() {
+  const k = rqLosen(), geht = () => !rqLaedt && !document.querySelector(".pers-ov") && !rqStand().lauf && rqTag() === "frei" && k && saStufe(k[0], +k.slice(1)) === SM_MAX;
   if (!geht()) return; rqLaedt = true;
   try { await rqLaden(k[0]); } catch (e) { rqNetz(); return; } finally { rqLaedt = false; }
   if (!geht()) return;
-  modal(`<div class="label">Regenbogen-Quiz</div><div class="pers-gross klein">${rqKarte(k, 3)}</div><h2>${esc(rqName(k))}</h2><p>3 Fragen, alle müssen stimmen. Dein Einsatz von <b>1 Goldkarte</b> aus dem Goldsack ist dann ausgegeben. Du hast noch ${saGoldsack()}.</p><button class="btn rq-knopf" data-close="los">Quiz starten</button><button class="btn ghost" data-close="">Lieber später</button>`, a => {
+  const l = rqAbschnitte().filter(x => x.frei.length).map(x => x.n), mehr = l.length - 3;
+  /* Die ausgeloste Karte bleibt bis zum Start geheim, sonst könnte man durch Schließen neu losen */
+  modal(`<div class="smt-info"><h2>Regenbogen-Quiz</h2><p>Das Los wählt eine Goldkarte aus:<br><b>${l.slice(0, 3).join(", ")}</b>${mehr > 0 ? ` und ${mehr} ${mehr > 1 ? "weiteren Abschnitten" : "weiterem Abschnitt"}` : ""}</p><p><b>3 Fragen</b>, alle müssen stimmen. Du hast heute einen Versuch.</p></div><button class="btn rq-knopf" data-close="los">Karte auslosen und starten</button><button class="btn ghost" data-close="">Lieber später</button>`, a => {
     if (a !== "los" || !geht()) return;
-    const q = rqStand(); if (!saGoldNehmen()) return; q.kt = smKrugTag(); q.n = Math.max(q.n, q.e) + 1; q.lauf = { nr: q.n, k, h: (q.f[k] | 0) % 2, r: [], j: 0 }; save(); smHud(0); rqSpielen();
-  }).classList.add("pers-modal");
+    const q = rqStand(); q.kt = smKrugTag(); q.n = Math.max(q.n, q.e) + 1; q.lauf = { nr: q.n, k, h: (q.f[k] | 0) % 2, r: [], j: 0 }; save(); smHud(0); rqSpielen();
+  }).dataset.frei = "1";
 }
 async function rqFortsetzen() {
   const l = rqStand().lauf; if (!l || rqLaedt) return; rqLaedt = true;
@@ -120,7 +116,7 @@ function rqSpielen() {
       setTimeout(() => { dreh.classList.add("um"); smKlang("glanz"); smVibr([40, 40, 80]); }, rm ? 0 : 500);
       setTimeout(() => { const r = inn.querySelector(".pers-dreh"); if (r) staub(r.clientWidth / 2, r.clientHeight / 2, 110, ["#ff8a8a", "#ffd95c", "#5fe0b0", "#7fc8ff", "#c49bff"], 5); }, rm ? 0 : 950);
     }
-    inn.querySelector("[data-k=zu]").onclick = () => { SFX.tap(); zu(); };
+    inn.querySelector("[data-k=zu]").onclick = () => { SFX.tap(); if (["album", "personen"].includes(current) && current !== SA[k[0]].ansicht) go(SA[k[0]].ansicht); zu(); }; /* zum Album der ausgelosten Karte */
   }
   if (lauf().r.length < 3) frage(); else ende();
 }

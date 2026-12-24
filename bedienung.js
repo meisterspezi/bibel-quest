@@ -1,7 +1,7 @@
 /* 10.146 Diese Datei lädt als letzte App-Datei: Passt ihr Stand nicht zu index.html (data-v) und daten.js (APP_VERSION), sind alte und neue Dateien
    gemischt → neu laden (BQ_HEILEN in index.html; eine index.html vor 10.146 kennt das noch nicht, darum hier der einfache Ersatz).
    Version immer mit job/version.sh hochzählen. */
-window.BQ_STAND = "10.151";
+window.BQ_STAND = "10.161";
 if (document.documentElement.dataset.v !== window.BQ_STAND && !window.BQ_HEILEN) try {
   const k = "bq-heil" + location.pathname, z = JSON.parse(sessionStorage.getItem(k) || "{}");
   if (navigator.onLine && !(Date.now() - z.t < 6e5)) { sessionStorage.setItem(k, JSON.stringify({ n: 1, t: Date.now() })); location.reload(); }
@@ -12,7 +12,7 @@ if (document.documentElement.dataset.v !== window.BQ_STAND && !window.BQ_HEILEN)
    Erst auf der Startseite ohne offenes Fenster beendet ein zweites Zurück die App. */
 (() => {
   /* ---------- Fenster: Name, Fokus, Hintergrund sperren ---------- */
-  const FENSTER = ".modal, .rv-ov, .bwp, .sb-ov, .sm-ov, .truhe-fx";
+  const FENSTER = ".modal, .rv-ov, .bwp, .sb-ov, .sm-ov, .pers-ov, .truhe-fx";
   let vorher = null, nr = 0; const bekannt = new WeakSet();
   document.addEventListener("focusin", e => { if (!e.target.closest(FENSTER)) vorher = e.target; });
   new MutationObserver(() => {
@@ -37,7 +37,7 @@ if (document.documentElement.dataset.v !== window.BQ_STAND && !window.BQ_HEILEN)
     if (b) b.click(); else if (m.dataset.frei) m.click();
   }
   const SCHLIESSEN = [[".modal", modalZu], [".rv-ov", e => druecken(e, ".rv-skip, [data-rv-zu]")], [".bwp", e => druecken(e, "[data-bwp=zu]")], [".rbv-ov", e => druecken(e, "[data-a=zu]")],
-    [".sb-ov", e => druecken(e, "#sbWeiter")], [".truhe-fx", e => druecken(e, ".tf-ok")], [".sm-ov", e => druecken(e, "[data-k=fertig], [data-k=ok]")], [".sm-tour", e => druecken(e, "[data-t=weg]")],
+    [".sb-ov", e => druecken(e, "#sbWeiter")], [".truhe-fx", e => druecken(e, ".tf-ok")], [".sm-ov", e => druecken(e, "[data-k=fertig], [data-k=ok]")], [".pers-ov", e => druecken(e, "[data-k=zu]")], [".sm-tour", e => druecken(e, "[data-t=weg]")],
     [".sm-flug", () => {}], [".rb-pop", e => e.remove()]];
   function fensterZu() {
     for (const e of [...document.body.children].reverse()) { const s = SCHLIESSEN.find(([w]) => e.matches(w)); if (s) { s[1](e); return true; } }

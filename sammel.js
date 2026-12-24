@@ -92,7 +92,7 @@ const smSackText = (n, N) => n >= N ? smSackZahl(n) : n + "/" + N; /* unter der 
 /* Goldsack: doppelte Goldkarten. SM_WEITER: Auch mit 66 × Gold gibt es weiter Krüge – neues Gold und 4 übrige Silberkarten landen im Goldsack */
 const SM_WEITER = true;
 const smVoll = () => smInit().album.every(s => s >= SM_MAX);
-const smGoldsack = () => Object.values(smInit().gs).reduce((a, b) => a + b, 0);
+const smGoldsack = () => { const m = smInit(), z = o => Object.values(o).reduce((a, b) => a + b, 0); return Math.max(0, z(m.gs) - z(m.gx)); }; /* 10.153: gs bekommen, gx fürs Regenbogen-Quiz ausgegeben */
 function smGoldsackDazu(i) { const m = smInit(); m.gs[i] = (m.gs[i] | 0) + 1; }
 const SM_TAUSCH = { 1: 4, 2: 4 };                             /* 4 Bronze → Silber, 4 Silber → Gold */
 const SM_W = { 1: 0.75, 2: 0.20, 3: 0.05 };         /* Seltenheit je Karte */
@@ -115,7 +115,7 @@ const smSiebterStil = () => smRegel2() ? "silber" : "gold";
 const SM_GESCH_ARTEN = ["ggold", "geschenk", "gbronze"]; /* Reihenfolge beim Öffnen: bester zuerst */
 const SM_GESCH_STIL = { ggold: "gold", geschenk: "silber", gbronze: "bronze" };
 const smProz = w => [1, 2, 3].map(r => Math.round(w[r] * 100) + " %");
-const SM_STUFE = ["Grau", "Bronze", "Silber", "Gold"];
+const SM_STUFE = ["Grau", "Bronze", "Silber", "Gold", "Regenbogen"]; /* Regenbogen (10.153) nur durch das Quiz */
 const SM_RC = { 1: "#d58b4f", 2: "#bfe3ff", 3: "#f2c14e", 4: "#ff9ee8" };
 const SM_GC = { geschichte: "#f0b85a", lehre: "#7fc8ff", prophetie: "#c49bff" };
 const SM_GRUPPEN_LOHN = { 1: 5, 2: 10, 3: 20 };   /* 10.5: Manna (statt Talente), wenn eine Buchreihe komplett ist; in Gold zusätzlich ein Avatar */
@@ -147,8 +147,8 @@ function smInit() {
     setTimeout(() => { try { toast(`${smKrugIc("silber")}<div><b>Geschenk-Krug als Ausgleich</b><div class="small muted">Dein Startkrug hat einen Tageskrug verbraucht – hier ist er zurück.</div></div>`); } catch (e) {} }, 2500);
   }
   ["be", "ba"].forEach(k => { if (!m[k] || typeof m[k] !== "object") m[k] = { 1: 0, 2: 0, 3: 0 }; });
-  if (!m.gs || typeof m.gs !== "object" || Array.isArray(m.gs)) m.gs = {};
-  Object.keys(m.gs).forEach(i => { const n = Math.floor(+m.gs[i]); if (+i >= 0 && +i < 66 && n > 0) m.gs[i] = n; else delete m.gs[i]; });
+  ["gs", "gx"].forEach(k => { if (!m[k] || typeof m[k] !== "object" || Array.isArray(m[k])) m[k] = {};
+    Object.keys(m[k]).forEach(i => { const n = Math.floor(+m[k][i]); if (+i >= 0 && +i < 66 && n > 0) m[k][i] = n; else delete m[k][i]; }); });
   if (!Array.isArray(m.lohn)) m.lohn = [];
   if (!m.rb || typeof m.rb !== "object") m.rb = {};
   if (m.offen && !Array.isArray(m.offen.z)) m.offen = null;
@@ -201,12 +201,14 @@ function smKrugTag() {
 }
 /* { t: gültiger Krug-Tag, n: davon schon geöffnet } */
 function smKrugStand() {
-  const m = smInit(), t = smKrugTag(), a = smTagZahl(t), b = smTagZahl(m.kt);
-  if (!a) return b ? { t: m.kt, n: m.kn } : { t: null, n: SM_KRUG_TAG }; /* offline: nur Rest des gespeicherten Tages */
+  const m = smInit(), max = SM_KRUG_TAG, t = smKrugTag(), a = smTagZahl(t), b = smTagZahl(m.kt);
+  if (!a) return b ? { t: m.kt, n: m.kn } : { t: null, n: max }; /* offline: nur Rest des gespeicherten Tages */
   if (a > b) return { t, n: 0 };
   if (a === b) return { t, n: m.kn };
-  return { t, n: SM_KRUG_TAG, zukunft: 1 };
+  return { t, n: max, zukunft: 1 };
 }
+/* 10.153: Ab dem Start der Personenkarten sind Bücher und Personen in denselben Krügen (album.js). Funktion, weil smHud sie schon beim Laden nutzt */
+function smGemischt() { return typeof pkFrei === "function" && pkFrei(); }
 function smHeuteKruege() { return smKrugStand().n; } /* Funktion (nicht const): smHud nutzt sie schon beim Laden */
 const smNeueKruegeText = () => { const ms = smJetzt(); return (ms != null && smBerlin(ms).hour < SM_KRUG_STUNDE ? "heute" : "morgen") + " um " + SM_KRUG_STUNDE + " Uhr"; };
 function smUhrGeaendert(erstesMal) {
@@ -219,6 +221,7 @@ const smGlanz = () => smInit().album.filter(s => s >= SM_MAX).length; /* 9.92: G
 
 /* Zwei Geräte zusammenführen: je Wert das Maximum (verdient und ausgegeben getrennt, damit nichts doppelt zählt) */
 function smMischen(r) {
+  if (typeof pkMischen === "function") pkMischen(r); /* 10.147: Personenkarten */
   if (!r || !r[SM_KEY] || typeof r[SM_KEY] !== "object") return;
   const m = smInit(), o = r[SM_KEY];
   if (Array.isArray(o.album)) o.album.forEach((s, i) => { if (i < 66) m.album[i] = Math.max(m.album[i] | 0, Math.min(SM_MAX, s | 0)); });
@@ -226,7 +229,8 @@ function smMischen(r) {
   [["gt", "gn"], ["kt", "kn"]].forEach(([t, n]) => { const a = smTagZahl(o[t]), b = smTagZahl(m[t]); /* 10.26: als Zahl vergleichen */
     if (a > b) { m[t] = o[t]; m[n] = +o[n] || 0; } else if (a && a === b) m[n] = Math.max(m[n], +o[n] || 0); });
   ["be", "ba"].forEach(k => { [1, 2].forEach(x => { m[k][x] = Math.max(m[k][x] | 0, ((o[k] || {})[x]) | 0); }); });
-  Object.entries(o.gs && typeof o.gs === "object" ? o.gs : {}).forEach(([i, n]) => { if (+i >= 0 && +i < 66 && +n > 0) m.gs[i] = Math.max(m.gs[i] | 0, Math.floor(+n)); });
+  ["gs", "gx"].forEach(k => Object.entries(o[k] && typeof o[k] === "object" ? o[k] : {}).forEach(([i, n]) => { if (+i >= 0 && +i < 66 && +n > 0) m[k][i] = Math.max(m[k][i] | 0, Math.floor(+n)); }));
+  if (typeof rqMischen === "function") rqMischen(o.rq); /* 10.153: Regenbogen-Quiz */
   m.lohn = [...new Set([...m.lohn, ...(Array.isArray(o.lohn) ? o.lohn : [])])];
   if (o.rb) Object.keys(o.rb).forEach(k => { if (m.rb[k] === undefined) m.rb[k] = o.rb[k]; });
 }
@@ -355,7 +359,7 @@ try { document.fonts.ready.then(() => { try { smHudPlatz(); } catch (e) {} }); d
   b.innerHTML = `${SM_GOLD_SVG}<span id="hGold">0</span><span class="hud-album" aria-hidden="true">${SM_ALBUM_SVG}</span><span class="tb-punkt" id="tbKrug" hidden aria-label="Ein Krug kann geöffnet werden"></span>`
     + `<span class="sm-funk f1" aria-hidden="true">✦</span><span class="sm-funk f2" aria-hidden="true">✦</span><span class="sm-neu" id="smNeu" hidden>NEU</span>`; /* 10.4: Funkeln immer, NEU bis zum 1. Advent */
   tal.insertAdjacentElement("afterend", b); /* 9.90: nebeneinander in #hKasse */
-  b.onclick = () => { SFX.tap(); go("album"); };
+  b.onclick = () => { SFX.tap(); go(smGemischt() && smVoll() ? "personen" : "album"); };
   smHud(0); setTimeout(() => { try { smHudPlatz(); } catch (e) {} }, 300);
 })();
 
@@ -380,6 +384,16 @@ function smZiehen(album, nr, w, sicher, genau, weiter) { /* weiter: auch bei lau
 /* 10.5: normaler Krug (3 am Tag) – der Geschenk-Krug ist zusätzlich und zählt nicht mit */
 function smKrugMoeglich() { if (!SM_WEITER && smVoll()) return "fertig"; if (smHeuteKruege() >= SM_KRUG_TAG) return "tag"; if (smGold() >= SM_KRUG_PREIS) return "gold"; return "arm"; }
 function smGeschenkBereit() { return smGeschenke() > 0 && (SM_WEITER || !smVoll()); } /* Funktion (nicht const): smHud nutzt sie schon beim Laden */
+/* Geschenk-Krug als geöffnet zählen; Ergebnis = Herkunft */
+function smGeschenkNehmen(art) {
+  const m = smInit();
+  if (art === "geschenk") m.kga++;
+  else if (art === "gbronze") m.kgb++;
+  else if (smPreisZahl(1) > m.kgg) { m.kgg++; return "platz1"; }
+  else if (smAdvKruege("gold") > m.kgad) { m.kgad++; return "advent"; }
+  else { m.kgt++; return "truhe"; }
+  return "";
+}
 function smKrugKaufen(wahl) {
   const istG = wahl === "geschenk" || SM_GESCH_ARTEN.includes(wahl);
   const art = istG ? (!smGeschenkBereit() ? "" : wahl !== "geschenk" && smGeschenkArten()[wahl] > 0 ? wahl : smGeschenkBest()) : smKrugMoeglich();
@@ -387,15 +401,18 @@ function smKrugKaufen(wahl) {
   const m = smInit(), st = smKrugStand();
   if (art === "gold") { if (!st.t || st.n >= SM_KRUG_TAG) return null; m.kt = st.t; m.kn = st.n; } /* 10.26: nur mit gesichertem Krug-Tag */
   let q = "";
-  if (art === "geschenk") m.kga++; else if (art === "ggold") { if (smPreisZahl(1) > m.kgg) { m.kgg++; q = "platz1"; } else if (smAdvKruege("gold") > m.kgad) { m.kgad++; q = "advent"; } else { m.kgt++; q = "truhe"; } } else if (art === "gbronze") m.kgb++; else { m.ga += SM_KRUG_PREIS; m.kn++; } /* 10.5: Geschenk-Krug zählt nicht zu den 3 am Tag */
+  if (art !== "gold") q = smGeschenkNehmen(art); else { m.ga += SM_KRUG_PREIS; m.kn++; } /* 10.5: Geschenk-Krug zählt nicht zu den 3 am Tag */
   m.kz++;
   const r2 = smRegel2(), sieben = m.kz % SM_TREUE === 0;
   /* sicher: Goldkrug 1 Gold; alter 7. Krug 1 Gold; Silberkrug und (ab 10.22) 7. Krug 1 Silber; Bronze-Krug nichts */
   const sicher = art === "ggold" || (sieben && !r2) ? SM_MAX : art === "geschenk" || sieben ? 2 : 0;
-  const vor = m.album.slice(), zug = smZiehen(m.album, m.kz, smGewichte(art, sieben, r2), sicher, sicher === 2 && smRegel3(), SM_WEITER); /* 10.14: nur der Silberkrug hat 1 Silber sicher */
-  zug.forEach(c => { if (!c.d) return; if (c.s < SM_MAX) m.be[c.s] = (m.be[c.s] | 0) + 1; else smGoldsackDazu(c.i); });
-  if (smAltInBeutel()) zug.forEach(c => { if (!c.d && c.v > 0 && c.v < SM_MAX) { m.be[c.v] = (m.be[c.v] | 0) + 1; c.a = 1; } }); /* 10.19: alte Karte → Säckchen */
-  m.offen = { z: zug, vor, nr: m.kz, art, r2: r2 ? 1 : 0, q }; /* Ergebnis wird VOR der Animation gespeichert – Schließen der App würfelt nichts neu */
+  const mix = smGemischt(), vor = mix ? undefined : m.album.slice(), genau = sicher === 2 && smRegel3(); /* 10.14: nur der Silberkrug hat 1 Silber sicher */
+  const zug = mix ? saZiehen(m.kz, smGewichte(art, sieben, r2), sicher, genau) : smZiehen(m.album, m.kz, smGewichte(art, sieben, r2), sicher, genau, SM_WEITER);
+  if (!mix) {
+    zug.forEach(c => { if (!c.d) return; if (c.s < SM_MAX) m.be[c.s] = (m.be[c.s] | 0) + 1; else smGoldsackDazu(c.i); });
+    if (smAltInBeutel()) zug.forEach(c => { if (!c.d && c.v > 0 && c.v < SM_MAX) { m.be[c.v] = (m.be[c.v] | 0) + 1; c.a = 1; } }); /* 10.19: alte Karte → Säckchen */
+  }
+  m.offen = { z: zug, vor, nr: m.kz, art, r2: r2 ? 1 : 0, q, mix: mix ? 1 : undefined }; /* Ergebnis wird VOR der Animation gespeichert – Schließen der App würfelt nichts neu */
   save(); smHud(0); lbSync();
   return m.offen;
 }
@@ -433,10 +450,12 @@ function smKarteHtml(i, s, extra) {
 }
 
 /* ---------- Ansicht: Sammelalbum ---------- */
+/* Krug-Bühne und Tauschen gelten für mehrere Alben. A beschreibt das Album (Vorgabe: die 66 Bücher, gemischte Krüge: SA_KRUG in album.js) */
+const SM_BUECHER = { id: "album", goldsack: true, wahl: ".smk", ruecken: "<b>66</b>", init: () => smInit(), karte: (i, s, x) => smKarteHtml(i, s, x), name: i => ALL[i].b, beutel: r => smBeutel(r), danach: () => { smNeuBanner(smGruppenPruefen()); smHud(0); } };
 let smWahl = 0; /* Tauschen: Stufe, deren Karte gerade gewählt wird */
 const SM_SACK = `<svg class="sack" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="60" rx="19" ry="3" fill="#0006"/><path class="sk-k" d="M21 24C9 31 7 54 18 58.5h28C57 54 55 31 43 24z"/><path d="M17 33c-2 7-1 15 3 20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".35"/><path class="sk-k2" d="M21 24l-4-9c5 2 9 3 15 3s10-1 15-3l-4 9c-7 3-15 3-22 0z"/><path d="M19.5 22.5c8 3.6 17 3.6 25 0" fill="none" stroke="#3a2410" stroke-width="3" stroke-linecap="round"/><path d="M19.5 22.5c8 3.6 17 3.6 25 0" fill="none" stroke="#e8c27a" stroke-width="1.4" stroke-linecap="round"/><path d="M33 25.5c3 4 6 6 9 6M33 25.5c-1 4-3 7-6 8" fill="none" stroke="#e8c27a" stroke-width="1.6" stroke-linecap="round"/><circle cx="33" cy="25.5" r="2.2" fill="#e8c27a" stroke="#3a2410" stroke-width="1"/><path class="sk-m" d="M32 37l2.6 5.3 5.8.8-4.2 4.1 1 5.8L32 50.3 26.8 53l1-5.8-4.2-4.1 5.8-.8z"/></svg>`;
 /* Goldsack: goldener Sack mit Stern-Münze und Goldkarten, die oben herausschauen */
-const SM_GOLDSACK = `<svg class="sack" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="60" rx="20" ry="3" fill="#0006"/><g stroke="#5a3a08" stroke-width="1.4" stroke-linejoin="round"><rect x="19" y="4" width="12" height="18" rx="2" transform="rotate(-14 25 13)" fill="#ffe08a"/><rect x="33" y="4" width="12" height="18" rx="2" transform="rotate(14 39 13)" fill="#ffe08a"/><rect x="26" y="1" width="12" height="20" rx="2" fill="#fff3b8"/></g><path d="M32 5.5l1.5 3.2 3.4.4-2.5 2.4.7 3.5-3.1-1.8-3.1 1.8.7-3.5-2.5-2.4 3.4-.4z" fill="#e0a52c"/><path d="M21 24C9 31 7 54 18 58.5h28C57 54 55 31 43 24z" fill="#e3a62d" stroke="#5a3a08" stroke-width="2" stroke-linejoin="round"/><path d="M46 29c6 8 6 22-1 27.5" fill="none" stroke="#a8701a" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M17 33c-2 7-1 15 3 20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><path d="M21 24l-4-7c5 2 9 3 15 3s10-1 15-3l-4 7c-7 3-15 3-22 0z" fill="#f7cd62" stroke="#5a3a08" stroke-width="1.8" stroke-linejoin="round"/><path d="M19.5 23.5c8 3.6 17 3.6 25 0" fill="none" stroke="#7a1420" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="42" r="10" fill="#fff0b0" stroke="#8a5a12" stroke-width="1.6"/><path d="M32 35.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z" fill="#d9991f"/></svg>`;
+const SM_GOLDSACK = `<svg class="sack" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="60" rx="19" ry="3" fill="#0006"/><path d="M21 24C9 31 7 54 18 58.5h28C57 54 55 31 43 24z" fill="#ffc42e" stroke="#7a4a00" stroke-width="1.6" stroke-linejoin="round"/><path d="M44.5 27C54 35 54.5 52 45.5 57.7H30C44 55 48 42 44.5 27z" fill="#e58f00" opacity=".6"/><path d="M17 33c-2 7-1 15 3 20" fill="none" stroke="#fffbe0" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M21 24l-4-9c5 2 9 3 15 3s10-1 15-3l-4 9c-7 3-15 3-22 0z" fill="#ffe36b" stroke="#7a4a00" stroke-width="1.6" stroke-linejoin="round"/><path d="M19.5 22.5c8 3.6 17 3.6 25 0" fill="none" stroke="#7a4a00" stroke-width="3.4" stroke-linecap="round"/><path d="M19.5 22.5c8 3.6 17 3.6 25 0M33 25.5c3 4 6 6 9 6M33 25.5c-1 4-3 7-6 8" fill="none" stroke="#fff6cf" stroke-width="1.6" stroke-linecap="round"/><circle cx="33" cy="25.5" r="2.2" fill="#fff6cf" stroke="#7a4a00" stroke-width="1"/><path d="M32 37l2.6 5.3 5.8.8-4.2 4.1 1 5.8L32 50.3 26.8 53l1-5.8-4.2-4.1 5.8-.8z" fill="#fffbe0" stroke="#7a4a00" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
 const SM_SIEGEL_SVG = `<svg class="smt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f2c14e" stroke="#7a4c0e" stroke-width="1.4"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#fff3b8" stroke-width="1" stroke-dasharray="1.6 1.4"/><path d="M12 7.6l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#fff8d6" stroke="#a8781a" stroke-width=".6"/></svg>`;
 /* 10.28: Farben passend zur Belohnung – Treue-Siegel silbern (jeder 7. Krug = Silberkrug), Geschenk golden (jede 7. Schatztruhe = Goldkrug) */
 const SM_SIEGEL_SILBER_SVG = `<svg class="smt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d3dde8" stroke="#3e4a5a" stroke-width="1.4"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="1.6 1.4"/><path d="M12 7.6l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#ffffff" stroke="#7d8a9c" stroke-width=".6"/></svg>`;
@@ -448,6 +467,7 @@ function smBeutelHtml() {
 }
 VIEWS.album = () => {
   if (!smFrei()) { go("home"); return; }
+  if (smGemischt()) { saAnsicht("b"); return; } /* 10.153: gemeinsames Album mit den Personen */
   const m = smInit();
   if (m.offen) { smKrugBuehne(m.offen, true); }
   const art = smKrugMoeglich(), gold = smGold(), heute = smHeuteKruege(), bisGold = SM_TREUE - (m.kz % SM_TREUE); /* der nächste Krug hat die Nummer kz+1; jeder 7. ist sicher Gold */
@@ -502,9 +522,9 @@ VIEWS.album = () => {
   if (!m.tour && !m.offen) setTimeout(smTour, 450);
 };
 function smKarteZeigen(i) {
-  const m = smInit(), s = m.album[i], T = ALBUM_TEXT[i] || {}, b = ALL[i];
+  const mix = smGemischt(), s = mix ? saStufe("b", i) : smInit().album[i], T = ALBUM_TEXT[i] || {}, b = ALL[i];
   /* 9.94: ab Bronze alle Infos (Gruppe, Kapitel, Kernaussage, Verfasser, Schlüsselstelle) */
-  const info = !s ? `<p class="muted">Noch nicht gefunden – diese Karte steckt in einem der goldenen Krüge.</p>`
+  const info = !s ? `<p class="muted">Noch nicht gefunden – diese Karte steckt in einem der Krüge.</p>`
     : `<dl class="sm-info"><dt>Gruppe</dt><dd>${esc(GROUPS[b.gi].name)} · ${b.t === "AT" ? "Altes" : "Neues"} Testament</dd><dt>Kapitel</dt><dd>${T.k}</dd>
       <dt>Worum es geht</dt><dd>${esc(T.t)}</dd><dt>Verfasser</dt><dd>${esc(T.v)}</dd>
       <dt>Schlüsselstelle</dt><dd><b>${esc(T.s)}</b> – ${esc(T.z)}</dd></dl>
@@ -515,9 +535,9 @@ function smKarteZeigen(i) {
 /* ---------- Tauschen ---------- */
 /* Goldsack öffnen: alle doppelten Goldkarten mit Anzahl, in Album-Reihenfolge */
 function smGoldsackZeigen() {
-  const gs = smInit().gs, l = Object.keys(gs).map(Number).sort((a, b) => a - b), n = smGoldsack();
+  const gs = smInit().gs, gx = smInit().gx, rest = i => gs[i] - (gx[i] | 0), l = Object.keys(gs).map(Number).filter(i => rest(i) > 0).sort((a, b) => a - b), n = smGoldsack();
   const wie = smVoll() ? `Jede Goldkarte aus einem Krug kommt hier hinein. ${SM_TAUSCH[2]} Silberkarten aus dem Säckchen tauschst du gegen 1 Goldkarte.` : `Hier landet jede Goldkarte, die du schon hast. Krüge schenken dir zuerst fehlende Karten – richtig voll wird der Sack, wenn dein Album ganz in Gold ist.`;
-  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "doppelte Goldkarte" : "doppelte Goldkarten"}</p>${l.length ? `<div class="sm-raster gs-raster">${l.map(i => `<span class="gs-k">${smKarteHtml(i, SM_MAX)}<b>×${gs[i]}</b></span>`).join("")}</div>` : ""}<p class="small muted">${wie}</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
+  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "doppelte Goldkarte" : "doppelte Goldkarten"}</p>${l.length ? `<div class="sm-raster gs-raster">${l.map(i => `<span class="gs-k">${smKarteHtml(i, SM_MAX)}<b>×${rest(i)}</b></span>`).join("")}</div>` : ""}<p class="small muted">${wie}</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
 }
 function smTauschStart(r) {
   if (r === SM_MAX) { SFX.tap(); return smGoldsackZeigen(); }
@@ -593,13 +613,13 @@ function smStaub(cv) {
     cx.globalAlpha = 1; if (teile.length) requestAnimationFrame(tick); else laeuft = false; }
   return (x, y, n, farben, kraft) => { if (smRm()) return; kraft = kraft || 4; for (let i = 0; i < n; i++) { const w = Math.random() * 6.283, v = (.6 + Math.random()) * kraft; teile.push({ x, y, vx: Math.cos(w) * v, vy: Math.sin(w) * v - kraft * .8, r: 1 + Math.random() * 2.6, a: 1, f: farben[i % farben.length], d: .008 + Math.random() * .012 }); } if (!laeuft) { laeuft = true; zeit = 0; requestAnimationFrame(tick); } };
 }
-function smKrugBuehne(offen, wieder) {
+function smKrugBuehne(offen, wieder, A = offen.mix ? SA_KRUG : SM_BUECHER) {
   if (document.querySelector(".sm-ov")) return;
   const rm = smRm(), zug = offen.z, ov = document.createElement("div");
   /* 10.13: Treue-Krug (jeder 7., sicher Gold) – eigener Auftritt: Wachssiegel mit „7“, goldene Strahlen, kreisende Funken; beim Antippen bricht das Siegel */
   const r2 = !!offen.r2, sieben = offen.nr % SM_TREUE === 0, treue = (sieben && !r2) || offen.art === "ggold", silber = !treue && (offen.art === "geschenk" || sieben), edel = treue || silber;
   const s7 = sieben && r2 && silber; /* 10.22: 7. Krug als Silberkrug */
-  ov.className = "sm-ov" + (treue ? " treue" : silber ? " silber" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", treue ? "Treue-Krug öffnen" : "Krug öffnen");
+  ov.className = "sm-ov a-" + A.id + (treue ? " treue" : silber ? " silber" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", treue ? "Treue-Krug öffnen" : "Krug öffnen");
   ov.innerHTML = `<div class="sm-ov-in"><div class="sm-ov-kopf"><b>${offen.art === "ggold" ? (offen.q === "truhe" ? "Gold-Geschenk" : offen.q === "advent" ? "Advents-Geschenk" : "Gold-Preis") : s7 ? (offen.art === "geschenk" ? "Silber-Geschenk · Treue" : "Silberkrug") : treue ? (offen.art === "geschenk" ? "Geschenk · Treue" : "Treue-Krug") : offen.art === "geschenk" ? "Silber-Geschenk" : offen.art === "gbronze" ? "Bronze-Preis" : "Bronze-Krug"}</b><span>${wieder ? "Dein Krug wartet noch" : offen.art === "ggold" ? (offen.q === "truhe" ? SM_TRUHEN_GESCHENK + ". Schatztruhe · sicher Gold" : "Platz 1 · sicher Gold") : s7 ? SM_TREUE + ". Krug · 1 Silber sicher" : treue ? SM_TREUE + ". Krug · sicher Gold" : silber ? "1 Silber sicher" : offen.art === "gbronze" ? "Platz 3 · " + SM_KRUG_KARTEN + " Karten" : SM_KRUG_KARTEN + " Karten"}</span></div>
     <div class="sm-buehne">${edel ? `<div class="sm-tr-strahlen"></div><div class="sm-tr-halo"></div><div class="sm-tr-blitz"></div><div class="sm-tr-welle"></div>` : ""}<div class="sm-kegel"></div><div class="sm-beam"></div><div class="sm-sockel"></div>
       ${edel ? `<div class="sm-tr-orbit">${Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : ""}
@@ -619,9 +639,9 @@ function smKrugBuehne(offen, wieder) {
       const el = document.createElement("div"); el.className = "sm-karte" + (c.d ? " doppelt" : "") + (rm ? " offen" : " wartet"); el.dataset.s = c.s; el.style.setProperty("--rc", SM_RC[c.s]);
       /* 9.98: Markierung NEU / BESSER / DOPPELT außerhalb des Motivs (sm-mark, Geschwister der Karte) */
       const typ = c.d ? "dup" : c.v > 0 ? "besser" : "neu", txt = { neu: "NEU", besser: "BESSER", dup: "DOPPELT" }[typ];
-      const sub = c.d ? (c.s < SM_MAX ? "→ Beutel" : "→ Goldsack") : c.v > 0 ? (c.a ? `alte → Beutel` : `→ ${SM_STUFE[c.s]}`) : "";
-      el.innerHTML = `<div class="sm-strahl"></div><div class="sm-innen"><div class="sm-seite sm-ruecken"><b>66</b></div><div class="sm-seite sm-vorne">${smKarteHtml(c.i, c.s)}<span class="sm-mark ${typ}"><b>${typ === "besser" ? "▲ " : ""}${txt}</b>${sub ? `<small>${sub}</small>` : ""}</span></div></div>`;
-      const x = (k - mi) * 80, y = (k - mi) * (k - mi) * 5, rot = (k - mi) * 5; /* 9.98: etwas weiter auseinander – Platz für die Markierungen */
+      const sub = c.d ? (c.s < SM_MAX ? "→ Beutel" : A.goldsack ? "→ Goldsack" : "schon da") : c.v > 0 ? (c.a ? `alte → Beutel` : `→ ${SM_STUFE[c.s]}`) : "";
+      el.innerHTML = `<div class="sm-strahl"></div><div class="sm-innen"><div class="sm-seite sm-ruecken">${A.ruecken}</div><div class="sm-seite sm-vorne">${A.karte(c.i, c.s)}<span class="sm-mark ${typ}"><b>${typ === "besser" ? "▲ " : ""}${txt}</b>${sub ? `<small>${sub}</small>` : ""}</span></div></div>`;
+      const [x, y, rot] = A.platz ? A.platz(k, n) : [(k - mi) * 80, (k - mi) * (k - mi) * 5, (k - mi) * 5]; /* 9.98: etwas weiter auseinander – Platz für die Markierungen */
       el.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg)`;
       fan.appendChild(el);
       if (!rm) el.animate([{ transform: "translate(0,60px) scale(.2)", opacity: 0 }, { transform: `translate(${x * .4}px,${y - 50}px) scale(1.05) rotate(${rot}deg)`, opacity: 1, offset: .7 }, { transform: el.style.transform, opacity: 1 }], { duration: 700, delay: 150 * k, easing: "cubic-bezier(.2,.9,.3,1)", fill: "backwards" });
@@ -653,7 +673,7 @@ function smKrugBuehne(offen, wieder) {
     const m = smInit(), vor = (offen.vor || m.album).slice();
     m.offen = null; save();
     ov.remove(); document.body.classList.remove("spiel-laeuft");
-    smEinfliegen(zug, vor, () => { const neu = smGruppenPruefen(); smNeuBanner(neu); smHud(0); });
+    if (offen.mix) saEinsortieren(zug); else smEinfliegen(zug, vor, A.danach, A);
   };
   const tippen = () => { /* 9.92: goldener Krug – einmal tippen, Deckel hebt sich, Manna rieselt */
     if (phase !== "krug") return;
@@ -687,9 +707,9 @@ function smKrugBuehne(offen, wieder) {
   }
   if (wieder && rm) { tippen(); }
 }
-function smVerschmelzen(r, i, fertig) {
+function smVerschmelzen(r, i, fertig, A = SM_BUECHER) {
   const rm = smRm(), ov = document.createElement("div"), N = SM_TAUSCH[r];
-  ov.className = "sm-ov"; ov.innerHTML = `<div class="sm-ov-in"><div class="sm-ov-kopf"><b>Tauschen</b><span>${N} ${SM_STUFE[r]} → 1 ${SM_STUFE[r + 1]}</span></div><div class="sm-buehne"><div class="sm-kegel"></div><div class="sm-fan"></div><canvas class="sm-fx"></canvas></div><div class="sm-ov-kn"><button class="btn primary" data-k="ok" hidden>Ins Album</button></div></div>`;
+  ov.className = "sm-ov a-" + A.id; ov.innerHTML = `<div class="sm-ov-in"><div class="sm-ov-kopf"><b>Tauschen</b><span>${N} ${SM_STUFE[r]} → 1 ${SM_STUFE[r + 1]}</span></div><div class="sm-buehne"><div class="sm-kegel"></div><div class="sm-fan"></div><canvas class="sm-fx"></canvas></div><div class="sm-ov-kn"><button class="btn primary" data-k="ok" hidden>Ins Album</button></div></div>`;
   document.body.appendChild(ov);
   const buehne = ov.querySelector(".sm-buehne"), fan = ov.querySelector(".sm-fan"), staub = smStaub(ov.querySelector(".sm-fx"));
   const W = buehne.getBoundingClientRect().width;
@@ -702,21 +722,21 @@ function smVerschmelzen(r, i, fertig) {
   setTimeout(() => {
     fan.innerHTML = ""; smKlang(r + 1 === 4 ? "glanz" : r + 1 === 3 ? "gold" : "silber"); smVibr(60); staub(W / 2, 140, 110, [SM_RC[r + 1], "#fff", "#fff3b8"], 5);
     const el = document.createElement("div"); el.className = "sm-karte offen gross"; el.dataset.s = r + 1; el.style.setProperty("--rc", SM_RC[r + 1]);
-    el.innerHTML = `<div class="sm-strahl"></div><div class="sm-innen"><div class="sm-seite sm-ruecken"><b>66</b></div><div class="sm-seite sm-vorne">${smKarteHtml(i, r + 1, `<span class="smk-up">${SM_STUFE[r]} → ${SM_STUFE[r + 1]}</span>`)}</div></div>`;
+    el.innerHTML = `<div class="sm-strahl"></div><div class="sm-innen"><div class="sm-seite sm-ruecken">${A.ruecken}</div><div class="sm-seite sm-vorne">${A.karte(i, r + 1, `<span class="smk-up">${SM_STUFE[r]} → ${SM_STUFE[r + 1]}</span>`)}</div></div>`;
     fan.appendChild(el); el.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1.15)", opacity: 1, offset: .6 }, { transform: "scale(1)" }], { duration: rm ? 200 : 700, easing: "cubic-bezier(.2,1.4,.5,1)" });
     const ok = ov.querySelector('[data-k="ok"]'); ok.hidden = false; ok.onclick = () => { ov.remove(); fertig(); };
   }, rm ? 400 : 1650);
 }
 /* 9.97: Karten fliegen nacheinander an ihren Platz im echten Album; vorher zeigt das Album noch den alten Stand */
 let smFliegt = false;
-function smEinfliegen(zug, vor, fertig) {
+function smEinfliegen(zug, vor, fertig, A = SM_BUECHER) {
   const rm = smRm();
-  if (current !== "album") go("album"); else VIEWS.album();
+  if (current !== A.id) go(A.id); else VIEWS[A.id]();
   smFliegt = true;
-  const sackAb = SM_MAX + 1; /* bis zu dieser Stufe haben Doppelte ein Säckchen (Gold: Goldsack) */
-  const platz = i => screen.querySelector(`.sm-raster .smk[data-i="${i}"]`);
-  zug.forEach(c => { const el = platz(c.i); if (el && !c.d) el.outerHTML = smKarteHtml(c.i, vor[c.i]); }); /* alter Stand */
-  const be = { 1: smBeutel(1), 2: smBeutel(2), 3: smBeutel(3) }; zug.forEach(c => { if (c.d && c.s < sackAb) be[c.s] = Math.max(0, be[c.s] - 1); if (c.a) be[c.v] = Math.max(0, be[c.v] - 1); });
+  const sackAb = A.goldsack ? SM_MAX + 1 : SM_MAX; /* bis zu dieser Stufe haben Doppelte ein Säckchen (Gold: Goldsack) */
+  const platz = i => screen.querySelector(`.sm-raster ${A.wahl}[data-i="${i}"]`);
+  zug.forEach(c => { const el = platz(c.i); if (el && !c.d) el.outerHTML = A.karte(c.i, vor[c.i]); }); /* alter Stand */
+  const be = { 1: A.beutel(1), 2: A.beutel(2), 3: A.goldsack ? A.beutel(3) : 0 }; zug.forEach(c => { if (c.d && c.s < sackAb) be[c.s] = Math.max(0, be[c.s] - 1); if (c.a) be[c.v] = Math.max(0, be[c.v] - 1); });
   const beutelZeigen = r => { const b = screen.querySelector(`[data-tausch="${r}"]`); if (!b) return; const n = Math.min(be[r], SM_TAUSCH[r]);
     b.querySelectorAll(".pk i").forEach((x, k) => x.classList.toggle("an", k < n)); const z = b.querySelector(".bz-n"); if (z) z.textContent = z.dataset.n ? smSackText(be[r], +z.dataset.n) : smSackZahl(be[r]); b.classList.toggle("voll", be[r] >= SM_TAUSCH[r]); }; /* 10.34: Zahl zählt beim Einsortieren mit, auch über 4 */
   [1, 2, 3].forEach(beutelZeigen);
@@ -726,7 +746,7 @@ function smEinfliegen(zug, vor, fertig) {
   let ende = false, k = 0; zug = zug.slice().sort((a, b) => a.i - b.i); /* in Album-Reihenfolge, damit die Ansicht nicht springt */
   const abschluss = () => {
     if (ende) return; ende = true; smFliegt = false; schicht.remove();
-    go("album"); scrollTo({ top: 0, behavior: rm ? "auto" : "smooth" });
+    go(A.id); scrollTo({ top: 0, behavior: rm ? "auto" : "smooth" });
     toast(`${SM_ALBUM_SVG}<div><b>Ins Album sortiert</b><div class="small muted">${smZugText(zug)}</div></div>`);
     fertig && fertig();
   };
@@ -734,7 +754,7 @@ function smEinfliegen(zug, vor, fertig) {
   const naechste = () => {
     if (ende) return; if (k >= zug.length) return setTimeout(abschluss, rm ? 200 : 700);
     const c = zug[k++], ziel = c.d && c.s < sackAb ? screen.querySelector(`[data-tausch="${c.s}"]`) : platz(c.i);
-    schicht.querySelector(".sm-flug-z").innerHTML = `${k} / ${zug.length} · <b>${esc(ALL[c.i].b)}</b> ${c.d ? c.s < SM_MAX ? "doppelt → Tauschbeutel" : "doppelt → Goldsack" : c.v ? `${SM_STUFE[c.v]} → ${SM_STUFE[c.s]}${c.a ? ` · alte → Säckchen` : ""}` : "neu"}`;
+    schicht.querySelector(".sm-flug-z").innerHTML = `${k} / ${zug.length} · <b>${esc(A.name(c.i))}</b> ${c.d ? c.s < SM_MAX ? "doppelt → Tauschbeutel" : A.goldsack ? "doppelt → Goldsack" : "doppelt" : c.v ? `${SM_STUFE[c.v]} → ${SM_STUFE[c.s]}${c.a ? ` · alte → Säckchen` : ""}` : "neu"}`;
     if (!ziel) return naechste();
     ziel.scrollIntoView({ block: "center", behavior: rm ? "auto" : "smooth" });
     /* 9.99: erst fliegen, wenn das Scrollen wirklich steht; Ziel in jedem Bild neu messen → landet genau einmal exakt auf dem Platz */
@@ -743,14 +763,14 @@ function smEinfliegen(zug, vor, fertig) {
       if (ende) return;
       const zielEl = () => c.d && c.s < sackAb ? screen.querySelector(`[data-tausch="${c.s}"]`) : platz(c.i);
       const r0 = zielEl().getBoundingClientRect(), w = c.d && c.s < sackAb ? Math.min(70, r0.width) : r0.width, h = c.d && c.s < sackAb ? w * 94 / 66 : r0.height;
-      const fl = document.createElement("div"); fl.className = "sm-flieger"; fl.innerHTML = smKarteHtml(c.i, c.s);
+      const fl = document.createElement("div"); fl.className = "sm-flieger"; fl.innerHTML = A.karte(c.i, c.s);
       Object.assign(fl.style, { width: w + "px", height: h + "px", left: "0px", top: "0px" });
       schicht.appendChild(fl);
       const gr = Math.min(2.4, 150 / w), dauer = rm ? 0 : 950, t0 = performance.now(), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
       const landen = () => {
         const z = zielEl(); smKlang("flip");
         if (c.d && c.s < sackAb) { be[c.s]++; beutelZeigen(c.s); if (z) { z.classList.remove("sm-plopp"); void z.offsetWidth; z.classList.add("sm-plopp"); } fl.remove(); }
-        else if (z) { const tmp = document.createElement("span"); tmp.innerHTML = smKarteHtml(c.i, c.s); const el = tmp.firstElementChild; el.classList.add("sm-gelandet");
+        else if (z) { const tmp = document.createElement("span"); tmp.innerHTML = A.karte(c.i, c.s); const el = tmp.firstElementChild; el.classList.add("sm-gelandet");
           z.replaceWith(el); fl.remove(); /* erst austauschen, dann Flieger weg – kein Flackern, kein zweites Einsetzen */
           if (c.s === 3) smKlang("gold"); else if (c.s === 2) smKlang("silber");
           if (c.a) return smAltFliegen(c, el, () => setTimeout(naechste, rm ? 80 : 300)); }
@@ -778,7 +798,7 @@ function smEinfliegen(zug, vor, fertig) {
     setTimeout(() => {
       if (ende) return;
       const a = vonEl.getBoundingClientRect(), w = a.width, h = a.height;
-      const fl = document.createElement("div"); fl.className = "sm-flieger"; fl.innerHTML = smKarteHtml(c.i, c.v);
+      const fl = document.createElement("div"); fl.className = "sm-flieger"; fl.innerHTML = A.karte(c.i, c.v);
       Object.assign(fl.style, { width: w + "px", height: h + "px", left: "0px", top: "0px" }); schicht.appendChild(fl);
       zielB().scrollIntoView({ block: "center", behavior: "smooth" });
       const t0 = performance.now(), dauer = 900, ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
@@ -847,7 +867,7 @@ async function smTeilenAlbum() {
 /* ---------- 9.85/9.92: Goldkarten für die Rangliste (Feld gl, Sammlung album) ----------
    Eigene kleine Sammlung album/{pid} = { gl, updated } – die Ranglisten-Regel für „spieler“ ist an der Grenze von 1000 Rechenschritten.
    Geschrieben wird nur, wenn sich die Zahl ändert (höchstens 66-mal je Spieler). Der Sammel-Job trägt gl in die Rangliste ein. */
-let smGlLaeuft = false, smStAlt = false;
+let smGlLaeuft = false, smStAlt = false, smPxAlt = false; /* …Alt = die Datenbank-Regeln kennen das Feld noch nicht */
 /* 10.2: Album-Stand. Auf dem Gerät als 66 Ziffern (0 = fehlt, 1 Bronze, 2 Silber, 3 Gold), in der Datenbank kompakt als sk = 22 Zeichen
    (je Zeichen 3 Bücher à 2 Bit, Alphabet A–Z a–z 0–9 - _) – ein Drittel der Größe. */
 const SM_SK_ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -862,10 +882,11 @@ function smGlanzSenden(L, jetzt) {
   if (BETA) return; /* 9.93: Beta-Album nicht in die Rangliste */
   const m = smInit(), n = smGlanz(), st = smStText(), sk = smPack(st), leer = !/[1-3]/.test(st);
   const skNeu = !smStAlt && m.sts !== sk && !(leer && !m.sts), glNeu = (m.gls | 0) !== n && !(!n && !m.gls);
-  if (!S.pid || !L || !L.albumSetzen || smGlLaeuft || (!skNeu && !glNeu)) return;
+  const px = albumPx(), pxNeu = !smPxAlt && !!px && m.pxs !== px; /* 10.158: Personen und Regenbogen */
+  if (!S.pid || !L || !L.albumSetzen || smGlLaeuft || (!skNeu && !glNeu && !pxNeu)) return;
   if (!jetzt && m.sz && Date.now() - m.sz < SM_SENDE_ABSTAND) return;
   smGlLaeuft = true;
-  L.albumSetzen(S.pid, n, smStAlt ? null : sk).then(w => { m.gls = n; m.sz = Date.now(); if (w === "alt") smStAlt = true; else m.sts = sk; save(); }).catch(() => {}).finally(() => { smGlLaeuft = false; });
+  L.albumSetzen(S.pid, n, smStAlt ? null : sk, px).then(w => { m.gls = n; m.sz = Date.now(); if (w === "alt") smStAlt = true; else m.sts = sk; if (w === "px") m.pxs = px; else if (px) smPxAlt = true; save(); }).catch(() => {}).finally(() => { smGlLaeuft = false; });
 }
 /* ---------- 10.2: Album in der Rangliste (Kachel „Album“) und im Spielerprofil (Reiter „Album“) ----------
    Rangliste: Feld ab = "Gold.Silber.Bronze" in der Sammel-Rangliste (kein zusätzlicher Lesevorgang).
@@ -874,13 +895,26 @@ const smIch = r => r && r.id === S.pid && smFrei();
 /* 10.122: Kopf im eigenen Album – Karten je höchste Stufe statt „66 / 66 gefunden“ */
 function smKopfStufen() { const st = smStText(), z = [3, 2, 1].map(x => st.split("").filter(c => +c === x).length), f = 66 - z[0] - z[1] - z[2];
   return z[0] >= 66 ? "Alle 66 in Gold" : `Gold ${z[0]} · Silber ${z[1]} · Bronze ${z[2]}${f ? ` · ${f} fehlen` : ""}`; }
-function albumZahlen(r) { /* [Gold, Silber, Bronze] oder null */
-  if (smIch(r)) { const st = smStText(); return [3, 2, 1].map(s => st.split("").filter(c => +c === s).length); }
-  if (r && typeof r.ab === "string" && /^\d+\.\d+\.\d+$/.test(r.ab)) return r.ab.split(".").map(Number);
+/* 10.158: Ab dem Start der Personenkarten zählt eine gemeinsame Rangliste beide Alben und die Stufe Regenbogen (4 Punkte).
+   ab bleibt „Gold.Silber.Bronze“ der Bücher (Regenbogen zählt dort als Gold, damit ältere App-Versionen weiterlaufen),
+   dazu kommt ax = „Regenbogen-Bücher . Personen Regenbogen . Gold . Silber . Bronze“. awb und awx sind dieselben Werte zu Wochenbeginn. */
+const AX_RE = /^\d{1,2}(\.\d{1,3}){4}$/, albumMitPers = () => typeof pkFrei === "function" && pkFrei();
+const albumGesamt = () => 66 + (albumMitPers() ? pkOffene().length : 0);
+function albumPx() { /* eigener Stand für ax, "" = nichts zu melden */
+  if (!albumMitPers()) return "";
+  const a = pkInit().album, t = [rqStand().b.length, ...[4, 3, 2, 1].map(s => a.filter(x => x === s).length)];
+  return t.some(x => x) ? t.join(".") : "";
+}
+const albumDazu = (ab, ax) => { const [g, s, b] = ab.split(".").map(Number), [rb, pr, pg, ps, pb] = albumMitPers() && AX_RE.test(ax || "") ? ax.split(".").map(Number) : [0, 0, 0, 0, 0], r = Math.min(rb, g); return [r + pr, g - r + pg, s + ps, b + pb]; };
+function albumAx(r) { return smIch(r) ? albumPx() : r && r.ax; }
+function albumZahlen(r) { /* [Regenbogen, Gold, Silber, Bronze] je höchste Stufe, beide Alben zusammen, oder null */
+  if (smIch(r)) { const st = smStText(); return albumDazu([3, 2, 1].map(s => st.split("").filter(c => +c === s).length).join("."), albumPx()); }
+  if (r && typeof r.ab === "string" && /^\d+\.\d+\.\d+$/.test(r.ab)) return albumDazu(r.ab, r.ax);
+  if (albumMitPers() && r && AX_RE.test(r.ax || "")) return albumDazu("0.0.0", r.ax);
   return null;
 }
 function albumPunkte(r) {
-  const z = albumZahlen(r); if (z) return z[0] * 3 + z[1] * 2 + z[2];
+  const z = albumZahlen(r); if (z) return z[0] * 4 + z[1] * 3 + z[2] * 2 + z[3];
   return r && +r.gl > 0 ? Math.min(66, r.gl | 0) * 3 : 0; /* ältere App-Version: Goldkarten × 3 als Untergrenze */
 }
 /* 10.20: In der Startwoche des Albums (KW 47/2026) begannen alle bei 0 – die Basis des Sammel-Jobs (aw beim ersten Sehen,
@@ -889,6 +923,7 @@ const SM_START_WOCHE = weekKey(SM_START);
 const albumStartwoche = r => r && weekKey() === SM_START_WOCHE && (r.awk === SM_START_WOCHE || smIch(r));
 function albumWoche(r) {
   if (albumStartwoche(r)) return albumPunkte(r);
+  if (albumMitPers()) { const d = albumWocheStufen(r); if (d) return d.reduce((a, x) => a + x, 0); }
   if (!r || r.awk !== weekKey() || r.aw === "" || r.aw == null || !(+r.aw >= 0)) return 0;
   return Math.max(0, albumPunkte(r) - (r.aw | 0));
 }
@@ -899,51 +934,50 @@ function albumWoche(r) {
 /* 10.122 (Michaels Wahl 18.12.2026): In „Gesamt“ zählt jede Karte nur in ihrer HÖCHSTEN Stufe – viele haben alle 66,
    „Bronze 66“ sagte dann nichts mehr. Jetzt z. B. Gold 41 · Silber 18 · Bronze 7. Punkte bleiben Gold 3 / Silber 2 / Bronze 1.
    „Diese Woche“ zählt weiter stufenweise (neu gefunden / neu Silber / neu Gold) – so ergibt die Summe die Wochenpunkte. */
-function albumStufen(r) { const z = albumZahlen(r); return z ? [z[2], z[1], z[0]] : null; } /* [Bronze, Silber, Gold] je höchste Stufe */
-function albumStufenKum(r) { const z = albumZahlen(r); return z ? [z[2] + z[1] + z[0], z[1] + z[0], z[0]] : null; } /* stufenweise (für die Woche) */
-/* Gleichstand in der Album-Rangliste: zuerst Gold, dann Silber (Woche: neu Gold, dann neu Silber). > 0 = b vor a */
+function albumStufen(r) { const z = albumZahlen(r); return z ? [z[3], z[2], z[1], z[0]] : null; } /* [Bronze, Silber, Gold, Regenbogen] je höchste Stufe */
+function albumStufenKum(r) { const z = albumZahlen(r); return z ? [z[3] + z[2] + z[1] + z[0], z[2] + z[1] + z[0], z[1] + z[0], z[0]] : null; } /* stufenweise (für die Woche) */
+/* Gleichstand in der Album-Rangliste: zuerst Regenbogen, dann Gold, dann Silber (Woche: neu dazu). > 0 = b vor a */
 function albumRangVgl(a, b, woche) {
-  const f = r => (woche ? albumWocheStufen(r) : albumStufen(r)) || [0, 0, 0];
-  const x = f(a), y = f(b); return (y[2] - x[2]) || (y[1] - x[1]);
+  const f = r => (woche ? albumWocheStufen(r) : albumStufen(r)) || [0, 0, 0, 0];
+  const x = f(a), y = f(b); return (y[3] - x[3]) || (y[2] - x[2]) || (y[1] - x[1]);
 }
-function albumStufenVor(r) { /* Stand zu Wochenbeginn [Bronze, Silber, Gold] oder null */
-  if (albumStartwoche(r)) return [0, 0, 0];
+function albumStufenVor(r) { /* Stand zu Wochenbeginn [Bronze, Silber, Gold, Regenbogen] stufenweise, oder null */
+  if (albumStartwoche(r)) return [0, 0, 0, 0];
   if (!r || r.awk !== weekKey() || typeof r.awb !== "string" || !/^\d+\.\d+\.\d+$/.test(r.awb)) return null;
-  const [g, s, b] = r.awb.split(".").map(Number); return [g + s + b, g + s, g];
+  const [x, g, s, b] = albumDazu(r.awb, r.awx); return [x + g + s + b, x + g + s, x + g, x];
 }
-const SM_STUFE_N = ["Bronze", "Silber", "Gold"];
+const SM_STUFE_N = ["Bronze", "Silber", "Gold", "Regenbogen"], albumReihe = () => albumMitPers() ? [3, 2, 1, 0] : [2, 1, 0]; /* höchste Stufe links */
 function albumBalken(r, woche) {
   const n = albumStufenKum(r); if (!n) return woche ? `<span class="alb-bar alb-st"></span>` : "";
   const w = (x, g) => (Math.min(g, x) / g * 100).toFixed(1) + "%";
   if (woche) { /* 10.22: „Diese Woche“ zeigt nur, was diese Woche dazukam – Gold · Silber · Bronze nebeneinander (wie in „Gesamt“ links Gold) */
     const d = albumWocheStufen(r); if (!d) return `<span class="alb-bar alb-st"></span>`;
-    const g = Math.max(66, d[0] + d[1] + d[2]); let x = 0;
-    const t = d.map((z, i) => `${z} ${SM_STUFE_N[i]}`).join(" · ");
-    return `<span class="alb-bar alb-st" title="Diese Woche: ${t}">${[2, 1, 0].map(i => { const von = x; x += d[i]; return d[i] > 0 ? `<i class="b${i + 1}" style="left:${w(von, g)};width:${w(d[i], g)}"></i>` : ""; }).join("")}</span>`;
+    const g = Math.max(66, d.reduce((a, z) => a + z, 0)); let x = 0;
+    const t = d.slice(0, albumReihe().length).map((z, i) => `${z} ${SM_STUFE_N[i]}`).join(" · ");
+    return `<span class="alb-bar alb-st" title="Diese Woche: ${t}">${albumReihe().map(i => { const von = x; x += d[i]; return d[i] > 0 ? `<i class="b${i + 1}" style="left:${w(von, g)};width:${w(d[i], g)}"></i>` : ""; }).join("")}</span>`;
   }
-  const h = albumStufen(r), t = [2, 1, 0].map(i => `${SM_STUFE_N[i]} ${h[i]}`).join(" · "); /* 10.122: Titel je höchste Stufe, Leiste unverändert */
-  return `<span class="alb-bar alb-st" title="${t}">${[0, 1, 2].map(i => n[i] > 0 ? `<i class="b${i + 1}" style="left:0;width:${w(n[i], 66)}"></i>` : "").join("")}</span>`;
+  const h = albumStufen(r), ges = albumGesamt(), t = albumReihe().map(i => `${SM_STUFE_N[i]} ${h[i]}`).join(" · "); /* 10.122: Titel je höchste Stufe, Leiste unverändert */
+  return `<span class="alb-bar alb-st" title="${t}">${albumReihe().reverse().map(i => n[i] > 0 ? `<i class="b${i + 1}" style="left:0;width:${w(n[i], ges)}"></i>` : "").join("")}</span>`;
 }
 /* 10.22: Zuwachs dieser Woche je Stufe [Bronze, Silber, Gold] (stufenweise wie albumStufen) oder null */
 function albumWocheStufen(r) { const n = albumStufenKum(r), v = albumStufenVor(r); return n && v ? n.map((x, i) => Math.max(0, x - v[i])) : null; }
-/* „Diese Woche“: Zuwachs je Stufe [Gold, Silber, Bronze] (für Texte), Summe = Wochenpunkte */
+/* „Diese Woche“: Zuwachs je Stufe, höchste zuerst (für Texte), Summe = Wochenpunkte */
 function albumWocheZahlen(r) {
   const n = albumStufenKum(r), v = albumStufenVor(r); if (!n || !v) return null;
-  return [2, 1, 0].map(i => Math.max(0, n[i] - v[i]));
+  return albumReihe().map(i => Math.max(0, n[i] - v[i]));
 }
 let albWMax = 1; /* höchster Wochenwert der Liste (für ältere Aufrufer) */
 function albumWocheBalken(r) { return albumBalken(r, true); }
-const albumWocheText = z => [z[2] && `+${z[2]} Bronze`, z[1] && `+${z[1]} Silber`, z[0] && `+${z[0]} Gold`].filter(Boolean).join(" · ") || "noch nichts Neues";
 /* Zahlen als Farbpunkte – Bronze · Silber · Gold (lang = mit Wörtern, fürs Podest Platz 1); Woche mit grünem + */
 function albumPunkteHtml(r, woche, lang) {
   const n = woche ? albumWocheStufen(r) : albumStufen(r); /* 10.22: in „Diese Woche“ nur der Zuwachs der Woche – ohne grünes Plus */
   if (!n) return woche && albumWoche(r) ? `<span class="ap-z"><span>${albumWoche(r)} Punkte</span></span>` : "";
-  return `<span class="ap-z">${[2, 1, 0].map(i => `<span class="${n[i] ? "" : "aus"}"><i class="d${i + 1}"></i>${lang ? SM_STUFE_N[i] + " " : ""}<b class="n">${n[i]}</b></span>`).join("")}</span>`; /* 10.122: Gold · Silber · Bronze */
+  return `<span class="ap-z">${albumReihe().map(i => `<span class="${n[i] ? "" : "aus"}"><i class="d${i + 1}"></i>${lang ? SM_STUFE_N[i] + " " : ""}<b class="n">${n[i]}</b></span>`).join("")}</span>`; /* 10.122: Gold · Silber · Bronze */
 }
-const albumAnzahl = r => { const z = albumZahlen(r); return z ? z[0] + z[1] + z[2] : 0; };
+const albumAnzahl = r => { const z = albumZahlen(r); return z ? z.reduce((a, x) => a + x, 0) : 0; };
 /* 10.122: statt „66 / 66 · 100 %“ die Goldzahl – „Gold 41 von 66“ bzw. „Alle in Gold“ (kurz = „Gold 41/66“) */
-function albumGoldText(r, kurz) { const z = albumZahlen(r), g = z ? z[0] : 0;
-  return g >= 66 ? "Alle in Gold" : kurz ? `Gold ${g}/66` : `Gold ${g} von 66`; }
+function albumGoldText(r, kurz) { const z = albumZahlen(r), g = z ? z[0] + z[1] : 0, n = albumGesamt(); /* Regenbogen ist mindestens Gold */
+  return z && z[0] >= n ? "Alles Regenbogen" : g >= n ? "Alle in Gold" : kurz ? `Gold ${g}/${n}` : `Gold ${g} von ${n}`; }
 /* 10.7: Podest der Album-Rangliste. Platz 1 groß (bis 3 nebeneinander), Platz 2/3 als Karten; geteilte Plätze als
    schmale Zeilen – mehr als 4 laufen langsam durch (albumRotieren). */
 function albumPodest(g1, g2, g3, wert, me, woche) {
@@ -955,7 +989,7 @@ function albumPodest(g1, g2, g3, wert, me, woche) {
   const mehr = g => g.length > 1 ? ` · ${g.length}×` : "";
   /* 10.85: im Raster je Spieler Mini-Leiste + Bronze · Silber · Gold (Woche: Zuwachs) */
   const miniAb = r => { const n = woche ? albumWocheStufen(r) : albumStufen(r);
-    return `<span class="gk-ab">${albumBalken(r, woche)}${n ? `<small class="gk-az">${[2, 1, 0].map(i => `<b class="z${i + 1}${n[i] ? "" : " aus"}">${n[i]}</b>`).join("<i>·</i>")}</small>` : `<small class="ap-gz">${zahl(r)}</small>`}</span>`; };
+    return `<span class="gk-ab">${albumBalken(r, woche)}${n ? `<small class="gk-az${albumMitPers() ? " vier" : ""}">${albumReihe().map(i => `<b class="z${i + 1}${n[i] ? "" : " aus"}">${n[i]}</b>`).join("<i>·</i>")}</small>` : `<small class="ap-gz">${zahl(r)}</small>`}</span>`; };
   let eins;
   if (g1.length === 1) { const r = g1[0], z = albumZahlen(r), n = albumAnzahl(r);
     eins = `<button class="ap-eins ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}">${avatarLv(r, 50)}<b class="ap-n1">${name(r)}</b>
@@ -992,17 +1026,25 @@ function albumRotieren(box) {
   }, 3200);
 }
 /* Schaufenster: Mini-Album mit 66 Plätzen. st = 66 Ziffern (eigenes Album vom Gerät, sonst aus der Albumliste) */
+/* 10.158: Personen im Spielerprofil, als Zahlen je Stufe (welche Karten jemand hat, steht nicht in der Rangliste) */
+function albumPersonenHtml(r) {
+  if (!albumMitPers()) return ""; const ax = albumAx(r); if (!AX_RE.test(ax || "")) return "";
+  const [, x, g, s, b] = ax.split(".").map(Number), n = pkOffene().length, da = x + g + s + b, w = z => (Math.min(1, z / n) * 100).toFixed(1) + "%"; if (!da) return "";
+  return `<div class="alb-pers"><p class="small" style="margin:10px 0 5px"><b>Personen der Bibel</b> <span class="muted">${da} von ${n}</span></p><span class="alb-bar alb-st">${[da, x + g + s, x + g, x].map((z, i) => z ? `<i class="b${i + 1}" style="left:0;width:${w(z)}"></i>` : "").join("")}</span>
+    <div class="alb-zahl">${x ? `<span class="z4">${x} Regenbogen</span>` : ""}<span class="z3">${g} Gold</span><span class="z2">${s} Silber</span><span class="z1">${b} Bronze</span></div></div>`;
+}
 function albumSchaufenster(r, istIch, st) {
   if (smIch(r)) st = smStText();
-  if (!st || !/[1-3]/.test(st)) return `<p class="small muted" style="margin:8px 0 0">${istIch ? "Dein Album ist noch leer." : `${esc(r.name)} hat noch keine Karten im Album – oder sie sind noch nicht übertragen (bis zu ein paar Stunden).`}</p>`;
+  const pers = albumPersonenHtml(r), rb = smIch(r) && albumMitPers() ? rqStand().b : [], nR = albumMitPers() && AX_RE.test(albumAx(r) || "") ? parseInt(albumAx(r), 10) : 0;
+  if (!st || !/[1-3]/.test(st)) return pers || `<p class="small muted" style="margin:8px 0 0">${istIch ? "Dein Album ist noch leer." : `${esc(r.name)} hat noch keine Karten im Album – oder sie sind noch nicht übertragen (bis zu ein paar Stunden).`}</p>`;
   const z = [3, 2, 1].map(s => st.split("").filter(c => +c === s).length), [g, s, b] = z, ich = istIch ? "" : smStText();
-  const plaetze = st.split("").map((c, i) => `<i class="alb-p s${c}" style="--gl:${SM_GLAS[ALL[i].gi]}" title="${esc(ALL[i].b)} · ${c > 0 ? SM_STUFE[c] : "fehlt"}"></i>`).join("");
+  const plaetze = st.split("").map((c, i) => `<i class="alb-p s${rb.includes(i) ? 4 : c}" style="--gl:${SM_GLAS[ALL[i].gi]}" title="${esc(ALL[i].b)} · ${rb.includes(i) ? "Regenbogen" : c > 0 ? SM_STUFE[c] : "fehlt"}"></i>`).join("");
   const meister = GROUPS.map((gr, gi) => ALL.map((x, i) => [x, i]).filter(([x]) => x.gi === gi).every(([, i]) => st[i] === "3") ? gr.name : "").filter(Boolean);
   const nurEr = ich ? st.split("").map((c, i) => c === "3" && ich[i] !== "3" ? ALL[i].b : "").filter(Boolean) : [];
-  return `<div class="alb-sf"><div class="alb-raster">${plaetze}</div>
-    <div class="alb-zahl"><span class="z3">${g} Gold</span><span class="z2">${s} Silber</span><span class="z1">${b} Bronze</span><span>${66 - b - s - g} fehlen</span></div>
+  return `<div class="alb-sf">${pers ? `<p class="small" style="margin:0 0 5px"><b>Bücher</b></p>` : ""}<div class="alb-raster">${plaetze}</div>
+    <div class="alb-zahl">${nR ? `<span class="z4">${nR} Regenbogen</span>` : ""}<span class="z3">${Math.max(0, g - nR)} Gold</span><span class="z2">${s} Silber</span><span class="z1">${b} Bronze</span><span>${66 - b - s - g} fehlen</span></div>
     ${meister.length ? `<p class="small" style="margin:6px 0 0"><b>Ganz in Gold:</b> ${esc(meister.join(", "))}</p>` : ""}
-    ${nurEr.length ? `<p class="small muted" style="margin:4px 0 0">In Gold, was dir noch fehlt: ${esc(nurEr.slice(0, 6).join(", "))}${nurEr.length > 6 ? ` und ${nurEr.length - 6} weitere` : ""}</p>` : ""}</div>`;
+    ${nurEr.length ? `<p class="small muted" style="margin:4px 0 0">In Gold, was dir noch fehlt: ${esc(nurEr.slice(0, 6).join(", "))}${nurEr.length > 6 ? ` und ${nurEr.length - 6} weitere` : ""}</p>` : ""}${pers}</div>`;
 }
 async function albumVonSpieler(r) { /* 66 Ziffern oder "" */
   if (smIch(r)) return smStText();
@@ -1024,7 +1066,7 @@ function smAnkuendigen() {
     m.ah = 1; save();
     const karten = [[0, 1], [18, 2], [42, 3]].map(([i, st]) => `<span class="sm-ank-k">${smKarteHtml(i, st)}</span>`).join("");
     modal(`<div class="rb-fenster sm-ank"><div class="sm-ank-f">${karten}</div><small class="sm-ank-neu">NEU</small><h2>Das Sammelalbum</h2>
-      <p>Sammle alle 66 Bibelbücher als Karten – von Bronze bis Gold. Beim Spielen sammelst du <b>Manna</b>, damit öffnest du goldene Krüge mit je 4 Karten.</p>
+      <p>Sammle ${smGemischt() ? `66 Bibelbücher und ${PERSONEN.length} Personen der Bibel` : "alle 66 Bibelbücher"} als Karten – von Bronze bis Gold. Beim Spielen sammelst du <b>Manna</b>, damit öffnest du goldene Krüge mit je 4 Karten.</p>
       <p class="sm-ank-g">${smKrugIc("silber")}<span>Dein <b>erster Krug</b> ist ein Geschenk!</span></p>
       <button class="btn primary" data-close="los">Startkrug öffnen</button><button class="btn ghost" data-close="">Später</button></div>`,
       w => { if (w === "los") go("album"); }).dataset.frei = "1";
@@ -1119,7 +1161,8 @@ const RB_ART = {
   "kette-gebote": ["Zehn Gebote", "tafeln", "#b38cff"], "kette-schoepfung": ["Schöpfung", "schoepfung", "#5fe0b0"], "kette-plagen": ["Plagen", "plagen", "#e8475f"],
   "bib-solo": ["Biblionär", "biblionaer", "#7be04a"], quiz: ["Biblionär", "biblionaer", "#7be04a"]
 };
-const rbArt = k => RB_ART[k] || [(typeof DU_TYPEN !== "undefined" && DU_TYPEN[k] && DU_TYPEN[k].name) || k, "star", "#9aa3d6"];
+let rbArtF = null; /* 10.161: Farb-Ersatz nur fürs Teilen-Bild */
+const rbArt = k => rbArtF && rbArtF[k] ? rbArtF[k] : k === "__rest" ? ["Weitere", "star", "#6f78c0"] :  RB_ART[k] || [(typeof DU_TYPEN !== "undefined" && DU_TYPEN[k] && DU_TYPEN[k].name) || k, "star", "#9aa3d6"];
 /* Solo: Runden je Spielart; zu wenig gezählt (Zähler erst seit 10.65) → Anteil nach XP-Quellen */
 /* 10.74: Solo-Spiele zählen – Grundlage ist die Zahl der XP-Vergaben je Quelle (S.xq.n, seit 6.11.2026 ≈ gespielte Runden), die genaue Rundenzählung
    (S.rbz, seit 10.65) gilt, wo sie höher ist; die Ketten werden nach der genauen Zählung auf die einzelnen Ketten aufgeteilt. */
@@ -1299,50 +1342,76 @@ function rbStufenZahlen(cx, z, x, w, y, px) {
 }
 /* 10.66: Teilen-Bild mit Grafiken – Zahlen-Kacheln, Solo-Ring (Spielarten), Duell-Bilanz-Balken, Lieblings-Gegner (abschaltbar), Vers */
 /* 10.134: Teilen-Bild (Hochformat) im Stil des Videos – Hintergrund mit Strahlen, bunte Kacheln mit Glanz-Symbolen, Album-Medaillons, Ringe, Lieblings-Gegner, QR im Regenbogen-Rahmen (MiDo: Video ist die Referenz) */
-async function rbBildNeu(D) {
+async function rbBildNeu(D) { /* 10.161: Teilen-Bild so hochwertig wie das Video (MiDo 24.12.): gleiche Bausteine (vj*), mehr Luft, nichts berührt sich */
   try { await document.fonts.ready; } catch (e) {}
   const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d");
-  const V = rbVideoDaten(); V.D = D; const R = await rbVideoRes(V), solo = V.solo, du = V.du, fav = V.fav;
-  rbHintergrund(cx, 0, "#f2c14e");
-  if (R.icon) { cx.save(); cx.shadowColor = "#f2c14e"; cx.shadowBlur = 30; cx.drawImage(R.icon, 70, 80, 140, 140); cx.restore(); }
-  cx.textAlign = "left"; { const g = cx.createLinearGradient(0, 100, 0, 180); g.addColorStop(0, "#fff6dc"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g; cx.shadowColor = "#f2c14e88"; cx.shadowBlur = 24; cx.font = "800 72px Cinzel, Georgia, serif"; cx.fillText(`Mein Bibeljahr ${D.jahr}`, 240, 160); cx.shadowBlur = 0; }
-  cx.fillStyle = "#c9d1ff"; cx.font = "600 38px Lexend, sans-serif"; cx.fillText(`${S.lbName || ""}${S.lbName ? " · " : ""}${V.gem.gast ? "Bibelbuch-Quest" : V.gem.name}`.slice(0, 44), 242, 212);
-  /* A: sechs Kacheln */
-  [[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#b38cff"], [D.level, "Level", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern", "book", "#5fe0b0"],
-    [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"], [D.manna, "Manna gesammelt", "manna", "#ffd27a"]].forEach(([z, t, ic, f], k) =>
-    rbKachelV(cx, 70 + (k % 3) * 320, 260 + Math.floor(k / 3) * 258, 300, 240, f, R.ic[ic], z, t, 1, 1));
-  let y = 778; /* 10.135: kompakter, damit der QR-Code größer sein kann (MiDo) */
-  /* B: Album mit drei Metall-Medaillons */
-  { const F = "#f2c14e"; rbKarte(cx, 70, y, 940, 150, F, 34); cx.textAlign = "left"; cx.fillStyle = F; cx.font = "800 32px Lexend, sans-serif"; cx.fillText("MEIN ALBUM", 110, y + 55); cx.fillStyle = "#fff"; cx.font = "900 60px Lexend, sans-serif"; cx.fillText(`${D.album}/66`, 110, y + 120);
-    [[D.aSt[0], ["#fff6c0", "#f2c14e", "#a8741a"]], [D.aSt[1], ["#ffffff", "#c9d0dc", "#7a8496"]], [D.aSt[2], ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, [c1, c2, c3]], k) => { const mx = 520 + k * 165, my = y + 75;
-      cx.save(); cx.shadowColor = c2; cx.shadowBlur = 26; const g = cx.createRadialGradient(mx - 18, my - 24, 4, mx, my, 70); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, 58, 0, Math.PI * 2); cx.fill(); cx.restore();
-      cx.strokeStyle = c1; cx.lineWidth = 3; cx.beginPath(); cx.arc(mx, my, 48, 0, Math.PI * 2); cx.stroke(); cx.textAlign = "center"; cx.fillStyle = "#1a1430"; cx.font = "900 50px Lexend, sans-serif"; cx.fillText(pkt(n), mx, my + 17); }); }
-  y += 172;
-  /* C: Solo- und Duell-Ring */
-  const F2 = (gew, px) => { cx.font = `${gew} ${px}px Lexend, sans-serif`; }, karte = (x, yy, w, h, f) => rbKarte(cx, x, yy, w, h, f, 30), bw = 455, bh = 380;
-  rbRingKarte(cx, F2, karte, 70, y, bw, bh, "SOLO", "#c49bff", solo.liste, pkt(solo.summe), solo.summe === 1 ? "Spiel" : "Spiele", "Noch keine Runden");
-  rbRingKarte(cx, F2, karte, 555, y, bw, bh, "DUELLE", "#ff8a5c", du.arten, pkt(du.summe), du.summe === 1 ? "Duell" : "Duelle", "Noch keine Duelle");
-  y += bh + 22;
-  /* D: Lieblings-Gegner */
-  if (fav) { const F = "#ff7fa8", ch = 118; rbKarte(cx, 70, y, 940, ch, F, 30); rbAvKreis(cx, 136, y + ch / 2, 42, F, fav.name, R.av[fav.pid]); /* 10.135: kleiner (MiDo) */
-    cx.textAlign = "left"; cx.fillStyle = F; cx.font = "800 26px Lexend, sans-serif"; cx.fillText("MEIN LIEBLINGS-GEGNER", 200, y + 44);
-    cx.fillStyle = "#fff"; let fs = 46; do { cx.font = `900 ${fs}px Lexend, sans-serif`; } while (cx.measureText(fav.name).width > 440 && --fs > 26); cx.fillText(fav.name, 200, y + 94);
-    cx.textAlign = "right"; cx.fillStyle = "#ffd6e2"; cx.font = "700 30px Lexend, sans-serif"; cx.fillText(`${fav.n} ${fav.n === 1 ? "Duell" : "Duelle"}`, 975, y + 92); cx.textAlign = "left"; y += ch + 20; }
-  /* E: Vers fürs neue Jahr, wenn Platz */
-  const fy = 1504, frei = fy - 30 - y; if (frei > 110) { let fs = 40; cx.font = `italic 600 ${fs}px 'Source Serif 4', Georgia, serif`;
-    const lines = () => { cx.font = `italic 600 ${fs}px 'Source Serif 4', Georgia, serif`; return Math.ceil(cx.measureText("„" + D.vers[0] + "“").width / 900) + .5; }; while (lines() * fs * 1.35 + 40 > frei && fs > 26) fs -= 2;
-    const h = lines() * fs * 1.35 + 40; rbVers(cx, "„" + D.vers[0] + "“", D.vers[1], y + (frei - h) / 2 + fs, "#f2c14e", fs, 900); }
-  /* F: Fuß – QR im Regenbogen-Rahmen + Einladung */
-  const qs = 350; /* 10.135: QR-Code größer (MiDo) */
-  cx.save(); const rg = cx.createLinearGradient(70, fy, 70 + qs, fy + qs); ["#f2c14e", "#fff6dc", "#ff7fa8", "#c49bff", "#7fc8ff", "#f2c14e"].forEach((f, i) => rg.addColorStop(i / 5, f)); cx.shadowColor = "#f2c14e"; cx.shadowBlur = 40; cx.fillStyle = rg; smRund(cx, 70, fy, qs, qs, 36); cx.fill(); cx.restore();
-  cx.fillStyle = "#fff"; smRund(cx, 83, fy + 13, qs - 26, qs - 26, 26); cx.fill(); if (R.qr) cx.drawImage(R.qr, 97, fy + 27, qs - 54, qs - 54);
-  const tx = 70 + qs + 36; cx.textAlign = "left"; cx.fillStyle = "#fff1c2"; cx.font = "800 46px Lexend, sans-serif"; cx.fillText("Lerne die 66", tx, fy + 80); cx.fillText("Bücher der Bibel", tx, fy + 138); cx.fillStyle = "#fff"; cx.fillText("– spiel mit!", tx, fy + 196);
-  const lk = rbLinkKurz(); let lf = 30; do { cx.font = `800 ${lf}px Lexend, sans-serif`; } while (cx.measureText(lk).width > 1010 - tx - 40 && --lf > 18); const lw = Math.min(1010 - tx, cx.measureText(lk).width + 40); const pg = cx.createLinearGradient(0, fy + 250, 0, fy + 314); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#e0a83a");
-  cx.fillStyle = pg; smRund(cx, tx, fy + 252, lw, 64, 32); cx.fill(); cx.fillStyle = "#2a1a00"; cx.textAlign = "center"; cx.fillText(lk, tx + lw / 2, fy + 295);
-  return cv;
+  const V = rbVideoDaten(); V.D = D; const R = await rbVideoRes(V), solo = V.solo, du = V.du, fav = V.fav, G = V.gem;
+  vjK = 1; vjDauer = 40; vjHg(cx, 26, "#f2c14e", "#f2c14e", 0); /* Hintergrund wie gegen Ende des Videos: warm, Strahlen, Lichtpunkte */
+  const L = 70, B = 940, F = (gew, px, fam = "Lexend, sans-serif") => { cx.font = `${gew} ${px}px ${fam}`; };
+  const passtC = (tx, max, w) => { let fs = max; do { cx.font = `900 ${fs}px Cinzel, Georgia, serif`; } while (cx.measureText(tx).width > w && --fs > 30); return fs; };
+  const passt = (tx, gew, max, w, min = 28) => { let fs = max; do { F(gew, fs); } while (cx.measureText(tx).width > w && --fs > min); return fs; };
+  /* Kopf: App-Symbol, Titel, Name */
+  if (R.icon) { vjGlow(cx, 140, 150, 110, 110, "#f2c14e", .5); cx.drawImage(R.icon, 76, 86, 128, 128); }
+  cx.textAlign = "left"; { const g = cx.createLinearGradient(0, 100, 0, 175); g.addColorStop(0, "#fff6dc"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g; cx.font = "800 70px Cinzel, Georgia, serif"; cx.fillText(`Mein Bibeljahr ${D.jahr}`, 232, 158); }
+  cx.fillStyle = "#c9d1ff"; F(600, 36); cx.fillText(`${S.lbName || ""}${S.lbName ? " · " : ""}Bibelbuch-Quest`, 234, 206);
+  /* A: sechs Kacheln (Symbol, Zahl, Wort mit klarem Abstand) */
+  vjTitel(cx, "Mein Jahr in Zahlen", "#f2c14e", 280, 38, 1);
+  const kz = [[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#c9adff"], [D.level, "Level erreicht", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern", "book", "#5fe0b0"],
+    [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"], [D.manna, "Manna gesammelt", "manna", "#ffd27a"]];
+  const kw = 300, kh = 226, fsZ = Math.min(...kz.map(([z]) => passt(pkt(z), 900, 74, kw - 70, 40))), fsT = Math.min(...kz.map(([, t]) => passt(t, 700, 30, kw - 56, 26)));
+  kz.forEach(([z, t, ic, f], k) => { const x = L + (k % 3) * 320, y = 312 + Math.floor(k / 3) * 252;
+    vjKarte(cx, x, y, kw, kh, f, 32); vjMed(cx, x + kw / 2, y + 54, 34, f, ic, R); vjGlow(cx, x + kw / 2, y + 136, 120, 44, f, .45);
+    cx.textAlign = "center"; cx.fillStyle = "#fff"; F(900, fsZ); cx.fillText(pkt(z), x + kw / 2, y + 160); cx.fillStyle = f; F(700, fsT); cx.fillText(t, x + kw / 2, y + 202); });
+  let y = 312 + 2 * 252;
+  /* B: Album mit beschrifteten Medaillen */
+  { const F1 = "#f2c14e", h = 166; vjKarte(cx, L, y, B, h, F1, 34); cx.textAlign = "left"; cx.fillStyle = F1; F(800, 30); if ("letterSpacing" in cx) cx.letterSpacing = "2px"; cx.fillText("MEIN ALBUM", 110, y + 52); if ("letterSpacing" in cx) cx.letterSpacing = "0px";
+    cx.fillStyle = "#fff"; F(900, 60); cx.fillText(`${D.album}`, 110, y + 118); const w0 = cx.measureText(`${D.album}`).width; cx.fillStyle = "#fff1c2"; F(700, 30); cx.fillText(D.album >= 66 ? "von 66 · komplett ✓" : "von 66 Karten", 120 + w0, y + 116);
+    [[D.aSt[0], "Gold", ["#fff6c0", "#f2c14e", "#a8741a"]], [D.aSt[1], "Silber", ["#ffffff", "#c9d0dc", "#7a8496"]], [D.aSt[2], "Bronze", ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, tx, [c1, c2, c3]], k) => { const mx = 600 + k * 150, my = y + 62;
+      vjGlow(cx, mx, my, 80, 80, c2, .5); const g = cx.createRadialGradient(mx - 16, my - 20, 4, mx, my, 56); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, 44, 0, Math.PI * 2); cx.fill();
+      cx.strokeStyle = c1; cx.lineWidth = 3; cx.beginPath(); cx.arc(mx, my, 37, 0, Math.PI * 2); cx.stroke(); cx.textAlign = "center"; cx.fillStyle = "#1a1430"; F(900, 36); cx.fillText(pkt(n), mx, my + 13);
+      cx.fillStyle = c2; F(700, 28); cx.fillText(tx, mx, y + 142); }); y += h + 26; }
+  /* C: Solo (Ring + Liste) und Duelle (Ring + Siege/Remis/Niederlagen) */
+  const ch = 290;
+  const ringKarte = (x, titel, f, liste, zahl, zahlT, leer, rechts) => { vjKarte(cx, x, y, 455, ch, f, 32); cx.textAlign = "left"; cx.fillStyle = f; F(800, 30); if ("letterSpacing" in cx) cx.letterSpacing = "2px"; cx.fillText(titel, x + 34, y + 54); if ("letterSpacing" in cx) cx.letterSpacing = "0px";
+    if (!liste.length) { cx.fillStyle = "#c9d1ff"; F(600, 30); cx.fillText(leer, x + 34, y + 180); return; }
+    const rx = x + 100, ry = y + 172; vjGlow(cx, rx, ry, 110, 110, f, .4); rbRing(cx, rx, ry, 64, 22, liste); cx.textAlign = "center"; cx.fillStyle = "#fff"; F(900, passt(zahl, 900, 38, 78, 26)); cx.fillText(zahl, rx, ry + 5); cx.fillStyle = "#c9d1ff"; F(600, 22); cx.fillText(zahlT, rx, ry + 29);
+    rechts(x + 192, x + 426); };
+  const rest = (l, n) => l.length > n ? [...l.slice(0, n - 1), ["__rest", 0, 100 - l.slice(0, n - 1).reduce((a, e) => a + e[2], 0)]] : l;
+  const sl = rest(solo.liste, 4);
+  { rbArtF = {}; const ab = (a, b) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); const [p, q] = [h(a), h(b)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }, ers = ["#5fe0b0", "#ff7fa8", "#7be04a", "#ffd27a", "#5c9dff"], frei = [];
+    sl.forEach(e => { const a = rbArt(e[0]); let f = e[0] === "__rest" ? "#b8bee0" : a[2]; if (frei.some(g => ab(g, f) < 90)) f = ers.find(g => !frei.some(h => ab(h, g) < 90)) || f; frei.push(f); rbArtF[e[0]] = [a[0], a[1], f]; });
+    rbArtF.__s = ["Siege", "star", "#ffd27a"]; rbArtF.__u = ["Remis", "star", "#c9d1ff"]; rbArtF.__n = ["Niederlagen", "star", "#ff8a8a"]; } F(800, 28); const pwS = Math.max(...sl.map(e => cx.measureText(e[2] + "\u202f%").width), 0); const fsS = Math.min(28, ...sl.map(e => passt(rbArt(e[0])[0], 700, 28, 234 - 24 - pwS - 16, 22))); /* eine Schriftgröße für alle Zeilen */
+  ringKarte(L, "SOLO", "#c49bff", sl, pkt(solo.summe), solo.summe === 1 ? "Spiel" : "Spiele", "Noch keine Runden", (x0, x1) => sl.forEach((e, i) => { const [nm, , f] = rbArt(e[0]), yy = y + 106 + i * 52;
+    cx.fillStyle = f; cx.beginPath(); cx.arc(x0 + 8, yy - 9, 8, 0, Math.PI * 2); cx.fill(); cx.textAlign = "left"; cx.fillStyle = "#fff"; F(700, fsS); cx.fillText(nm, x0 + 24, yy); cx.textAlign = "right"; cx.fillStyle = f; F(800, 28); cx.fillText(e[2] + "\u202f%", x1, yy); }));
+  ringKarte(L + 485, "DUELLE", "#ff8a5c", (() => { const g = du.s + du.u + du.n; if (!g) return du.arten; const l = [["__s", du.s], ["__u", du.u], ["__n", du.n]].map(([k, z]) => [k, z, Math.round(z * 100 / g)]); l[0][2] += 100 - l.reduce((a, e) => a + e[2], 0); return l; })(), pkt(du.summe), du.summe === 1 ? "Duell" : "Duelle", "Noch keine Duelle", (x0, x1) => {
+    { const zl = [[du.s, "Siege", "#ffd27a"], [du.u, "Remis", "#c9d1ff"], [du.n, "Niederlagen", "#ff8a8a"]]; F(900, 38); const zw = Math.max(...zl.map(([z]) => cx.measureText(pkt(z)).width)); const fw = Math.min(...zl.map(([, t]) => passt(t, 700, 28, x1 - x0 - zw - 12, 22))); /* Zahlen rechtsbündig in fester Spalte, Wörter gleich groß */
+      zl.forEach(([z, t, f], i) => { const yy = y + 110 + i * 54; cx.textAlign = "right"; cx.fillStyle = "#fff"; F(900, 38); cx.fillText(pkt(z), x0 + zw, yy); cx.textAlign = "left"; cx.fillStyle = f; F(700, fw); cx.fillText(t, x0 + zw + 12, yy); }); }
+    const top = du.arten[0] && rbArt(du.arten[0][0]); if (top) { cx.textAlign = "left"; cx.fillStyle = "#c9d1ff"; F(600, 24); cx.fillText("liebste Art:", x0, y + 262); const lw2 = cx.measureText("liebste Art: ").width; cx.fillStyle = top[2]; F(800, passt(top[0], 800, 26, x1 - x0 - lw2, 20)); cx.fillText(top[0], x0 + lw2, y + 262); } });
+  y += ch + 26;
+  /* D: Lieblings-Gegner als flache Zeile (ragt nie in den QR-Code) */
+  if (fav) { const F1 = "#ff7fa8", h = 100; vjKarte(cx, L, y, B, h, F1, 30); vjAv(cx, 130, y + h / 2, 38, F1, fav, R);
+    cx.textAlign = "left"; cx.fillStyle = F1; F(800, 26); cx.fillText("MEIN LIEBLINGS-GEGNER", 192, y + 38); cx.fillStyle = "#fff"; F(900, passt(fav.name, 900, 44, 430, 28)); cx.fillText(fav.name, 192, y + 80);
+    const ct = `${fav.n} ${fav.n === 1 ? "Duell" : "Duelle"} · ${fav.s} Siege`; F(700, 28); const cw = cx.measureText(ct).width + 44; cx.fillStyle = F1 + "26"; smRund(cx, 980 - cw, y + 27, cw, 50, 25); cx.fill(); cx.strokeStyle = F1 + "99"; cx.lineWidth = 2; cx.stroke(); cx.textAlign = "center"; cx.fillStyle = "#ffd6e2"; cx.fillText(ct, 980 - cw / 2, y + 62);
+    y += h + 28; }
+  /* E: Einladung – großer QR mit weißer Ruhezone im Regenbogenrahmen, „Spiel mit mir!“, Link, Gemeinde-Logo */
+  const fy = Math.max(y, 1430), qs = Math.min(420, 1860 - fy);
+  vjGlow(cx, L + qs / 2, fy + qs / 2, qs * .75, qs * .75, "#f2c14e", .45);
+  { const rg = cx.createLinearGradient(L, fy, L + qs, fy + qs); ["#f2c14e", "#fff6dc", "#ff7fa8", "#c49bff", "#7fc8ff", "#7acf5e", "#f2c14e"].forEach((f, i) => rg.addColorStop(i / 6, f)); cx.fillStyle = rg; smRund(cx, L, fy, qs, qs, 40); cx.fill(); }
+  cx.fillStyle = "#fff"; smRund(cx, L + 10, fy + 10, qs - 20, qs - 20, 32); cx.fill(); if (R.qr) { cx.imageSmoothingEnabled = false; cx.drawImage(R.qr, L + 56, fy + 56, qs - 112, qs - 112); cx.imageSmoothingEnabled = true; } /* weiße Ruhezone ca. 4 Module */
+  const tx = L + qs + 36, tw = 1010 - tx; cx.textAlign = "left";
+  { const g = cx.createLinearGradient(0, fy + 20, 0, fy + 80); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g; cx.font = `900 ${passtC("Spiel mit mir!", 60, tw)}px Cinzel, Georgia, serif`; cx.fillText("Spiel mit mir!", tx, fy + 50); }
+  cx.fillStyle = "#fff1c2"; F(700, 32); cx.fillText("Lerne die 66 Bücher", tx, fy + 108); cx.fillText("der Bibel mit mir.", tx, fy + 150); const gy = fy + qs - 64; /* rechte Spalte bündig zur QR-Karte */
+  { const lk = rbLinkKurz(), i = lk.indexOf("/"), z = i > 0 ? [lk.slice(0, i), lk.slice(i)] : [lk], lf = Math.min(...z.map(t => passt(t, 800, 30, tw - 64, 22))), ph = z.length > 1 ? 100 : 64, py = Math.round((fy + 162 + gy) / 2 - ph / 2);
+    F(800, lf); const lw = tw;
+    vjGlow(cx, tx + lw / 2, py + ph / 2, lw * .6, ph * .8, "#f2c14e", .4); const pg = cx.createLinearGradient(0, py, 0, py + ph); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#e0a83a"); cx.fillStyle = pg; smRund(cx, tx, py, lw, ph, 32); cx.fill();
+    cx.fillStyle = "#2a1a00"; cx.textAlign = "center"; z.forEach((t, k) => cx.fillText(t, tx + lw / 2, py + (z.length > 1 ? 42 + k * 38 : 43))); }
+  { const nm = G.name; F(700, passt(nm, 700, 28, tw - 90, 22)); const gw = tw; cx.fillStyle = "#0e1230dd"; smRund(cx, tx, gy, gw, 64, 32); cx.fill(); cx.strokeStyle = "#f2c14e99"; cx.lineWidth = 2; cx.stroke();
+    if (R.gem) { cx.save(); cx.beginPath(); cx.arc(tx + 32, gy + 32, 25, 0, Math.PI * 2); cx.fillStyle = "#fff"; cx.fill(); cx.clip(); cx.drawImage(R.gem, tx + 7, gy + 7, 50, 50); cx.restore(); } else vjMed(cx, tx + 32, gy + 32, 24, "#f2c14e", "people", R);
+    cx.textAlign = "left"; cx.fillStyle = "#fff1c2"; cx.fillText(nm, tx + 68, gy + 42); }
+  rbArtF = null; return cv;
 }
 async function rbBild(D, format) {
-  if (format !== "quadrat") try { return await rbBildNeu(D); } catch (e) { console.warn("Teilen-Bild:", e); }
+  if (format !== "quadrat") try { return await rbBildNeu(D); } catch (e) { rbArtF = null; console.warn("Teilen-Bild:", e); }
   const name = S.lbName || ""; /* 9.86: Name immer aufs Bild */
   const solo = rbSolo(), du = rbDuStat(D.jahr), fav = rbGegZeigen ? du.gegner[0] : null;
   return smZeichnen(format, `Mein Bibeljahr ${D.jahr}`, name ? `${name} · Bibelbuch-Quest` : "Bibelbuch-Quest", async (cx, W, y0, y1, q) => {
@@ -1438,33 +1507,34 @@ function rbGemDaten(D, du) {
   return { gast, gi, name: gast ? "Bibelbuch-Quest" : gi ? gi.name : gemName(gid), spieler: mit.length, xp, anteil: xp ? Math.max(0.1, Math.round(S.xp / xp * 1000) / 10) : 0, partner: du.gegner };
 }
 function rbVideoDaten() { const D = rbDaten(), du = rbDuStat(D.jahr); return { D, solo: rbSolo(), du, fav: rbGegZeigen ? du.gegner[0] : null, gem: rbGemDaten(D, du) }; }
-function rbPlan(V) {
-  const p = [["intro", 3], ["zahlen", 4.2], ["solo", 3.9], ["duell", 3.9]];
-  if (V.fav) p.push(["gegner", 3.7]);
-  if (V.D.album) p.push(["album", 3.4]);
-  if (V.D.adv && V.D.adv.tueren) p.push(["advent", 3.8]);
-  if (V.gem.spieler > 1) p.push(["gemeinsam", 3.8]);
-  p.push(["outro", 4.4]); return p;
+function rbPlan(V) { /* 10.157: etwas mehr Zeit je Szene für Kamerafahrt und Übergänge */
+  const p = [["intro", 3.6], ["zahlen", 4.2], ["solo", 3.8], ["duell", 3.8]];
+  if (V.fav) p.push(["gegner", 3.9]);
+  if (V.D.album) p.push(["album", 3.7]);
+  if (V.D.adv && V.D.adv.tueren) p.push(["advent", 4]);
+  if (V.gem.spieler > 1) p.push(["gemeinsam", 4.2]);
+  p.push(["outro", 6.2]); return p; /* Schlussbild steht lange genug zum Scannen */
 }
 const rbEase = p => 1 - Math.pow(1 - Math.max(0, Math.min(1, p)), 3);
 const rbFeder = p => { p = Math.max(0, Math.min(1, p)); return 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2); };
 const rbMp4Typ = () => { try { if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null; return ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4"].find(t => MediaRecorder.isTypeSupported(t)) || null; } catch (e) { return null; } };
 /* Farbe je Szene (wie --rc der Folien) */
-const RB_VFARBE = { intro: "#f2c14e", zahlen: "#7fc8ff", solo: "#c49bff", duell: "#ff8a5c", gegner: "#ff7fa8", album: "#f2c14e", advent: "#ffd27a", gemeinsam: "#5fe0b0", outro: "#f2c14e" };
+const RB_VFARBE = { intro: "#f2c14e", zahlen: "#7fc8ff", solo: "#c49bff", duell: "#ff8a5c", gegner: "#ff7fa8", album: "#f2c14e", advent: "#ffd27a", gemeinsam: "#7acf5e", outro: "#f2c14e" };
 /* Bilder für das Video: Glanz-Symbole, Gemeinde-Logo, Avatare, Bethlehem */
 const rbSvgBild = (inhalt, vb = "0 0 24 24", px = 160) => smBild("data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${px}" height="${px * (vb.split(" ")[3] / vb.split(" ")[2])}" color="#ffffff">${inhalt}</svg>`));
 async function rbVideoRes(V) {
   const defs = (document.getElementById("wr-defs") || {}).innerHTML || "";
   const ic = {}, namen = ["target", "star", "crown", "book", "manna", "fire", "people", "user", "trophy", "share"];
   await Promise.all(namen.map(async k => { if (ICONS[k]) ic[k] = await rbSvgBild(defs + ICONS[k]); }));
-  const av = {}, leute = [V.fav, ...(V.gem.partner || []).slice(0, 12)].filter(Boolean);
+  const av = {}, leute = [V.fav, ...(V.gem.partner || []).slice(0, 40)].filter(Boolean); /* 10.157: alle Partner (Laufband) */
   await Promise.all(leute.map(async g => { if (av[g.pid] !== undefined) return; const r = (rbSpieler || []).find(x => x.id === g.pid) || {}; const k = r.avatar && r.avatar !== "initial" && ICONS["av-" + r.avatar];
     av[g.pid] = k ? await rbSvgBild(defs + k) : null; }));
   let gem = null; if (V.gem.gi && V.gem.gi.logo) gem = await smBild(V.gem.gi.logo);
   let stadt = null; try { if (V.D.adv && V.D.adv.tueren && typeof bethlehem === "function") {
     const s = bethlehem({ heute: -1, offen: Object.keys(adEcht().o).map(Number), schmuck: typeof schStufe === "function" ? schStufe(V.D.adv.gem) : undefined }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
     stadt = await rbSvgBild(s, `0 150 ${BL_W} ${BL_H - 150}`, 720); } } catch (e) {}
-  return { icon: await smBild("icons/icon-192.png"), qr: await smQr(rbLink()), ic, av, gem, stadt };
+  let stadtC = null; if (stadt) { try { stadtC = document.createElement("canvas"); stadtC.width = 1100; stadtC.height = Math.round(1100 * stadt.height / stadt.width); stadtC.getContext("2d").drawImage(stadt, 0, 0, stadtC.width, stadtC.height); } catch (e) { stadtC = null; } } /* 10.157: einmal gerastert für die Kamerafahrt */
+  return { icon: await smBild("icons/icon-192.png"), qr: await smQr(rbLink()), ic, av, gem, stadt, stadtC };
 }
 function rbHintergrund(cx, T, f = "#f2c14e") {
   const W = 1080, H = 1920, g = cx.createRadialGradient(W / 2, 0, 50, W / 2, H * .45, H); g.addColorStop(0, "#28327a"); g.addColorStop(.55, "#121838"); g.addColorStop(1, "#070a1d"); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
@@ -1512,130 +1582,307 @@ function rbAvKreis(cx, mx, my, r, f, name, bild) {
 function rbVers(cx, txt, stelle, y, f, px = 44, B = 880) { cx.save(); cx.textAlign = "center"; cx.fillStyle = "#fff8e0"; cx.font = `italic 600 ${px}px 'Source Serif 4', Georgia, serif`;
   const w = String(txt).split(" "); const zeilen = []; let l = ""; for (const t of w) { const p = l ? l + " " + t : t; if (cx.measureText(p).width > B && l) { zeilen.push(l); l = t; } else l = p; } if (l) zeilen.push(l);
   zeilen.forEach((z, i) => cx.fillText(z, 540, y + i * px * 1.35)); cx.fillStyle = f; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(stelle, 540, y + zeilen.length * px * 1.35 + 18); cx.restore(); return zeilen.length * px * 1.35 + 30; }
+/* ---------- 10.157: Video hochwertig wie die Gemeinde-Countdowns, aber handytauglich (MiDo 24.12.2026) ----------
+   Tiefe in Ebenen (Lichtpunkte in drei Ebenen, Strahlen, Wärme, die mit dem Video zunimmt), langsame Kamerafahrt je Szene,
+   fließende Übergänge mit Lichtwisch, Text Wort für Wort, Hochzählen mit Glanz, Funkeln und Konfetti, starkes Finale.
+   Für das Handy: alles mit Schein (shadowBlur) und Verläufen wird einmal in Zwischenbilder gezeichnet (vjCache) und danach nur noch kopiert. */
+let vjK = 1, vjC = new Map(), vjL = new Map(), vjDauer = 36;
+const VJ_TR = .7; /* Länge eines Übergangs (s) */
+function vjCache(key, w, h, fn, pad = 0, q = 1) {
+  const id = key + "|" + vjK + "|" + q; let c = vjC.get(id);
+  if (!c) { const k = vjK * q; c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil((w + pad * 2) * k)); c.height = Math.max(1, Math.ceil((h + pad * 2) * k));
+    const x = c.getContext("2d"); x.scale(k, k); x.translate(pad, pad); fn(x, k); c.pad = pad; c.bw = w; c.bh = h; vjC.set(id, c); }
+  return c;
+}
+const vjBild = (cx, c, x, y) => cx.drawImage(c, x - c.pad, y - c.pad, c.bw + c.pad * 2, c.bh + c.pad * 2);
+const vjH = (s, k) => { const v = Math.sin(s * 91.7 + k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+const vjMix = (a, b, u) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), x = h(a), y = h(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * Math.max(0, Math.min(1, u))).toString(16).padStart(2, "0")).join(""); };
+const vjZw = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+/* weicher Lichtpunkt bzw. Schein in einer Farbe */
+const vjPunkt = f => vjCache("pk" + f, 64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, f + "ff"); g.addColorStop(.35, f + "88"); g.addColorStop(1, f + "00"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }, 0, .5);
+function vjGlow(cx, mx, my, rx, ry, f, a) { if (a <= .01) return; const ga = cx.globalAlpha; cx.globalAlpha = ga * Math.min(1, a); cx.drawImage(vjPunkt(f), mx - rx, my - ry, rx * 2, ry * 2); cx.globalAlpha = ga; }
+/* vierzackiger Funke */
+const vjFunkeBild = f => vjCache("fu" + f, 80, 80, x => { const g = x.createRadialGradient(40, 40, 0, 40, 40, 40); g.addColorStop(0, f + "cc"); g.addColorStop(1, f + "00"); x.fillStyle = g; x.fillRect(0, 0, 80, 80);
+  x.fillStyle = "#ffffff"; x.beginPath(); x.moveTo(40, 2); x.quadraticCurveTo(44, 36, 78, 40); x.quadraticCurveTo(44, 44, 40, 78); x.quadraticCurveTo(36, 44, 2, 40); x.quadraticCurveTo(36, 36, 40, 2); x.fill(); }, 0, .6);
+function vjFunke(cx, x, y, s, f, a, rot = 0) { if (a <= .01 || s <= 1) return; const ga = cx.globalAlpha; cx.globalAlpha = ga * Math.min(1, a); if (rot) { cx.save(); cx.translate(x, y); cx.rotate(rot); cx.drawImage(vjFunkeBild(f), -s / 2, -s / 2, s, s); cx.restore(); } else cx.drawImage(vjFunkeBild(f), x - s / 2, y - s / 2, s, s); cx.globalAlpha = ga; }
+/* Lichtband für Wisch und Glanz */
+const vjBand = () => vjCache("band", 200, 8, x => { const g = x.createLinearGradient(0, 0, 200, 0); g.addColorStop(0, "#fff6dc00"); g.addColorStop(.42, "#fff6dc55"); g.addColorStop(.5, "#ffffffdd"); g.addColorStop(.58, "#fff6dc55"); g.addColorStop(1, "#fff6dc00"); x.fillStyle = g; x.fillRect(0, 0, 200, 8); }, 0, 1);
+function vjGlanz(cx, x, y, w, h, r, p, rund = false) { /* Glanzstreifen läuft über eine Karte (p 0…1) */
+  if (p <= 0 || p >= 1) return; cx.save(); if (rund) { cx.beginPath(); cx.arc(x + w / 2, y + h / 2, w / 2, 0, Math.PI * 2); } else smRund(cx, x, y, w, h, r); cx.clip();
+  cx.globalCompositeOperation = "lighter"; cx.globalAlpha *= .6 * Math.sin(Math.PI * p); cx.translate(x - w * .4 + w * 1.8 * p, y + h / 2); cx.rotate(.38); const bw = Math.max(90, w * .32); cx.drawImage(vjBand(), -bw / 2, -h, bw, h * 2); cx.restore();
+}
+/* Hintergrund: Grundverlauf, Szenenfarbe (überblendet), Strahlen, Wärme, Lichtpunkte in drei Tiefen, Rahmen */
+function vjHg(cx, T, f1, f2, u) {
+  vjBild(cx, vjCache("hg", 1080, 1920, x => { const g = x.createRadialGradient(540, 0, 50, 540, 860, 1920); g.addColorStop(0, "#28327a"); g.addColorStop(.55, "#121838"); g.addColorStop(1, "#070a1d"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+    const v = x.createRadialGradient(540, 900, 500, 540, 960, 1300); v.addColorStop(0, "#00000000"); v.addColorStop(1, "#00000099"); x.fillStyle = v; x.fillRect(0, 0, 1080, 1920); }, 0, .25), 0, 0);
+  const ga = cx.globalAlpha;
+  [[f1, 1 - u], [f2, u]].forEach(([f, a]) => { if (!f || a < .01) return;
+    cx.globalAlpha = ga * a; vjBild(cx, vjCache("gl" + f, 1080, 1400, x => { const g = x.createRadialGradient(540, 300, 20, 540, 300, 1000); g.addColorStop(0, f + "70"); g.addColorStop(.45, f + "20"); g.addColorStop(1, f + "00"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1400); }, 0, .25), 0, 0);
+    cx.save(); cx.translate(540, 300); cx.rotate(T * .045); cx.fillStyle = f + "13"; cx.beginPath();
+    for (let i = 0; i < 18; i++) { const w = i * Math.PI / 9; cx.moveTo(0, 0); cx.lineTo(Math.sin(w - .04) * 1900, -Math.cos(w - .04) * 1900); cx.lineTo(Math.sin(w + .04) * 1900, -Math.cos(w + .04) * 1900); cx.closePath(); }
+    cx.fill(); cx.restore(); });
+  /* Wärme: wie beim Countdown wird das Bild mit jeder Szene wärmer */
+  cx.globalAlpha = ga * (.1 + .75 * Math.min(1, T / vjDauer)); vjBild(cx, vjCache("warm", 1080, 1000, x => { const g = x.createLinearGradient(0, 1000, 0, 0); g.addColorStop(0, "#ff9a3c66"); g.addColorStop(.5, "#ff7fa81c"); g.addColorStop(1, "#ff7fa800"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1000); }, 0, .25), 0, 920);
+  /* Lichtpunkte: fern (klein, langsam), mittel, nah (groß, unscharf) */
+  for (let i = 0; i < 57; i++) { const L = i % 3, sp = [12, 26, 52][L], sz = [5, 10, 58][L], al = [.55, .5, .2][L];
+    const y = (((i * 331 + 90) % 2000 - T * sp) % 2000 + 2000) % 2000 - 40, x = (i * 197 + 40) % 1080 + Math.sin(T * .35 + i) * (8 + L * 16);
+    cx.globalAlpha = ga * al * (.55 + .45 * Math.sin(T * 1.5 + i * 1.7)); cx.drawImage(vjPunkt(L === 2 || i % 4 === 0 ? (u > .5 ? f2 : f1) : "#fff6dc"), x - sz, y - sz, sz * 2, sz * 2); }
+  cx.globalAlpha = ga;
+  const f = vjMix(f1, f2, u), rg = cx.createLinearGradient(0, 0, 1080, 1920); rg.addColorStop(0, f + "cc"); rg.addColorStop(.5, "#ffffff44"); rg.addColorStop(1, f + "cc"); cx.strokeStyle = rg; cx.lineWidth = 6; smRund(cx, 24, 24, 1032, 1872, 48); cx.stroke();
+}
+/* bleibende Kopfzeile (App-Symbol, Titel, Name) und Link-Band */
+const vjKopf = (cx, V, R) => vjBild(cx, vjCache("kopf" + S.lbName, 1000, 150, x => { if (R.icon) x.drawImage(R.icon, 0, 10, 110, 110);
+  x.textAlign = "left"; const g = x.createLinearGradient(0, 30, 0, 100); g.addColorStop(0, "#fff6dc"); g.addColorStop(1, "#f2c14e"); x.fillStyle = g; x.font = "800 60px Cinzel, Georgia, serif"; x.fillText(`Mein Bibeljahr ${V.D.jahr}`, 135, 75);
+  x.fillStyle = "#c9d1ff"; x.font = "600 34px Lexend, sans-serif"; x.fillText(`${S.lbName || ""} · Bibelbuch-Quest`, 137, 120); }), 70, 70);
+const vjLinkBand = cx => vjBild(cx, vjCache("lband", 1080, 80, x => { const lk = rbLinkKurz(); x.textAlign = "center"; x.font = "700 36px Lexend, sans-serif"; const w = Math.min(960, x.measureText(lk).width + 70);
+  x.fillStyle = "#0e1230e6"; smRund(x, 540 - w / 2, 7, w, 66, 33); x.fill(); x.strokeStyle = "#f2c14e99"; x.lineWidth = 3; x.stroke(); x.fillStyle = "#f2c14e"; x.fillText(lk, 540, 52); }), 0, 1763);
+/* Szenen-Titel: leuchtende Kapitälchen, darunter eine wachsende Lichtlinie */
+function vjTitel(cx, txt, f, y, px, e) { if (e <= 0) return; const ga = cx.globalAlpha;
+  const c = vjCache("ti" + txt + f + px, 1000, px * 1.4, (x, k) => { x.textAlign = "center"; x.fillStyle = f; x.shadowColor = f; x.shadowBlur = 24 * k; x.font = `800 ${px}px Cinzel, Georgia, serif`; if ("letterSpacing" in x) x.letterSpacing = "6px"; x.fillText(txt.toUpperCase(), 500, px * 1.05); }, 30);
+  cx.save(); cx.globalAlpha = ga * e; cx.translate(540, y); const s = .9 + .1 * rbFeder(e); cx.scale(s, s); vjBild(cx, c, -500, -px * 1.05 + (1 - e) * 20); cx.restore();
+  const l = rbEase((e - .3) / .7) * 300; if (l > 2) { cx.globalAlpha = ga * .9; cx.drawImage(vjPunkt(f), 540 - l, y + 22, l * 2, 10); cx.globalAlpha = ga; }
+}
+/* Text Wort für Wort (Aufbau einmal berechnet) */
+function vjWorte(cx, txt, mx, y, B, px, font, farbe, t, t0, dt = .07, lh = 1.35) {
+  const key = txt + "|" + font + "|" + B; let L = vjL.get(key);
+  if (!L) { cx.font = font; const sp = cx.measureText(" ").width, zeilen = []; let z = [], w = 0;
+    for (const wort of String(txt).split(" ")) { const ww = cx.measureText(wort).width; if (z.length && w + sp + ww > B) { zeilen.push([z, w]); z = []; w = 0; } if (z.length) w += sp; z.push([wort, w]); w += ww; }
+    if (z.length) zeilen.push([z, w]);
+    if (zeilen.length > 1 && zeilen[zeilen.length - 1][0].length < 2 && B > 640) { const r = vjWorte(cx, txt, mx, y, B - 40, px, font, farbe, t, t0, dt, lh); vjL.set(key, vjL.get(txt + "|" + font + "|" + (B - 40))); return r; } /* kein einzelnes Wort allein in der letzten Zeile */
+    L = zeilen; vjL.set(key, L); }
+  const ga = cx.globalAlpha; let i = 0; cx.save(); cx.font = font; cx.fillStyle = farbe; cx.textAlign = "left";
+  L.forEach(([z, lw], j) => { const x0 = mx - lw / 2, yy = y + j * px * lh; z.forEach(([wort, ox]) => { const a = rbEase((t - t0 - i * dt) / .45); i++; if (a <= 0) return; cx.globalAlpha = ga * a; cx.fillText(wort, x0 + ox, yy + (1 - a) * 24); }); });
+  cx.restore(); return { h: L.length * px * lh, ende: t0 + i * dt + .45 };
+}
+function vjVers(cx, txt, stelle, y, f, px, t, t0, B = 880) {
+  const r = vjWorte(cx, txt, 540, y, B, px, `italic 600 ${px}px 'Source Serif 4', Georgia, serif`, "#fff8e0", t, t0, .085);
+  if (stelle) { const a = rbEase((t - r.ende + .1) / .5); if (a > 0) { cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; cx.fillStyle = f; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(stelle, 540, y + r.h + 18 + (1 - a) * 14); cx.restore(); } }
+  return r;
+}
+/* zwischengespeicherte Karten, Medaillons, Avatare */
+const vjKarte = (cx, x, y, w, h, f, r = 40) => vjBild(cx, vjCache(`ka${w}x${h}${f}${r}`, w, h, x2 => rbKarte(x2, 0, 0, w, h, f, r), 50), x, y);
+const vjMed = (cx, mx, my, r, f, icn, R) => vjBild(cx, vjCache(`me${r}${f}${icn}`, r * 2, r * 2, x => rbMedaillon(x, r, r, r, f, R.ic[icn]), 40), mx - r, my - r);
+const vjAv = (cx, mx, my, r, f, g, R) => vjBild(cx, vjCache(`av${r}${f}${g.pid}`, r * 2, r * 2, x => rbAvKreis(x, r, r, r, f, g.name, R.av[g.pid]), Math.ceil(r * .6)), mx - r, my - r);
+const vjFs = new Map();
+function vjPasst(cx, tx, gew, max, B, min = 28) { const k = tx + gew + max + B; if (vjFs.has(k)) return vjFs.get(k); let fs = max; do { cx.font = `${gew} ${fs}px Lexend, sans-serif`; } while (cx.measureText(tx).width > B && --fs > min); vjFs.set(k, fs); return fs; }
+/* bunte Zahlen-Kachel: federt herein, zählt hoch, „ploppt“ und bekommt einen Glanz */
+function vjKachel(cx, x, y, w, h, f, icn, z, txt, t, t0, R, fsFix) {
+  const a = rbEase((t - t0) / .4); if (a <= 0) return; const e = rbFeder((t - t0) / .75), p = rbEase((t - t0 - .15) / 1.25), q = (t - t0 - 1.4) / .35;
+  const mx = x + w / 2, my = y + h / 2, s = .8 + .2 * e; cx.save(); cx.globalAlpha *= a; cx.translate(mx, my + (1 - e) * 60 + Math.sin(t * 1.3 + t0 * 9) * 4); /* sanftes Schweben */ cx.scale(s, s); cx.translate(-mx, -my);
+  vjKarte(cx, x, y, w, h, f, 34); const mr = Math.min(52, h * .15); vjMed(cx, mx, y + 28 + mr, mr, f, icn, R);
+  const ny = y + h * .66, pop = 1 + .08 * Math.sin(Math.PI * Math.max(0, Math.min(1, q)));
+  vjGlow(cx, mx, ny - h * .1, w * .42, h * .2, f, .45 + .35 * Math.max(0, Math.min(1, q)));
+  cx.textAlign = "center"; cx.fillStyle = "#fff";
+  if (Array.isArray(z)) rbStufenZahlen(cx, z.map(v => Math.round(v * p)), x, w, ny, 78);
+  else { const ziel = typeof z === "string" ? z : pkt(Math.round(+z || 0)), tx = typeof z === "string" ? z : pkt(Math.round((+z || 0) * p)); const fs = fsFix || vjPasst(cx, ziel, 900, Math.min(96, h * .3), w - 40);
+    cx.save(); cx.translate(mx, ny); cx.scale(pop, pop); cx.font = `900 ${fs}px Lexend, sans-serif`; cx.fillText(tx, 0, 0); cx.restore(); }
+  cx.fillStyle = f; const fl = vjPasst(cx, txt, 700, 34, w - 30, 24); cx.font = `700 ${fl}px Lexend, sans-serif`; cx.fillText(txt, mx, ny + 62);
+  vjGlanz(cx, x, y, w, h, 34, (t - t0 - 1.5) / .75);
+  if (q > 0 && q < 2.2) { const b = q / 2.2; vjFunke(cx, x + w - 4, y + 4, 54 * Math.sin(Math.PI * Math.min(1, b * 1.2)), "#fff6dc", 1, -t); } /* Funken nur an den Ecken, nie auf Schrift */
+  cx.restore();
+}
+/* Konfetti: rein aus der Zeit berechnet (gleiches Bild bei jedem Durchlauf) */
+const VJ_KF = ["#f2c14e", "#ff7fa8", "#7fc8ff", "#5fe0b0", "#c49bff", "#fff6dc", "#ff9f5a"];
+function vjKonfetti(cx, tau, ox, oy, n, seed, richt = 0, weite = 1, kraft = 1, leben = 2.4, flach = 1) {
+  if (tau <= 0 || tau > leben + 1) return; const ga = cx.globalAlpha, ab = Math.max(0, 1 - Math.max(0, tau - leben) / (leben < 2 ? .5 : 1)); const sp = (1 - Math.exp(-2.4 * tau)) / 2.4;
+  for (let i = 0; i < n; i++) { const w = richt + (vjH(seed, i) - .5) * 1.7 * weite, v = (900 + vjH(seed, i + 99) * 1100) * kraft;
+    const x = ox + Math.sin(w) * v * sp, y = oy - Math.cos(w) * v * sp * flach + 380 * tau * tau * (.6 + .4 * vjH(seed, i + 7)); if (y > 1960) continue;
+    cx.save(); cx.globalAlpha = ga * ab; cx.translate(x, y); cx.rotate(vjH(seed, i + 3) * 6 + tau * (3 + vjH(seed, i + 4) * 6)); cx.scale(Math.cos(tau * 7 + i), 1);
+    cx.fillStyle = VJ_KF[i % VJ_KF.length]; if (i % 5 === 0) { cx.beginPath(); cx.arc(0, 0, 9, 0, Math.PI * 2); cx.fill(); } else cx.fillRect(-12, -6, 24, 12); cx.restore(); }
+}
+function vjRingSzene(cx, V, t, R, d, titel, farbe, liste, zahl, zahlT, topT, leer, du) {
+  vjTitel(cx, titel, farbe, 330, 60, rbEase(t / .55));
+  if (!liste.length) { cx.save(); cx.globalAlpha *= rbEase((t - .2) / .5); cx.textAlign = "center"; cx.fillStyle = "#c9d1ff"; cx.font = "600 52px Lexend, sans-serif"; cx.fillText(leer, 540, 900); cx.restore(); return; }
+  const top = rbArt(liste[0][0]), a0 = rbEase((t - .25) / .6); cx.save(); cx.globalAlpha *= a0; cx.textAlign = "center"; cx.fillStyle = "#c9d1ff"; cx.font = "600 38px Lexend, sans-serif"; cx.fillText(topT, 540, 410 + (1 - a0) * 16);
+  vjGlow(cx, 540, 462, 300, 60, top[2], .5); cx.fillStyle = top[2]; cx.font = "800 60px Lexend, sans-serif"; cx.fillText(top[0], 540, 480 + (1 - a0) * 16); cx.restore();
+  const p = rbEase((t - .2) / 1.5), s = .86 + .14 * rbFeder((t - .05) / .8);
+  cx.save(); cx.globalAlpha *= rbEase(t / .4); cx.translate(540, 790); cx.scale(s, s);
+  vjGlow(cx, 0, 0, 360, 360, farbe, .35 + .25 * p); rbRing(cx, 0, 0, 230, 86, liste.length > (du && du.summe ? 4 : 5) ? [...liste.slice(0, (du && du.summe ? 4 : 5) - 1), ["__rest", 0, 100 - liste.slice(0, (du && du.summe ? 4 : 5) - 1).reduce((a, x) => a + x[2], 0)]] : liste, p);
+  if (p > .02 && p < .995) { const w = -Math.PI / 2 + Math.PI * 2 * p; vjFunke(cx, Math.cos(w) * 230, Math.sin(w) * 230, 90, "#fff6dc", 1, t * 3); }
+  cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 140px Lexend, sans-serif"; cx.fillText(pkt(Math.round((+zahl || 0) * p)), 0, 25); cx.fillStyle = "#c9d1ff"; cx.font = "700 44px Lexend, sans-serif"; cx.fillText(zahlT, 0, 85); cx.restore();
+  let y0 = 1100; if (du && du.summe) { y0 = 1250; [[du.s, "Siege", "#ffd27a"], [du.u, "Remis", "#c9d1ff"], [du.n, "Niederlagen", "#ff8a8a"]].forEach(([z, tx, ff], k) => { const x = 110 + k * 295, e = rbFeder((t - .7 - k * .1) / .6), a = rbEase((t - .7 - k * .1) / .4); if (a <= 0) return;
+    cx.save(); cx.globalAlpha *= a; cx.translate(x + 135, 1150); cx.scale(.85 + .15 * e, .85 + .15 * e); cx.translate(-x - 135, -1150); vjKarte(cx, x, 1080, 270, 140, ff, 28);
+    cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 62px Lexend, sans-serif"; cx.fillText(pkt(Math.round(z * p)), x + 135, 1158); cx.fillStyle = ff; cx.font = "700 30px Lexend, sans-serif"; cx.fillText(tx, x + 135, 1200); vjGlanz(cx, x, 1080, 270, 140, 28, (t - 1.8 - k * .1) / .7); cx.restore(); }); }
+  const mx5 = du && du.summe ? 4 : 5, zeilen = liste.length > mx5 ? [...liste.slice(0, mx5 - 1), ["__rest", 0, 100 - liste.slice(0, mx5 - 1).reduce((a, x) => a + x[2], 0)]] : liste; /* Rest als „Weitere“, damit alles 100 % ergibt */
+  zeilen.forEach((e, i) => { const [nm, , f] = rbArt(e[0]), a = rbEase((t - .9 - i * .14) / .55), y = y0 + i * 104; if (a <= 0) return;
+    cx.save(); cx.globalAlpha *= a; cx.translate((1 - a) * 90, 0);
+    vjBild(cx, vjCache("ze" + f, 860, 86, x => { const g = x.createLinearGradient(0, 0, 860, 0); g.addColorStop(0, f + "44"); g.addColorStop(1, "#151b48"); x.fillStyle = g; smRund(x, 0, 0, 860, 86, 43); x.fill(); x.strokeStyle = f + "88"; x.lineWidth = 3; x.stroke();
+      x.fillStyle = f; x.shadowColor = f; x.shadowBlur = 16; x.beginPath(); x.arc(50, 43, 20, 0, Math.PI * 2); x.fill(); }, 20), 110, y);
+    const b = rbEase((t - 1 - i * .14) / 1.1); cx.fillStyle = "#ffffff18"; smRund(cx, 300, y + 62, 520, 10, 5); cx.fill(); cx.fillStyle = f; smRund(cx, 300, y + 62, Math.max(10, 520 * e[2] / 100 * b), 10, 5); cx.fill();
+    cx.textAlign = "left"; cx.fillStyle = "#fff"; cx.font = "700 40px Lexend, sans-serif"; cx.fillText(nm, 205, y + 50); cx.textAlign = "right"; cx.fillStyle = f; cx.font = "900 44px Lexend, sans-serif"; cx.fillText(Math.round(e[2] * b) + " %", 940, y + 52); cx.restore(); });
+}
 const RB_SZENE = {
-  intro(cx, V, t, R) {
-    if (V.vollIntro) t += 2.4; /* 10.71: Video startet mit fertigem Intro (Vorschaubild in WhatsApp) */
+  intro(cx, V, t, R, d) {
+    if (V.vollIntro) t += 3.6; /* 10.157: auch der Vers ist im ersten Bild schon ganz da. 10.71: Video startet mit fertigem Intro (Vorschaubild in WhatsApp) */
     const D = V.D, G = V.gem;
-    { const a = rbEase((t - .1) / .6); cx.save(); cx.globalAlpha *= a; cx.font = "700 40px Lexend, sans-serif"; const w = Math.min(900, cx.measureText(G.name).width + 150);
-      cx.fillStyle = "#0e1230dd"; smRund(cx, 540 - w / 2, 150, w, 96, 48); cx.fill(); cx.strokeStyle = "#f2c14e99"; cx.lineWidth = 3; cx.stroke();
-      if (R.gem) { cx.save(); cx.beginPath(); cx.arc(540 - w / 2 + 50, 198, 38, 0, Math.PI * 2); cx.fillStyle = "#fff"; cx.fill(); cx.clip(); cx.drawImage(R.gem, 540 - w / 2 + 12, 160, 76, 76); cx.restore(); } else rbMedaillon(cx, 540 - w / 2 + 50, 198, 36, "#f2c14e", R.ic.people);
-      cx.textAlign = "left"; cx.fillStyle = "#fff1c2"; cx.fillText(G.name, 540 - w / 2 + 104, 212); cx.restore(); }
-    const s = rbFeder(t / 1) * (V.vollIntro ? 1 + .02 * Math.sin(t * 2.4) : 1); cx.save(); cx.translate(540, 600); cx.scale(s, s);
-    cx.save(); cx.rotate(t * .25); cx.fillStyle = "#f2c14e66"; for (let i = 0; i < 28; i++) { cx.rotate(Math.PI * 2 / 28); cx.fillRect(-5, -262, 10, 48); } cx.restore();
-    cx.shadowColor = "#f2c14e"; cx.shadowBlur = 90; const g = cx.createRadialGradient(0, -50, 20, 0, 0, 200); g.addColorStop(0, "#34408a"); g.addColorStop(1, "#10143a");
-    cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 190, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0; cx.strokeStyle = "#f2c14e"; cx.lineWidth = 14; cx.stroke();
-    if (R.icon) cx.drawImage(R.icon, -120, -120, 240, 240); cx.restore();
-    const a1 = rbEase((t - .45) / .7), a2 = rbEase((t - .7) / .8), a3 = rbEase((t - 1.1) / .7), a4 = rbEase((t - 1.4) / .7), a5 = rbEase((t - 1.8) / .7);
-    cx.textAlign = "center"; cx.save(); cx.globalAlpha *= a1; cx.fillStyle = "#fff1c2"; cx.font = "800 84px Cinzel, Georgia, serif"; cx.fillText("MEIN BIBELJAHR", 540, 960 + (1 - a1) * 40); cx.restore();
-    cx.save(); cx.globalAlpha *= a2; const gy = cx.createLinearGradient(0, 1000, 0, 1220); gy.addColorStop(0, "#ffffff"); gy.addColorStop(.45, "#fff1c2"); gy.addColorStop(.8, "#f2c14e"); gy.addColorStop(1, "#c9902a");
-    cx.fillStyle = gy; cx.shadowColor = "#f2c14e88"; cx.shadowBlur = 40; cx.font = "900 240px Cinzel, Georgia, serif"; cx.translate(540, 1205); const sk = .8 + .2 * a2; cx.scale(sk, sk); cx.fillText(String(D.jahr), 0, 0); cx.restore();
-    cx.save(); cx.globalAlpha *= a3; cx.fillStyle = "#e6eaff"; cx.font = "600 46px Lexend, sans-serif"; cx.fillText(S.lbName ? `Schön, dass du dabei warst, ${S.lbName}!` : "Schön, dass du dabei warst!", 540, 1310); cx.restore();
-    [[D.level, "Level", "#f2c14e"], [D.buecher, "Bücher", "#5fe0b0"], [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "#ff9f5a"]].forEach(([z, tx, f], k) => {
-      const e = rbEase((t - 1.4 - k * .12) / .6), x = 90 + k * 310, y = 1380 + (1 - e) * 40; cx.save(); cx.globalAlpha *= e * a4; rbKarte(cx, x, y, 280, 190, f, 30);
-      cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 80px Lexend, sans-serif"; cx.fillText(pkt(z), x + 140, y + 100); cx.fillStyle = f; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(tx, x + 140, y + 152); cx.restore(); });
-    cx.save(); cx.globalAlpha *= a5; rbVers(cx, "„Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.“", "Psalm 119,105", 1660, "#f2c14e", 38); cx.restore();
+    { const a = rbEase((t - .1) / .6); if (a > 0) { cx.save(); cx.globalAlpha *= a; vjBild(cx, vjCache("gchip" + G.name, 1080, 110, x => { x.font = "700 40px Lexend, sans-serif"; const w = Math.min(900, x.measureText(G.name).width + 150);
+        x.fillStyle = "#0e1230dd"; smRund(x, 540 - w / 2, 7, w, 96, 48); x.fill(); x.strokeStyle = "#f2c14e99"; x.lineWidth = 3; x.stroke();
+        if (R.gem) { x.save(); x.beginPath(); x.arc(540 - w / 2 + 50, 55, 38, 0, Math.PI * 2); x.fillStyle = "#fff"; x.fill(); x.clip(); x.drawImage(R.gem, 540 - w / 2 + 12, 17, 76, 76); x.restore(); } else rbMedaillon(x, 540 - w / 2 + 50, 55, 36, "#f2c14e", R.ic.people);
+        x.textAlign = "left"; x.fillStyle = "#fff1c2"; x.fillText(G.name, 540 - w / 2 + 104, 69); }), 0, 143 - (1 - a) * 20); cx.restore(); } }
+    /* Emblem: Strahlenkranz dreht sich, Schein atmet, Funken kreisen */
+    const s = rbFeder(t / 1), ein = rbEase(t / .5); cx.save(); cx.globalAlpha *= ein; cx.translate(540, 640); cx.scale(s, s);
+    vjGlow(cx, 0, 0, 430 + 25 * Math.sin(t * 1.8), 430 + 25 * Math.sin(t * 1.8), "#f2c14e", .55);
+    cx.save(); cx.rotate(t * .22); vjBild(cx, vjCache("kranz", 560, 560, x => { x.translate(280, 280); x.fillStyle = "#f2c14e70"; for (let i = 0; i < 28; i++) { x.rotate(Math.PI * 2 / 28); x.fillRect(-5, -270, 10, 50); } }), -280, -280); cx.restore();
+    vjBild(cx, vjCache("embl", 400, 400, (x, k) => { x.translate(200, 200); x.shadowColor = "#f2c14e"; x.shadowBlur = 90 * k; const g = x.createRadialGradient(0, -50, 20, 0, 0, 200); g.addColorStop(0, "#34408a"); g.addColorStop(1, "#10143a");
+      x.fillStyle = g; x.beginPath(); x.arc(0, 0, 190, 0, Math.PI * 2); x.fill(); x.shadowBlur = 0; x.strokeStyle = "#f2c14e"; x.lineWidth = 14; x.stroke(); if (R.icon) x.drawImage(R.icon, -120, -120, 240, 240); }, 100), -200, -200);
+    vjGlanz(cx, -190, -190, 380, 380, 190, ((t - 3.4) % 2.6) / .9, true);
+    for (let k = 0; k < 5; k++) { const w = t * .5 + k * Math.PI * 2 / 5; vjFunke(cx, Math.cos(w) * 300, Math.sin(w) * 235, 40 + 18 * Math.sin(t * 2.6 + k * 2), "#fff6dc", .9); }
+    cx.restore();
+    const a1 = rbEase((t - .45) / .7), a2 = rbEase((t - .7) / .8), a5 = 1;
+    cx.textAlign = "center"; cx.save(); cx.globalAlpha *= a1; cx.fillStyle = "#fff1c2"; cx.font = "800 84px Cinzel, Georgia, serif"; if ("letterSpacing" in cx) cx.letterSpacing = Math.round(22 * (1 - a1) + 2) + "px"; cx.fillText("MEIN BIBELJAHR", 540, 1020 + (1 - a1) * 40); if ("letterSpacing" in cx) cx.letterSpacing = "0px"; cx.restore();
+    if (a2 > 0) { cx.save(); cx.globalAlpha *= a2; cx.translate(540, 1265); const sk = .8 + .2 * rbFeder(a2); cx.scale(sk, sk);
+      vjBild(cx, vjCache("jahr" + D.jahr, 760, 260, (x, k) => { const gy = x.createLinearGradient(0, 30, 0, 250); gy.addColorStop(0, "#ffffff"); gy.addColorStop(.45, "#fff1c2"); gy.addColorStop(.8, "#f2c14e"); gy.addColorStop(1, "#c9902a");
+        x.fillStyle = gy; x.shadowColor = "#f2c14e88"; x.shadowBlur = 40 * k; x.font = "900 240px Cinzel, Georgia, serif"; x.textAlign = "center"; x.fillText(String(D.jahr), 380, 225); }, 40), -380, -225);
+      const gp = ((t - 2.7) % 2.6) / 1; if (gp > 0 && gp < 1) { cx.globalCompositeOperation = "lighter"; cx.globalAlpha *= .5 * Math.sin(Math.PI * gp); cx.translate(-380 + 760 * gp, -110); cx.rotate(.3); cx.drawImage(vjBand(), -60, -170, 120, 340); } cx.restore(); }
+    vjWorte(cx, S.lbName ? `Schön, dass du dabei warst, ${S.lbName}!` : "Schön, dass du dabei warst!", 540, 1380, 980, 46, "600 46px Lexend, sans-serif", "#e6eaff", t, 1.1, .08);
+    cx.save(); cx.globalAlpha *= a5 > 0 ? 1 : 0; vjVers(cx, "„Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.“", "Psalm 119,105", 1560, "#f2c14e", 44, t, 1.8); cx.restore();
   },
   zahlen(cx, V, t, R) {
-    rbKopfZ(cx, V, R); const D = V.D; rbTitel(cx, "Mein Jahr in Zahlen", "#7fc8ff");
+    const D = V.D; vjTitel(cx, "Mein Jahr in Zahlen", "#7fc8ff", 330, 46, rbEase(t / .55));
     [[D.right, "richtige Antworten", "target", "#7fc8ff"], [D.xp, "XP gesammelt", "star", "#b38cff"], [D.level, "Level erreicht", "crown", "#f2c14e"], [D.buecher, "von 66 Büchern", "book", "#5fe0b0"],
-      [D.manna, "Manna gesammelt", "manna", "#ffd27a"], [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"]].forEach(([z, tx, ic, f], k) => {
-      rbKachelV(cx, 80 + (k % 2) * 470, 400 + Math.floor(k / 2) * 420, 450, 390, f, R.ic[ic], z, tx, rbEase((t - .15 - k * .12) / .6), rbEase((t - .3 - k * .12) / 1.3)); });
-    const a = rbEase((t - 1.4) / .7); cx.save(); cx.globalAlpha *= a; rbVers(cx, "Jeder Tag mit Gottes Wort zählt!", "", 1690, "#7fc8ff", 40); cx.restore();
+      [D.manna, "Manna gesammelt", "manna", "#ffd27a"], [D.serie, D.serie === 1 ? "Tag in Folge" : "Tage in Folge", "fire", "#ff9f5a"]].forEach(([z, tx, ic, f], k) =>
+      vjKachel(cx, 80 + (k % 2) * 470, 400 + Math.floor(k / 2) * 420, 450, 390, f, ic, z, tx, t, .15 + k * .12, R));
+    vjWorte(cx, "Jeder Tag mit Gottes Wort zählt!", 540, 1706, 900, 40, "italic 600 40px 'Source Serif 4', Georgia, serif", "#fff8e0", t, 2.1, .1);
   },
-  solo(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Solo", "#c49bff", V.solo.liste, V.solo.summe, V.solo.summe === 1 ? "Spiel" : "Spiele", "Mein Lieblingsspiel", "Noch keine Solo-Spiele"); },
-  duell(cx, V, t, R) { rbRingSzene(cx, V, t, R, "Duelle", "#ff8a5c", V.du.arten, V.du.summe, V.du.summe === 1 ? "Duell" : "Duelle", "Meine liebste Duell-Art", "Noch keine Duelle", V.du); },
+  solo(cx, V, t, R, d) { vjRingSzene(cx, V, t, R, d, "Solo", "#c49bff", V.solo.liste, V.solo.summe, V.solo.summe === 1 ? "Spiel" : "Spiele", "Mein Lieblingsspiel", "Noch keine Solo-Spiele"); },
+  duell(cx, V, t, R, d) { vjRingSzene(cx, V, t, R, d, "Duelle", "#ff8a5c", V.du.arten, V.du.summe, V.du.summe === 1 ? "Duell" : "Duelle", "Meine liebste Duell-Art", "Noch keine Duelle", V.du); },
   gegner(cx, V, t, R) {
-    rbKopfZ(cx, V, R); const f = V.fav, s = rbFeder(t / .9), F = "#ff7fa8"; rbTitel(cx, "Mein Lieblings-Gegner", F);
-    rbKarte(cx, 80, 400, 920, 1260, F);
-    cx.save(); cx.translate(540, 700); cx.scale(s, s); rbAvKreis(cx, 0, 0, 210, F, f.name, R.av[f.pid]); cx.restore();
-    const a = rbEase((t - .6) / .7), b = rbEase((t - 1) / .7), c = rbEase((t - 1.4) / .7);
-    cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; cx.fillStyle = "#fff"; let fs = 100; do { cx.font = `900 ${fs}px Lexend, sans-serif`; } while (cx.measureText(f.name).width > 820 && --fs > 40); cx.fillText(f.name, 540, 1050);
-    cx.fillStyle = "#ffd6e2"; cx.font = "700 48px Lexend, sans-serif"; cx.fillText(`${f.n} ${f.n === 1 ? "Duell" : "Duelle"} gegeneinander`, 540, 1130); cx.restore();
-    [[f.s, "Siege", "#5fe0b0"], [f.u, "Remis", "#c9d1ff"], [f.l, "Niederlagen", "#ff8a8a"]].forEach(([z, tx, ff], k) => { const x = 130 + k * 280; cx.save(); cx.globalAlpha *= b; cx.fillStyle = ff + "22"; smRund(cx, x, 1190, 260, 170, 30); cx.fill(); cx.strokeStyle = ff + "99"; cx.lineWidth = 3; cx.stroke();
-      cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 72px Lexend, sans-serif"; cx.fillText(pkt(z), x + 130, 1280); cx.fillStyle = ff; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(tx, x + 130, 1330); cx.restore(); });
-    cx.save(); cx.globalAlpha *= c; rbVers(cx, "„Eisen schärft Eisen“", "nach Sprüche 27,17", 1470, F, 44); cx.restore();
+    const f = V.fav, F = "#ff7fa8"; vjTitel(cx, "Mein Lieblings-Gegner", F, 330, 46, rbEase(t / .55));
+    { const a = rbEase(t / .5); cx.save(); cx.globalAlpha *= a; vjKarte(cx, 80, 400, 920, 1200, F); cx.restore(); }
+    const s = rbFeder((t - .1) / .9), ein = rbEase((t - .1) / .4); cx.save(); cx.globalAlpha *= ein; cx.translate(540, 700); cx.scale(s, s);
+    vjGlow(cx, 0, 0, 340 + 20 * Math.sin(t * 2.2), 340 + 20 * Math.sin(t * 2.2), F, .6);
+    cx.save(); cx.rotate(t * .35); cx.setLineDash([20, 26]); cx.strokeStyle = "#fff6dcaa"; cx.lineWidth = 6; cx.beginPath(); cx.arc(0, 0, 250, 0, Math.PI * 2); cx.stroke(); cx.setLineDash([]); cx.restore();
+    vjAv(cx, 0, 0, 210, F, f, R);
+    { const wv = (t - .5) / 1.1; if (wv > 0 && wv < 1) { cx.save(); cx.globalAlpha *= (1 - wv) * .8; cx.strokeStyle = F; cx.lineWidth = 10 * (1 - wv) + 2; cx.beginPath(); cx.arc(0, 0, 215 + 100 * rbEase(wv), 0, Math.PI * 2); cx.stroke(); cx.restore(); } } /* Lichtwelle bei der Enthüllung */
+    for (let k = 0; k < 6; k++) { const w = -t * .45 + k * Math.PI / 3; vjFunke(cx, Math.cos(w) * 292, Math.sin(w) * 245, 34 + 16 * Math.sin(t * 3 + k * 1.3), k % 2 ? "#fff6dc" : F, .95); }
+    cx.restore();
+    const a = rbEase((t - .6) / .7), b0 = .95, c0 = 1.55;
+    cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; cx.fillStyle = "#fff"; const fs = vjPasst(cx, f.name, 900, 100, 820, 40); cx.font = `900 ${fs}px Lexend, sans-serif`; cx.translate(540, 1050 + (1 - a) * 30); const sk = .85 + .15 * rbFeder(a); cx.scale(sk, sk); cx.fillText(f.name, 0, 0); cx.restore();
+    cx.save(); cx.globalAlpha *= rbEase((t - .8) / .6); cx.textAlign = "center"; cx.fillStyle = "#ffd6e2"; cx.font = "700 48px Lexend, sans-serif"; cx.fillText(`${f.n} ${f.n === 1 ? "Duell" : "Duelle"} gegeneinander`, 540, 1130); cx.restore();
+    [[f.s, "Siege", "#ffd27a"], [f.u, "Remis", "#c9d1ff"], [f.l, "Niederlagen", "#ff8a8a"]].forEach(([z, tx, ff], k) => { const x = 130 + k * 280, e = rbFeder((t - b0 - k * .1) / .6), a2 = rbEase((t - b0 - k * .1) / .4); if (a2 <= 0) return;
+      cx.save(); cx.globalAlpha *= a2; cx.translate(x + 130, 1275); cx.scale(.85 + .15 * e, .85 + .15 * e); cx.translate(-x - 130, -1275);
+      vjBild(cx, vjCache("sk" + ff, 260, 170, x2 => { x2.fillStyle = ff + "22"; smRund(x2, 0, 0, 260, 170, 30); x2.fill(); x2.strokeStyle = ff + "99"; x2.lineWidth = 3; x2.stroke(); }, 4), x, 1190);
+      cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 72px Lexend, sans-serif"; cx.fillText(pkt(Math.round(z * rbEase((t - b0 - k * .1) / .9))), x + 130, 1280); cx.fillStyle = ff; cx.font = "700 32px Lexend, sans-serif"; cx.fillText(tx, x + 130, 1330);
+      vjGlanz(cx, x, 1190, 260, 170, 30, (t - 2.1 - k * .12) / .7); cx.restore(); });
+    vjVers(cx, "„Eisen schärft Eisen“", "nach Sprüche 27,17", 1470, F, 44, t, c0);
   },
   album(cx, V, t, R) {
-    rbKopfZ(cx, V, R); const D = V.D, F = "#f2c14e", [ag, as, ab] = D.aSt; rbTitel(cx, "Mein Sammelalbum", F);
-    rbKarte(cx, 80, 400, 920, 1260, F);
-    const p = rbEase((t - .3) / 1.3); cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 200px Lexend, sans-serif"; cx.shadowColor = F; cx.shadowBlur = 40; cx.fillText(pkt(Math.round(D.album * p)), 540, 690); cx.shadowBlur = 0;
-    cx.fillStyle = F; cx.font = "700 46px Lexend, sans-serif"; cx.fillText("von 66 Karten gesammelt", 540, 770);
-    const bw = 760, bx = 160, by = 830, e = rbEase((t - .5) / 1.2); cx.fillStyle = "#ffffff14"; smRund(cx, bx, by, bw, 44, 22); cx.fill(); let x = bx;
+    const D = V.D, F = "#f2c14e", [ag, as, ab] = D.aSt; vjTitel(cx, "Mein Sammelalbum", F, 330, 46, rbEase(t / .55));
+    { const a = rbEase(t / .5); cx.save(); cx.globalAlpha *= a; vjKarte(cx, 80, 400, 920, 1170, F); cx.restore(); }
+    const p = rbEase((t - .25) / 1.3), pop = 1 + .06 * Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 1.55) / .35)));
+    cx.save(); cx.globalAlpha *= rbEase((t - .2) / .4); vjGlow(cx, 540, 620, 360, 130, F, .55); cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 200px Lexend, sans-serif"; cx.translate(540, 690); cx.scale(pop, pop); cx.fillText(pkt(Math.round(D.album * p)), 0, 0); cx.restore();
+    cx.save(); cx.globalAlpha *= rbEase((t - .4) / .5); cx.textAlign = "center"; cx.fillStyle = F; cx.font = "700 46px Lexend, sans-serif"; cx.fillText("von 66 Karten gesammelt", 540, 770); cx.restore();
+    const bw = 760, bx = 160, by = 830, e = rbEase((t - .5) / 1.2); cx.save(); cx.globalAlpha *= rbEase((t - .45) / .3); cx.fillStyle = "#ffffff14"; smRund(cx, bx, by, bw, 44, 22); cx.fill(); let x = bx;
     [[ag, "#f2c14e"], [as, "#d8dde8"], [ab, "#d08a4a"]].forEach(([n, f]) => { const w = bw * n / 66 * e; if (w > 1) { cx.fillStyle = f; smRund(cx, x, by, Math.max(w, 10), 44, 22); cx.fill(); } x += w; });
+    if (e > .02 && e < .99) vjFunke(cx, x, by + 22, 80, "#fff6dc", 1, t * 3); cx.restore();
     [[ag, "Gold", ["#fff6c0", "#f2c14e", "#a8741a"]], [as, "Silber", ["#ffffff", "#c9d0dc", "#7a8496"]], [ab, "Bronze", ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, tx, [c1, c2, c3]], k) => {
-      const s = rbFeder((t - .7 - k * .15) / .7), mx = 250 + k * 290, my = 1120; cx.save(); cx.translate(mx, my); cx.scale(s, s);
-      cx.shadowColor = c2; cx.shadowBlur = 40; const g = cx.createRadialGradient(-30, -40, 5, 0, 0, 120); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 115, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0;
-      cx.strokeStyle = c1; cx.lineWidth = 5; cx.beginPath(); cx.arc(0, 0, 96, 0, Math.PI * 2); cx.stroke(); cx.fillStyle = "#1a1430"; cx.font = "900 86px Lexend, sans-serif"; cx.fillText(pkt(n), 0, 30); cx.restore();
-      cx.save(); cx.globalAlpha *= rbEase((t - .9 - k * .15) / .5); cx.fillStyle = c2; cx.font = "800 42px Lexend, sans-serif"; cx.fillText(tx, mx, my + 180); cx.restore(); });
-    const c = rbEase((t - 1.5) / .7); cx.save(); cx.globalAlpha *= c; rbVers(cx, "Alle 66 Bücher – ein Wort Gottes", "", 1480, F, 42); cx.restore();
+      const t0 = .75 + k * .16, fl = Math.max(0, Math.min(1, (t - t0) / .7)); if (fl <= 0) return; const sx = Math.max(.04, Math.abs(Math.sin(fl * Math.PI / 2 + (fl < 1 ? 0 : 0)))), sy = rbFeder(fl), mx = 250 + k * 290, my = 1120;
+      cx.save(); cx.translate(mx, my); cx.scale(sx * (.9 + .1 * sy), .9 + .1 * sy);
+      vjBild(cx, vjCache("st" + tx, 240, 240, (x2, kk) => { x2.translate(120, 120); x2.shadowColor = c2; x2.shadowBlur = 40 * kk; const g = x2.createRadialGradient(-30, -40, 5, 0, 0, 120); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); x2.fillStyle = g; x2.beginPath(); x2.arc(0, 0, 115, 0, Math.PI * 2); x2.fill(); x2.shadowBlur = 0;
+        x2.strokeStyle = c1; x2.lineWidth = 5; x2.beginPath(); x2.arc(0, 0, 96, 0, Math.PI * 2); x2.stroke(); }, 50), -120, -120);
+      cx.textAlign = "center"; cx.fillStyle = "#1a1430"; cx.font = "900 86px Lexend, sans-serif"; cx.fillText(pkt(Math.round(n * rbEase((t - t0) / 1))), 0, 30);
+      vjGlanz(cx, -115, -115, 230, 230, 115, (t - 2 - k * .15) / .7, true); cx.restore();
+      cx.save(); cx.globalAlpha *= rbEase((t - t0 - .2) / .5); cx.textAlign = "center"; cx.fillStyle = c2; cx.font = "800 42px Lexend, sans-serif"; cx.fillText(tx, mx, my + 180); cx.restore(); });
+    vjWorte(cx, "Alle 66 Bücher – ein Wort Gottes", 540, 1480, 880, 42, "italic 600 42px 'Source Serif 4', Georgia, serif", "#fff8e0", t, 1.5, .1);
   },
-  advent(cx, V, t, R) { /* 10.132: geschmückte Stadt + Türchen + Gemeinde-Schmuck (nie der eigene Anteil) */
-    rbKopfZ(cx, V, R); const A = V.D.adv, F = "#ffd27a"; rbTitel(cx, "Advent in Bethlehem", F);
-    const s = .94 + .06 * rbEase(t / 1.2), e = rbEase(t / .7);
-    if (R.stadt) { const w = 700, h = w * R.stadt.height / R.stadt.width, x = 540 - w / 2, y = 380; /* 10.136: kleiner, damit nichts überlappt (MiDo) */ cx.save(); cx.globalAlpha *= e; cx.translate(540, y + h / 2); cx.scale(s, s); cx.translate(-540, -(y + h / 2));
-      cx.shadowColor = "#ffb54a"; cx.shadowBlur = 60; cx.fillStyle = "#000"; smRund(cx, x, y, w, h, 40); cx.fill(); cx.shadowBlur = 0; cx.save(); smRund(cx, x, y, w, h, 40); cx.clip(); cx.drawImage(R.stadt, x, y, w, h); cx.restore();
-      cx.strokeStyle = F; cx.lineWidth = 6; smRund(cx, x, y, w, h, 40); cx.stroke(); cx.restore(); }
-    const ky = R.stadt ? 1110 : 600, n = A.gem ? 2 : 1;
-    rbKachelV(cx, n === 2 ? 80 : 315, ky, 450, 300, F, R.ic.star, A.tueren, `von ${A.von} Türchen`, rbEase((t - .6) / .6), rbEase((t - .7) / 1.2));
-    if (A.gem) rbKachelV(cx, 550, ky, 450, 300, "#ff9f5a", R.ic.people, A.gem, "Schmuck der Gemeinde", rbEase((t - .75) / .6), rbEase((t - .85) / 1.2));
-    const c = rbEase((t - 1.6) / .7); cx.save(); cx.globalAlpha *= c; cx.textAlign = "center"; cx.fillStyle = "#fff1c2"; cx.font = "italic 600 46px 'Source Serif 4', Georgia, serif";
-    cx.fillText(A.voll ? "Gemeinsam haben wir Bethlehem" : A.gem ? "Gemeinsam haben wir Bethlehem" : "Mein Adventskalender", 540, ky + 390); if (A.gem) cx.fillText(A.voll ? "komplett geschmückt!" : "für Weihnachten geschmückt.", 540, ky + 450); cx.restore();
+  advent(cx, V, t, R, d) { /* geschmückte Stadt mit langsamer Kamerafahrt, funkelnde Sterne; Türchen + Gemeinde-Schmuck (nie der eigene Anteil) */
+    const A = V.D.adv, F = "#ffd27a"; vjTitel(cx, "Advent in Bethlehem", F, 330, 46, rbEase(t / .55));
+    const C = R.stadtC;
+    if (C) { const w = 700, h = Math.round(w * C.height / C.width), x = 190, y = 380, e = rbEase(t / .6), s = .94 + .06 * rbEase(t / 1);
+      cx.save(); cx.globalAlpha *= e; cx.translate(540, y + h / 2); cx.scale(s, s); cx.translate(-540, -(y + h / 2));
+      vjBild(cx, vjCache(`sg${w}x${h}`, w, h, (x2, k) => { x2.shadowColor = "#ffb54a"; x2.shadowBlur = 60 * k; x2.fillStyle = "#000"; smRund(x2, 0, 0, w, h, 40); x2.fill(); }, 70), x, y);
+      const z = 1 + .05 * rbEase(t / d), sw = C.width / z, sh = C.height / z, px = vjZw(.47, .53, t / d), py = 1 - .5 / z; /* unten verankert: Tür 24 bleibt ganz sichtbar */ /* ganze Stadt sichtbar, nur sanfte Fahrt */
+      cx.save(); smRund(cx, x, y, w, h, 40); cx.clip(); cx.drawImage(C, Math.max(0, Math.min(C.width - sw, px * C.width - sw / 2)), Math.max(0, Math.min(C.height - sh, py * C.height - sh / 2)), sw, sh, x, y, w, h);
+      for (let k = 0; k < 14; k++) vjFunke(cx, x + 30 + vjH(5, k) * (w - 60), y + 25 + vjH(9, k) * h * .32, 22 + 18 * vjH(3, k), "#fff6dc", .25 + .75 * Math.max(0, Math.sin(t * (1.6 + vjH(2, k)) + k * 2)));
+      cx.restore(); cx.strokeStyle = F; cx.lineWidth = 6; smRund(cx, x, y, w, h, 40); cx.stroke(); cx.restore(); }
+    const ky = C ? 1110 : 600, n = A.gem ? 2 : 1;
+    vjKachel(cx, n === 2 ? 80 : 315, ky, 450, 300, F, "star", A.tueren, `von ${A.von} Türchen`, t, .6, R);
+    if (A.gem) vjKachel(cx, 550, ky, 450, 300, "#ff9f5a", "people", A.gem, "Schmuckstücke der Gemeinde", t, .75, R);
+    const z1 = A.gem ? "Gemeinsam haben wir Bethlehem" : "Mein Adventskalender", z2 = A.gem ? (A.voll ? "komplett geschmückt!" : "für Weihnachten geschmückt.") : "";
+    const r = vjWorte(cx, z1, 540, ky + 390, 960, 46, "italic 600 46px 'Source Serif 4', Georgia, serif", "#fff1c2", t, 1.7, .09); if (z2) vjWorte(cx, z2, 540, ky + 450, 960, 46, "italic 600 46px 'Source Serif 4', Georgia, serif", "#fff1c2", t, r.ende - .3, .09);
   },
   gemeinsam(cx, V, t, R) {
-    rbKopfZ(cx, V, R); const G = V.gem, F = "#5fe0b0"; rbTitel(cx, "Gemeinsam", F);
-    const s = rbFeder(t / .9); cx.save(); cx.translate(540, 500); cx.scale(s, s);
-    if (R.gem) { cx.shadowColor = F; cx.shadowBlur = 50; cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(0, 0, 100, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0; cx.save(); cx.beginPath(); cx.arc(0, 0, 96, 0, Math.PI * 2); cx.clip(); cx.drawImage(R.gem, -96, -96, 192, 192); cx.restore(); }
-    else rbMedaillon(cx, 0, 0, 100, F, R.ic.people); cx.restore();
-    const a = rbEase((t - .4) / .6); cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; cx.fillStyle = "#fff"; let fs = 58; do { cx.font = `800 ${fs}px Lexend, sans-serif`; } while (cx.measureText(G.name).width > 900 && --fs > 30); cx.fillText(G.name, 540, 680); cx.restore();
-    [[G.spieler, G.gast ? "Spieler" : "Spieler", "people", F], [G.xp, "XP zusammen", "star", "#b38cff"], [String(G.anteil).replace(".", ",") + " %", "davon von mir", "user", "#f2c14e"]].forEach(([z, tx, ic, f], k) =>
-      rbKachelV(cx, 80 + k * 312, 730, 296, 330, f, R.ic[ic], z, tx, rbEase((t - .55 - k * .12) / .6), rbEase((t - .65 - k * .12) / 1.2)));
-    const L = (G.partner || []).slice(0, 12); if (L.length) { const b = rbEase((t - 1.1) / .6); cx.save(); cx.globalAlpha *= b; rbKarte(cx, 80, 1110, 920, L.length > 6 ? 560 : 360, F, 36);
-      cx.textAlign = "center"; cx.fillStyle = F; cx.font = "800 30px Lexend, sans-serif"; if ("letterSpacing" in cx) cx.letterSpacing = "2px"; cx.fillText("MIT DIESEN MENSCHEN HABE ICH GESPIELT", 540, 1175); if ("letterSpacing" in cx) cx.letterSpacing = "0px";
-      L.forEach((g, i) => { const e = rbFeder((t - 1.2 - i * .06) / .5), mx = 170 + (i % 6) * 148, my = 1270 + Math.floor(i / 6) * 200; cx.save(); cx.translate(mx, my); cx.scale(e, e); rbAvKreis(cx, 0, 0, 58, F, g.name, R.av[g.pid]); cx.restore();
-        cx.fillStyle = "#e6eaff"; let f2 = 28; do { cx.font = `600 ${f2}px Lexend, sans-serif`; } while (cx.measureText(g.name).width > 140 && --f2 > 16); cx.fillText(g.name, mx, my + 95); });
+    const G = V.gem, F = "#7acf5e"; vjTitel(cx, "Gemeinsam", F, 330, 46, rbEase(t / .55));
+    const s = rbFeder(t / .9); cx.save(); cx.globalAlpha *= rbEase(t / .4); cx.translate(540, 500); cx.scale(s, s); vjGlow(cx, 0, 0, 190 + 10 * Math.sin(t * 2.4), 190 + 10 * Math.sin(t * 2.4), F, .6);
+    if (R.gem) vjBild(cx, vjCache("glogo", 200, 200, (x, k) => { x.translate(100, 100); x.shadowColor = F; x.shadowBlur = 50 * k; x.fillStyle = "#fff"; x.beginPath(); x.arc(0, 0, 100, 0, Math.PI * 2); x.fill(); x.shadowBlur = 0; x.save(); x.beginPath(); x.arc(0, 0, 96, 0, Math.PI * 2); x.clip(); x.drawImage(R.gem, -96, -96, 192, 192); x.restore(); }, 50), -100, -100);
+    else vjMed(cx, 0, 0, 100, F, "people", R);
+    cx.restore();
+    { const a = rbEase((t - .4) / .6); cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; cx.fillStyle = "#fff"; const fs = vjPasst(cx, G.name, 800, 58, 900, 30); cx.font = `800 ${fs}px Lexend, sans-serif`; cx.fillText(G.name, 540, 680 + (1 - a) * 20); cx.restore(); }
+    { const kz = [[G.spieler, "Spieler", "people", F], [G.xp, "XP zusammen", "star", "#b38cff"], [String(G.anteil).replace(".", ",") + " %", "mein Anteil", "user", "#f2c14e"]];
+      const fsG = Math.min(...kz.map(([z]) => vjPasst(cx, typeof z === "string" ? z : pkt(Math.round(+z || 0)), 900, 96, 220))); /* gleiche Zahlengröße in allen drei Kacheln */
+      kz.forEach(([z, tx, ic, f], k) => vjKachel(cx, 80 + k * 312, 730, 296, 330, f, ic, z, tx, t, .55 + k * .12, R, fsG)); }
+    const L = G.partner || []; if (!L.length) { vjVers(cx, "„Ihr seid der Leib des Christus“", "nach 1. Korinther 12,27", 1200, F, 40, t, 1.7); return; }
+    const viele = L.length > 12, hoch = L.length > 6 ? 560 : 360, b = rbEase((t - 1.1) / .6); if (b <= 0) return;
+    cx.save(); cx.globalAlpha *= b; cx.translate(0, (1 - b) * 40); vjKarte(cx, 80, 1110, 920, hoch, F, 36);
+    cx.textAlign = "center"; cx.fillStyle = F; cx.font = "800 30px Lexend, sans-serif"; if ("letterSpacing" in cx) cx.letterSpacing = "2px"; cx.fillText("MIT DIESEN MENSCHEN HABE ICH GESPIELT", 540, 1175); if ("letterSpacing" in cx) cx.letterSpacing = "0px";
+    const person = (g, mx, my, e) => { if (e <= .01) return; cx.save(); cx.translate(mx, my); cx.scale(e, e); vjAv(cx, 0, 0, 58, F, g, R); cx.restore();
+      const na = cx.globalAlpha; cx.globalAlpha = na * Math.max(0, Math.min(1, e)); cx.fillStyle = "#e6eaff"; const f2 = vjPasst(cx, g.name, 600, 30, 144, 24); cx.font = `600 ${f2}px Lexend, sans-serif`; cx.fillText(g.name, mx, my + 95); cx.globalAlpha = na; };
+    if (!viele) L.forEach((g, i) => person(g, 170 + (i % 6) * 148, 1270 + Math.floor(i / 6) * 200, rbFeder((t - 1.2 - i * .06) / .5)));
+    else { /* mehr als 12: zwei Reihen laufen langsam in dieselbe Richtung durch (wie die Folie) – niemand fehlt */
+      cx.save(); smRund(cx, 96, 1190, 888, hoch - 100, 20); cx.clip(); const reihen = [L.filter((_, i) => i % 2 === 0), L.filter((_, i) => i % 2 === 1)];
+      reihen.forEach((r, j) => { const len = Math.max(r.length * 148, 888), off = (t * 70 + j * 74) % len; for (let i = 0; i < r.length; i++) { let mx = 170 + i * 148 - off; if (mx < 40) mx += len; if (mx > 1040) continue; const ga = cx.globalAlpha; cx.globalAlpha = ga * Math.max(0, Math.min(1, (mx - 110) / 120, (970 - mx) / 120)); /* weich am Rand */ person(r[i], mx, 1270 + j * 200, rbFeder((t - 1.2 - (i % 6) * .06) / .5)); cx.globalAlpha = ga; } });
       cx.restore(); }
-    if (L.length <= 6) { const c = rbEase((t - 1.7) / .7); cx.save(); cx.globalAlpha *= c; rbVers(cx, "„Ihr seid der Leib des Christus“", "nach 1. Korinther 12,27", L.length ? 1560 : 1200, F, 40); cx.restore(); }
+    cx.restore();
+    if (L.length <= 6) vjVers(cx, "„Ihr seid der Leib des Christus“", "nach 1. Korinther 12,27", 1560, F, 40, t, 1.7);
   },
-  outro(cx, V, t, R) { /* 10.132: Schluss motiviert zum Teilen (wie die Teilen-Folie) */
-    rbKopfZ(cx, V, R); const F = "#f2c14e", a = rbEase(t / .7), q = rbFeder((t - .5) / .9), c = rbEase((t - 1.1) / .7);
-    cx.save(); cx.globalAlpha *= a; cx.textAlign = "center"; const g = cx.createLinearGradient(0, 300, 0, 400); g.addColorStop(0, "#ffffff"); g.addColorStop(.5, "#fff1c2"); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g;
-    cx.shadowColor = "#f2c14e88"; cx.shadowBlur = 30; cx.font = "900 92px Cinzel, Georgia, serif"; cx.fillText("Spiel mit mir!", 540, 380); cx.shadowBlur = 0;
-    rbVers(cx, "„Erzählt unter den Völkern von seiner Herrlichkeit, unter allen Nationen von seinen Wundern!“", "nach Psalm 96,3", 480, F, 42, 900); cx.restore();
-    if (R.qr) { cx.save(); cx.translate(540, 1040); cx.scale(q, q); cx.rotate(Math.sin(t * 2) * .01);
-      const rg = cx.createLinearGradient(-270, -270, 270, 270); ["#f2c14e", "#fff6dc", "#ff7fa8", "#c49bff", "#7fc8ff", "#f2c14e"].forEach((f, i) => rg.addColorStop(i / 5, f)); cx.shadowColor = "#f2c14e"; cx.shadowBlur = 70; cx.fillStyle = rg; smRund(cx, -262, -262, 524, 524, 48); cx.fill(); cx.shadowBlur = 0;
-      cx.fillStyle = "#fff"; smRund(cx, -244, -244, 488, 488, 36); cx.fill(); cx.drawImage(R.qr, -220, -220, 440, 440); cx.restore(); }
-    cx.save(); cx.globalAlpha *= c; cx.textAlign = "center"; cx.fillStyle = "#fff1c2"; cx.font = "800 58px Lexend, sans-serif"; cx.fillText("Lerne die 66 Bücher der Bibel", 540, 1410); cx.fillStyle = "#fff"; cx.fillText("– spiel mit mir!", 540, 1482);
-    const lk = rbLinkKurz(); cx.font = "800 44px Lexend, sans-serif"; const lw = Math.min(980, cx.measureText(lk).width + 80);
-    const pg = cx.createLinearGradient(0, 1560, 0, 1650); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#e0a83a"); cx.fillStyle = pg; cx.shadowColor = "#f2c14e"; cx.shadowBlur = 30 + 15 * Math.sin(t * 4); smRund(cx, 540 - lw / 2, 1560, lw, 92, 46); cx.fill(); cx.shadowBlur = 0; cx.fillStyle = "#2a1a00"; cx.fillText(lk, 540, 1622);
-    cx.fillStyle = "#c9d1ff"; cx.font = "600 36px Lexend, sans-serif"; cx.fillText("QR-Code scannen oder Link öffnen", 540, 1730); cx.restore();
+  outro(cx, V, t, R) { /* Schluss motiviert zum Teilen: großer QR im Regenbogenrahmen, Konfetti, leuchtender Link */
+    const F = "#f2c14e", a = rbEase(t / .6), q = rbFeder((t - .45) / .9), qa = rbEase((t - .45) / .35);
+    cx.save(); cx.globalAlpha *= a; cx.translate(540, 350); const sk = .85 + .15 * rbFeder(a); cx.scale(sk, sk);
+    vjBild(cx, vjCache("spiel", 1000, 130, (x, k) => { x.textAlign = "center"; const g = x.createLinearGradient(0, 20, 0, 120); g.addColorStop(0, "#ffffff"); g.addColorStop(.5, "#fff1c2"); g.addColorStop(1, "#f2c14e"); x.fillStyle = g; x.shadowColor = "#f2c14e88"; x.shadowBlur = 30 * k; x.font = "900 92px Cinzel, Georgia, serif"; x.fillText("Spiel mit mir!", 500, 95); }, 30), -500, -65);
+    const gp = (t - 1.2) / .9; if (gp > 0 && gp < 1) { cx.globalCompositeOperation = "lighter"; cx.globalAlpha *= .5 * Math.sin(Math.PI * gp); cx.translate(-420 + 840 * gp, 0); cx.rotate(.3); cx.drawImage(vjBand(), -50, -110, 100, 220); }
+    cx.restore();
+    vjVers(cx, "„Erzählt unter den Völkern von seiner Herrlichkeit, unter allen Nationen von seinen Wundern!“", "nach Psalm 96,3", 480, F, 42, t, .3, 900);
+    vjKonfetti(cx, t - .5, 540, 1040, 70, 31, 0, 3.7, .55, .8, .75); /* Konfetti hinter dem QR-Code, ist weg bevor der Text kommt */
+    if (R.qr && qa > 0) { cx.save(); cx.globalAlpha *= qa; cx.translate(540, 1040); cx.scale(q, q); cx.rotate(Math.sin(t * 1.6) * .008);
+      vjGlow(cx, 0, 0, 430 + 22 * Math.sin(t * 2.5), 430 + 22 * Math.sin(t * 2.5), F, .6);
+      const w = t * .9, rg = cx.createLinearGradient(-Math.cos(w) * 380, -Math.sin(w) * 380, Math.cos(w) * 380, Math.sin(w) * 380); ["#f2c14e", "#fff6dc", "#ff7fa8", "#c49bff", "#7fc8ff", "#7acf5e", "#f2c14e"].forEach((f, i) => rg.addColorStop(i / 6, f));
+      cx.fillStyle = rg; smRund(cx, -262, -262, 524, 524, 48); cx.fill();
+      vjBild(cx, vjCache("qr", 488, 488, x => { x.fillStyle = "#fff"; smRund(x, 0, 0, 488, 488, 36); x.fill(); x.imageSmoothingEnabled = false; x.drawImage(R.qr, 24, 24, 440, 440); }), -244, -244);
+      for (let k = 0; k < 4; k++) vjFunke(cx, (k % 2 ? 1 : -1) * 262, (k < 2 ? -1 : 1) * 262, 60 + 26 * Math.sin(t * 3 + k * 1.6), "#fff6dc", .95, t);
+      cx.restore(); }
+    const nm = S.lbName ? `– spiel mit ${S.lbName}!` : "– spiel mit mir!";
+    vjWorte(cx, "Lerne die 66 Bücher der Bibel", 540, 1400, 980, 58, "800 58px Lexend, sans-serif", "#fff1c2", t, 1.9, .08);
+    vjWorte(cx, nm, 540, 1474, 980, 58, "800 58px Lexend, sans-serif", "#ffffff", t, 2.2, .1);
+    const c = rbEase((t - 2.45) / .6); if (c > 0) { cx.save(); cx.globalAlpha *= c; cx.translate(0, (1 - c) * 30);
+      const pul = .5 + .5 * Math.sin(t * 3.2); vjGlow(cx, 540, 1586, 470, 90, F, .35 + .3 * pul);
+      vjBild(cx, vjCache("lpill", 1000, 92, x => { const lk = rbLinkKurz(); x.textAlign = "center"; x.font = "800 44px Lexend, sans-serif"; const lw = Math.min(980, x.measureText(lk).width + 80);
+        const pg = x.createLinearGradient(0, 0, 0, 92); pg.addColorStop(0, "#ffe08a"); pg.addColorStop(1, "#e0a83a"); x.fillStyle = pg; smRund(x, 500 - lw / 2, 0, lw, 92, 46); x.fill(); x.fillStyle = "#2a1a00"; x.fillText(lk, 500, 62); }), 40, 1540);
+      { cx.font = "800 44px Lexend, sans-serif"; const lw = Math.min(980, cx.measureText(rbLinkKurz()).width + 80); vjGlanz(cx, 540 - lw / 2, 1540, lw, 92, 46, ((t - 3.3) % 1.6) / .9); } /* Glanz läuft immer wieder über den Link */
+      cx.restore(); }
+    const g = rbEase((t - 2.75) / .6), G = V.gem; if (g > 0) { cx.save(); cx.globalAlpha *= g; /* Gemeinde-Logo auch im Schlussbild */
+      vjBild(cx, vjCache("gchipE" + G.name, 1080, 110, x => { x.font = "700 38px Lexend, sans-serif"; const w = Math.min(900, x.measureText(G.name).width + 140);
+        x.fillStyle = "#0e1230dd"; smRund(x, 540 - w / 2, 7, w, 92, 46); x.fill(); x.strokeStyle = "#f2c14e99"; x.lineWidth = 3; x.stroke();
+        if (R.gem) { x.save(); x.beginPath(); x.arc(540 - w / 2 + 48, 53, 36, 0, Math.PI * 2); x.fillStyle = "#fff"; x.fill(); x.clip(); x.drawImage(R.gem, 540 - w / 2 + 12, 17, 72, 72); x.restore(); } else rbMedaillon(x, 540 - w / 2 + 48, 53, 34, "#f2c14e", R.ic.people);
+        x.textAlign = "left"; x.fillStyle = "#fff1c2"; x.fillText(G.name, 540 - w / 2 + 98, 66); }), 0, 1672 + (1 - g) * 20); cx.restore(); }
   }
 };
-function rbRingSzene(cx, V, t, R, titel, farbe, liste, zahl, zahlT, topT, leer, du) {
-  rbKopfZ(cx, V, R); rbTitel(cx, titel, farbe, 330, 60);
-  if (!liste.length) { cx.textAlign = "center"; cx.fillStyle = "#c9d1ff"; cx.font = "600 52px Lexend, sans-serif"; cx.fillText(leer, 540, 900); return; }
-  const top = rbArt(liste[0][0]); cx.save(); cx.globalAlpha *= rbEase((t - .2) / .6); cx.textAlign = "center"; cx.fillStyle = "#c9d1ff"; cx.font = "600 38px Lexend, sans-serif"; cx.fillText(topT, 540, 410);
-    cx.fillStyle = top[2]; cx.shadowColor = top[2]; cx.shadowBlur = 24; cx.font = "800 60px Lexend, sans-serif"; cx.fillText(top[0], 540, 480); cx.restore();
-  const p = rbEase((t - .2) / 1.4); cx.save(); cx.shadowColor = farbe; cx.shadowBlur = 50; rbRing(cx, 540, 790, 230, 86, liste, p); cx.restore();
-  cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "900 140px Lexend, sans-serif"; cx.fillText(pkt(Math.round((+zahl || 0) * p)), 540, 815); cx.fillStyle = "#c9d1ff"; cx.font = "700 44px Lexend, sans-serif"; cx.fillText(zahlT, 540, 875);
-  let y0 = 1100; if (du && du.summe) { y0 = 1250; [[du.s, "Siege", "#5fe0b0"], [du.u, "Remis", "#c9d1ff"], [du.n, "Niederlagen", "#ff8a8a"]].forEach(([z, tx, ff], k) => { const x = 110 + k * 295, e = rbEase((t - .7 - k * .1) / .5); cx.save(); cx.globalAlpha *= e; rbKarte(cx, x, 1080, 270, 140, ff, 28);
-    cx.fillStyle = "#fff"; cx.font = "900 62px Lexend, sans-serif"; cx.fillText(pkt(Math.round(z * p)), x + 135, 1158); cx.fillStyle = ff; cx.font = "700 30px Lexend, sans-serif"; cx.fillText(tx, x + 135, 1200); cx.restore(); }); }
-  liste.slice(0, du && du.summe ? 4 : 5).forEach((e, i) => { const [nm, , f] = rbArt(e[0]), a = rbEase((t - .9 - i * .15) / .5), y = y0 + i * 104;
-    cx.save(); cx.globalAlpha *= a; cx.translate((1 - a) * 80, 0); const g = cx.createLinearGradient(110, 0, 970, 0); g.addColorStop(0, f + "44"); g.addColorStop(1, "#151b48"); cx.fillStyle = g; smRund(cx, 110, y, 860, 86, 43); cx.fill(); cx.strokeStyle = f + "88"; cx.lineWidth = 3; cx.stroke();
-    cx.fillStyle = "#ffffff18"; smRund(cx, 300, y + 62, 520, 10, 5); cx.fill(); cx.fillStyle = f; smRund(cx, 300, y + 62, Math.max(10, 520 * e[2] / 100 * p), 10, 5); cx.fill();
-    cx.fillStyle = f; cx.shadowColor = f; cx.shadowBlur = 16; cx.beginPath(); cx.arc(160, y + 43, 20, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0;
-    cx.textAlign = "left"; cx.fillStyle = "#fff"; cx.font = "700 40px Lexend, sans-serif"; cx.fillText(nm, 205, y + 50); cx.textAlign = "right"; cx.fillStyle = f; cx.font = "900 44px Lexend, sans-serif"; cx.fillText(e[2] + " %", 940, y + 52); cx.textAlign = "center"; cx.restore(); });
-}
-/* 10.72: GitHub-Link in jeder Szene als goldenes Band unten */
-function rbLinkBand(cx) {
-  const lk = rbLinkKurz(); cx.save(); cx.textAlign = "center"; cx.font = "700 36px Lexend, sans-serif"; const w = Math.min(960, cx.measureText(lk).width + 70);
-  cx.fillStyle = "#0e1230e6"; smRund(cx, 540 - w / 2, 1770, w, 66, 33); cx.fill(); cx.strokeStyle = "#f2c14e99"; cx.lineWidth = 3; cx.stroke(); cx.fillStyle = "#f2c14e"; cx.fillText(lk, 540, 1815); cx.restore();
-}
+/* Ein Bild des Videos: Hintergrund mit überblendeter Szenenfarbe, Szenen mit Kamerafahrt, beim Wechsel Lichtwisch */
 function rbFrame(cx, Wpx, Hpx, plan, T, V, R) {
-  cx.setTransform(Wpx / 1080, 0, 0, Hpx / 1920, 0, 0); cx.globalAlpha = 1;
-  let s = 0; for (let i = 0; i < plan.length; i++) { const [id, d] = plan[i]; if (T < s + d || i === plan.length - 1) { const t = Math.min(d, T - s);
-    rbHintergrund(cx, T, RB_VFARBE[id] || "#f2c14e");
-    const a = Math.min(i ? Math.min(1, t / .35) : 1, i < plan.length - 1 ? Math.min(1, (d - t) / .35) : 1); cx.save(); cx.globalAlpha = Math.max(0, a); RB_SZENE[id](cx, V, t, R); cx.restore();
-    if (id !== "outro" && id !== "intro") rbLinkBand(cx); return; } s += d; }
+  if (Math.abs(vjK - Wpx / 1080) > .001) { vjK = Wpx / 1080; }
+  vjDauer = plan.reduce((a, x) => a + x[1], 0);
+  cx.setTransform(Wpx / 1080, 0, 0, Hpx / 1920, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over";
+  const st = []; let s = 0; plan.forEach(([, d]) => { st.push(s); s += d; });
+  let i = plan.length - 1; for (let k = 0; k < plan.length; k++) if (T < st[k] + plan[k][1]) { i = k; break; }
+  const t = T - st[i], d = plan[i][1], h = VJ_TR / 2;
+  /* Übergang zur nächsten (u > 0) bzw. von der vorigen Szene */
+  let j = -1, u = 0; if (i < plan.length - 1 && t > d - h) { j = i + 1; u = (t - (d - h)) / VJ_TR; } else if (i > 0 && t < h) { j = i; i = i - 1; u = (t + h) / VJ_TR; }
+  const fA = RB_VFARBE[plan[i][0]] || "#f2c14e", fB = j >= 0 ? RB_VFARBE[plan[j][0]] || "#f2c14e" : fA, uu = j >= 0 ? rbEase(u) : 0;
+  vjHg(cx, T, fA, fB, uu);
+  const kopf = id => id !== "intro", band = id => id !== "outro";
+  const kA = kopf(plan[i][0]) ? 1 : 0, kB = j >= 0 ? (kopf(plan[j][0]) ? 1 : 0) : kA, ka = kA + (kB - kA) * rbEase(Math.max(0, (u - .5) / .5));
+  if (ka > .01) { cx.globalAlpha = ka; vjKopf(cx, V, R); cx.globalAlpha = 1; }
+  /* Übergang nacheinander (nie zwei Szenen deckend übereinander): erst gleitet die alte weg, dann kommt die neue – drei Arten im Wechsel */
+  const art = j >= 0 ? j % 3 : 0;
+  const szene = (k, tl, al, rein, v) => { if (al <= .01) return; const [id, dd] = plan[k], cam = 1 + .05 * Math.max(0, Math.min(1, tl / dd)), dy = -20 * Math.max(0, Math.min(1, tl / dd));
+    cx.save(); cx.globalAlpha = al; let sc = 1, ox = 0, oy = dy;
+    if (art === 0) sc = rein ? .94 + .06 * v : 1 + .07 * v; else if (art === 1) ox = rein ? 140 * (1 - v) : -140 * v; else oy += rein ? 110 * (1 - v) : 80 * v; /* nie nach oben in die Kopfzeile */
+    cx.translate(540 + ox, 1000 + oy); cx.scale(cam * sc, cam * sc); cx.translate(-540, -1000); RB_SZENE[id](cx, V, tl + (k ? .25 : 0), R, dd); cx.restore(); }; /* neue Szene beginnt schon im Aufbau → kein leerer Moment */
+  if (j < 0) szene(i, t, 1, false, 0);
+  else { const tA = T - st[i], tB = T - st[j], sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, vo = sm(u / .45), vi = sm((u - .3) / .7); /* sanft anlaufen, kurze Überschneidung nur bei schwacher Deckkraft */ szene(i, tA, 1 - vo, false, vo); szene(j, tB, vi, true, vi); }
+  const bA = band(plan[i][0]) ? 1 : 0, bB = j >= 0 ? (band(plan[j][0]) ? 1 : 0) : bA, ba = bB > bA ? bB * rbEase(Math.max(0, (u - .5) / .5)) : bA - (bA - bB) * rbEase(Math.min(1, u / .5));
+  if (ba > .01) { cx.globalAlpha = ba; vjLinkBand(cx); cx.globalAlpha = 1; }
+  if (j >= 0 && u > 0 && u < 1) { /* Lichtwisch quer übers Bild */
+    cx.save(); cx.globalCompositeOperation = "lighter"; cx.globalAlpha = .3 * Math.sin(Math.PI * u); cx.translate(-500 + 2080 * rbEase(u), 960); cx.rotate(.35); cx.drawImage(vjBand(), -260, -1500, 520, 3000); cx.restore(); }
 }
 async function rbTeilenDateien(dateien, text, D) {
   const m = smInit(); let ok = false;
@@ -1700,7 +1947,8 @@ async function rbVideoErzeugen(V, plan, dauer, R, cx, onProg, abgebrochen, vcode
     audio: ton ? { codec: "aac", numberOfChannels: 2, sampleRate: 48000 } : undefined, fastStart: "in-memory", firstTimestampBehavior: "offset" });
   let fehler = null;
   if (ton) {
-    const oac = new OfflineAudioContext(2, Math.ceil(dauer * 48000), 48000), aus = oac.createGain(); aus.gain.value = .9; aus.connect(oac.destination);
+    const oac = new OfflineAudioContext(2, Math.ceil(dauer * 48000), 48000), aus = oac.createGain(); aus.gain.value = 1.0; /* 10.157: lauter (ca. -15 LUFS), Begrenzer gegen Übersteuern */
+    const lim = oac.createDynamicsCompressor(); lim.threshold.value = -7; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .15; aus.connect(lim); lim.connect(oac.destination);
     rbMusik(oac, aus, plan, .02); const buf = await oac.startRendering();
     const ae = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => { fehler = e; } });
     ae.configure({ codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 });
@@ -1749,7 +1997,7 @@ async function rbVideoStart() {
   if (ab) return;
   if (frueher && frueher.blob && frueher.blob.size > 1000) { fertig(frueher.blob, frueher.ton, frueher.dauer, true); return; } /* 10.75: heute schon erstellt → nicht nochmal */
   try { await document.fonts.ready; } catch (e) {}
-  const R = await rbVideoRes(V); /* 10.132 */
+  const R = await rbVideoRes(V); /* 10.132 */ vjC = new Map(); vjL = new Map(); vjFs.clear(); /* 10.157: Zwischenbilder neu */
   const vcodec = await rbVideoCodec(), muxOk = vcodec && await rbMuxerLaden(), ton = muxOk && await rbAacOk();
   rbFrame(cx, 720, 1280, plan, 1.6, V, R); if (ton) txt.textContent = "Musik wird erzeugt …"; /* sofort ein Bild statt schwarzer Fläche */
   if (muxOk) {
@@ -1849,7 +2097,7 @@ function rbZumSymbol() {
   const alt = VIEWS.home;
   VIEWS.home = function (a) {
     alt(a);
-    smAnkuendigen();
+    smAnkuendigen(); if (typeof saAnkuendigen === "function") saAnkuendigen();
     const jahr = rbEv(); if (!jahr) return;
     const m = smInit();
     if (rbJahr() && m.rb.f !== jahr) rbAnkuendigen(jahr);

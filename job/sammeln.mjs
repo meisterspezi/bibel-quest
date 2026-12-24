@@ -24,7 +24,7 @@ const bytes = t => new TextEncoder().encode(t).length;
 export const TAG = 864e5;
 // Felder einer Zeile in fester Reihenfolge (spart Platz: die Namen stehen nur einmal im Dokument)
 export const FELDER = ["id", "name", "xp", "level", "bestChain", "chainAT", "chainNT", "chainRueck", "stars", "badges", "streak", "bestStreak", "blitz", "combo",
-  "week", "weekXp", "avatar", "frame", "title", "armor", "atP", "ntP", "t28", "sg", "bew", "duS", "duG", "bib", "gl", "u", "tb", "tm", "g", "ab", "aw", "awk", "awb", "rs"];
+  "week", "weekXp", "avatar", "frame", "title", "armor", "atP", "ntP", "t28", "sg", "bew", "duS", "duG", "bib", "gl", "u", "tb", "tm", "g", "ab", "aw", "awk", "awb", "rs", "ax", "awx"];
 const ms = t => (t && typeof t.toMillis === "function" ? t.toMillis() : 0);
 // Spieltage (Liste von Tagesnummern) als Basis-Tag + Bitmaske der 31 Tage davor – die App macht daraus wieder die Liste
 export function tageMaske(tl) {
@@ -44,6 +44,8 @@ export function skZahlen(sk) {  // [Gold, Silber, Bronze]
 }
 // Kurzform für die Haupt-Rangliste: "Gold.Silber.Bronze" (das ganze Album steht nur in albumliste/alle)
 export const abVon = sk => (sk ? skZahlen(sk).join(".") : "");
+// 10.158 Regenbogen-Bücher . Personen Regenbogen . Gold . Silber . Bronze aus album/{pid}.px (ohne führende Nullen)
+export const albumAx = x => (x && typeof x.px === "string" && /^[0-9]{1,2}(\.[0-9]{1,3}){4}$/.test(x.px) ? x.px.split(".").map(Number).join(".") : "");
 const abPunkte = ab => { const [g, s0, b] = String(ab || "").split(".").map(Number); return (g || 0) * 3 + (s0 || 0) * 2 + (b || 0); };
 // Kalenderwoche wie in der App (weekKey, deutsche Zeit): "2026-W47"
 /* 10.58: Berliner Kalendertag als Zahl (Tage seit 1970) – gleich wie dayNum(today()) in der App */
@@ -93,7 +95,8 @@ export async function sammeln(db, opt = {}) {
     stand = stand ? Math.min(stand, ms(x.stand)) : ms(x.stand); }
   const voll = opt.voll || !lesbar || !stand || jetzt - (+job.voll || 0) > 23 * 36e5;
   let gelesen = 0;
-  const iG = FELDER.indexOf("g"), iGl = FELDER.indexOf("gl"), iAb = FELDER.indexOf("ab");
+  const iG = FELDER.indexOf("g"), iGl = FELDER.indexOf("gl"), iAb = FELDER.indexOf("ab"), iAx = FELDER.indexOf("ax");
+  const axVor = new Map([...karte].map(([id, z]) => [id, lesbar ? z[iAx] : ""]));  // Stand vor diesem Lauf = Basis der neuen Woche
   // 10.2 ganze Alben (für das Schaufenster) in EINEM Dokument albumliste/alle = { stand, daten: JSON {pid: sk} }
   const ALref = db.collection("albumliste").doc("alle"), alDoc = await ALref.get(); gelesen++;
   let skMap = {}, alOk = false; try { if (alDoc.exists) { skMap = JSON.parse(alDoc.data().daten || "{}"); alOk = true; } } catch (e) { skMap = {}; }
@@ -107,15 +110,15 @@ export async function sammeln(db, opt = {}) {
     const [sp, mi, al] = await Promise.all([db.collection("spieler").get(), db.collection("mitglied").get(), alQ]);
     gelesen += sp.size + mi.size + al.size;
     const g = new Map(mi.docs.map(d => [d.id, String(d.data().g || "")]));
-    sp.docs.forEach(d => { const x = d.data(), vor = alt0.get(d.id); if (!x.zu) karte.set(d.id, zeile(d.id, { ...x, gl: vor && !albumAlle ? vor[iGl] : "", ab: vor && !albumAlle ? vor[iAb] : "" }, g.get(d.id))); });
+    sp.docs.forEach(d => { const x = d.data(), vor = alt0.get(d.id); if (!x.zu) karte.set(d.id, zeile(d.id, { ...x, gl: vor && !albumAlle ? vor[iGl] : "", ab: vor && !albumAlle ? vor[iAb] : "", ax: vor && !albumAlle ? vor[iAx] : "" }, g.get(d.id))); });
     if (albumAlle) skMap = {};
-    al.docs.forEach(d => { const a = d.data(), sk = albumSk(a), z = karte.get(d.id); if (sk) skMap[d.id] = sk; if (z) { z[iGl] = glanz(a); if (sk) z[iAb] = abVon(sk); } });
+    al.docs.forEach(d => { const a = d.data(), sk = albumSk(a), z = karte.get(d.id); if (sk) skMap[d.id] = sk; const ax = albumAx(a); if (z) { z[iGl] = glanz(a); if (sk) z[iAb] = abVon(sk); if (ax) z[iAx] = ax; } });
   } else {
     const [sp, mi, al] = await Promise.all([db.collection("spieler").where("updated", ">", seit).get(), db.collection("mitglied").where("updated", ">", seit).get(), alQ]);
     gelesen += sp.size + mi.size + al.size;
-    sp.docs.forEach(d => { const x = d.data(), vor = karte.get(d.id); if (x.zu) karte.delete(d.id); else karte.set(d.id, zeile(d.id, { ...x, gl: vor ? vor[iGl] : "", ab: vor ? vor[iAb] : "" }, vor ? vor[iG] : "")); });
+    sp.docs.forEach(d => { const x = d.data(), vor = karte.get(d.id); if (x.zu) karte.delete(d.id); else karte.set(d.id, zeile(d.id, { ...x, gl: vor ? vor[iGl] : "", ab: vor ? vor[iAb] : "", ax: vor ? vor[iAx] : "" }, vor ? vor[iG] : "")); });
     mi.docs.forEach(d => { const z = karte.get(d.id); if (z) z[iG] = String(d.data().g || ""); });
-    al.docs.forEach(d => { const a = d.data(), sk = albumSk(a), z = karte.get(d.id); if (sk) skMap[d.id] = sk; if (z) { z[iGl] = glanz(a); if (sk) z[iAb] = abVon(sk); } });
+    al.docs.forEach(d => { const a = d.data(), sk = albumSk(a), z = karte.get(d.id); if (sk) skMap[d.id] = sk; const ax = albumAx(a); if (z) { z[iGl] = glanz(a); if (sk) z[iAb] = abVon(sk); if (ax) z[iAx] = ax; } });
     /* 10.113: Gelöschte Profile (loeschung/{pid}.fertig, vom Worker gesetzt) sofort entfernen – nicht erst im täglichen Voll-Lauf */
     const lo = await db.collection("loeschung").where("fertig", ">", seit).get().catch(() => ({ docs: [], size: 0 }));
     gelesen += lo.size; lo.docs.forEach(d => karte.delete(d.id));
@@ -165,10 +168,12 @@ export async function sammeln(db, opt = {}) {
   { const iRs = FELDER.indexOf("rs"); for (const [id, z] of karte) z[iRs] = rsMap[id] || ""; }
   // 10.2 Album-Woche: Punkte zu Wochenbeginn bzw. beim ersten Sehen in dieser Woche (Basis für „Album diese Woche“)
   // 10.7: zusätzlich der Stand je Stufe zu Wochenbeginn (awb = "Gold.Silber.Bronze") – für „neue Karten diese Woche“
-  const wk = wocheVon(jetzt), iAw = FELDER.indexOf("aw"), iAwk = FELDER.indexOf("awk"), iAwb = FELDER.indexOf("awb");
-  const aw0 = job.albumWoche && job.albumWoche.wk === wk ? job.albumWoche : { wk, b: {}, s: {} }, awB = { ...aw0.b }, awS = { ...(aw0.s || {}) };
+  const wk = wocheVon(jetzt), iAw = FELDER.indexOf("aw"), iAwk = FELDER.indexOf("awk"), iAwb = FELDER.indexOf("awb"), iAwx = FELDER.indexOf("awx");
+  const aw0 = job.albumWoche && job.albumWoche.wk === wk ? job.albumWoche : { wk, b: {}, s: {} }, awB = { ...aw0.b }, awS = { ...(aw0.s || {}) }, awX = { ...(aw0.x || {}) };
   let awNeu = aw0 !== job.albumWoche;
   for (const [id, z] of karte) {
+    // 10.158 Personen und Regenbogen: Basis ist der Stand vor diesem Lauf. Wer neu beginnt, startet bei 0, damit die ersten Karten in der Woche zählen
+    if (z[iAx]) { if (!(id in awX)) { awX[id] = axVor.get(id) || (lesbar || !aw0.b[id] ? "0.0.0.0.0" : z[iAx]); awNeu = true; } z[iAwx] = awX[id]; } else z[iAwx] = "";
     const ab = z[iAb]; if (!ab) { z[iAw] = ""; z[iAwk] = ""; z[iAwb] = ""; continue; }
     if (!(id in awB)) { awB[id] = abPunkte(ab); awNeu = true; }
     if (!(id in awS)) { awS[id] = ab; awNeu = true; }  // ältere Wochen-Basis ohne Stufen: ab jetzt gezählt
@@ -181,7 +186,7 @@ export async function sammeln(db, opt = {}) {
   teile.forEach((z, i) => b.set(R.doc("spieler-" + i), { stand: ts, teil: i, teile: teile.length, anzahl: zeilen.length, alStand, ...(i === 0 ? { bib: JSON.stringify(bibW), abg: JSON.stringify(abgMap) } : {}), schmuck: schSumme, schmuckSp: schSpender, schmuckHeute: schHeute, schmuckTag: tagN, schmuckGestern: schTag.g, daten: JSON.stringify({ f: FELDER, z }) }));
   alt.filter(d => +d.id.slice(8) >= teile.length).forEach(d => b.delete(d.ref));
   if (skNeu) b.set(ALref, { stand: ts, anzahl: Object.keys(skMap).length, daten: JSON.stringify(skMap) });
-  b.set(jobRef, { stand: jetzt, ...(voll ? { voll: jetzt } : {}), ...(awNeu ? { albumWoche: { wk, b: awB, s: awS } } : {}), ...(schNeu || !schAlt ? { schmuck: schMap } : {}), schmuckTag: schTag, ...(bibNeu || !bibAlt ? { bib: JSON.stringify({ w: bibW }) } : {}), ...(abgNeu || !abgAlt ? { abg: JSON.stringify(abgMap) } : {}), ...(rsNeu || !rsAlt ? { ruest: JSON.stringify(rsMap) } : {}) }, { merge: true });
+  b.set(jobRef, { stand: jetzt, ...(voll ? { voll: jetzt } : {}), ...(awNeu ? { albumWoche: { wk, b: awB, s: awS, x: awX } } : {}), ...(schNeu || !schAlt ? { schmuck: schMap } : {}), schmuckTag: schTag, ...(bibNeu || !bibAlt ? { bib: JSON.stringify({ w: bibW }) } : {}), ...(abgNeu || !abgAlt ? { abg: JSON.stringify(abgMap) } : {}), ...(rsNeu || !rsAlt ? { ruest: JSON.stringify(rsMap) } : {}) }, { merge: true });
   await b.commit();
   let schaetz = []; try { schaetz = await schaetzAuswerten(db); } catch (e) { schaetz = ["Schätzfrage: " + e.message]; }  // 10.52
   return { schaetz, art: (voll ? "voll" : "Änderungen") + (albumAlle ? " + alle Alben" : ""), alben: Object.keys(skMap).length, schmuck: schSumme, spieler: zeilen.length, dokumente: teile.length, gelesen, bytes: teile.map(z => bytes(JSON.stringify(z))) };
