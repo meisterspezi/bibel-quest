@@ -2,6 +2,7 @@
    Lädt nach spiel.js. Alles liegt im Spielstand unter S[SM_KEY] – Live „sm2“, Beta „smBeta“ (9.93: getrennt, die Beta bringt in Live keine Vorteile):
    sm = { album:[66 Stufen 0–4], gv/ga: Goldstaub verdient/ausgegeben, gt/gn: Tag + heute verdient,
           be/ba: Tauschbeutel erhalten/ausgegeben je Stufe {1,2,3}, kz: Krüge insgesamt (Treue-Siegel), kt/kn: Tag + heute geöffnet,
+          gs: Goldsack – doppelte Goldkarten je Buch { Buch-Nr.: Anzahl },
           kga: Geschenk-Krüge benutzt (9.85: Geschenke = 1 Startkrug + je 7 Schatztruhen einer), tz: Schatztruhen insgesamt (ab 9.85), lohn: erhaltene Gruppen-Belohnungen,
           ah: Ankündigung gesehen, tour: Album-Tour gesehen,
           rb: Rückblick {f: Fenster gesehen (Jahr), g: geteilt (Jahr), n: Name zeigen}, offen: Krug-Ergebnis, das noch aufgedeckt werden muss } */
@@ -88,6 +89,11 @@ const SM_KRUG_PREIS = 10, SM_KRUG_KARTEN = 4, SM_KRUG_TAG = 3, SM_TREUE = 7, SM_
 const SM_BEUTEL_MAX = 99; /* 10.34: ein Säckchen zeigt bis 99 Karten (gezählt wird ohne Grenze – es geht nie eine Karte verloren) */
 const smSackZahl = n => n > SM_BEUTEL_MAX ? SM_BEUTEL_MAX + "+" : String(n);
 const smSackText = (n, N) => n >= N ? smSackZahl(n) : n + "/" + N; /* unter der Tauschgrenze „2/4“, darüber die echte Zahl */
+/* Goldsack: doppelte Goldkarten. SM_WEITER: Auch mit 66 × Gold gibt es weiter Krüge – neues Gold und 4 übrige Silberkarten landen im Goldsack */
+const SM_WEITER = true;
+const smVoll = () => smInit().album.every(s => s >= SM_MAX);
+const smGoldsack = () => Object.values(smInit().gs).reduce((a, b) => a + b, 0);
+function smGoldsackDazu(i) { const m = smInit(); m.gs[i] = (m.gs[i] | 0) + 1; }
 const SM_TAUSCH = { 1: 4, 2: 4 };                             /* 4 Bronze → Silber, 4 Silber → Gold */
 const SM_W = { 1: 0.75, 2: 0.20, 3: 0.05 };         /* Seltenheit je Karte */
 /* 10.14: drei Krug-Arten – normaler Krug Bronze, Geschenk-Krug Silber (doppelte Silber-Chance), Treue-Krug (jeder 7.) Gold (doppelte Gold-Chance + 1 Gold sicher) */
@@ -141,13 +147,15 @@ function smInit() {
     setTimeout(() => { try { toast(`${smKrugIc("silber")}<div><b>Geschenk-Krug als Ausgleich</b><div class="small muted">Dein Startkrug hat einen Tageskrug verbraucht – hier ist er zurück.</div></div>`); } catch (e) {} }, 2500);
   }
   ["be", "ba"].forEach(k => { if (!m[k] || typeof m[k] !== "object") m[k] = { 1: 0, 2: 0, 3: 0 }; });
+  if (!m.gs || typeof m.gs !== "object" || Array.isArray(m.gs)) m.gs = {};
+  Object.keys(m.gs).forEach(i => { const n = Math.floor(+m.gs[i]); if (+i >= 0 && +i < 66 && n > 0) m.gs[i] = n; else delete m.gs[i]; });
   if (!Array.isArray(m.lohn)) m.lohn = [];
   if (!m.rb || typeof m.rb !== "object") m.rb = {};
   if (m.offen && !Array.isArray(m.offen.z)) m.offen = null;
   return m;
 }
 const smGold = () => { const m = smInit(); return Math.max(0, m.gv - m.ga); };
-const smBeutel = r => { const m = smInit(); return Math.max(0, (m.be[r] | 0) - (m.ba[r] | 0)); };
+const smBeutel = r => { if (r === SM_MAX) return smGoldsack(); const m = smInit(); return Math.max(0, (m.be[r] | 0) - (m.ba[r] | 0)); };
 const SM_TRUHE_MANNA = 5; /* 10.1: Manna je Schatztruhe – auch sichtbar auf Truhe und Tagesaufgaben */
 const SM_TRUHEN_GESCHENK = 7; /* jede 7. Schatztruhe (insgesamt) = ein Geschenk-Krug */
 /* 10.12: Preis für den Biblionär der Woche = 1 Gratiskrug. Gezählt über die gewonnenen Wochen S.bwSiege (ab KW 47/2026) –
@@ -219,6 +227,7 @@ function smMischen(r) {
   [["gt", "gn"], ["kt", "kn"]].forEach(([t, n]) => { const a = smTagZahl(o[t]), b = smTagZahl(m[t]); /* 10.26: als Zahl vergleichen */
     if (a > b) { m[t] = o[t]; m[n] = +o[n] || 0; } else if (a && a === b) m[n] = Math.max(m[n], +o[n] || 0); });
   ["be", "ba"].forEach(k => { [1, 2].forEach(x => { m[k][x] = Math.max(m[k][x] | 0, ((o[k] || {})[x]) | 0); }); });
+  Object.entries(o.gs && typeof o.gs === "object" ? o.gs : {}).forEach(([i, n]) => { if (+i >= 0 && +i < 66 && +n > 0) m.gs[i] = Math.max(m.gs[i] | 0, Math.floor(+n)); });
   m.lohn = [...new Set([...m.lohn, ...(Array.isArray(o.lohn) ? o.lohn : [])])];
   if (o.rb) Object.keys(o.rb).forEach(k => { if (m.rb[k] === undefined) m.rb[k] = o.rb[k]; });
 }
@@ -356,10 +365,10 @@ try { document.fonts.ready.then(() => { try { smHudPlatz(); } catch (e) {} }); d
    2. Gibt es Bücher unter dieser Stufe, wird eines aufgewertet (bevorzugt genau eine Stufe darunter → fehlende Bronze zuerst).
    3. Sonst eine doppelte Karte dieser Stufe → Tauschbeutel. 4. Jedes Buch höchstens einmal pro Krug. */
 function smWuerfeln(min, w) { w = w || SM_W; const o = []; let t = 0; for (let r = Math.max(1, min); r <= SM_MAX; r++) { o.push(r); t += w[r]; } let x = Math.random() * t; for (const r of o) { x -= w[r]; if (x <= 0) return r; } return o[o.length - 1]; }
-function smZiehen(album, nr, w, sicher, genau) {
+function smZiehen(album, nr, w, sicher, genau, weiter) { /* weiter: auch bei lauter Goldkarten weiterziehen (Goldsack) */
   const res = [], used = {}, min = sicher != null ? sicher : nr % SM_TREUE === 0 ? SM_MAX : 2, z = l => l[Math.floor(Math.random() * l.length)];
   for (let k = 0; k < SM_KRUG_KARTEN; k++) {
-    if (album.every(s => s >= SM_MAX)) break;
+    if (!weiter && album.every(s => s >= SM_MAX)) break;
     /* genau (10.41): die sichere Karte ist exakt diese Stufe; eine zufällige Goldkarte ersetzt die sichere Silberkarte nicht */
     const fehlt = genau ? !res.some(c => c.s === min) : !res.some(c => c.s >= min);
     const r = (min > 1 && k === SM_KRUG_KARTEN - 1 && fehlt) ? (genau ? min : smWuerfeln(min, w)) : smWuerfeln(1, w);
@@ -370,8 +379,8 @@ function smZiehen(album, nr, w, sicher, genau) {
   return res.sort((a, b) => a.s - b.s || (b.d | 0) - (a.d | 0));
 }
 /* 10.5: normaler Krug (3 am Tag) – der Geschenk-Krug ist zusätzlich und zählt nicht mit */
-function smKrugMoeglich() { const m = smInit(); if (m.album.every(s => s >= SM_MAX)) return "fertig"; if (smHeuteKruege() >= SM_KRUG_TAG) return "tag"; if (smGold() >= SM_KRUG_PREIS) return "gold"; return "arm"; }
-function smGeschenkBereit() { return smGeschenke() > 0 && !smInit().album.every(s => s >= SM_MAX); } /* Funktion (nicht const): smHud nutzt sie schon beim Laden */
+function smKrugMoeglich() { if (!SM_WEITER && smVoll()) return "fertig"; if (smHeuteKruege() >= SM_KRUG_TAG) return "tag"; if (smGold() >= SM_KRUG_PREIS) return "gold"; return "arm"; }
+function smGeschenkBereit() { return smGeschenke() > 0 && (SM_WEITER || !smVoll()); } /* Funktion (nicht const): smHud nutzt sie schon beim Laden */
 /* Geschenk-Krug als geöffnet zählen; Ergebnis = Herkunft. Geschenke gelten für alle Alben: Wo man sie öffnet, dort kommen die Karten her (10.147) */
 function smGeschenkNehmen(art) {
   const m = smInit();
@@ -394,8 +403,8 @@ function smKrugKaufen(wahl) {
   const r2 = smRegel2(), sieben = m.kz % SM_TREUE === 0;
   /* sicher: Goldkrug 1 Gold; alter 7. Krug 1 Gold; Silberkrug und (ab 10.22) 7. Krug 1 Silber; Bronze-Krug nichts */
   const sicher = art === "ggold" || (sieben && !r2) ? SM_MAX : art === "geschenk" || sieben ? 2 : 0;
-  const vor = m.album.slice(), zug = smZiehen(m.album, m.kz, smGewichte(art, sieben, r2), sicher, sicher === 2 && smRegel3()); /* 10.14: nur der Silberkrug hat 1 Silber sicher */
-  zug.forEach(c => { if (c.d && c.s < SM_MAX) m.be[c.s] = (m.be[c.s] | 0) + 1; });
+  const vor = m.album.slice(), zug = smZiehen(m.album, m.kz, smGewichte(art, sieben, r2), sicher, sicher === 2 && smRegel3(), SM_WEITER); /* 10.14: nur der Silberkrug hat 1 Silber sicher */
+  zug.forEach(c => { if (!c.d) return; if (c.s < SM_MAX) m.be[c.s] = (m.be[c.s] | 0) + 1; else smGoldsackDazu(c.i); });
   if (smAltInBeutel()) zug.forEach(c => { if (!c.d && c.v > 0 && c.v < SM_MAX) { m.be[c.v] = (m.be[c.v] | 0) + 1; c.a = 1; } }); /* 10.19: alte Karte → Säckchen */
   m.offen = { z: zug, vor, nr: m.kz, art, r2: r2 ? 1 : 0, q }; /* Ergebnis wird VOR der Animation gespeichert – Schließen der App würfelt nichts neu */
   save(); smHud(0); lbSync();
@@ -436,7 +445,7 @@ function smKarteHtml(i, s, extra) {
 
 /* ---------- Ansicht: Sammelalbum ---------- */
 /* 10.147: Krug-Bühne, Einsortieren und Tauschen gelten für mehrere Alben. A beschreibt das Album (Vorgabe: die 66 Bücher, sonst z. B. PK_ALBUM in personen.js) */
-const SM_BUECHER = { id: "album", wahl: ".smk", ruecken: "<b>66</b>", init: () => smInit(), karte: (i, s, x) => smKarteHtml(i, s, x), name: i => ALL[i].b, beutel: r => smBeutel(r), danach: () => { smNeuBanner(smGruppenPruefen()); smHud(0); } };
+const SM_BUECHER = { id: "album", goldsack: true, wahl: ".smk", ruecken: "<b>66</b>", init: () => smInit(), karte: (i, s, x) => smKarteHtml(i, s, x), name: i => ALL[i].b, beutel: r => smBeutel(r), danach: () => { smNeuBanner(smGruppenPruefen()); smHud(0); } };
 /* Reiter im Sammelalbum: weitere Alben tragen sich hier ein ({ id: Ansicht, t: Titel, frei: () => bool, punkt: () => bool }). Ein Album allein zeigt keine Reiter */
 const SM_REITER = [{ id: "album", t: "Die 66 Bücher", frei: () => true, punkt: () => smKrugMoeglich() === "gold" || smGeschenkBereit() }];
 function smReiterHtml(an) {
@@ -445,6 +454,8 @@ function smReiterHtml(an) {
 }
 let smWahl = 0; /* Tauschen: Stufe, deren Karte gerade gewählt wird */
 const SM_SACK = `<svg class="sack" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="60" rx="19" ry="3" fill="#0006"/><path class="sk-k" d="M21 24C9 31 7 54 18 58.5h28C57 54 55 31 43 24z"/><path d="M17 33c-2 7-1 15 3 20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".35"/><path class="sk-k2" d="M21 24l-4-9c5 2 9 3 15 3s10-1 15-3l-4 9c-7 3-15 3-22 0z"/><path d="M19.5 22.5c8 3.6 17 3.6 25 0" fill="none" stroke="#3a2410" stroke-width="3" stroke-linecap="round"/><path d="M19.5 22.5c8 3.6 17 3.6 25 0" fill="none" stroke="#e8c27a" stroke-width="1.4" stroke-linecap="round"/><path d="M33 25.5c3 4 6 6 9 6M33 25.5c-1 4-3 7-6 8" fill="none" stroke="#e8c27a" stroke-width="1.6" stroke-linecap="round"/><circle cx="33" cy="25.5" r="2.2" fill="#e8c27a" stroke="#3a2410" stroke-width="1"/><path class="sk-m" d="M32 37l2.6 5.3 5.8.8-4.2 4.1 1 5.8L32 50.3 26.8 53l1-5.8-4.2-4.1 5.8-.8z"/></svg>`;
+/* Goldsack: goldener Sack mit Stern-Münze und Goldkarten, die oben herausschauen */
+const SM_GOLDSACK = `<svg class="sack" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="60" rx="20" ry="3" fill="#0006"/><g stroke="#5a3a08" stroke-width="1.4" stroke-linejoin="round"><rect x="19" y="4" width="12" height="18" rx="2" transform="rotate(-14 25 13)" fill="#ffe08a"/><rect x="33" y="4" width="12" height="18" rx="2" transform="rotate(14 39 13)" fill="#ffe08a"/><rect x="26" y="1" width="12" height="20" rx="2" fill="#fff3b8"/></g><path d="M32 5.5l1.5 3.2 3.4.4-2.5 2.4.7 3.5-3.1-1.8-3.1 1.8.7-3.5-2.5-2.4 3.4-.4z" fill="#e0a52c"/><path d="M21 24C9 31 7 54 18 58.5h28C57 54 55 31 43 24z" fill="#e3a62d" stroke="#5a3a08" stroke-width="2" stroke-linejoin="round"/><path d="M46 29c6 8 6 22-1 27.5" fill="none" stroke="#a8701a" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M17 33c-2 7-1 15 3 20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><path d="M21 24l-4-7c5 2 9 3 15 3s10-1 15-3l-4 7c-7 3-15 3-22 0z" fill="#f7cd62" stroke="#5a3a08" stroke-width="1.8" stroke-linejoin="round"/><path d="M19.5 23.5c8 3.6 17 3.6 25 0" fill="none" stroke="#7a1420" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="42" r="10" fill="#fff0b0" stroke="#8a5a12" stroke-width="1.6"/><path d="M32 35.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z" fill="#d9991f"/></svg>`;
 const SM_SIEGEL_SVG = `<svg class="smt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f2c14e" stroke="#7a4c0e" stroke-width="1.4"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#fff3b8" stroke-width="1" stroke-dasharray="1.6 1.4"/><path d="M12 7.6l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#fff8d6" stroke="#a8781a" stroke-width=".6"/></svg>`;
 /* 10.28: Farben passend zur Belohnung – Treue-Siegel silbern (jeder 7. Krug = Silberkrug), Geschenk golden (jede 7. Schatztruhe = Goldkrug) */
 const SM_SIEGEL_SILBER_SVG = `<svg class="smt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#d3dde8" stroke="#3e4a5a" stroke-width="1.4"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="1.6 1.4"/><path d="M12 7.6l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#ffffff" stroke="#7d8a9c" stroke-width=".6"/></svg>`;
@@ -475,11 +486,12 @@ VIEWS.album = () => {
     : `<div class="smt-karte${fertigTag ? " fertig" : ""}"><div class="smt-kopf"><b>${ohneZeit ? "Kein Internet" : fertigTag ? "Heute erledigt ✓" : "Krüge heute"}</b><button class="smt-manna" id="smMannaInfo" aria-label="Manna – was ist das?">${SM_GOLD_SVG}${gold}</button></div>
       <div class="smt-kruege${gesch ? " vier" : ""}">${kruege}</div>${aktion}${gesch ? `<p class="smt-gesch">${({ ggold: "Goldener", geschenk: "Silberner", gbronze: "Bronzener" })[smGeschenkBest()] || "Silberner"} Geschenk-Krug zusätzlich – antippen!</p>` : ""}</div>`;
   const punkte = (n, an) => `<span class="smt-pk">${Array.from({ length: n }, (_, i) => `<i class="${i < an ? "an" : ""}"></i>`).join("")}</span>`;
-  const leiste = `<div class="smt-leiste">
+  const leiste = `<div class="smt-leiste fuenf">
     <button class="smt-ziel${smRegel2() ? " gr" : ""}" id="smTreueInfo" aria-label="Treue-Siegel: noch ${bisGold} Krüge bis zum ${smRegel2() ? "Silberkrug" : "Treue-Krug"}">${smRegel2() ? smKrugIc("silber") : SM_SIEGEL_SVG}${punkte(SM_TREUE, SM_TREUE - bisGold)}</button>
     <button class="smt-ziel${smRegel2() ? "" : " gr"}" id="smGeschenkInfo" aria-label="${smRegel2() ? "Goldkrug" : "Geschenk-Krug"}: noch ${nochT} Schatztruhen">${smRegel2() ? smKrugIc("gold") : SM_GESCHENK_SVG}${punkte(SM_TRUHEN_GESCHENK, SM_TRUHEN_GESCHENK - nochT)}</button>
     ${[1, 2].map(r => { const n = smBeutel(r), voll = n >= SM_TAUSCH[r];
-      return `<button class="smt-sack${voll ? " voll" : ""}" data-tausch="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b class="bz-n" data-n="${SM_TAUSCH[r]}">${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}</div>`;
+      return `<button class="smt-sack${voll ? " voll" : ""}" data-tausch="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b class="bz-n" data-n="${SM_TAUSCH[r]}">${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}
+    <button class="smt-sack goldsack${smGoldsack() ? " da" : ""}" data-tausch="${SM_MAX}" style="--c:${SM_RC[SM_MAX]}" aria-label="Goldsack: ${smGoldsack()} doppelte Goldkarten">${SM_GOLDSACK}<b class="bz-n">${smSackZahl(smGoldsack())}</b></button></div>`;
   const knopf = "", treue = "", truhe = "";
   const knopfAlt = art === "fertig" ? `<p class="sm-hinw">Alle 66 Karten in Gold – dein Album ist vollendet!</p>`
     : `<button class="sm-krug-kn${art === "gold" || art === "geschenk" ? "" : " aus"}" id="smKrugKn">${smKrugIc(art === "geschenk" ? "silber" : (m.kz + 1) % SM_TREUE === 0 ? smSiebterStil() : "bronze")}<span><b>${art === "geschenk" ? "Geschenk-Krug öffnen" : "Krug öffnen"}</b><small>${art === "geschenk" ? `${smGeschenke()} ${smGeschenke() === 1 ? "Geschenk" : "Geschenke"} bereit` : art === "tag" ? "Heute schon 3 Krüge – morgen wieder" : art === "arm" ? `Noch ${SM_KRUG_PREIS - gold} Manna – spiel eine Runde!` : `${SM_KRUG_KARTEN} Karten · ${SM_KRUG_PREIS} Manna`}</small></span>${art === "gold" ? `<i class="sm-preis">${SM_GOLD_SVG}${SM_KRUG_PREIS}</i>` : ""}</button>`;
@@ -487,6 +499,7 @@ VIEWS.album = () => {
     return `<section class="sm-gruppe"><div class="sm-gk"><b>${esc(g.name)}</b><span>${n} / ${idx.length}</span></div><div class="sm-raster">${idx.map(i => smKarteHtml(i, m.album[i])).join("")}</div></section>`; }).join("");
   screen.innerHTML = `${bereichKopf("home", { ic: "book", t: "Sammelalbum", sub: smKopfStufen() })}
     ${smReiterHtml("album")}
+    ${SM_WEITER && smVoll() ? `<p class="sm-hinw">Alle 66 Karten in Gold – dein Album ist vollendet! Neues Gold sammelst du im Goldsack.</p>` : ""}
     ${krugKarte}
     ${leiste}
     <p class="sm-hinw sm-wahl" id="smWahl" hidden></p>
@@ -520,23 +533,31 @@ function smKarteZeigen(i) {
 }
 
 /* ---------- Tauschen ---------- */
+/* Goldsack öffnen: alle doppelten Goldkarten mit Anzahl, in Album-Reihenfolge */
+function smGoldsackZeigen() {
+  const gs = smInit().gs, l = Object.keys(gs).map(Number).sort((a, b) => a - b), n = smGoldsack();
+  const wie = smVoll() ? `Jede Goldkarte aus einem Krug kommt hier hinein. ${SM_TAUSCH[2]} Silberkarten aus dem Säckchen tauschst du gegen 1 Goldkarte.` : `Hier landet jede Goldkarte, die du schon hast. Krüge schenken dir zuerst fehlende Karten – richtig voll wird der Sack, wenn dein Album ganz in Gold ist.`;
+  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "doppelte Goldkarte" : "doppelte Goldkarten"}</p>${l.length ? `<div class="sm-raster gs-raster">${l.map(i => `<span class="gs-k">${smKarteHtml(i, SM_MAX)}<b>×${gs[i]}</b></span>`).join("")}</div>` : ""}<p class="small muted">${wie}</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
+}
 function smTauschStart(r) {
+  if (r === SM_MAX) { SFX.tap(); return smGoldsackZeigen(); }
   SFX.tap();
   const n = smBeutel(r), N = SM_TAUSCH[r];
   if (n < N) { modal(`<div class="smt-info"><h2>${SM_STUFE[r]}-Säckchen · ${n}/${N}</h2><p>Doppelte ${SM_STUFE[r]}karten landen hier – und deine alte ${SM_STUFE[r]}karte, wenn ein Krug dir dieselbe Karte besser schenkt. Mit <b>${N} doppelten</b> machst du eine deiner ${SM_STUFE[r]}karten zu <b>${SM_STUFE[r + 1]}</b> – welche, wählst du selbst.</p><p>Noch <b>${N - n}</b> bis zum Tausch.</p></div><button class="btn primary" data-close>Verstanden</button>`).dataset.frei = "1"; return; }
-  const m = smInit(), wahl = m.album.map((s, i) => s === r ? i : -1).filter(i => i >= 0);
+  const m = smInit(), inSack = SM_WEITER && r + 1 === SM_MAX && smVoll(); /* Album voll: die neue Goldkarte kommt in den Goldsack */
+  const wahl = m.album.map((s, i) => s === (inSack ? SM_MAX : r) ? i : -1).filter(i => i >= 0);
   if (!wahl.length) { /* keine Karte genau dieser Stufe: in das nächste Säckchen */
-    m.ba[r] += N; if (r + 1 < SM_MAX) m.be[r + 1] = (m.be[r + 1] | 0) + 1; else { m.ba[r] -= N; toast("Alle Karten sind schon Gold."); save(); return; } save(); toast(`${N} ${SM_STUFE[r]} → 1 ${SM_STUFE[r + 1]} im Säckchen`); go("album"); return;
+    m.ba[r] += N; if (r + 1 < SM_MAX) m.be[r + 1] = (m.be[r + 1] | 0) + 1; else { m.ba[r] -= N; toast("Du hast gerade keine Silberkarte, die Gold werden kann."); save(); return; } save(); toast(`${N} ${SM_STUFE[r]} → 1 ${SM_STUFE[r + 1]} im Säckchen`); go("album"); return;
   }
   smWahl = r;
-  screen.querySelectorAll(".smk").forEach(k => k.classList.toggle("waehlbar", m.album[+k.dataset.i] === r));
-  const h = $("smWahl"); h.hidden = false; h.innerHTML = `Tippe eine <b>${SM_STUFE[r]}karte</b> an – sie wird <b>${SM_STUFE[r + 1]}</b>. <button class="sm-abbr" id="smAbbr">Abbrechen</button>`;
+  screen.querySelectorAll(".smk").forEach(k => k.classList.toggle("waehlbar", wahl.includes(+k.dataset.i)));
+  const h = $("smWahl"); h.hidden = false; h.innerHTML = `${inSack ? `Tippe eine Karte an – du bekommst sie noch einmal in <b>Gold</b> für den Goldsack.` : `Tippe eine <b>${SM_STUFE[r]}karte</b> an – sie wird <b>${SM_STUFE[r + 1]}</b>.`} <button class="sm-abbr" id="smAbbr">Abbrechen</button>`;
   $("smAbbr").onclick = () => go("album");
   h.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 function smTauschWahl(i) {
-  const m = smInit(), r = smWahl; if (!r || m.album[i] !== r) return;
-  smWahl = 0; m.ba[r] += SM_TAUSCH[r]; m.album[i] = r + 1; save();
+  const m = smInit(), r = smWahl, inSack = SM_WEITER && r + 1 === SM_MAX && smVoll(); if (!r || (!inSack && m.album[i] !== r) || smBeutel(r) < SM_TAUSCH[r]) return;
+  smWahl = 0; m.ba[r] += SM_TAUSCH[r]; if (inSack) smGoldsackDazu(i); else m.album[i] = r + 1; save();
   const neu = smGruppenPruefen();
   smVerschmelzen(r, i, () => { smNeuBanner(neu); go("album"); });
 }
@@ -618,7 +639,7 @@ function smKrugBuehne(offen, wieder, A = SM_BUECHER) {
       const el = document.createElement("div"); el.className = "sm-karte" + (c.d ? " doppelt" : "") + (rm ? " offen" : " wartet"); el.dataset.s = c.s; el.style.setProperty("--rc", SM_RC[c.s]);
       /* 9.98: Markierung NEU / BESSER / DOPPELT außerhalb des Motivs (sm-mark, Geschwister der Karte) */
       const typ = c.d ? "dup" : c.v > 0 ? "besser" : "neu", txt = { neu: "NEU", besser: "BESSER", dup: "DOPPELT" }[typ];
-      const sub = c.d ? (c.s < SM_MAX ? "→ Beutel" : "schon da") : c.v > 0 ? (c.a ? `alte → Beutel` : `→ ${SM_STUFE[c.s]}`) : "";
+      const sub = c.d ? (c.s < SM_MAX ? "→ Beutel" : A.goldsack ? "→ Goldsack" : "schon da") : c.v > 0 ? (c.a ? `alte → Beutel` : `→ ${SM_STUFE[c.s]}`) : "";
       el.innerHTML = `<div class="sm-strahl"></div><div class="sm-innen"><div class="sm-seite sm-ruecken">${A.ruecken}</div><div class="sm-seite sm-vorne">${A.karte(c.i, c.s)}<span class="sm-mark ${typ}"><b>${typ === "besser" ? "▲ " : ""}${txt}</b>${sub ? `<small>${sub}</small>` : ""}</span></div></div>`;
       const [x, y, rot] = A.platz ? A.platz(k, n) : [(k - mi) * 80, (k - mi) * (k - mi) * 5, (k - mi) * 5]; /* 9.98: etwas weiter auseinander – Platz für die Markierungen */
       el.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg)`;
@@ -712,12 +733,13 @@ function smEinfliegen(zug, vor, fertig, A = SM_BUECHER) {
   const rm = smRm();
   if (current !== A.id) go(A.id); else VIEWS[A.id]();
   smFliegt = true;
+  const sackAb = A.goldsack ? SM_MAX + 1 : SM_MAX; /* bis zu dieser Stufe haben Doppelte ein Säckchen (Gold: Goldsack) */
   const platz = i => screen.querySelector(`.sm-raster ${A.wahl}[data-i="${i}"]`);
   zug.forEach(c => { const el = platz(c.i); if (el && !c.d) el.outerHTML = A.karte(c.i, vor[c.i]); }); /* alter Stand */
-  const be = { 1: A.beutel(1), 2: A.beutel(2) }; zug.forEach(c => { if (c.d && c.s < SM_MAX) be[c.s] = Math.max(0, be[c.s] - 1); if (c.a) be[c.v] = Math.max(0, be[c.v] - 1); });
+  const be = { 1: A.beutel(1), 2: A.beutel(2), 3: A.goldsack ? A.beutel(3) : 0 }; zug.forEach(c => { if (c.d && c.s < sackAb) be[c.s] = Math.max(0, be[c.s] - 1); if (c.a) be[c.v] = Math.max(0, be[c.v] - 1); });
   const beutelZeigen = r => { const b = screen.querySelector(`[data-tausch="${r}"]`); if (!b) return; const n = Math.min(be[r], SM_TAUSCH[r]);
     b.querySelectorAll(".pk i").forEach((x, k) => x.classList.toggle("an", k < n)); const z = b.querySelector(".bz-n"); if (z) z.textContent = z.dataset.n ? smSackText(be[r], +z.dataset.n) : smSackZahl(be[r]); b.classList.toggle("voll", be[r] >= SM_TAUSCH[r]); }; /* 10.34: Zahl zählt beim Einsortieren mit, auch über 4 */
-  [1, 2].forEach(beutelZeigen);
+  [1, 2, 3].forEach(beutelZeigen);
   const schicht = document.createElement("div"); schicht.className = "sm-flug";
   schicht.innerHTML = `<button class="btn ghost sm-flug-weg">Überspringen</button><p class="sm-flug-z"></p>`;
   document.body.appendChild(schicht);
@@ -731,23 +753,23 @@ function smEinfliegen(zug, vor, fertig, A = SM_BUECHER) {
   schicht.querySelector(".sm-flug-weg").onclick = () => { SFX.tap(); abschluss(); };
   const naechste = () => {
     if (ende) return; if (k >= zug.length) return setTimeout(abschluss, rm ? 200 : 700);
-    const c = zug[k++], ziel = c.d && c.s < SM_MAX ? screen.querySelector(`[data-tausch="${c.s}"]`) : platz(c.i);
-    schicht.querySelector(".sm-flug-z").innerHTML = `${k} / ${zug.length} · <b>${esc(A.name(c.i))}</b> ${c.d ? "doppelt → Tauschbeutel" : c.v ? `${SM_STUFE[c.v]} → ${SM_STUFE[c.s]}${c.a ? ` · alte → Säckchen` : ""}` : "neu"}`;
+    const c = zug[k++], ziel = c.d && c.s < sackAb ? screen.querySelector(`[data-tausch="${c.s}"]`) : platz(c.i);
+    schicht.querySelector(".sm-flug-z").innerHTML = `${k} / ${zug.length} · <b>${esc(A.name(c.i))}</b> ${c.d ? c.s < SM_MAX ? "doppelt → Tauschbeutel" : A.goldsack ? "doppelt → Goldsack" : "doppelt" : c.v ? `${SM_STUFE[c.v]} → ${SM_STUFE[c.s]}${c.a ? ` · alte → Säckchen` : ""}` : "neu"}`;
     if (!ziel) return naechste();
     ziel.scrollIntoView({ block: "center", behavior: rm ? "auto" : "smooth" });
     /* 9.99: erst fliegen, wenn das Scrollen wirklich steht; Ziel in jedem Bild neu messen → landet genau einmal exakt auf dem Platz */
     const scrollFertig = cb => { let y = scrollY, ruhig = 0, n = 0; const t = () => { if (ende) return; n++; if (Math.abs(scrollY - y) < .5) ruhig++; else ruhig = 0; y = scrollY; if (ruhig >= 4 || n > 90) cb(); else requestAnimationFrame(t); }; requestAnimationFrame(t); };
     scrollFertig(() => {
       if (ende) return;
-      const zielEl = () => c.d && c.s < SM_MAX ? screen.querySelector(`[data-tausch="${c.s}"]`) : platz(c.i);
-      const r0 = zielEl().getBoundingClientRect(), w = c.d && c.s < SM_MAX ? Math.min(70, r0.width) : r0.width, h = c.d && c.s < SM_MAX ? w * 94 / 66 : r0.height;
+      const zielEl = () => c.d && c.s < sackAb ? screen.querySelector(`[data-tausch="${c.s}"]`) : platz(c.i);
+      const r0 = zielEl().getBoundingClientRect(), w = c.d && c.s < sackAb ? Math.min(70, r0.width) : r0.width, h = c.d && c.s < sackAb ? w * 94 / 66 : r0.height;
       const fl = document.createElement("div"); fl.className = "sm-flieger"; fl.innerHTML = A.karte(c.i, c.s);
       Object.assign(fl.style, { width: w + "px", height: h + "px", left: "0px", top: "0px" });
       schicht.appendChild(fl);
       const gr = Math.min(2.4, 150 / w), dauer = rm ? 0 : 950, t0 = performance.now(), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
       const landen = () => {
         const z = zielEl(); smKlang("flip");
-        if (c.d && c.s < SM_MAX) { be[c.s]++; beutelZeigen(c.s); if (z) { z.classList.remove("sm-plopp"); void z.offsetWidth; z.classList.add("sm-plopp"); } fl.remove(); }
+        if (c.d && c.s < sackAb) { be[c.s]++; beutelZeigen(c.s); if (z) { z.classList.remove("sm-plopp"); void z.offsetWidth; z.classList.add("sm-plopp"); } fl.remove(); }
         else if (z) { const tmp = document.createElement("span"); tmp.innerHTML = A.karte(c.i, c.s); const el = tmp.firstElementChild; el.classList.add("sm-gelandet");
           z.replaceWith(el); fl.remove(); /* erst austauschen, dann Flieger weg – kein Flackern, kein zweites Einsetzen */
           if (c.s === 3) smKlang("gold"); else if (c.s === 2) smKlang("silber");
@@ -1883,7 +1905,7 @@ function bibPreisUebergabe(vw, punkte, vorschau, versuch, platz) {
   const kopf = ed ? `${EDITIONEN[ed.id].adj}-Biblionär der Woche` : "Biblionär der Woche", wann = ed ? `in der Runde „${edRundeName(ed.id, ed.r)}“` : `in der ${esc(kw)}. KW`;
   const st = ["gold", "silber", "bronze"][platz - 1], typ = ["ggold", "geschenk", "gbronze"][platz - 1], name = { gold: "Goldkrug", silber: "Silberkrug", bronze: "Bronzekrug" }[st];
   const vorteil = { gold: "1 Goldkarte sicher, doppelte Gold-Chance", silber: "1 Silberkarte sicher, doppelte Silber-Chance", bronze: "zusätzlich zu deinen Krügen am Tag" }[st];
-  const kannPk = !smGeschenkBereit() && typeof pkGeschenkBereit === "function" && pkGeschenkBereit(); /* 10.147: Bücher-Album voll → Personen */
+  const kannPk = (smVoll() || !smGeschenkBereit()) && typeof pkGeschenkBereit === "function" && pkGeschenkBereit(); /* 10.147: Bücher-Album voll → Personen */
   const kannAuf = !vorschau && (smGeschenkBereit() || kannPk) && smGeschenkArten()[typ] > 0;
   ov.className = "bwp p" + platz + (rm ? " ruhig" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", `${kopf} – Platz ${platz} – dein Preis`);
   ov.innerHTML = `<div class="bwp-strahlen"></div><div class="bwp-in">

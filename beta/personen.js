@@ -57,7 +57,7 @@ function pkGeschenkBereit() { return pkFrei() && smGeschenke() > 0 && !pkAllesGo
 /* roter Punkt an der Manna-Anzeige und am Reiter */
 function pkBereit() { return pkFrei() && (pkKrugMoeglich() === "gold" || pkGeschenkBereit() || pkRaetselListe().length > 0); }
 /* Sind alle Bücher in Gold, führt die Manna-Anzeige gleich zu den Personen */
-function pkZuerst() { return pkFrei() && smKrugMoeglich() === "fertig"; }
+function pkZuerst() { return pkFrei() && smVoll(); }
 function pkKrugKaufen(wahl) {
   const m = pkInit(), geschenk = !!wahl, st = smKrugStand(m, PK_KRUG_TAG);
   if (geschenk ? !pkGeschenkBereit() : pkKrugMoeglich() !== "gold" || !st.t) return null;
