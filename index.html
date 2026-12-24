@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.146">
+<html lang="de" data-v="10.149">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -3730,6 +3730,10 @@ html.handy-quer:not(.quer-ok) .tabbar{display:none}
 .ad-lohnreihe{display:flex;gap:14px;justify-content:center;margin:6px 0 0}.ad-l{opacity:.35;filter:grayscale(1)}.ad-l.frei{opacity:1;filter:none}
 .ad-hinw{text-align:center;max-width:340px;margin:0}
 .ad-modal .card{background:linear-gradient(#141a44,#0b0f2e)}
+/* 10.149: Heiligabend ist höher als der Bildschirm – Inhalt scrollt, die Knöpfe bleiben unten immer sichtbar */
+.modal.ad-modal{padding-top:calc(24px + var(--sat));padding-bottom:calc(24px + var(--sab))}
+.modal.ad-modal .card{max-height:calc(100vh - 48px - var(--sat) - var(--sab));max-height:calc(100dvh - 48px - var(--sat) - var(--sab));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}
+.ad-fuss{position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;gap:8px;margin:0 -18px;padding:12px 18px 16px;background:linear-gradient(#181e4600,#181e46 12px)}
 .ad-tuer{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center}
 .ad-tk{font:800 .82rem var(--body);letter-spacing:.12em;color:#f2c14e;text-transform:uppercase}.ad-tk small{display:block;letter-spacing:0;text-transform:none;color:#b8c0d8;font-weight:600}
 .ad-bild{border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px #f2c14e,0 10px 26px #000a;aspect-ratio:1}.ad-bild svg{display:block;width:100%;height:100%}
