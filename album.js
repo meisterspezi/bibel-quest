@@ -56,7 +56,7 @@ const saBand = (z, n) => z.map((x, j) => x ? `<i style="width:${x / n * 100}%;ba
 const saInfo = (t, x) => { modal(`<div class="smt-info"><h2>${t}</h2>${x}</div><button class="btn primary" data-close>Verstanden</button>`).dataset.frei = "1"; };
 function saReiter(an) {
   return ["b", "p"].map(k => { const n = SA[k].zahl(), da = saOffen(k).filter(i => saStufe(k, i)).length;
-    return `<button role="tab" aria-selected="${k === an}" class="${k === an ? "an" : ""}" data-album="${k}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#0c1030" stroke="#323c7c" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round" stroke-dasharray="${da ? da / n * 94.2 : 0} 200" transform="rotate(-90 18 18)"${da ? "" : ` opacity="0"`}/>${SA_IC[k]}</svg><span><b>${SA[k].name}</b><small>${da} von ${n}</small></span></button>`; }).join("");
+    return `<button role="tab" aria-selected="${k === an}" aria-label="${SA[k].name}: ${da} von ${n}" class="${k === an ? "an" : ""}" data-album="${k}"><svg viewBox="8 8 20 20" aria-hidden="true">${SA_IC[k]}</svg><b>${SA[k].name}</b><small>${da}/${n}</small></button>`; }).join("");
 }
 function saBalken(k, idx = saOffen(k)) {
   const z = saZaehlen(k, idx);
@@ -69,21 +69,25 @@ function saKachel(k, g, gi) {
   return `<button class="sa-k${voll ? " voll" : ""}" data-gr="${k + gi}" style="--rb:${g.farbe}" aria-label="${g.n}, ${da} von ${n} gefunden">${bild}<span class="sa-z">${voll ? "✓ " : ""}${da}/${n}</span><span class="sa-u"><b>${g.n}</b><span class="sa-b">${saBand(z, n)}</span></span></button>`;
 }
 function saLeiste(k) {
-  const m = smInit(), bis = SM_TREUE - m.kz % SM_TREUE, nochT = SM_TRUHEN_GESCHENK - m.tz % SM_TRUHEN_GESCHENK, g = saSack(k, SM_MAX);
-  const punkte = (n, an) => `<span class="smt-pk">${Array.from({ length: n }, (_, i) => `<i class="${i < an ? "an" : ""}"></i>`).join("")}</span>`;
-  return `<button class="smt-ziel gr" data-sa="treue" aria-label="Noch ${bis} ${bis === 1 ? "Krug" : "Krüge"} bis zum Silberkrug">${smKrugIc("silber")}${punkte(SM_TREUE, SM_TREUE - bis)}</button>
-    <button class="smt-ziel" data-sa="truhe" aria-label="Noch ${nochT} ${nochT === 1 ? "Schatztruhe" : "Schatztruhen"} bis zum Goldkrug">${smKrugIc("gold")}${punkte(SM_TRUHEN_GESCHENK, SM_TRUHEN_GESCHENK - nochT)}</button>
-    ${[1, 2].map(r => { const n = saSack(k, r); return `<button class="smt-sack${n >= SM_TAUSCH[r] ? " voll" : ""}" data-sack="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b>${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}
+  const g = saSack(k, SM_MAX);
+  return `${[1, 2].map(r => { const n = saSack(k, r); return `<button class="smt-sack${n >= SM_TAUSCH[r] ? " voll" : ""}" data-sack="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b>${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}
     <button class="smt-sack goldsack${g ? " da" : ""}" data-sack="3" style="--c:${SM_RC[SM_MAX]}" aria-label="Goldsack: ${g} Goldkarten">${SM_GOLDSACK}<b>${smSackZahl(g)}</b></button>`;
 }
+/* Eine Zeile: Krug öffnen, Geschenk-Krüge (mit dem Weg zum Silber- und Goldkrug), Regenbogen-Quiz */
 function saKrugKarte() {
   const m = smInit(), art = smKrugMoeglich(), gold = smGold(), st = smKrugStand(), heute = Math.min(SM_KRUG_TAG, st.n), offline = art === "tag" && !st.t, gN = smGeschenke(), best = SM_GESCH_STIL[smGeschenkBest()] || "silber";
-  const siebter = i => i >= heute && (m.kz + 1 + i - heute) % SM_TREUE === 0;
-  const kruege = [0, 1, 2].map(i => `<span class="${i < heute ? "aus" : ""}">${smKrugIc(siebter(i) ? "silber" : "bronze")}</span>`).join(""), stil = siebter(heute) ? "Silberkrug" : "Krug";
+  const siebter = (m.kz + 1) % SM_TREUE === 0, ic = smKrugIc(siebter ? "silber" : "bronze");
   const knopf = art === "tag" ? `<p class="sa-fertig"><b>${offline ? "Kein Internet" : "Heute erledigt ✓"}</b><small>${offline ? "Für neue Krüge kurz verbinden" : "Neue Krüge " + smNeueKruegeText()}</small></p>`
-    : art === "arm" ? `<button class="sa-los arm" id="saSpielen">Spiel eine Runde<small>Noch ${SM_KRUG_PREIS - gold} Manna bis zum Krug</small></button>`
-    : `<button class="sa-los" id="saKrugKn">${stil} öffnen<small>${SM_KRUG_PREIS} Manna · noch ${SM_KRUG_TAG - heute} heute</small></button>`;
-  return `<div class="sa-krug"><button class="sa-kr" id="saKrugInfo" aria-label="Krüge und Manna, was ist das?">${kruege}</button>${knopf}${gN ? `<button class="sa-ge g-${best}" id="saGeschenkKn" aria-label="Geschenk-Krug öffnen, ${gN} bereit">${smKrugIc(best)}<i>${gN}</i></button>` : ""}</div>`;
+    : art === "arm" ? `<button class="sa-los arm" id="saSpielen">${ic}<span>Spiel eine Runde<small>Noch ${SM_KRUG_PREIS - gold} Manna bis zum Krug</small></span></button>`
+    : `<button class="sa-los" id="saKrugKn">${ic}<span>${siebter ? "Silberkrug" : "Krug"} öffnen<small>${SM_KRUG_PREIS} Manna · noch ${SM_KRUG_TAG - heute} heute</small></span></button>`;
+  return `<div class="sa-krug">${knopf}<button class="sa-ge g-${best}${gN ? "" : " leer"}" id="saGeschenkKn" aria-label="${gN ? `Geschenk-Krüge: ${gN} bereit` : "Geschenk-Krüge, wie bekomme ich sie?"}">${smKrugIc(best)}${gN ? `<i>${gN}</i>` : ""}</button>${rqLeiste()}</div>`;
+}
+/* Fenster hinter dem Geschenk-Krug: öffnen, der Weg zum nächsten Silber- und Goldkrug, kurze Regeln */
+function saKrugFenster(oeffnen) {
+  const m = smInit(), gN = smGeschenke(), an = m.kz % SM_TREUE, tr = m.tz % SM_TRUHEN_GESCHENK;
+  const weg = (stil, n, da, t, u) => `<div class="sa-weg ${stil}">${smKrugIc(stil)}<div><b>${t}</b><small>${u}</small><span class="smt-pk" role="img" aria-label="${da} von ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < da ? "an" : ""}"></i>`).join("")}</span></div></div>`;
+  modal(`<div class="smt-info"><h2>Geschenk-Krüge</h2>${weg("silber", SM_TREUE, an, `Jeder ${SM_TREUE}. Krug: Silberkrug`, "1 Silberkarte sicher, doppelte Silber-Chance")}${weg("gold", SM_TRUHEN_GESCHENK, tr, `Jede ${SM_TRUHEN_GESCHENK}. Truhe: Goldkrug`, "1 Goldkarte sicher, doppelte Gold-Chance")}
+    <p class="small muted">In jedem Krug sind ${SM_KRUG_KARTEN} Karten, Bücher und Personen gemischt, fehlende zuerst. Bis zu ${SM_KRUG_TAG} Krüge am Tag für je ${SM_KRUG_PREIS} Manna, neue jeden Morgen um ${SM_KRUG_STUNDE} Uhr. Geschenk-Krüge kosten nichts.</p></div>${gN ? `<button class="btn primary" data-close="auf">Geschenk-Krug öffnen${gN > 1 ? ` (${gN})` : ""}</button><button class="btn ghost" data-close="">Später</button>` : `<button class="btn primary" data-close="">Verstanden</button>`}`, w => { if (w === "auf") oeffnen(); }).dataset.frei = "1";
 }
 
 /* ---------- Ansichten: Album mit Bildkacheln, Gruppe mit großen Karten ---------- */
@@ -91,13 +95,10 @@ const saRoll = {}; /* Scroll-Stand der Kacheln, damit man nach einer Gruppe an d
 let saGr = "b0", saVon = "";
 function saAnsicht(k) {
   const m = smInit(), gr = SA[k].gruppen();
-  screen.innerHTML = `${bereichKopf("home", { ic: "book", t: "Sammelalbum", sub: "Bücher und Personen der Bibel" })}
-    ${saKrugKarte()}${rqLeiste()}
-    <div class="sa-tab" role="tablist" aria-label="Alben">${saReiter(k)}</div>
-    <div id="saBalken">${saBalken(k)}</div>
-    <div class="smt-leiste fuenf" id="saLeiste">${saLeiste(k)}</div>
+  screen.innerHTML = `<h1 class="sa-nurlaut">Sammelalbum</h1><div class="sa-tab" role="tablist" aria-label="Alben">${saReiter(k)}</div>
+    ${saKrugKarte()}
+    <div class="sa-saecke" id="saLeiste">${saLeiste(k)}</div>
     <div class="sa-kacheln">${gr.map((g, gi) => saKachel(k, g, gi)).join("")}</div>`;
-  { const med = screen.querySelector(".bk-med"); if (med) med.innerHTML = SM_ALBUM_SVG; }
   wireGo(); saVerdrahten(k);
   if (saVon === SA[k].ansicht) scrollTo(0, saRoll[k] | 0); saVon = "";
   if (saFliegt) return;
@@ -123,8 +124,7 @@ function saKartenWaehlen(raster, k, f) {
 }
 function saVerdrahten(k) {
   const klick = (id, f) => { const e = $(id); if (e) e.onclick = () => { if (saFliegt) return; SFX.tap(); f(); }; }, oeffnen = w => { const o = smKrugKaufen(w); if (o) smKrugBuehne(o, false); };
-  klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => oeffnen("geschenk")); klick("saSpielen", () => go("spielen")); klick("rqLeiste", rqTippen);
-  klick("saKrugInfo", () => saInfo(`${SM_GOLD_SVG} ${smGold()} Manna`, `<p>Mit ${SM_KRUG_PREIS} Manna öffnest du einen Krug mit ${SM_KRUG_KARTEN} Karten: Bücher und Personen gemischt, fehlende Karten zuerst. Bis zu ${SM_KRUG_TAG} Krüge am Tag, neue jeden Morgen um ${SM_KRUG_STUNDE} Uhr.</p><p>Manna gibt es fürs Spielen, für Tagesaufgaben, Schatztruhen, Lernverse und Duelle. Sparen geht ohne Grenze.</p>`));
+  klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen")); klick("rqLeiste", rqTippen);
   screen.querySelectorAll("[data-album]").forEach(b => b.onclick = () => { if (saFliegt || b.dataset.album === k) return; SFX.tap(); go(SA[b.dataset.album].ansicht); });
   screen.querySelectorAll("[data-gr]").forEach(b => b.onclick = () => saKachelTipp(b));
   saLeisteVerdrahten(k);
@@ -135,10 +135,6 @@ function saKachelTipp(b) {
   saRoll[k] = scrollY; go("albumgruppe", b.dataset.gr);
 }
 function saLeisteVerdrahten(k) {
-  const m = smInit(), bis = SM_TREUE - m.kz % SM_TREUE, nochT = SM_TRUHEN_GESCHENK - m.tz % SM_TRUHEN_GESCHENK;
-  screen.querySelectorAll("#saLeiste [data-sa]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap();
-    if (b.dataset.sa === "treue") saInfo("Silberkrug", `<p class="smt-kurz">Jeder <b>${SM_TREUE}. Krug</b> wird ein <b>Silberkrug</b>:<br>1 Silberkarte sicher,<br>doppelte Silber-Chance (40 %).</p><p>${bis === 1 ? "Der <b>nächste Krug</b> ist es!" : `Noch <b>${bis} Krüge</b>.`}</p>`);
-    else saInfo("Goldkrug", `<p class="smt-kurz">Jede <b>${SM_TRUHEN_GESCHENK}. Truhe</b> schenkt einen <b>Goldkrug</b>:<br>1 Goldkarte sicher,<br>doppelte Gold-Chance (10 %).</p><p>${nochT === 1 ? "Die <b>nächste Truhe</b> ist es!" : `Noch <b>${nochT} Truhen</b>.`}</p>`); });
   screen.querySelectorAll("#saLeiste [data-sack]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); if (+b.dataset.sack === SM_MAX) saGoldsackZeigen(); else saTauschen(k, +b.dataset.sack); });
 }
 function saErklaerung(zu) {
@@ -212,7 +208,7 @@ function saEinsortieren(zug) {
     const alt = ziel(c), t = document.createElement("div"); t.innerHTML = saKachel(c.k, SA[c.k].gruppen()[gi(c)], gi(c)); const neu = t.firstElementChild, bild = alt.querySelector("img");
     neu.querySelector("img").replaceWith(bild); /* dasselbe Bild behalten, sonst flackert die Kachel */ alt.replaceWith(neu); neu.onclick = () => saKachelTipp(neu); ploppen(neu);
     screen.querySelector(".sa-tab").innerHTML = saReiter(c.k); screen.querySelectorAll("[data-album]").forEach(b => b.onclick = () => { if (!saFliegt && b.dataset.album !== c.k) { SFX.tap(); go(SA[b.dataset.album].ansicht); } });
-    $("saBalken").innerHTML = saBalken(c.k); if (c.s === 3) smKlang("gold"); else if (c.s === 2) smKlang("silber"); };
+    if (c.s === 3) smKlang("gold"); else if (c.s === 2) smKlang("silber"); };
   const naechste = () => {
     if (ende) return; if (n >= l.length) { setTimeout(abschluss, rm ? 200 : 700); return; }
     const c = l[n++]; zeigen(c.k); const z = ziel(c);

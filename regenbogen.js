@@ -27,18 +27,14 @@ const rqName = k => SA[k[0]].titel(+k.slice(1));
 
 /* Leiste im Album. Sie erscheint, sobald es eine Goldkarte gibt */
 function rqLeiste() {
-  const l = rqStand().lauf, tag = rqTag(), n = saGoldsack();
-  if (!l && !rqGold("b").length && !rqGold("p").length) return "";
-  const [t, u, an] = l ? [`Weiter mit ${esc(rqName(l.k))}`, `Frage ${Math.min(3, l.r.length + 1)} von 3 wartet auf dich`, 1]
-    : tag === "heute" ? ["Regenbogen-Quiz", "Heute gespielt · neu " + smNeueKruegeText(), 0]
-    : tag === "zeit" ? ["Regenbogen-Quiz", "Kurz mit dem Internet verbinden", 0]
-    : n ? ["Regenbogen-Quiz", "3 Fragen · Einsatz 1 Goldkarte", 1] : ["Regenbogen-Quiz", "Dir fehlt noch 1 Goldkarte im Goldsack", 0];
-  return `<button class="rq-leiste${an ? " an" : ""}" id="rqLeiste"><span class="rq-ic" aria-hidden="true">?</span><span><b>${t}</b><small>${u}</small></span></button>`;
+  const l = rqStand().lauf, tag = rqTag(), an = l || (tag === "frei" && saGoldsack() && (rqGold("b").length || rqGold("p").length));
+  const t = l ? `Regenbogen-Quiz fortsetzen, Frage ${Math.min(3, l.r.length + 1)} von 3` : an ? "Regenbogen-Quiz starten" : tag === "heute" ? "Regenbogen-Quiz, heute gespielt" : "Regenbogen-Quiz, so geht es";
+  return `<button class="rq-kn${an ? " an" : ""}" id="rqLeiste" aria-label="${t}"><span class="rq-ic" aria-hidden="true">?</span>${l ? "<i>!</i>" : tag === "heute" ? `<i class="ok">✓</i>` : ""}</button>`;
 }
 const RQ_REGELN = `<p>Einmal am Tag kannst du eine Goldkarte in deinem Album zum Leuchten bringen:</p><p><b>3 Fragen</b>, alle müssen stimmen. Einmal hilft dir der <b>Bibel-Joker</b>: Er zeigt die Stelle, und du liest nach.</p><p>Der Einsatz ist <b>1 Goldkarte aus dem Goldsack</b>. Dort landen doppelte Goldkarten, und 4 Silberkarten aus dem Säckchen tauschst du jederzeit gegen 1 Goldkarte.</p>`;
 function rqTippen() {
   if (rqStand().lauf) { rqFortsetzen(); return; }
-  const tag = rqTag(); if (tag !== "frei" || !saGoldsack()) { saInfo("Regenbogen-Quiz", RQ_REGELN + (tag === "heute" ? `<p>Heute hast du schon gespielt. Das nächste Quiz gibt es ${smNeueKruegeText()}.</p>` : tag === "zeit" ? "<p>Für das Quiz bitte kurz mit dem Internet verbinden.</p>" : "")); return; }
+  const tag = rqTag(), album = rqGold("b").length || rqGold("p").length; if (tag !== "frei" || !saGoldsack() || !album) { saInfo("Regenbogen-Quiz", RQ_REGELN + (tag === "heute" ? `<p>Heute hast du schon gespielt. Das nächste Quiz gibt es ${smNeueKruegeText()}.</p>` : tag === "zeit" ? "<p>Für das Quiz bitte kurz mit dem Internet verbinden.</p>" : !album ? "<p>Du brauchst zuerst <b>eine Goldkarte im Album</b>.</p>" : "<p>Dir fehlt noch <b>1 Goldkarte im Goldsack</b>.</p>")); return; }
   const an = current === "personen" ? ["p", "b"] : ["b", "p"];
   saWaehler("Welche Karte soll leuchten?", "3 Fragen zu dieser Karte. Einsatz: 1 Goldkarte aus dem Goldsack.", an.map(k => ({ t: SA[k].name, k, idx: rqGold(k), s: SM_MAX })), (k, i) => rqStarten(k + i));
 }
