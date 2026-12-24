@@ -1,8 +1,8 @@
 # CI Bibelbuch-Quest
 
 Gewählt am 13.11.2026: Farbe **„Nacht, Gold und Kreuzrot“** mit den Schriften **Cinzel / Lexend / Source Serif 4**.
-`ci.css` ist in **Fassung 4**: Standard ist der nachtblaue Look der App („Nacht“), der Dunkelmodus („Tiefnacht“) ist noch dunkler und schaltet sich automatisch nach der Geräte-Einstellung ein. Einen weißen Modus gibt es nicht.
-**Seit Version 9.67 (13.11.2026) ist das Stylesheet in die App eingebunden:** `index.html` lädt `ci/ci.css` direkt nach dem App-Stil. Die Bereichsfarben der App (`--ar-…`: Solo Violett, Arena Koralle, Biblionär Grün, Laden Türkis) bleiben bewusst bestehen – so von Michael bestätigt am 08.12.2026. „Tiefnacht“ ist ein Schalter je Gerät (Standard aus, `localStorage bq-dunkel` → `data-theme`). Seit 10.109 sind Zähler und NEU-Marken einheitlich Kreuzrot (`--ci-farbe-signal`).
+`ci.css` ist in **Fassung 4**: Standard ist der nachtblaue Look der App („Nacht“), der Dunkelmodus („Tiefnacht“) ist noch dunkler. Einen weißen Modus gibt es nicht.
+**Seit Version 9.67 (13.11.2026) ist das Stylesheet in die App eingebunden:** `index.html` lädt `ci/ci.css` direkt nach dem App-Stil. Die Bereichsfarben der App (`--ar-…`: Solo Violett, Arena Koralle, Biblionär Grün, Laden Türkis) bleiben bewusst bestehen – so von Michael bestätigt am 08.12.2026. „Tiefnacht“ ist ein Schalter je Gerät (Standard aus, `localStorage bq-dunkel` → `data-theme`). Die App setzt `data-theme` immer, deshalb richtet sie sich nicht nach der Geräte-Einstellung. Seit 10.109 sind Zähler und NEU-Marken einheitlich Kreuzrot (`--ci-farbe-signal`).
 
 ## Einbinden
 
@@ -11,14 +11,14 @@ Gewählt am 13.11.2026: Farbe **„Nacht, Gold und Kreuzrot“** mit den Schrift
 <link rel="stylesheet" href="ci/ci.css">
 ```
 
-Mit der `<link>`-Zeile für die Schriften die `@import`-Zeile oben in `ci.css` löschen.
+Die Schriften liegen seit 10.143 im Ordner `schrift/`, nichts wird mehr von Google geladen.
 `<html class="ci">` setzt Seitengrund, Grundschrift und färbt `h1`–`h3` und `p` automatisch.
 
 ## Standard und Dunkel
 
 | Einstellung | Wirkung |
 |---|---|
-| nichts gesetzt | Standard „Nacht“; steht das Gerät auf dunkel (`prefers-color-scheme: dark`), automatisch „Tiefnacht“ |
+| nichts gesetzt (nur außerhalb der App) | Standard „Nacht“; steht das Gerät auf dunkel (`prefers-color-scheme: dark`), automatisch „Tiefnacht“ |
 | `<html data-theme="light">` | immer Standard „Nacht“ |
 | `<html data-theme="dark">` | immer „Tiefnacht“ |
 
@@ -151,7 +151,7 @@ zeigen auf die CI-Werte. Sie wirken nur, wenn `ci.css` **nach** dem `<style>` de
 
 ## Beim Einbau in die App beachten (erledigt mit 9.67, zur Nachverfolgung)
 
-1. Standard „Nacht“ entspricht dem heutigen Look. Wer das Gerät auf dunkel stellt, bekommt automatisch „Tiefnacht“; soll die App vorerst immer gleich aussehen: `<html data-theme="light">` setzen.
+1. Standard „Nacht“ entspricht dem heutigen Look. „Tiefnacht“ schaltet jeder Spieler selbst ein; die App setzt dafür `data-theme` auf `light` oder `dark`.
 2. Bereichsfarben weichen ab: In `index.html` ist Spielen Violett und Gemeinde Koralle, die CI legt Bernstein und Grün fest.
 3. Lexend läuft breiter als Nunito und hat kein 800/900 – enge Stellen (Fußleiste, Zahlentafel) bei 390 px prüfen.
 4. `ci/ci.css` in die `APP`-Liste von `sw.js` aufnehmen (Offline-Start).
