@@ -2,7 +2,8 @@
    - Ein Krug für beide Alben: 3 am Tag, darin Bücher und Personen gemischt, fehlende Karten zuerst. Ist ein Album ganz in Gold, kommen nur noch Karten des anderen.
    - Beide Alben sehen gleich aus: Reiter, Stufen-Balken, Säckchen, Bildkacheln je Gruppe. Tippen öffnet die Gruppe mit großen Karten.
    - Eine Karte heißt überall „b12“ (Buch) oder „p5“ (Person). Im Krug zählen die Karten durch: 0–65 Bücher, ab 66 Personen.
-   - Zähler für Krüge und Manna stehen wie bisher im Bücher-Stand (smInit), Säckchen und Stufen führt jedes Album selbst. */
+   - Zähler für Krüge und Manna stehen wie bisher im Bücher-Stand (smInit), Stufen und Säckchen-Zähler führt jedes Album selbst.
+   - 10.158: Bronze-, Silber- und Goldsäckchen gelten für beide Alben zusammen, gerechnet wird mit der Summe beider Zähler. */
 TAB_VON.album = ""; TAB_VON.personen = ""; TAB_VON.albumgruppe = "";
 const SA_BILD = ["gesetz", "geschichte", "weisheit", "gross", "klein", "evang", "paulus", "offb"], SA_FARBE = ["#a8602c", "#a03448", "#2f8a50", "#6a4ab0", "#4a5ac8", "#a03448", "#2f8a50", "#7a4ab0"];
 const SA_NAME = ["Gesetz", "Geschichts­bücher", "Weisheits­bücher", "Große Propheten", "Kleine Propheten", "Evangelien & Apostel&shy;geschichte", "Paulus­briefe", "Briefe & Offenbarung"];
@@ -18,8 +19,10 @@ const saTeil = c => c < 66 ? ["b", c] : ["p", c - 66];
 /* ---------- Stand: Stufe einer Karte und Inhalt der Säckchen. Beim Einsortieren zeigt das Album noch den alten Stand (saVor, saFehlt) ---------- */
 let saVor = {}, saFehlt = {}, saFliegt = false;
 function saStufe(k, i) { if (k + i in saVor) return saVor[k + i]; return k === "b" ? (rqStand().b.includes(i) ? 4 : smInit().album[i]) : pkInit().album[i]; }
-const saSackEcht = (k, r) => k === "b" ? Math.max(0, (smInit().be[r] | 0) - (smInit().ba[r] | 0)) : pkBeutel(r);
-const saSack = (k, r) => Math.max(0, (r === SM_MAX ? saGoldsack() : saSackEcht(k, r)) - (saFehlt[r === SM_MAX ? "g" : k + r] | 0));
+const saSackTeil = (k, r) => k === "b" ? Math.max(0, (smInit().be[r] | 0) - (smInit().ba[r] | 0)) : pkBeutel(r), saSackEcht = r => saSackTeil("b", r) + saSackTeil("p", r);
+const saSack = r => Math.max(0, r === SM_MAX ? saGoldsack() - (saFehlt.g | 0) : saSackEcht(r) - (saFehlt["b" + r] | 0) - (saFehlt["p" + r] | 0));
+/* n Karten aus dem gemeinsamen Säckchen nehmen, zuerst die der Bücher */
+function saSackNehmen(r, n) { ["b", "p"].forEach(k => { const x = Math.min(n, saSackTeil(k, r)), m = SA[k].init(); m.ba[r] = (m.ba[r] | 0) + x; n -= x; }); }
 /* Goldsack: die doppelten Goldkarten beider Alben zusammen, sie bezahlen das Regenbogen-Quiz */
 const saGoldRest = k => { const m = SA[k].init(); return Object.keys(m.gs).map(i => [+i, m.gs[i] - (m.gx[i] | 0)]).filter(x => x[1] > 0); };
 const saGoldsack = () => ["b", "p"].reduce((n, k) => n + saGoldRest(k).reduce((a, x) => a + x[1], 0), 0);
@@ -70,18 +73,18 @@ function saKachel(k, g, gi) {
   return `<button class="sa-k${voll ? " voll" : ""}" data-gr="${k + gi}" style="--rb:${g.farbe}" aria-label="${g.n}, ${da} von ${n} gefunden">${bild}<span class="sa-z">${voll ? "✓ " : ""}${da}/${n}</span><span class="sa-u"><b>${g.n}</b><span class="sa-b">${saBand(z, n)}</span></span></button>`;
 }
 function saLeiste(k) {
-  const g = saSack(k, SM_MAX);
-  return `${[1, 2].map(r => { const n = saSack(k, r); return `<button class="smt-sack${n >= SM_TAUSCH[r] ? " voll" : ""}" data-sack="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b>${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}
+  const g = saSack(SM_MAX);
+  return `${[1, 2].map(r => { const n = saSack(r); return `<button class="smt-sack${n >= SM_TAUSCH[r] && (saHebbar(r).length || saInSack(k, r)) ? " voll" : ""}" data-sack="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b>${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}
     <button class="smt-sack goldsack${g ? " da" : ""}" data-sack="3" style="--c:${SM_RC[SM_MAX]}" aria-label="Goldsack: ${g} Goldkarten">${SM_GOLDSACK}<b>${smSackZahl(g)}</b></button>`;
 }
 /* Eine Zeile: Krug öffnen, Geschenk-Krüge (mit dem Weg zum Silber- und Goldkrug), Regenbogen-Quiz */
-function saKrugKarte() {
+function saKrugKarte(k) {
   const m = smInit(), art = smKrugMoeglich(), gold = smGold(), st = smKrugStand(), heute = Math.min(SM_KRUG_TAG, st.n), offline = art === "tag" && !st.t, gN = smGeschenke(), best = SM_GESCH_STIL[smGeschenkBest()] || "silber";
   const siebter = (m.kz + 1) % SM_TREUE === 0, ic = smKrugIc(siebter ? "silber" : "bronze");
   const knopf = art === "tag" ? `<p class="sa-fertig"><b>${offline ? "Kein Internet" : "Heute erledigt ✓"}</b><small>${offline ? "Für neue Krüge kurz verbinden" : "Neue Krüge " + smNeueKruegeText()}</small></p>`
     : art === "arm" ? `<button class="sa-los arm" id="saSpielen">${ic}<span>Spiel eine Runde<small>Noch ${SM_KRUG_PREIS - gold} Manna bis zum Krug</small></span></button>`
     : `<button class="sa-los" id="saKrugKn">${ic}<span>${siebter ? "Silberkrug" : "Krug"} öffnen<small>${SM_KRUG_PREIS} Manna · noch ${SM_KRUG_TAG - heute} heute</small></span></button>`;
-  return `<div class="sa-krug">${knopf}<button class="sa-ge g-${best}${gN ? "" : " leer"}" id="saGeschenkKn" aria-label="${gN ? `Geschenk-Krüge: ${gN} bereit` : "Geschenk-Krüge, wie bekomme ich sie?"}">${smKrugIc(best)}${gN ? `<i>${gN}</i>` : ""}</button>${rqLeiste()}</div>`;
+  return `<div class="sa-krug">${knopf}<button class="sa-ge g-${best}${gN ? "" : " leer"}" id="saGeschenkKn" aria-label="${gN ? `Geschenk-Krüge: ${gN} bereit` : "Geschenk-Krüge, wie bekomme ich sie?"}">${smKrugIc(best)}${gN ? `<i>${gN}</i>` : ""}</button>${rqLeiste(k)}</div>`;
 }
 /* Fenster hinter dem Geschenk-Krug: öffnen, der Weg zum nächsten Silber- und Goldkrug, kurze Regeln */
 function saKrugFenster(oeffnen) {
@@ -101,9 +104,9 @@ function saKacheln(k, gr) {
 const saRoll = {}; /* Scroll-Stand der Kacheln, damit man nach einer Gruppe an derselben Stelle weitersieht */
 let saGr = "b0", saVon = "";
 function saAnsicht(k) {
-  const m = smInit(), gr = SA[k].gruppen();
+  saAutoTausch(); const m = smInit(), gr = SA[k].gruppen();
   screen.innerHTML = `<h1 class="sa-nurlaut">Sammelalbum</h1><div class="sa-tab" role="tablist" aria-label="Alben">${saReiter(k)}</div>
-    ${saKrugKarte()}
+    ${saKrugKarte(k)}
     <div class="sa-saecke" id="saLeiste">${saLeiste(k)}</div>
     ${saKacheln(k, gr)}`;
   wireGo(); saVerdrahten(k);
@@ -147,7 +150,7 @@ function saLeisteVerdrahten(k) {
 function saErklaerung(zu) {
   pkInit().ah = 1; smInit().tour = 1; save();
   modal(`<div class="smt-info pers-neu"><div class="label">Neu ab 1. Januar</div><h2>Personen der Bibel</h2><div class="pers-neu-k">${[7, 8, 3].map((i, j) => pkKarteHtml(i, [2, 4, 3][j])).join("")}</div>
-    <p><b>Zwei Alben, ein Krug:</b> In jedem Krug stecken jetzt Bücher und Personen. Fehlende Karten kommen zuerst.</p><p><b>Das ganze Jahr:</b> Alle zwei Wochen startet eine neue Gruppe, bis alle ${PERSONEN.length} Personen da sind.</p><p><b>Regenbogen-Quiz:</b> Einmal am Tag kannst du mit 3 Fragen eine Goldkarte zum Leuchten bringen.</p></div><button class="btn primary" data-close="los">${zu ? "Zum Album" : "Los geht’s"}</button>${zu ? `<button class="btn ghost" data-close="">Später</button>` : ""}`, a => { if (zu && a === "los") go("personen"); }).dataset.frei = "1";
+    <p><b>Zwei Alben, ein Krug:</b> In jedem Krug stecken jetzt Bücher und Personen. Fehlende Karten kommen zuerst.</p><p><b>Das ganze Jahr:</b> Alle zwei Wochen startet eine neue Gruppe, bis alle ${PERSONEN.length} Personen da sind.</p><p><b>Regenbogen-Quiz:</b> Ist ein Album ganz in Gold, bringst du dort einmal am Tag mit 3 Fragen eine Karte zum Leuchten.</p></div><button class="btn primary" data-close="los">${zu ? "Zum Album" : "Los geht’s"}</button>${zu ? `<button class="btn ghost" data-close="">Später</button>` : ""}`, a => { if (zu && a === "los") go("personen"); }).dataset.frei = "1";
 }
 /* Einmaliger Hinweis auf der Startseite, sobald die Personenkarten da sind */
 function saAnkuendigen() {
@@ -173,24 +176,45 @@ function saWaehler(titel, text, teile, f) {
   ov.querySelector("[data-k=zu]").onclick = () => { SFX.tap(); zu(); };
   ov.querySelectorAll(".sa-raster").forEach(r => saKartenWaehlen(r, r.dataset.k0, i => { SFX.tap(); zu(); f(r.dataset.k0, i); }));
 }
+/* 10.158 (MiDo): Ein Tausch hebt immer zuerst eine Karte im Album, ohne Rückfrage. Erst wenn alle offenen Karten beider Alben die nächste Stufe haben,
+   wandert das Ergebnis von selbst ins nächste Säckchen: 4 Bronze → 1 Silber, 4 Silber → 1 Goldkarte im Goldsack */
+const saHebbar = r => ["b", "p"].flatMap(k => saOffen(k).filter(i => saStufe(k, i) === r).map(i => [k, i]));
+/* Im Album ganz in Gold gibt es nichts mehr zu heben: Dort füllt Silber den Goldsack, auch wenn das andere Album noch Silberkarten hat. Sonst fehlte dort der Einsatz fürs Quiz */
+const saInSack = (k, r) => r === 2 && rqVoll(k);
+const saAlleUeber = r => ["b", "p"].every(k => saOffen(k).every(i => saStufe(k, i) > r));
+/* Welche Goldkarte in den Sack kommt, hängt nur an den Zählern: Zwei Geräte wählen dieselbe, beim Zusammenführen zählt sie einmal */
+function saSackKarte(alben) {
+  const l = alben.flatMap(k => saOffen(k).map(i => [k, i])), nr = ["b", "p"].reduce((x, k) => x + (SA[k].init().ba[2] | 0), 0) / SM_TAUSCH[2], c = l[Math.floor(nr) * 7 % l.length];
+  saGoldDazu(...c); return c;
+}
+function saAutoTausch() {
+  if (saFliegt || smInit().offen) return;
+  const n = [0, 0, 0];
+  [1, 2].forEach(r => { while (saSackEcht(r) >= SM_TAUSCH[r] && saAlleUeber(r)) {
+    saSackNehmen(r, SM_TAUSCH[r]); n[r]++;
+    if (r === 1) { const m = smInit(); m.be[2] = (m.be[2] | 0) + 1; }
+    else saSackKarte(["b", "p"]);
+  } });
+  if (!n[1] && !n[2]) return;
+  save(); toast(n[2] ? `${SM_GOLDSACK}<b>${n[2] * SM_TAUSCH[2]} Silber → ${n[2]} Gold im Goldsack</b>` : `<b>${n[1] * SM_TAUSCH[1]} Bronze → ${n[1]} Silber im Säckchen</b>`);
+}
 function saTauschen(k, r) {
-  const n = saSackEcht(k, r), N = SM_TAUSCH[r], nam = k === "b" ? "Büchern" : "Personen", wahl = saOffen(k).filter(i => saStufe(k, i) === r);
-  if (n < N) { saInfo(`${SM_STUFE[r]}-Säckchen · ${n}/${N}`, `<p>Hier landen doppelte ${SM_STUFE[r]}karten von ${nam} und alte ${SM_STUFE[r]}karten, wenn eine bessere kommt.</p><p>Mit <b>${N}</b> davon machst du eine deiner ${SM_STUFE[r]}karten zu <b>${SM_STUFE[r + 1]}</b>${r === 2 ? " oder bekommst <b>1 Goldkarte für den Goldsack</b>" : ""}.</p>`); return; }
-  const heben = () => saWaehler(`${N} ${SM_STUFE[r]} → 1 ${SM_STUFE[r + 1]}`, `Welche Karte soll <b>${SM_STUFE[r + 1]}</b> werden?`, [{ k, idx: wahl, s: r }], (k2, i) => saTauschTun(k, r, i, false));
-  if (r === 1) { if (wahl.length) heben();
-    else { const m = SA[k].init(); m.ba[1] = (m.ba[1] | 0) + N; m.be[2] = (m.be[2] | 0) + 1; save(); toast(`${N} Bronze → 1 Silber im Säckchen`); frisch(); } return; }
-  modal(`<div class="smt-info"><h2>Silber-Säckchen · ${smSackZahl(n)}</h2><p>${N} Silberkarten sind bereit. Was möchtest du daraus machen?</p></div>${wahl.length ? `<button class="btn primary" data-close="heben">Eine Karte auf Gold heben</button>` : ""}<button class="btn${wahl.length ? "" : " primary"}" data-close="sack">1 Goldkarte für den Goldsack</button><button class="btn ghost" data-close="">Später</button>`,
-    a => { if (a === "heben") heben(); if (a === "sack") { const l = saOffen(k), best = Math.max(...l.map(i => saStufe(k, i))), w = l.filter(i => saStufe(k, i) === best); saTauschTun(k, r, w[Math.floor(Math.random() * w.length)], true); } }).dataset.frei = "1";
+  const n = saSackEcht(r), N = SM_TAUSCH[r], wahl = saHebbar(r), S1 = SM_STUFE[r], S2 = SM_STUFE[r + 1];
+  if (n >= N && saInSack(k, r)) { saSackNehmen(r, N); const c = saSackKarte([k]); save(); saVerschmelzen(r, c, () => toast(`${SM_GOLDSACK}<b>1 Goldkarte im Goldsack</b>`)); return; }
+  if (n < N || !wahl.length) { saInfo(`${S1}-Säckchen · ${n < N ? `${n}/${N}` : smSackZahl(n)}`, `<p>Hier landen doppelte ${S1}karten aus beiden Alben und alte ${S1}karten, wenn eine bessere kommt.</p>${n < N ? `<p>Mit <b>${N}</b> davon machst du ${saInSack(k, r) ? "<b>1 Goldkarte für den Goldsack</b>" : `eine ${S1}karte im Album zu <b>${S2}</b>`}.</p>` : `<p>Im Album ist gerade keine ${S1}karte, die <b>${S2}</b> werden kann. Deine Karten warten hier auf die nächste.</p>`}<p>Sind alle Karten mindestens ${S2}, werden aus ${N} ${S1} von selbst <b>${r === 2 ? "1 Goldkarte im Goldsack" : "1 Silberkarte im Säckchen"}</b>.</p>`); return; }
+  if (wahl.length === 1) { saTauschTun(wahl[0][0], r, wahl[0][1]); return; }
+  saWaehler(`${N} ${S1} → 1 ${S2}`, `Welche Karte soll <b>${S2}</b> werden?`, (k === "p" ? ["p", "b"] : ["b", "p"]).map(x => ({ t: SA[x].name, k: x, idx: wahl.filter(y => y[0] === x).map(y => y[1]), s: r })), (k2, i) => saTauschTun(k2, r, i));
 }
-function saTauschTun(k, r, i, inSack) {
-  const m = SA[k].init(), N = SM_TAUSCH[r]; if (saSackEcht(k, r) < N || (!inSack && m.album[i] !== r)) return;
-  m.ba[r] = (m.ba[r] | 0) + N; if (inSack) saGoldDazu(k, i); else m.album[i] = r + 1; save();
-  smVerschmelzen(r, k === "b" ? i : 66 + i, () => { if (["album", "personen"].includes(current)) frisch(); saGruppenPruefen(); smHud(0); if (inSack) toast(`${SM_GOLDSACK}<b>1 Goldkarte im Goldsack</b>`); }, SA_KRUG);
+function saTauschTun(k, r, i) {
+  const m = SA[k].init(); if (saSackEcht(r) < SM_TAUSCH[r] || m.album[i] !== r) return;
+  saSackNehmen(r, SM_TAUSCH[r]); m.album[i] = r + 1; save();
+  saVerschmelzen(r, [k, i]);
 }
+const saVerschmelzen = (r, [k, i], danach) => smVerschmelzen(r, k === "b" ? i : 66 + i, () => { if (["album", "personen"].includes(current)) frisch(); saGruppenPruefen(); smHud(0); if (danach) danach(); }, SA_KRUG);
 function saGruppenPruefen() { smNeuBanner(smGruppenPruefen()); pkGruppenPruefen(); }
 function saGoldsackZeigen() {
   const n = saGoldsack();
-  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "Goldkarte" : "Goldkarten"}</p>${n ? `<div class="sm-raster gs-raster">${["b", "p"].flatMap(k => saGoldRest(k).sort((a, b) => a[0] - b[0]).map(([i, x]) => `<span class="gs-k">${SA[k].karte(i, SM_MAX)}<b>×${x}</b></span>`)).join("")}</div>` : ""}<p class="small muted">Hier landen doppelte Goldkarten aus beiden Alben. ${SM_TAUSCH[2]} Silberkarten aus dem Säckchen tauschst du jederzeit gegen 1 Goldkarte. Jede Goldkarte hier ist ein Einsatz für das <b>Regenbogen-Quiz</b>.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
+  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "Goldkarte" : "Goldkarten"}</p>${n ? `<div class="sm-raster gs-raster">${["b", "p"].flatMap(k => saGoldRest(k).sort((a, b) => a[0] - b[0]).map(([i, x]) => `<span class="gs-k">${SA[k].karte(i, SM_MAX)}<b>×${x}</b></span>`)).join("")}</div>` : ""}<p class="small muted">Hier landen doppelte Goldkarten aus beiden Alben. In einem Album ganz in Gold machst du auch aus ${SM_TAUSCH[2]} Silberkarten im Säckchen 1 Goldkarte. Jede Goldkarte hier ist ein Einsatz für das <b>Regenbogen-Quiz</b>.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
 }
 
 /* ---------- Einsortieren: Die Karten fliegen auf ihre Kachel oder in ihr Säckchen, zuerst die Bücher, dann die Personen ---------- */
