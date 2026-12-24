@@ -53,9 +53,13 @@ function pkGruppenPruefen() {
 /* ---------- Karte ---------- */
 /* lange Namen kleiner: grobe Breite in Cinzel, damit nichts abgeschnitten wird */
 function pkNameGroesse(n, max) { let w = 0; for (const c of n.toUpperCase()) w += "MW".includes(c) ? 1.25 : "IJ. ".includes(c) ? .5 : "OQGDHNÖ".includes(c) ? 1.05 : .88; return w * max > 92 ? Math.max(5, 92 / w).toFixed(2) : max; }
+/* Vier Karten je Reihe (10.155): Der Name darf umbrechen, die Größe richtet sich nach dem längsten Teil. Trennstellen sehr langer Namen mit weichem Trennstrich */
+const PK_TRENN = [["Melchisedek", 6], ["Zelophchads", 6], ["Mephiboseth", 6], ["Schunamitin", 6], ["Nebukadnezar", 5], ["Serubbabel", 5], ["Bartholomäus", 6], ["Blutflüssige", 4], ["Syrophönizierin", 5], ["Taubstumme", 4], ["Blindgeborene", 5], ["Jakobsbrunnen", 6], ["Kerkermeister", 6], ["Epaphroditus", 6], ["Aristarchus", 6], ["Onesiphorus", 5], ["Mundschenk", 4], ["Hofmeister", 3], ["Ischboseth", 4], ["Methusalah", 5], ["Gibeoniter", 4], ["Verbrecher", 3], ["Königlicher", 5], ["Aussätzige", 3]];
+const pkTrennen = n => PK_TRENN.reduce((t, [w, i]) => t.replace(w, w.slice(0, i) + "\u00ad" + w.slice(i)), n);
+const pkTeilGroesse = t => Math.min(...t.split(/[ \u00ad]/).map(x => pkNameGroesse(x + (t.includes(x + "\u00ad") ? "." : ""), 13)));
 function pkKarteHtml(i, s, gross) {
-  const [id, n, sub, stelle, g] = PERSONEN[i], c = `--gc:${PK_GRUPPEN[g][1]}`;
-  if (!s) return `<span class="pkk grau" data-i="${i}" style="${c}"><span class="pkk-rm"><span class="pkk-fr">?</span><span class="pkk-gn" style="--g:${pkNameGroesse(n, 11)}">${esc(n)}</span></span></span>`;
+  const [id, n, sub, stelle, g] = PERSONEN[i], t = gross ? n : pkTrennen(n), w = gross ? "" : `;--w:${pkTeilGroesse(t)}`, c = `--gc:${PK_GRUPPEN[g][1]}`;
+  if (!s) return `<span class="pkk grau" data-i="${i}" style="${c}"><span class="pkk-rm"><span class="pkk-fr">?</span><span class="pkk-gn" style="--g:${pkNameGroesse(n, 11)}${w}">${esc(t)}</span></span></span>`;
   return `<span class="pkk pkk-${PK_ST[s]}${gross ? " gross" : ""}" data-i="${i}" data-s="${s}" style="${c}"><span class="pkk-rm"><span class="pkk-in"><img src="personen/${gross ? "" : "klein/"}${id}.webp" alt="" ${gross ? "" : 'loading="lazy" '}decoding="async" width="300" height="420"><i class="pkk-sl"></i><i class="pkk-ek"></i><span class="pkk-nr"><i>${i + 1}</i></span>`
-    + `<span class="pkk-t"><b style="--g:${pkNameGroesse(n, gross ? 12 : 14)}">${esc(n)}</b>${gross ? `<small>${esc(sub)}</small><em>${esc(stelle)}</em>` : ""}</span>${s === 4 ? `<i class="pkk-f1"></i><i class="pkk-f2"></i>` : s === 3 ? `<i class="pkk-gl"></i>` : ""}</span></span></span>`;
+    + `<span class="pkk-t"><b style="--g:${pkNameGroesse(n, gross ? 12 : 14)}${w}">${esc(t)}</b>${gross ? `<small>${esc(sub)}</small><em>${esc(stelle)}</em>` : ""}</span>${s === 4 ? `<i class="pkk-f1"></i><i class="pkk-f2"></i>` : s === 3 ? `<i class="pkk-gl"></i>` : ""}</span></span></span>`;
 }
