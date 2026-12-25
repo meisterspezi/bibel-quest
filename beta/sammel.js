@@ -1111,8 +1111,8 @@ function rbDaten() {
   const buecher = GROUPS.reduce((a, g, gi) => a + (S.stars[gi] ? g.books.length : 0), 0);
   const vk = VERS_DES_TAGES[hash("rb|" + (S.pid || S.lbName || "x")) % VERS_DES_TAGES.length];
   return { jahr: rbSichtbar(), right: S.right | 0, xp: Math.round(S.xp), level: levelOf(S.xp), serie: S.bestStreak | 0, buecher, ber: liste.map(([k, v]) => [k, Math.round(v / summe * 100)]), lieb: liste.length ? liste[0][0] : "",
-    kette: S.bestChain | 0, blitz: S.bestBlitz | 0, bib: S.bibRekord | 0, siege: S.duSiege | 0, duelle: S.duSpiele | 0, vers: VERSE[vk] || ["Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.", "Psalm 119,105"], album: rbSm().album.filter(v => v > 0).length, gold: Math.max(0, rbSm().gv - rbSm().ga), manna: Math.max(0, +rbSm().gv || 0), /* 10.126: insgesamt gesammeltes Manna */
-    aSt: [3, 2, 1].map(x => rbSm().album.filter(v => v === x).length), aSack: Object.values(rbSm().gs || {}).reduce((a, b) => a + (b | 0), 0), /* 10.168 (MiDo): auch Goldkarten im Goldsack (Tauschen, doppelte) zählen als Gold */ adv: rbAdvent(), wo: rbWoche(rbSichtbar()) };
+    kette: S.bestChain | 0, blitz: S.bestBlitz | 0, bib: S.bibRekord | 0, siege: S.duSiege | 0, duelle: S.duSpiele | 0, vers: VERSE[vk] || ["Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.", "Psalm 119,105"], album: smGefunden(), gold: smGold(), manna: Math.max(0, +smInit().gv || 0), /* 10.126: insgesamt gesammeltes Manna */
+    aSt: [3, 2, 1].map(x => smInit().album.filter(v => v === x).length), adv: rbAdvent(), wo: rbWoche(rbSichtbar()) };
 }
 /* 10.123: Advent in Bethlehem – geöffnete Türchen (eigener Schmuck-Anteil wird seit 10.124 nicht gezeigt, nur die Gemeinde) (Werte aus advent.js, ohne Testmodus) */
 function rbAdvent() {
@@ -1268,7 +1268,7 @@ VIEWS.rueckblick = () => {
   const [ag, as, ab] = D.aSt, af = 66 - D.album;
   k("album", "#f2c14e", `<small class="rb-an">Sammelalbum</small>
     <div class="rbx-alb rb-an" style="--d:120ms"><div class="rbx-alb-bar" aria-hidden="true">${[["g", ag], ["s", as], ["b", ab], ["f", af]].filter(x => x[1] > 0).map(([c, n]) => `<i class="${c}" style="flex:${n}"></i>`).join("")}</div>
-      <div class="rbx-alb-st">${[["g", ag + (D.aSack | 0), "Gold"], ["s", as, "Silber"], ["b", ab, "Bronze"]].map(([c, n, t], i) => `<span class="${c} rb-an" style="--d:${260 + i * 130}ms"><b class="rbx-alb-m">${RB_ZAHL(n)}</b><i>${t}</i></span>`).join("")}</div>
+      <div class="rbx-alb-st">${[["g", ag, "Gold"], ["s", as, "Silber"], ["b", ab, "Bronze"]].map(([c, n, t], i) => `<span class="${c} rb-an" style="--d:${260 + i * 130}ms"><b class="rbx-alb-m">${RB_ZAHL(n)}</b><i>${t}</i></span>`).join("")}</div>
       <em class="rb-an" style="--d:700ms">${ag >= 66 ? "Alle 66 Karten in Gold – großartig!" : D.album >= 66 ? "Alle 66 Bücher gefunden" : `${D.album} von 66 Büchern gefunden`}</em></div>
 `); /* 10.126: kein aktueller Manna-Stand mehr (MiDo) */
   /* 10.123: Advent in Bethlehem */
@@ -1371,7 +1371,7 @@ async function rbBildNeu(D) { /* 10.161: Teilen-Bild so hochwertig wie das Video
   /* B: Album mit beschrifteten Medaillen */
   { const F1 = "#f2c14e", h = 166; vjKarte(cx, L, y, B, h, F1, 34); cx.textAlign = "left"; cx.fillStyle = F1; F(800, 30); if ("letterSpacing" in cx) cx.letterSpacing = "2px"; cx.fillText("MEIN ALBUM", 110, y + 52); if ("letterSpacing" in cx) cx.letterSpacing = "0px";
     cx.fillStyle = "#fff"; F(900, 60); cx.fillText(`${D.album}`, 110, y + 118); const w0 = cx.measureText(`${D.album}`).width; cx.fillStyle = "#fff1c2"; F(700, 30); cx.fillText(D.album >= 66 ? "von 66 · komplett ✓" : "von 66 Karten", 120 + w0, y + 116);
-    [[D.aSt[0] + (D.aSack | 0), "Gold", ["#fff6c0", "#f2c14e", "#a8741a"]], [D.aSt[1], "Silber", ["#ffffff", "#c9d0dc", "#7a8496"]], [D.aSt[2], "Bronze", ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, tx, [c1, c2, c3]], k) => { const mx = 600 + k * 150, my = y + 62;
+    [[D.aSt[0], "Gold", ["#fff6c0", "#f2c14e", "#a8741a"]], [D.aSt[1], "Silber", ["#ffffff", "#c9d0dc", "#7a8496"]], [D.aSt[2], "Bronze", ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, tx, [c1, c2, c3]], k) => { const mx = 600 + k * 150, my = y + 62;
       vjGlow(cx, mx, my, 80, 80, c2, .5); const g = cx.createRadialGradient(mx - 16, my - 20, 4, mx, my, 56); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, 44, 0, Math.PI * 2); cx.fill();
       cx.strokeStyle = c1; cx.lineWidth = 3; cx.beginPath(); cx.arc(mx, my, 37, 0, Math.PI * 2); cx.stroke(); cx.textAlign = "center"; cx.fillStyle = "#1a1430"; F(900, 36); cx.fillText(pkt(n), mx, my + 13);
       cx.fillStyle = c2; F(700, 28); cx.fillText(tx, mx, y + 142); }); y += h + 26; }
@@ -1424,7 +1424,7 @@ async function rbBild(D, format) {
     const karte = (x, y, w, h, farbe) => { cx.fillStyle = "#151b48"; smRund(cx, x, y, w, h, 30); cx.fill(); cx.strokeStyle = farbe + "88"; cx.lineWidth = 3; cx.stroke();
       const g = cx.createLinearGradient(x, y, x, y + 90); g.addColorStop(0, farbe + "33"); g.addColorStop(1, farbe + "00"); cx.fillStyle = g; smRund(cx, x, y, w, Math.min(h, 90), 30); cx.fill(); };
     /* A: vier Zahlen-Kacheln */
-    const z = [[pkt(D.right), "richtige Antworten", "#7fc8ff"], [D.serie + " Tage", "längste Serie", "#ff9f5a"], [D.buecher + " / 66", "Bücher gelernt", "#5fe0b0"], [[D.aSt[0] + (D.aSack | 0), D.aSt[1], D.aSt[2]], "Gold · Silber · Bronze", "#f2c14e"]]; /* 10.125: Album mit allen drei Stufen */
+    const z = [[pkt(D.right), "richtige Antworten", "#7fc8ff"], [D.serie + " Tage", "längste Serie", "#ff9f5a"], [D.buecher + " / 66", "Bücher gelernt", "#5fe0b0"], [D.aSt, "Gold · Silber · Bronze", "#f2c14e"]]; /* 10.125: Album mit allen drei Stufen */
     const kw = (B - 30) / 2, kh = q ? 120 : 150;
     z.forEach(([w, t, f], k) => { const x = L + (k % 2) * (kw + 30), y = y0 + Math.floor(k / 2) * (kh + 24); karte(x, y, kw, kh, f);
       cx.textAlign = "center"; if (Array.isArray(w)) rbStufenZahlen(cx, w, x, kw, y + kh * .55, q ? 50 : 62); else { cx.fillStyle = "#fff"; F(900, q ? 60 : 74); cx.fillText(w, x + kw / 2, y + kh * .55); } cx.fillStyle = f; F(700, q ? 28 : 32); cx.fillText(t, x + kw / 2, y + kh * .55 + (q ? 40 : 50)); });
@@ -1780,7 +1780,7 @@ const RB_SZENE = {
     const bw = 760, bx = 160, by = 830, e = rbEase((t - .5) / 1.2); cx.save(); cx.globalAlpha *= rbEase((t - .45) / .3); cx.fillStyle = "#ffffff14"; smRund(cx, bx, by, bw, 44, 22); cx.fill(); let x = bx;
     [[ag, "#f2c14e"], [as, "#d8dde8"], [ab, "#d08a4a"]].forEach(([n, f]) => { const w = bw * n / 66 * e; if (w > 1) { cx.fillStyle = f; smRund(cx, x, by, Math.max(w, 10), 44, 22); cx.fill(); } x += w; });
     if (e > .02 && e < .99) vjFunke(cx, x, by + 22, 80, "#fff6dc", 1, t * 3); cx.restore();
-    [[ag + (D.aSack | 0), "Gold", ["#fff6c0", "#f2c14e", "#a8741a"]], [as, "Silber", ["#ffffff", "#c9d0dc", "#7a8496"]], [ab, "Bronze", ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, tx, [c1, c2, c3]], k) => {
+    [[ag, "Gold", ["#fff6c0", "#f2c14e", "#a8741a"]], [as, "Silber", ["#ffffff", "#c9d0dc", "#7a8496"]], [ab, "Bronze", ["#ffd6b0", "#d08a4a", "#7a4a22"]]].forEach(([n, tx, [c1, c2, c3]], k) => {
       const t0 = .75 + k * .16, fl = Math.max(0, Math.min(1, (t - t0) / .7)); if (fl <= 0) return; const sx = Math.max(.04, Math.abs(Math.sin(fl * Math.PI / 2 + (fl < 1 ? 0 : 0)))), sy = rbFeder(fl), mx = 250 + k * 290, my = 1120;
       cx.save(); cx.translate(mx, my); cx.scale(sx * (.9 + .1 * sy), .9 + .1 * sy);
       vjBild(cx, vjCache("st" + tx, 240, 240, (x2, kk) => { x2.translate(120, 120); x2.shadowColor = c2; x2.shadowBlur = 40 * kk; const g = x2.createRadialGradient(-30, -40, 5, 0, 0, 120); g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3); x2.fillStyle = g; x2.beginPath(); x2.arc(0, 0, 115, 0, Math.PI * 2); x2.fill(); x2.shadowBlur = 0;
