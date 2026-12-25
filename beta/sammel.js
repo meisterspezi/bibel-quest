@@ -1100,6 +1100,9 @@ function rbJahr() {
   const t = edTag(), d = datumVon(t), y = d.getFullYear();
   if (t >= dayNum(`${y}-12-26`)) return y; if (t <= dayNum(`${y}-1-6`)) return y - 1; return 0;
 }
+/* 10.169 (MiDo): In der Beta den Rückblick mit dem echten Live-Album ansehen – Aufruf mit ?rbLive=1, nur lesen, nichts wird gespeichert */
+const rbLiveAlbum = () => { try { if (!(typeof BETA !== "undefined" && BETA)) return false; const q = new URLSearchParams(location.search).get("rbLive"); if (q !== null) sessionStorage.setItem("bq-rb-live", q === "0" ? "" : "1"); return !!sessionStorage.getItem("bq-rb-live") && !!(S.sm2 && Array.isArray(S.sm2.album)); } catch (e) { return false; } };
+const rbSm = () => { if (!rbLiveAlbum()) return smInit(); const m = S.sm2; return { album: m.album.slice(0, 66).map(x => x | 0), gs: m.gs || {}, gv: +m.gv || 0, ga: +m.ga || 0 }; };
 const rbSichtbar = () => rbJahr() || (typeof BETA !== "undefined" && BETA ? datumVon(edTag()).getFullYear() : 0);
 function rbDaten() {
   const q = (S.xq && S.xq.q) || {}, ber = {};
@@ -1108,8 +1111,8 @@ function rbDaten() {
   const buecher = GROUPS.reduce((a, g, gi) => a + (S.stars[gi] ? g.books.length : 0), 0);
   const vk = VERS_DES_TAGES[hash("rb|" + (S.pid || S.lbName || "x")) % VERS_DES_TAGES.length];
   return { jahr: rbSichtbar(), right: S.right | 0, xp: Math.round(S.xp), level: levelOf(S.xp), serie: S.bestStreak | 0, buecher, ber: liste.map(([k, v]) => [k, Math.round(v / summe * 100)]), lieb: liste.length ? liste[0][0] : "",
-    kette: S.bestChain | 0, blitz: S.bestBlitz | 0, bib: S.bibRekord | 0, siege: S.duSiege | 0, duelle: S.duSpiele | 0, vers: VERSE[vk] || ["Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.", "Psalm 119,105"], album: smGefunden(), gold: smGold(), manna: Math.max(0, +smInit().gv || 0), /* 10.126: insgesamt gesammeltes Manna */
-    aSt: [3, 2, 1].map(x => smInit().album.filter(v => v === x).length), aSack: Object.values(smInit().gs || {}).reduce((a, b) => a + (b | 0), 0), /* 10.168 (MiDo): auch Goldkarten im Goldsack (Tauschen, doppelte) zählen als Gold */ adv: rbAdvent(), wo: rbWoche(rbSichtbar()) };
+    kette: S.bestChain | 0, blitz: S.bestBlitz | 0, bib: S.bibRekord | 0, siege: S.duSiege | 0, duelle: S.duSpiele | 0, vers: VERSE[vk] || ["Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.", "Psalm 119,105"], album: rbSm().album.filter(v => v > 0).length, gold: Math.max(0, rbSm().gv - rbSm().ga), manna: Math.max(0, +rbSm().gv || 0), /* 10.126: insgesamt gesammeltes Manna */
+    aSt: [3, 2, 1].map(x => rbSm().album.filter(v => v === x).length), aSack: Object.values(rbSm().gs || {}).reduce((a, b) => a + (b | 0), 0), /* 10.168 (MiDo): auch Goldkarten im Goldsack (Tauschen, doppelte) zählen als Gold */ adv: rbAdvent(), wo: rbWoche(rbSichtbar()) };
 }
 /* 10.123: Advent in Bethlehem – geöffnete Türchen (eigener Schmuck-Anteil wird seit 10.124 nicht gezeigt, nur die Gemeinde) (Werte aus advent.js, ohne Testmodus) */
 function rbAdvent() {
@@ -1217,6 +1220,7 @@ let rbSeite = 0, rbFormat = "status", rbGemeinde = null, rbGegZeigen = true, rbB
 VIEWS.rueckblick = () => {
   const D = rbDaten(), m = smInit();
   if (!D.jahr) { go("home"); return; }
+  if (rbLiveAlbum() && !rbLiveGesagt) { rbLiveGesagt = true; setTimeout(() => toast("Rückblick mit deinem Live-Album (nur Ansicht)"), 400); }
   if (rbGemeinde === null && window.LB && LB.alleSpieler) { rbGemeinde = 0; LB.alleSpieler().then(l => { rbSpieler = l || []; rbGemeinde = (l || []).reduce((a, r) => a + (+r.xp || 0), 0); if (current === "rueckblick") VIEWS.rueckblick(); }).catch(() => {}); }
   rbDuLaden(D.jahr);
   const name = S.lbName || "du", solo = rbSolo(), du = rbDuStat(D.jahr), fav = du.gegner[0];
@@ -2022,6 +2026,7 @@ async function rbVideoStart() {
   knoepfe(`<button class="btn primary" data-a="teilen">${svg("share") || ""} Bilder teilen</button>`, () => { kn.querySelector('[data-a="teilen"]').onclick = async () => { SFX.tap(); if (await rbTeilenDateien(dateien, rbTeilText(V.D, V.du), V.D)) zu(); }; });
 }
 let rbVideoLetzt = null;
+let rbLiveGesagt = false;
 
 /* ---------- 10.73: Verwalter-Ansicht „Bibeljahr-Link“ (Postkasten) – Öffnungen, neue Spieler, Einlader ---------- */
 VIEWS.rblink = () => {
