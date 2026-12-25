@@ -1100,9 +1100,6 @@ function rbJahr() {
   const t = edTag(), d = datumVon(t), y = d.getFullYear();
   if (t >= dayNum(`${y}-12-26`)) return y; if (t <= dayNum(`${y}-1-6`)) return y - 1; return 0;
 }
-/* 10.169 (MiDo): In der Beta den Rückblick mit dem echten Live-Album ansehen – Aufruf mit ?rbLive=1, nur lesen, nichts wird gespeichert */
-const rbLiveAlbum = () => { try { if (!(typeof BETA !== "undefined" && BETA)) return false; const q = new URLSearchParams(location.search).get("rbLive"); if (q !== null) sessionStorage.setItem("bq-rb-live", q === "0" ? "" : "1"); return !!sessionStorage.getItem("bq-rb-live") && !!(S.sm2 && Array.isArray(S.sm2.album)); } catch (e) { return false; } };
-const rbSm = () => { if (!rbLiveAlbum()) return smInit(); const m = S.sm2; return { album: m.album.slice(0, 66).map(x => x | 0), gs: m.gs || {}, gv: +m.gv || 0, ga: +m.ga || 0 }; };
 const rbSichtbar = () => rbJahr() || (typeof BETA !== "undefined" && BETA ? datumVon(edTag()).getFullYear() : 0);
 function rbDaten() {
   const q = (S.xq && S.xq.q) || {}, ber = {};
@@ -1220,7 +1217,6 @@ let rbSeite = 0, rbFormat = "status", rbGemeinde = null, rbGegZeigen = true, rbB
 VIEWS.rueckblick = () => {
   const D = rbDaten(), m = smInit();
   if (!D.jahr) { go("home"); return; }
-  if (rbLiveAlbum() && !rbLiveGesagt) { rbLiveGesagt = true; setTimeout(() => toast("Rückblick mit deinem Live-Album (nur Ansicht)"), 400); }
   if (rbGemeinde === null && window.LB && LB.alleSpieler) { rbGemeinde = 0; LB.alleSpieler().then(l => { rbSpieler = l || []; rbGemeinde = (l || []).reduce((a, r) => a + (+r.xp || 0), 0); if (current === "rueckblick") VIEWS.rueckblick(); }).catch(() => {}); }
   rbDuLaden(D.jahr);
   const name = S.lbName || "du", solo = rbSolo(), du = rbDuStat(D.jahr), fav = du.gegner[0];
@@ -2026,7 +2022,6 @@ async function rbVideoStart() {
   knoepfe(`<button class="btn primary" data-a="teilen">${svg("share") || ""} Bilder teilen</button>`, () => { kn.querySelector('[data-a="teilen"]').onclick = async () => { SFX.tap(); if (await rbTeilenDateien(dateien, rbTeilText(V.D, V.du), V.D)) zu(); }; });
 }
 let rbVideoLetzt = null;
-let rbLiveGesagt = false;
 
 /* ---------- 10.73: Verwalter-Ansicht „Bibeljahr-Link“ (Postkasten) – Öffnungen, neue Spieler, Einlader ---------- */
 VIEWS.rblink = () => {
