@@ -1911,7 +1911,7 @@ function rbDank(jahr, art) {
   if (!schon) { m.rb.g = jahr; smGoldGeben(RB_TEIL_MANNA); }
   m.rb.d = jahr; save(); rbTeilMerken(0);
   const n = RB_TEIL_MANNA, name = S.lbName ? `, ${esc(S.lbName)}` : "";
-  const text = art === "nach" ? `Beim Teilen deines Bibeljahrs sind deine ${n} Manna wohl nicht angekommen. Das tut uns leid – hier sind sie!`
+  const text = art === "nach" ? `Beim Teilen deines Bibeljahrs sind deine ${n} Manna wohl nicht angekommen. Das tut mir leid – hier sind sie!`
     : art === "da" ? `Du hast dein Bibeljahr geteilt. Deine ${n} Manna sind bereits auf deinem Konto – vielleicht hast du den kurzen Hinweis verpasst.`
     : "Schön, dass du dein Bibeljahr mit anderen teilst!";
   const md = modal(`<div class="rbi rbd"><div class="rbi-buehne" aria-hidden="true"><span class="rbi-strahlen"></span><span class="rbi-emblem">${SM_ALBUM_SVG}</span></div>
