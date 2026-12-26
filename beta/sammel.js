@@ -1889,12 +1889,61 @@ function rbFrame(cx, Wpx, Hpx, plan, T, V, R) {
     cx.save(); cx.globalCompositeOperation = "lighter"; cx.globalAlpha = .3 * Math.sin(Math.PI * u); cx.translate(-500 + 2080 * rbEase(u), 960); cx.rotate(.35); cx.drawImage(vjBand(), -260, -1500, 520, 3000); cx.restore(); }
 }
 async function rbTeilenDateien(dateien, text, D) {
-  const m = smInit(); let ok = false;
-  try { if (navigator.canShare && navigator.canShare({ files: dateien })) { await navigator.share({ files: dateien, text: rbTextMitLink(text) }); ok = true; } } catch (e) { if (e && e.name === "AbortError") return false; }
+  let ok = false; rbTeilMerken(D.jahr); /* vor dem Teilen merken: beendet das Handy die App im Hintergrund, kommt das Manna beim nächsten Öffnen */
+  try { if (navigator.canShare && navigator.canShare({ files: dateien })) { await navigator.share({ files: dateien, text: rbTextMitLink(text) }); ok = true; } } catch (e) { if (e && e.name === "AbortError") { rbTeilMerken(0); return false; } }
   if (!ok) { dateien.forEach(f => { try { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {} });
     try { await navigator.clipboard.writeText(rbTextMitLink(text)); toast(`${dateien.length > 1 ? "Bilder" : "Datei"} gespeichert, Link kopiert – jetzt in WhatsApp einfügen.`); } catch (e) { toast("Gespeichert."); } ok = true; }
-  if (ok && m.rb.g !== D.jahr) { m.rb.g = D.jahr; save(); const x = smGoldGeben(5); if (x) toast(`Danke fürs Teilen! +${x} Manna`); }
+  rbTeilMerken(0);
+  if (ok && smInit().rb.g !== D.jahr) setTimeout(() => rbDank(D.jahr, "neu"), 350); /* Fenster statt kurzem Hinweis – der war weg, bevor man aus WhatsApp zurück war */
   return ok;
+}
+/* ---------- Dank fürs Teilen: 5 Manna einmal je Jahr, mit Fenster ----------
+   Der frühere Hinweis lief ab, während WhatsApp offen war, und wurde die App im Hintergrund beendet, fehlte das Manna ganz.
+   LS:rbteil = {j: Jahr, z: Zeit} nur auf diesem Gerät: Teilen begonnen, Ergebnis noch offen. m.rb.d = Dank-Fenster gezeigt (Jahr). */
+const RB_TEIL_MANNA = 5;
+function rbTeilMerken(jahr) { try { if (jahr) localStorage.setItem(LS + ":rbteil", JSON.stringify({ j: jahr, z: Date.now() })); else localStorage.removeItem(LS + ":rbteil"); } catch (e) {} }
+function rbTeilOffen(jahr) { try { const o = JSON.parse(localStorage.getItem(LS + ":rbteil") || "null"); return !!(o && o.j === jahr && Date.now() - o.z > 15000); } catch (e) { return false; } }
+/* art: "neu" gerade geteilt · "nach" nachgereicht · "da" war schon gutgeschrieben, nur der Hinweis fehlte */
+function rbDank(jahr, art) {
+  if (gesperrt) return;
+  const m = smInit(), schon = m.rb.g === jahr;
+  if (schon && art !== "da") return;
+  if (!schon) { m.rb.g = jahr; smGoldGeben(RB_TEIL_MANNA); }
+  m.rb.d = jahr; save(); rbTeilMerken(0);
+  const n = RB_TEIL_MANNA, name = S.lbName ? `, ${esc(S.lbName)}` : "";
+  const text = art === "nach" ? `Beim Teilen deines Bibeljahrs sind deine ${n} Manna wohl nicht angekommen. Das tut uns leid – hier sind sie!`
+    : art === "da" ? `Du hast dein Bibeljahr geteilt. Deine ${n} Manna sind bereits auf deinem Konto – vielleicht hast du den kurzen Hinweis verpasst.`
+    : "Schön, dass du dein Bibeljahr mit anderen teilst!";
+  const md = modal(`<div class="rbi rbd"><div class="rbi-buehne" aria-hidden="true"><span class="rbi-strahlen"></span><span class="rbi-emblem">${SM_ALBUM_SVG}</span></div>
+      <small class="rbi-ober">Danke fürs Teilen${name}!</small>
+      <h2 class="rbi-titel"><span>${art === "da" ? "" : "+"}${n}</span>Manna</h2>
+      <p class="rbi-text">${text}</p>
+      <p class="rbi-text">Vielleicht entdeckt durch dich jemand Freude an Gottes Wort. Bleib dran – jede Runde bringt dich der Bibel ein Stück näher!</p>
+      <button class="btn primary" data-close="">Weiter geht’s</button></div>`);
+  md.dataset.frei = "1"; md.classList.add("rbi-modal");
+  try { SFX.coin(); } catch (e) {}
+}
+/* Beim Öffnen der Startseite: fehlendes Manna nachreichen. Nachweis: offenes Teilen, in der Beta geteilt oder seit dem 26.12. hier erstelltes Video */
+let rbDankLaeuft = false;
+async function rbDankPruefen(jahr, versuch = 0) {
+  if (!jahr || !S.lbName || gesperrt || (rbDankLaeuft && !versuch)) return;
+  const m = smInit(); if (m.rb.d === jahr) return;
+  rbDankLaeuft = true;
+  let art = m.rb.g === jahr ? "da" : rbTeilOffen(jahr) ? "nach" : "";
+  if (!art && SM_KEY === "sm2" && S.smBeta && S.smBeta.rb && S.smBeta.rb.g === jahr) art = "nach";
+  if (!art) { const v = await rbVideoSeit(new Date(`${jahr}-12-26T00:00:00+01:00`).getTime()); if (v) art = "nach"; }
+  if (!art) { rbDankLaeuft = false; return; }
+  setTimeout(() => {
+    if (current !== "home" || gesperrt || smInit().rb.d === jahr) { rbDankLaeuft = false; return; }
+    if (document.querySelector(".modal, .sm-ov, .sm-tour, .truhe-fx, .rbv-ov") || document.body.classList.contains("spiel-laeuft")) { if (versuch < 90) rbDankPruefen(jahr, versuch + 1); else rbDankLaeuft = false; return; }
+    rbDankLaeuft = false; rbDank(jahr, smInit().rb.g === jahr ? "da" : art);
+  }, versuch ? 2000 : 2600);
+}
+/* Hat dieser Spieler seit „ab“ auf diesem Gerät ein Bibeljahr-Video erstellt? (Speicher von rbVideoMerken, Schlüssel beginnt mit der Spieler-Kennung) */
+async function rbVideoSeit(ab) {
+  if (!S.pid) return false;
+  try { const db = await rbIdb(); return await new Promise(res => { let da = false; const q = db.transaction("v").objectStore("v").openCursor();
+    q.onsuccess = () => { const c = q.result; if (!c) return res(da); if (String(c.key).startsWith(S.pid + "|") && c.value && c.value.z >= ab) da = true; c.continue(); }; q.onerror = () => res(false); }); } catch (e) { return false; }
 }
 /* ---------- 10.69: Ton fürs Bibeljahr-Video (Michaels Wahl: eigene festlich-warme Melodie, immer mit Ton) ----------
    Alles wird im Handy erzeugt (Web Audio, keine Rechte-Fragen): weiche Streicher-Akkorde, Glockenspiel, Bass, Hall;
@@ -2104,7 +2153,7 @@ function rbZumSymbol() {
     smAnkuendigen(); if (typeof saAnkuendigen === "function") saAnkuendigen();
     const jahr = rbEv(); if (!jahr) return;
     const m = smInit();
-    if (rbJahr() && m.rb.f !== jahr) rbAnkuendigen(jahr);
+    if (rbJahr() && m.rb.f !== jahr) rbAnkuendigen(jahr); else rbDankPruefen(rbJahr());
   };
   const altP = VIEWS.profil;
   if (altP) VIEWS.profil = function (a) { altP(a); const j = rbSichtbar(); if (!j) return; /* 10.3: Album steht im Profil-Reiter „Album“ */ const b = document.createElement("button"); b.className = "btn"; b.style.marginTop = "10px"; b.innerHTML = `${SM_ALBUM_SVG} ${j ? "Dein Bibeljahr " + j : "Sammelalbum"}`; b.onclick = () => { SFX.tap(); rbSeite = 0; go(j ? "rueckblick" : "album"); }; screen.appendChild(b); };
