@@ -1,56 +1,45 @@
-/* Bibelbuch-Quest – 10.153: Regenbogen-Quiz, einmal am Tag für beide Alben
-   - 10.160 (MiDo): Ein Abschnitt ganz in Gold genügt, also eine Buchgruppe oder eine Personengruppe. Das Quiz lost dort eine Goldkarte aus, man sucht sie nicht selbst aus. Der erste Versuch am Tag ist kostenlos.
-   - 10.164 (MiDo): Der Goldsack hilft. Nach einem verlorenen Quiz gibt es für 1 Goldkarte einmal am Tag einen zweiten Versuch mit derselben Karte und den
-     anderen 3 Fragen. Ist der Sack leer, erscheint der Knopf nicht.
+/* Bibelbuch-Quest – 10.153: Regenbogen-Quiz für beide Alben
+   - 10.160 (MiDo): Ein Abschnitt ganz in Gold genügt, also eine Buchgruppe oder eine Personengruppe. Das Quiz lost dort eine Goldkarte aus, man sucht sie nicht selbst aus.
+   - 10.174 (MiDo 27.12.2026): Ein Quiz kostet 1 Goldkarte aus dem Goldsack. Wer nicht besteht, wiederholt es für dieselbe Karte beliebig oft ohne weitere Kosten.
+     Keine Grenze pro Tag: Solange eine Goldkarte im Sack ist, geht auch das nächste Quiz.
    - 3 Fragen mit je 4 Antworten, alle 3 müssen stimmen. Einmal je Quiz hilft der Bibel-Joker: Er nennt die Stelle und führt zum Nachlesen (Schlachter 2000).
-   - Je Karte gibt es 6 Fragen (fragen-buecher.js, fragen-personen.js, laden erst beim Quiz). Nach einem Fehlversuch kommen beim nächsten Mal die anderen 3.
-   - Der Stand liegt in smInit().rq: kt = Krug-Tag des letzten Quiz, n/e = begonnene/beendete Quiz, b = Bücher im Regenbogen-Glanz (Personen: Stufe 4 im Album),
-     f = Fehlversuche je Karte, lauf = laufendes Quiz { nr, k: Karte, h: Hälfte, r: [1|0 je Frage], j: Frage mit Joker + 1 },
-     v = zuletzt verlorenes Quiz { kt, k: Karte }, zt = Krug-Tag des letzten zweiten Versuchs. Wer die App schließt, macht dort weiter. */
+   - Je Karte gibt es 6 Fragen (fragen-buecher.js, fragen-personen.js, laden erst beim Quiz). Nach jedem Fehlversuch wechseln sie zu den anderen 3.
+   - Der Stand liegt in smInit().rq: n/e = begonnene/beendete Durchgänge, b = Bücher im Regenbogen-Glanz (Personen: Stufe 4 im Album),
+     f = Fehlversuche je Karte, lauf = laufender Durchgang { nr, k: Karte, h: Hälfte, r: [1|0 je Frage], j: Frage mit Joker + 1 }. Nach einem Fehlversuch
+     steht dort sofort der nächste, darum bleibt das bezahlte Quiz offen, bis es geschafft ist, auch wenn man die App schließt. */
 function rqStand() {
   const m = smInit(); if (!m.rq || typeof m.rq !== "object") m.rq = {}; const q = m.rq;
-  ["kt", "zt"].forEach(k => { if (typeof q[k] !== "string") q[k] = ""; }); ["n", "e"].forEach(k => { q[k] = Math.max(0, q[k] | 0); });
+  ["n", "e"].forEach(k => { q[k] = Math.max(0, q[k] | 0); });
   if (!Array.isArray(q.b)) q.b = []; if (!q.f || typeof q.f !== "object") q.f = {};
   if (q.lauf && (!Array.isArray(q.lauf.r) || !(q.lauf.nr > q.e))) q.lauf = null;
   return q;
 }
 function rqMischen(o) {
   if (!o || typeof o !== "object") return; const q = rqStand();
-  ["kt", "zt"].forEach(k => { if (smTagZahl(o[k]) > smTagZahl(q[k])) q[k] = o[k]; });
-  if ((o.e | 0) > q.e) q.v = o.v;
   q.e = Math.max(q.e, o.e | 0); if (o.lauf && Array.isArray(o.lauf.r) && o.lauf.nr > q.e && (!q.lauf || o.lauf.nr > q.lauf.nr || (o.lauf.nr === q.lauf.nr && o.lauf.r.length > q.lauf.r.length))) q.lauf = o.lauf;
   if (q.lauf && !(q.lauf.nr > q.e)) q.lauf = null; q.n = Math.max(q.n, o.n | 0);
   if (Array.isArray(o.b)) q.b = [...new Set([...q.b, ...o.b.filter(i => i >= 0 && i < 66)])];
   Object.entries(o.f && typeof o.f === "object" ? o.f : {}).forEach(([k, v]) => { q.f[k] = Math.max(q.f[k] | 0, v | 0); });
 }
 const rqLink = s => "https://www.bibleserver.com/SLT/" + encodeURIComponent(s.split(";")[0].replace("Hohelied", "Hoheslied").replace(/ /g, "").replace(/\./g, "").replace(/–/g, "-"));
-/* frei = heute noch möglich, heute = schon gespielt, zeit = Krug-Tag nicht gesichert (offline) */
-function rqTag() { const t = smKrugTag(); return !t ? "zeit" : smTagZahl(rqStand().kt) >= smTagZahl(t) ? "heute" : "frei"; }
 /* Abschnitte ganz in Gold aus beiden Alben: { n: Name, frei: Goldkarten, die noch nicht leuchten } */
 const rqAbschnitte = () => ["b", "p"].flatMap(k => SA[k].gruppen().filter(g => !g.ab && g.idx.every(i => saStufe(k, i) >= SM_MAX)).map(g => ({ n: g.n, frei: g.idx.filter(i => saStufe(k, i) === SM_MAX).map(i => k + i) })));
 /* Erst den Abschnitt auslosen, dann die Karte darin */
 function rqLosen() { const z = l => l[Math.floor(Math.random() * l.length)], a = z(rqAbschnitte().filter(x => x.frei.length)); return a ? z(a.frei) : ""; }
-/* Karte für den zweiten Versuch heute oder leer */
-function rqNochmal() {
-  const q = rqStand(), t = smKrugTag(), v = q.v;
-  return t && !q.lauf && v && v.kt === t && smTagZahl(q.zt) < smTagZahl(t) && saGoldsack() && saStufe(v.k[0], +v.k.slice(1)) === SM_MAX ? v.k : "";
-}
 const rqName = k => SA[k[0]].titel(+k.slice(1));
 
 /* Knopf im Album, sobald es einen Abschnitt ganz in Gold gibt */
 function rqLeiste() {
   const l = rqStand().lauf, gold = rqAbschnitte(); if (!l && !gold.length) return "";
-  const tag = rqTag(), nochmal = rqNochmal(), an = l || nochmal || (tag === "frei" && gold.some(x => x.frei.length));
-  const t = l ? `Regenbogen-Quiz fortsetzen, Frage ${Math.min(3, l.r.length + 1)} von 3` : nochmal ? "Regenbogen-Quiz, zweiter Versuch möglich" : an ? "Regenbogen-Quiz starten" : tag === "heute" ? "Regenbogen-Quiz, heute gespielt" : "Regenbogen-Quiz, so geht es";
-  return `<button class="rq-kn${an ? " an" : ""}" id="rqLeiste" aria-label="${t}"><span class="rq-ic" aria-hidden="true">?</span>${l ? "<i>!</i>" : tag === "heute" && !nochmal ? `<i class="ok">✓</i>` : ""}</button>`;
+  const an = l || (saGoldsack() && gold.some(x => x.frei.length));
+  return `<button class="rq-kn${an ? " an" : ""}" id="rqLeiste" aria-label="Regenbogen-Quiz${l ? " fortsetzen: " + esc(rqName(l.k)) : an ? " starten, kostet 1 Goldkarte" : ", so geht es"}"><span class="rq-ic" aria-hidden="true">?</span>${l ? "<i>!</i>" : ""}</button>`;
 }
-const RQ_REGELN = `<p>Ist ein Abschnitt ganz in Gold, bringst du dort einmal am Tag eine Karte zum Leuchten. Welche, entscheidet das Los.</p><p><b>3 Fragen</b>, alle müssen stimmen. Einmal hilft dir der <b>Bibel-Joker</b>: Er zeigt die Stelle, und du liest nach.</p><p>Verloren? Eine Goldkarte aus dem <b>Goldsack</b> gibt dir noch einen Versuch.</p>`;
+const RQ_REGELN = `<p>Eine Goldkarte aus dem <b>Goldsack</b> startet das Quiz. Das Los wählt dafür eine Karte aus einem Abschnitt, der ganz in Gold ist.</p><p><b>3 Fragen</b>, alle müssen stimmen, dann leuchtet die Karte im Regenbogen-Glanz. Nicht geschafft? Wiederhole es kostenlos, so oft du willst.</p>`;
 function rqTippen() {
   if (rqStand().lauf) { rqFortsetzen(); return; }
-  const n = rqNochmal(); if (n) { modal(`<div class="smt-info"><h2>Noch ein Versuch?</h2><p><b>${esc(rqName(n))}</b> mit 3 neuen Fragen.</p></div>${rqNochmalKnopf(`data-close="los"`)}<button class="btn ghost" data-close="">Lieber morgen</button>`, a => { if (a === "los") rqNochmalStarten(); }).dataset.frei = "1"; return; }
-  const tag = rqTag(), frei = rqAbschnitte().some(x => x.frei.length);
-  if (tag === "frei" && frei) { rqStarten(); return; }
-  saInfo("Regenbogen-Quiz", RQ_REGELN + (!frei ? "<p><b>In deinen goldenen Abschnitten leuchten schon alle Karten.</b></p>" : tag === "heute" ? `<p>Heute hast du schon gespielt. Das nächste Quiz gibt es ${smNeueKruegeText()}.</p>` : "<p>Für das Quiz bitte kurz mit dem Internet verbinden.</p>"));
+  const frei = rqAbschnitte().some(x => x.frei.length);
+  if (frei && saGoldsack()) { rqStarten(); return; }
+  saInfo("Regenbogen-Quiz", RQ_REGELN + (frei ? "<p><b>Dein Goldsack ist noch leer.</b> Dort landen doppelte Goldkarten.</p>" : "<p><b>In deinen goldenen Abschnitten leuchten schon alle Karten.</b></p>"));
 }
 
 /* ---------- Fragen ---------- */
@@ -68,25 +57,18 @@ function rqFragen(k, h) {
 const rqNetz = () => toast("Das Quiz lädt gerade nicht. Bitte kurz mit dem Internet verbinden.");
 let rqLaedt = false;
 const rqPreis = () => `<span class="rq-preis" role="img" aria-label="kostet 1 Goldkarte">1${SM_GOLDSACK}</span>`;
-const rqNochmalKnopf = x => `<button class="btn rq-knopf" ${x}>Noch ein Versuch ${rqPreis()}</button>`;
-const rqBeginnen = k => { const q = rqStand(); q.n = Math.max(q.n, q.e) + 1; q.lauf = { nr: q.n, k, h: (q.f[k] | 0) % 2, r: [], j: 0 }; save(); smHud(0); rqSpielen(); };
-/* Zweiter Versuch: dieselbe Karte, wegen des Fehlversuchs jetzt die anderen 3 Fragen */
-async function rqNochmalStarten() {
-  const k = rqNochmal(); if (!k || rqLaedt) return; rqLaedt = true;
-  try { await rqLaden(k[0]); } catch (e) { rqNetz(); return; } finally { rqLaedt = false; }
-  if (rqNochmal() !== k || document.querySelector(".pers-ov") || !saGoldNehmen()) return;
-  rqStand().zt = smKrugTag(); rqBeginnen(k);
-}
+/* Nächster Durchgang: nach jedem Fehlversuch die anderen 3 Fragen */
+const rqBeginnen = k => { const q = rqStand(); q.n = Math.max(q.n, q.e) + 1; q.lauf = { nr: q.n, k, h: (q.f[k] | 0) % 2, r: [], j: 0 }; save(); };
 async function rqStarten() {
-  const k = rqLosen(), geht = () => !rqLaedt && !document.querySelector(".pers-ov") && !rqStand().lauf && rqTag() === "frei" && k && saStufe(k[0], +k.slice(1)) === SM_MAX;
+  const k = rqLosen(), geht = () => !rqLaedt && !document.querySelector(".pers-ov") && !rqStand().lauf && saGoldsack() > 0 && k && saStufe(k[0], +k.slice(1)) === SM_MAX;
   if (!geht()) return; rqLaedt = true;
   try { await rqLaden(k[0]); } catch (e) { rqNetz(); return; } finally { rqLaedt = false; }
   if (!geht()) return;
   const l = rqAbschnitte().filter(x => x.frei.length).map(x => x.n), mehr = l.length - 3;
   /* Die ausgeloste Karte bleibt bis zum Start geheim, sonst könnte man durch Schließen neu losen */
-  modal(`<div class="smt-info"><h2>Regenbogen-Quiz</h2><p>Das Los wählt eine Goldkarte aus:<br><b>${l.slice(0, 3).join(", ")}</b>${mehr > 0 ? ` und ${mehr} ${mehr > 1 ? "weiteren Abschnitten" : "weiterem Abschnitt"}` : ""}</p><p><b>3 Fragen</b>, alle müssen stimmen. Du hast heute einen Versuch.</p></div><button class="btn rq-knopf" data-close="los">Karte auslosen und starten</button><button class="btn ghost" data-close="">Lieber später</button>`, a => {
-    if (a !== "los" || !geht()) return;
-    rqStand().kt = smKrugTag(); rqBeginnen(k);
+  modal(`<div class="smt-info"><h2>Regenbogen-Quiz</h2><p>Das Los wählt eine Goldkarte aus:<br><b>${l.slice(0, 3).join(", ")}</b>${mehr > 0 ? ` und ${mehr} ${mehr > 1 ? "weiteren Abschnitten" : "weiterem Abschnitt"}` : ""}</p><p><b>3 Fragen</b>, alle müssen stimmen. Wiederholen kostet nichts.</p></div><button class="btn rq-knopf" data-close="los">Quiz starten ${rqPreis()}</button><button class="btn ghost" data-close="">Lieber später</button>`, a => {
+    if (a !== "los" || !geht() || !saGoldNehmen()) return;
+    rqBeginnen(k); smHud(0); rqSpielen();
   }).dataset.frei = "1";
 }
 async function rqFortsetzen() {
@@ -126,9 +108,9 @@ function rqSpielen() {
   function ende() {
     const q = rqStand(), l = q.lauf, richtig = l.r.reduce((a, b) => a + b, 0), i = +k.slice(1); q.e = l.nr; q.lauf = null;
     if (richtig < 3) {
-      q.f[k] = (q.f[k] | 0) + 1; q.v = { kt: smKrugTag() || q.kt, k }; save(); const nochmal = rqNochmal() === k;
-      inn.innerHTML = `<div class="pers-ende"><div class="pers-gross klein">${rqKarte(k, 3)}</div><h2>${richtig} von 3 richtig</h2><p>${esc(n)} bleibt Gold.${nochmal ? "" : ` Das nächste Quiz gibt es ${smNeueKruegeText()}.`}</p>${k[0] === "p" ? `<p>Zum Nachlesen:</p><a class="ad-link" href="${rqLink(PERSONEN[i][3])}" target="_blank" rel="noopener">${esc(PERSONEN[i][3])} lesen ›</a>` : ""}</div>${nochmal ? rqNochmalKnopf(`data-k="nochmal"`) : ""}<button class="btn ${nochmal ? "ghost" : "primary"}" data-k="zu">Zurück zum Album</button>`;
-      const nk = inn.querySelector("[data-k=nochmal]"); if (nk) nk.onclick = () => { SFX.tap(); zu(); rqNochmalStarten(); };
+      q.f[k] = (q.f[k] | 0) + 1; rqBeginnen(k);
+      inn.innerHTML = `<div class="pers-ende"><div class="pers-gross klein">${rqKarte(k, 3)}</div><h2>${richtig} von 3 richtig</h2><p>Gleich nochmal? Das kostet nichts.</p>${k[0] === "p" ? `<p>Zum Nachlesen:</p><a class="ad-link" href="${rqLink(PERSONEN[i][3])}" target="_blank" rel="noopener">${esc(PERSONEN[i][3])} lesen ›</a>` : ""}</div><button class="btn rq-knopf" data-k="nochmal">Nochmal versuchen</button><button class="btn ghost" data-k="zu">Zurück zum Album</button>`;
+      inn.querySelector("[data-k=nochmal]").onclick = () => { SFX.tap(); zu(); rqSpielen(); };
     } else {
       if (k[0] === "b") { if (!q.b.includes(i)) q.b.push(i); } else pkInit().album[i] = PK_MAX; delete q.f[k]; save();
       inn.innerHTML = `<div class="pers-ende gewonnen"><div class="pers-dreh"><div class="pers-dreh-in"><div>${rqKarte(k, 3)}</div><div>${rqKarte(k, 4)}</div></div><canvas class="sm-fx"></canvas></div><h2>Regenbogen-Glanz!</h2><p>Alle 3 Fragen richtig. ${esc(n)} leuchtet jetzt in allen Farben.</p></div><button class="btn primary" data-k="zu">Zurück zum Album</button>`;
