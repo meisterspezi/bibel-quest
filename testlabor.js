@@ -20,7 +20,7 @@ if (typeof BETA !== "undefined" && BETA) addEventListener("DOMContentLoaded", ()
   function daten() { const j = jahr(), a = advent1(j), vor = new Date(a); vor.setDate(a.getDate() - 1);
     return [["", "Echtes Datum"], [iso(vor), "Tag vor dem 1. Advent"], [iso(a), "1. Advent – Start Weihnachts-Ausgabe"], [`${j}-12-24`, "Heiligabend"],
       [`${j}-12-27`, "27.12. – Jahresrückblick"], [`${j}-12-28`, "28.12. – letzter Tag Advent"], [`${j}-12-31`, "31.12. – letzter Tag Rückblick und Weihnachts-Ausgabe"], [`${j + 1}-01-01`, "1.1. – Ringe und Weihnachts-Ausgabe weg"], [`${j + 1}-01-07`, "7.1. – auch Weihnachts-Rahmen weg"],
-      ["2027-01-10", "Lernvers Januar 2027 (MITeinander)"], ["2027-05-10", "Lernvers Mai 2027"], ["2027-12-10", "Lernvers Dezember 2027"], ["2027-02-07", "Personenkarten: Tag vor dem Start"], ["2027-03-15", "Personenkarten: Gruppe 3 startet"], ["2027-07-19", "Personenkarten: Gruppe 9 startet"], ["2027-10-25", "Personenkarten: alle 14 Gruppen"]]; } /* 10.133 */
+      ["2027-01-12", "Bibelleseplan: Dienstag, Markus 8"], ["2027-01-16", "Bibelleseplan: Wochenende"], ["2027-01-10", "Lernvers Januar 2027 (MITeinander)"], ["2027-05-10", "Lernvers Mai 2027"], ["2027-12-10", "Lernvers Dezember 2027"], ["2027-02-07", "Personenkarten: Tag vor dem Start"], ["2027-03-15", "Personenkarten: Gruppe 3 startet"], ["2027-07-19", "Personenkarten: Gruppe 9 startet"], ["2027-10-25", "Personenkarten: alle 14 Gruppen"]]; } /* 10.133 */
   const ALBUM_STAND = {
     leer: () => Array(66).fill(0),
     anfang: () => Array.from({ length: 66 }, (_, i) => (i * 37 % 66) < 12 ? 1 : 0),
@@ -52,9 +52,9 @@ if (typeof BETA !== "undefined" && BETA) addEventListener("DOMContentLoaded", ()
         <div class="tl-reihe">${knopf("album", "Sammelalbum öffnen")}${knopf("rb", "Rückblick öffnen")}</div>
       </section>
       <section class="tl-box"><h2>Personenkarten (Beta)</h2>
-        <p class="tl-ist">${pkInit().album.filter(x => x).length} / ${PERSONEN.length} gefunden · Goldsack ${saGoldsack()} · Regenbogen-Quiz heute ${rqTag() === "frei" ? "offen" : "gespielt"}</p>
+        <p class="tl-ist">${pkInit().album.filter(x => x).length} / ${PERSONEN.length} gefunden · Goldsack ${saGoldsack()} · Regenbogen-Quiz ${rqStand().lauf ? "läuft" : "frei"}</p>
         <div class="tl-reihe">${knopf("p:auf", "Personen öffnen")}${knopf("p:ank", "Ankündigung neu")}</div>
-        <div class="tl-reihe">${knopf("p:gold3", "3 Personen auf Gold")}${knopf("p:sperre", "Quiz heute noch einmal")}${knopf("p:beutel", "Säckchen füllen")}${knopf("p:gsack", "+3 Goldkarten in den Goldsack")}</div>
+        <div class="tl-reihe">${knopf("p:gold3", "3 Personen auf Gold")}${knopf("p:sperre", "Laufendes Quiz abbrechen")}${knopf("p:beutel", "Säckchen füllen")}${knopf("p:gsack", "+3 Goldkarten in den Goldsack")}</div>
         <div class="tl-reihe">${knopf("p:mix", "Album gemischt", 1)}${knopf("p:s3", "Alle offenen Gold", 1)}${knopf("p:s4", "Alle offenen Regenbogen", 1)}${knopf("p:null", "Personen ganz zurücksetzen", 1)}</div>
       </section>
       <section class="tl-box"><h2>Version</h2><p class="tl-ist">${typeof VERSION_TEXT !== "undefined" ? VERSION_TEXT : APP_VERSION}</p>${knopf("kanal", "Zur Live-Version wechseln …", 1)}</section>`;
@@ -84,7 +84,7 @@ if (typeof BETA !== "undefined" && BETA) addEventListener("DOMContentLoaded", ()
         if (w === "ank") { p.ah = 0; save(); go("home"); return; }
         if (w === "gsack") { for (let k = 0; k < 3; k++) saGoldDazu("p", offen[k]); msg = "3 Goldkarten im Goldsack"; }
         if (w === "gold3") { offen.filter(i => p.album[i] < 3).slice(0, 3).forEach(i => { p.album[i] = 3; }); msg = "3 Personen sind jetzt Gold"; }
-        if (w === "sperre") { const q = rqStand(); q.kt = ""; if (q.lauf) q.e = q.lauf.nr; q.lauf = null; msg = "Das Quiz ist heute wieder frei"; }
+        if (w === "sperre") { const q = rqStand(); if (q.lauf) q.e = q.lauf.nr; q.lauf = null; msg = "Kein Quiz offen"; }
         if (w === "beutel") { [1, 2].forEach(r => { p.be[r] += SM_TAUSCH[r]; }); msg = "Säckchen voll"; }
         if (w === "mix") { offen.forEach((i, k) => { p.album[i] = [3, 1, 2, 4, 0, 1, 2][k % 7]; }); msg = "Album gemischt"; }
         if (w === "s3" || w === "s4") { offen.forEach(i => { p.album[i] = +w[1]; }); msg = "Album-Stand gesetzt"; }
