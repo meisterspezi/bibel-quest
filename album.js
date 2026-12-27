@@ -61,11 +61,13 @@ function saBalken(k, idx = saOffen(k)) {
   return `<div class="sa-band" aria-hidden="true">${saBand(z, idx.length)}</div><div class="sa-leg">${z.map((x, j) => `<span><i style="background:${SA_F[4 - j]}"></i>${SM_STUFE[4 - j]} ${x}</span>`).join("")}</div>`;
 }
 const saTagKurz = z => { const [t, m] = pkTagText(z).split(" "); return `${t} ${m.length > 4 ? m.slice(0, 3) + "." : m}`; }; /* „12. Feb.“ */
+/* Der Rahmen zeigt die niedrigste Stufe im Stapel: Bronze, Silber, Gold oder Regenbogen, neutral bei fehlenden Karten (MiDo 27.12.2026).
+   Das Quiz-Schild ist ein eigener Knopf, ein Tipp auf den übrigen Stapel zeigt die Karten. */
 function saKachel(k, g, gi) {
   const n = g.idx.length, bild = `<img src="personen/klein/${g.bild}.webp" alt="" loading="lazy" decoding="async" width="300" height="420">`;
-  if (g.ab) return `<button class="sa-k zu" data-gr="${k + gi}" aria-label="${g.n}, kommt am ${pkTagText(g.ab)}">${bild}<span class="sa-sl">${SA_SCHLOSS}ab ${saTagKurz(g.ab)}</span><span class="sa-u"><b>${g.n.replace("Auferstehung", "Aufer\u00adstehung")}</b></span></button>`;
-  const z = saZaehlen(k, g.idx), da = n - g.idx.filter(i => !saStufe(k, i)).length, voll = z[0] + z[1] === n, q = rqStapel(k, g);
-  return `<button class="sa-k${voll ? " voll" : ""}${q ? " rq-st" + (q === "bereit" || q === "weiter" ? " an" : "") : ""}" data-gr="${k + gi}" style="--rb:${g.farbe}" aria-label="${g.n}, ${da} von ${n} gefunden${q ? RQ_SAGT[q] : ""}">${bild}${q ? rqSchild(q) : ""}<span class="sa-z">${voll && !q ? "✓ " : ""}${da}/${n}</span><span class="sa-u"><b>${g.n}</b><span class="sa-b">${saBand(z, n)}</span></span></button>`;
+  if (g.ab) return `<div class="sa-kw"><button class="sa-k zu" data-gr="${k + gi}" aria-label="${g.n}, kommt am ${pkTagText(g.ab)}">${bild}<span class="sa-sl">${SA_SCHLOSS}ab ${saTagKurz(g.ab)}</span><span class="sa-u"><b>${g.n.replace("Auferstehung", "Aufer\u00adstehung")}</b></span></button></div>`;
+  const z = saZaehlen(k, g.idx), da = n - g.idx.filter(i => !saStufe(k, i)).length, voll = z[0] + z[1] === n, q = rqStapel(k, g), stufe = Math.min(...g.idx.map(i => saStufe(k, i)));
+  return `<div class="sa-kw${q ? " rq-st" + (q === "bereit" || q === "weiter" ? " an" : "") : ""}"><button class="sa-k f${stufe}" data-gr="${k + gi}" style="--rb:${g.farbe}" aria-label="${g.n}, ${da} von ${n} gefunden${stufe ? ", mindestens " + SM_STUFE[stufe] : ""}">${bild}<span class="sa-z">${voll && !q ? "✓ " : ""}${da}/${n}</span><span class="sa-u"><b>${g.n}</b><span class="sa-b">${saBand(z, n)}</span></span></button>${q ? rqSchild(q, k + gi, g) : ""}</div>`;
 }
 function saLeiste() {
   const g = saSack(SM_MAX);
@@ -131,14 +133,17 @@ function saVerdrahten(k) {
   const klick = (id, f) => { const e = $(id); if (e) e.onclick = () => { if (saFliegt) return; SFX.tap(); f(); }; }, oeffnen = w => { const o = smKrugKaufen(w); if (o) smKrugBuehne(o, false); };
   klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen"));
   screen.querySelectorAll("[data-album]").forEach(b => b.onclick = () => { if (saFliegt || b.dataset.album === k) return; SFX.tap(); go(SA[b.dataset.album].ansicht); });
-  screen.querySelectorAll("[data-gr]").forEach(b => b.onclick = () => saKachelTipp(b));
+  saKachelnVerdrahten(screen);
   saLeisteVerdrahten(k);
+}
+function saKachelnVerdrahten(w) {
+  w.querySelectorAll("[data-gr]").forEach(b => b.onclick = () => saKachelTipp(b));
+  w.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); rqTippen(b.dataset.rq[0], SA[b.dataset.rq[0]].gruppen()[+b.dataset.rq.slice(1)]); });
 }
 function saKachelTipp(b) {
   if (saFliegt) return; SFX.tap(); const k = b.dataset.gr[0], g = SA[k].gruppen()[+b.dataset.gr.slice(1)];
   if (g.ab) { saInfo(g.n, `<p>Diese Gruppe mit ${g.idx.length} Personen kommt am <b>${pkTagText(g.ab)}</b> in die Krüge.</p>`); return; }
-  const auf = () => { saRoll[k] = scrollY; go("albumgruppe", b.dataset.gr); };
-  if (rqStapel(k, g)) rqTippen(k, g, auf); else auf();
+  saRoll[k] = scrollY; go("albumgruppe", b.dataset.gr);
 }
 function saLeisteVerdrahten(k) {
   screen.querySelectorAll("#saLeiste [data-sack]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); if (+b.dataset.sack === SM_MAX) saGoldsackZeigen(); else saTauschen(k, +b.dataset.sack); });
@@ -146,7 +151,7 @@ function saLeisteVerdrahten(k) {
 function saErklaerung(zu) {
   pkInit().ah = 1; smInit().tour = 1; save();
   modal(`<div class="smt-info pers-neu"><div class="label">Neu ab 1. Januar</div><h2>Personen der Bibel</h2><div class="pers-neu-k">${[7, 8, 3].map((i, j) => pkKarteHtml(i, [2, 4, 3][j])).join("")}</div>
-    <p><b>Zwei Alben, ein Krug:</b> In jedem Krug stecken jetzt Bücher und Personen. Fehlende Karten kommen zuerst.</p><p><b>Das ganze Jahr:</b> Alle zwei Wochen startet eine neue Gruppe, bis alle ${PERSONEN.length} Personen da sind.</p><p><b>Regenbogen-Quiz:</b> Ist ein Stapel ganz in Gold, bringst du dort für 1 Goldkarte aus dem Goldsack mit 3 Fragen eine Karte zum Leuchten.</p></div><button class="btn primary" data-close="los">${zu ? "Zum Album" : "Los geht’s"}</button>${zu ? `<button class="btn ghost" data-close="">Später</button>` : ""}`, a => { if (zu && a === "los") go("personen"); }).dataset.frei = "1";
+    <p><b>Zwei Alben, ein Krug:</b> In jedem Krug stecken jetzt Bücher und Personen. Fehlende Karten kommen zuerst.</p><p><b>Das ganze Jahr:</b> Alle zwei Wochen startet eine neue Gruppe, bis alle ${PERSONEN.length} Personen da sind.</p><p><b>Regenbogen-Quiz:</b> Ist ein Stapel ganz in Gold, bringst du dort für 1 Goldkarte aus dem Goldsack mit 5 Fragen eine Karte zum Leuchten.</p></div><button class="btn primary" data-close="los">${zu ? "Zum Album" : "Los geht’s"}</button>${zu ? `<button class="btn ghost" data-close="">Später</button>` : ""}`, a => { if (zu && a === "los") go("personen"); }).dataset.frei = "1";
 }
 /* Einmaliger Hinweis auf der Startseite, sobald die Personenkarten da sind */
 function saAnkuendigen() {
@@ -233,8 +238,8 @@ function saEinsortieren(zug) {
   const landen = c => { smKlang("flip"); const lst = () => { $("saLeiste").innerHTML = saLeiste(); saLeisteVerdrahten(c.k); };
     if (c.d) { saFehlt[sack(c)]--; lst(); ploppen(ziel(c)); return; }
     delete saVor[c.k + c.i]; if (c.a) { saFehlt[c.k + c.v]--; lst(); ploppen(screen.querySelector(`#saLeiste [data-sack="${c.v}"]`)); }
-    const alt = ziel(c), t = document.createElement("div"); t.innerHTML = saKachel(c.k, SA[c.k].gruppen()[gi(c)], gi(c)); const neu = t.firstElementChild, bild = alt.querySelector("img");
-    neu.querySelector("img").replaceWith(bild); /* dasselbe Bild behalten, sonst flackert die Kachel */ alt.replaceWith(neu); neu.onclick = () => saKachelTipp(neu); ploppen(neu);
+    const alt = ziel(c).closest(".sa-kw"), t = document.createElement("div"); t.innerHTML = saKachel(c.k, SA[c.k].gruppen()[gi(c)], gi(c)); const neu = t.firstElementChild, bild = alt.querySelector("img");
+    neu.querySelector("img").replaceWith(bild); /* dasselbe Bild behalten, sonst flackert die Kachel */ alt.replaceWith(neu); saKachelnVerdrahten(neu); ploppen(neu);
     screen.querySelector(".sa-tab").innerHTML = saReiter(c.k); screen.querySelectorAll("[data-album]").forEach(b => b.onclick = () => { if (!saFliegt && b.dataset.album !== c.k) { SFX.tap(); go(SA[b.dataset.album].ansicht); } });
     if (c.s === 3) smKlang("gold"); else if (c.s === 2) smKlang("silber"); };
   const naechste = () => {

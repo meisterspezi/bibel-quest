@@ -1,4 +1,4 @@
-/* Quiz zum Bibelleseplan (leseplan.js), Schlachter 2000. Je Kapitel 5 Fragen, a[0] ist die richtige Antwort, die App mischt.
+/* Quiz zum Bibelleseplan (leseplan.js), Schlachter 2000. Je Kapitel 10 Fragen, davon zieht die App 5. a[0] ist die richtige Antwort, die App mischt.
    Weitere Kapitel in der Reihenfolge des Plans ergänzen und LP_FRAGEN_BIS in leseplan.js erhöhen. */
 const LESEPLAN_FRAGEN = {
   "Markus 1": [
@@ -6,286 +6,491 @@ const LESEPLAN_FRAGEN = {
     { f: "Was geschah, als Jesus nach der Taufe aus dem Wasser stieg?", a: ["Der Geist kam wie eine Taube auf ihn herab", "Die Sonne wurde finster", "Ein Regenbogen erschien", "Die Erde bebte"], ref: "Markus 1,10" },
     { f: "Was taten Simon und Andreas, als Jesus sie rief?", a: ["Sie verließen ihre Netze und folgten ihm nach", "Sie baten um einen Tag Bedenkzeit", "Sie holten zuerst ihren Vater", "Sie fuhren auf den See hinaus"], ref: "Markus 1,18" },
     { f: "Warum staunten die Leute in Kapernaum über die Lehre Jesu?", a: ["Er lehrte wie einer, der Vollmacht hat", "Er sprach in fremden Sprachen", "Er las sehr lange aus der Schrift vor", "Er lehrte genau wie die Schriftgelehrten"], ref: "Markus 1,22" },
-    { f: "Was tat Jesus am Morgen, als es noch sehr dunkel war?", a: ["Er ging an einen einsamen Ort und betete", "Er ging fischen", "Er ging in die Synagoge", "Er zog nach Jerusalem"], ref: "Markus 1,35" }
+    { f: "Was tat Jesus am Morgen, als es noch sehr dunkel war?", a: ["Er ging an einen einsamen Ort und betete", "Er ging fischen", "Er ging in die Synagoge", "Er zog nach Jerusalem"], ref: "Markus 1,35" },
+    { f: "In welchem Fluss wurden die Leute von Johannes getauft?", a: ["Im Jordan", "Im Nil", "Im Euphrat", "Im Kison"], ref: "Markus 1,5" },
+    { f: "Wie lange war Jesus in der Wüste?", a: ["Vierzig Tage", "Sieben Tage", "Drei Tage", "Zwölf Tage"], ref: "Markus 1,13" },
+    { f: "Wen ließen Jakobus und Johannes im Schiff zurück?", a: ["Ihren Vater Zebedäus", "Ihren Bruder Andreas", "Ihren Lehrer Johannes", "Ihren Freund Levi"], ref: "Markus 1,20" },
+    { f: "Woran litt die Schwiegermutter Simons?", a: ["An Fieber", "An Blindheit", "An Aussatz", "An einer verdorrten Hand"], ref: "Markus 1,30" },
+    { f: "Wem sollte sich der geheilte Aussätzige zeigen?", a: ["Dem Priester", "Dem König", "Dem Hauptmann", "Dem Zöllner"], ref: "Markus 1,44" }
   ],
   "Markus 2": [
     { f: "Wie kam der Gelähmte zu Jesus?", a: ["Durch das geöffnete Dach", "Durch ein Fenster", "Auf einem Esel", "In einem Boot"], ref: "Markus 2,4" },
     { f: "Was sagte Jesus zuerst zu dem Gelähmten?", a: ["Deine Sünden sind dir vergeben", "Steh auf und geh heim", "Zeige dich dem Priester", "Wasche dich im Teich"], ref: "Markus 2,5" },
     { f: "Wo saß Levi, als Jesus ihn rief?", a: ["An der Zollstätte", "In der Synagoge", "Unter einem Feigenbaum", "In einem Boot"], ref: "Markus 2,14" },
     { f: "Wen zu berufen ist Jesus nach seinen eigenen Worten gekommen?", a: ["Sünder zur Buße", "Gerechte", "Schriftgelehrte", "Könige"], ref: "Markus 2,17" },
-    { f: "Was taten die Jünger am Sabbat, als sie durch die Kornfelder gingen?", a: ["Sie streiften Ähren ab", "Sie säten Weizen", "Sie banden Garben", "Sie zertraten das Korn"], ref: "Markus 2,23" }
+    { f: "Was taten die Jünger am Sabbat, als sie durch die Kornfelder gingen?", a: ["Sie streiften Ähren ab", "Sie säten Weizen", "Sie banden Garben", "Sie zertraten das Korn"], ref: "Markus 2,23" },
+    { f: "Wie viele Männer trugen den Gelähmten?", a: ["Vier", "Zwei", "Drei", "Sieben"], ref: "Markus 2,3" },
+    { f: "Was warfen die Schriftgelehrten Jesus in ihren Herzen vor?", a: ["Lästerung", "Diebstahl", "Faulheit", "Trunkenheit"], ref: "Markus 2,6–7" },
+    { f: "Wer braucht nach den Worten Jesu den Arzt?", a: ["Die Kranken", "Die Starken", "Die Reichen", "Die Gelehrten"], ref: "Markus 2,17" },
+    { f: "Wohinein füllt man neuen Wein?", a: ["In neue Schläuche", "In alte Schläuche", "In goldene Becher", "In steinerne Krüge"], ref: "Markus 2,22" },
+    { f: "Für wen wurde der Sabbat geschaffen?", a: ["Um des Menschen willen", "Um der Engel willen", "Um des Tempels willen", "Um des Königs willen"], ref: "Markus 2,27" }
   ],
   "Markus 3": [
     { f: "Was heilte Jesus am Sabbat in der Synagoge?", a: ["Eine verdorrte Hand", "Blinde Augen", "Ein taubes Ohr", "Einen lahmen Fuß"], ref: "Markus 3,1–5" },
     { f: "Wie viele Jünger bestimmte Jesus, damit sie bei ihm seien?", a: ["Zwölf", "Sieben", "Zehn", "Siebzig"], ref: "Markus 3,14" },
     { f: "Welchen Beinamen gab Jesus dem Simon?", a: ["Petrus", "Boanerges", "Barnabas", "Kananäus"], ref: "Markus 3,16" },
     { f: "Durch wen trieb Jesus nach der Behauptung der Schriftgelehrten die Dämonen aus?", a: ["Durch den Obersten der Dämonen", "Durch Elia", "Durch einen Engel", "Durch Johannes den Täufer"], ref: "Markus 3,22" },
-    { f: "Wer ist nach den Worten Jesu sein Bruder, seine Schwester und seine Mutter?", a: ["Wer den Willen Gottes tut", "Wer aus Nazareth stammt", "Wer viel Geld spendet", "Wer das Gesetz auswendig kennt"], ref: "Markus 3,35" }
+    { f: "Wer ist nach den Worten Jesu sein Bruder, seine Schwester und seine Mutter?", a: ["Wer den Willen Gottes tut", "Wer aus Nazareth stammt", "Wer viel Geld spendet", "Wer das Gesetz auswendig kennt"], ref: "Markus 3,35" },
+    { f: "Was sollte für Jesus wegen der Volksmenge bereitgehalten werden?", a: ["Ein kleines Schiff", "Ein Esel", "Ein Zelt", "Ein Haus"], ref: "Markus 3,9" },
+    { f: "Wie nannte Jesus die Söhne des Zebedäus?", a: ["Söhne des Donners", "Söhne des Lichts", "Söhne des Trostes", "Söhne des Friedens"], ref: "Markus 3,17" },
+    { f: "Was kann nach den Worten Jesu nicht bestehen?", a: ["Ein Reich, das mit sich selbst uneins ist", "Ein Haus ohne Fenster", "Ein Volk ohne König", "Eine Stadt ohne Mauer"], ref: "Markus 3,24" },
+    { f: "Was muss man tun, bevor man das Haus des Starken berauben kann?", a: ["Den Starken binden", "Den Starken bezahlen", "Auf die Nacht warten", "Die Tür aufbrechen"], ref: "Markus 3,27" },
+    { f: "Wer stand draußen und ließ Jesus rufen?", a: ["Seine Mutter und seine Brüder", "Die Pharisäer", "Die Jünger des Johannes", "Jairus und seine Frau"], ref: "Markus 3,31" }
   ],
   "Markus 4": [
     { f: "Was geschah mit dem Samen, der an den Weg fiel?", a: ["Die Vögel fraßen ihn auf", "Die Dornen erstickten ihn", "Das Wasser spülte ihn fort", "Er brachte dreißigfach Frucht"], ref: "Markus 4,4" },
     { f: "Wofür steht der Same im Gleichnis vom Sämann?", a: ["Für das Wort", "Für das Geld", "Für die Engel", "Für das Gesetz des Kaisers"], ref: "Markus 4,14" },
     { f: "Womit vergleicht Jesus das Reich Gottes?", a: ["Mit einem Senfkorn", "Mit einem Weinstock", "Mit einem Feigenblatt", "Mit einem Palmzweig"], ref: "Markus 4,30–31" },
     { f: "Was tat Jesus während des Sturms auf dem See?", a: ["Er schlief", "Er ruderte", "Er sang", "Er fischte"], ref: "Markus 4,38" },
-    { f: "Was fragte Jesus die Jünger, nachdem es still geworden war?", a: ["Was seid ihr so furchtsam?", "Wo sind eure Netze?", "Warum habt ihr nicht gerudert?", "Wollt ihr umkehren?"], ref: "Markus 4,40" }
+    { f: "Was fragte Jesus die Jünger, nachdem es still geworden war?", a: ["Was seid ihr so furchtsam?", "Wo sind eure Netze?", "Warum habt ihr nicht gerudert?", "Wollt ihr umkehren?"], ref: "Markus 4,40" },
+    { f: "Wo saß Jesus, als er das Gleichnis vom Sämann erzählte?", a: ["In einem Schiff auf dem See", "Auf dem Dach eines Hauses", "Unter einem Ölbaum", "Im Tempel"], ref: "Markus 4,1" },
+    { f: "Warum verdorrte die Saat auf dem felsigen Boden?", a: ["Sie hatte keine Wurzel", "Sie bekam zu viel Regen", "Die Schafe zertraten sie", "Der Sämann vergaß sie"], ref: "Markus 4,6" },
+    { f: "Wohin setzt man das Licht nach den Worten Jesu?", a: ["Auf den Leuchter", "Unter den Scheffel", "Unter das Bett", "Vor die Tür"], ref: "Markus 4,21" },
+    { f: "Worauf schlief Jesus im Schiff?", a: ["Auf einem Kissen", "Auf einem Netz", "Auf einem Fell", "Auf Stroh"], ref: "Markus 4,38" },
+    { f: "Mit welchen Worten stillte Jesus den Sturm?", a: ["Schweig, werde still!", "Weiche von hier!", "Es werde Licht!", "Tu dich auf!"], ref: "Markus 4,39" }
   ],
   "Markus 5": [
     { f: "Wo hatte der Besessene im Gebiet der Gadarener seine Wohnung?", a: ["In den Gräbern", "In einer Synagoge", "In einem Boot", "In einem Weinberg"], ref: "Markus 5,3" },
     { f: "Welchen Namen nannte der unreine Geist?", a: ["Legion", "Beelzebul", "Barabbas", "Bartimäus"], ref: "Markus 5,9" },
     { f: "In welche Tiere fuhren die unreinen Geister?", a: ["In Schweine", "In Schafe", "In Esel", "In Hunde"], ref: "Markus 5,13" },
     { f: "Was berührte die Frau, die seit zwölf Jahren Blutfluss hatte?", a: ["Das Gewand Jesu", "Die Hand Jesu", "Den Stab des Petrus", "Den Vorhang im Tempel"], ref: "Markus 5,25–27" },
-    { f: "Wer war Jairus?", a: ["Ein Oberster der Synagoge", "Ein römischer Hauptmann", "Ein Zöllner", "Ein Fischer"], ref: "Markus 5,22" }
+    { f: "Wer war Jairus?", a: ["Ein Oberster der Synagoge", "Ein römischer Hauptmann", "Ein Zöllner", "Ein Fischer"], ref: "Markus 5,22" },
+    { f: "Womit hatte man den Besessenen oft gebunden?", a: ["Mit Fußfesseln und Ketten", "Mit Seilen aus Hanf", "Mit einem Netz", "Mit ledernen Gürteln"], ref: "Markus 5,4" },
+    { f: "Worum baten die Leute Jesus nach dem Tod der Schweine?", a: ["Aus ihrem Gebiet wegzugehen", "Bei ihnen zu bleiben", "Die Schweine zu bezahlen", "Noch mehr Kranke zu heilen"], ref: "Markus 5,17" },
+    { f: "Wo sollte der Geheilte erzählen, was der Herr an ihm getan hatte?", a: ["In seinem Haus, bei den Seinen", "Im Tempel, bei den Priestern", "In Rom, beim Kaiser", "In Jerusalem, bei den Schriftgelehrten"], ref: "Markus 5,19" },
+    { f: "Was bedeutet „Talita kumi“?", a: ["Mädchen, steh auf!", "Mädchen, weine nicht!", "Tochter, geh hin in Frieden!", "Kind, fürchte dich nicht!"], ref: "Markus 5,41" },
+    { f: "Wie alt war die Tochter des Jairus?", a: ["Zwölf Jahre", "Sieben Jahre", "Drei Jahre", "Zwanzig Jahre"], ref: "Markus 5,42" }
   ],
   "Markus 6": [
     { f: "Welchen Beruf hatte Jesus nach den Worten der Leute in seiner Vaterstadt?", a: ["Zimmermann", "Fischer", "Zeltmacher", "Hirte"], ref: "Markus 6,3" },
     { f: "Wie sandte Jesus die Zwölf aus?", a: ["Je zwei und zwei", "Alle zusammen", "Jeden allein", "In drei Gruppen"], ref: "Markus 6,7" },
     { f: "Was forderte die Tochter der Herodias von König Herodes?", a: ["Das Haupt Johannes des Täufers", "Die Hälfte des Königreichs", "Ein goldenes Kleid", "Die Freilassung eines Gefangenen"], ref: "Markus 6,24–25" },
     { f: "Wie viele Körbe mit Brocken blieben bei der Speisung der Fünftausend übrig?", a: ["Zwölf", "Fünf", "Sieben", "Zwei"], ref: "Markus 6,43" },
-    { f: "Wofür hielten die Jünger Jesus, als er auf dem See ging?", a: ["Für ein Gespenst", "Für einen Engel", "Für Elia", "Für einen Fischer"], ref: "Markus 6,49" }
+    { f: "Wofür hielten die Jünger Jesus, als er auf dem See ging?", a: ["Für ein Gespenst", "Für einen Engel", "Für Elia", "Für einen Fischer"], ref: "Markus 6,49" },
+    { f: "Wo ist ein Prophet nach den Worten Jesu verachtet?", a: ["In seiner Vaterstadt", "In der Wüste", "Am Königshof", "In fremden Ländern"], ref: "Markus 6,4" },
+    { f: "Was sollten die Jünger auf den Weg mitnehmen?", a: ["Nur einen Stab", "Brot und Geld", "Zwei Hemden", "Eine große Tasche"], ref: "Markus 6,8" },
+    { f: "Warum hatte Jesus Erbarmen mit der Volksmenge?", a: ["Sie waren wie Schafe, die keinen Hirten haben", "Sie hatten ihre Häuser verloren", "Sie waren wie Schiffe ohne Segel", "Sie hatten keine Schuhe"], ref: "Markus 6,34" },
+    { f: "Wie viele Brote und Fische hatten die Jünger?", a: ["Fünf Brote und zwei Fische", "Sieben Brote und fünf Fische", "Zwei Brote und zwölf Fische", "Zwölf Brote und keinen Fisch"], ref: "Markus 6,38" },
+    { f: "Was sagte Jesus zu den erschrockenen Jüngern im Boot?", a: ["Seid getrost, ich bin’s; fürchtet euch nicht!", "Werft die Netze noch einmal aus!", "Kehrt um und rudert zurück!", "Warum habt ihr mich nicht geweckt?"], ref: "Markus 6,50" }
   ],
   "Markus 7": [
     { f: "Was bemängelten die Pharisäer an den Jüngern Jesu?", a: ["Sie aßen mit ungewaschenen Händen", "Sie fasteten zu oft", "Sie beteten zu laut", "Sie zahlten keine Steuern"], ref: "Markus 7,2–5" },
     { f: "Welches Gebot umgingen die Pharisäer mit dem „Korban“?", a: ["Vater und Mutter zu ehren", "Den Sabbat zu heiligen", "Nicht zu stehlen", "Kein falsches Zeugnis zu reden"], ref: "Markus 7,10–13" },
     { f: "Was verunreinigt den Menschen nach den Worten Jesu?", a: ["Was aus dem Menschen herauskommt", "Was er isst", "Was er anfasst", "Was er trinkt"], ref: "Markus 7,15" },
     { f: "Woher stammte die Frau, die für ihre Tochter bat?", a: ["Aus Syrophönizien", "Aus Judäa", "Aus Rom", "Aus Ägypten"], ref: "Markus 7,26" },
-    { f: "Was bedeutet das Wort „Ephata“?", a: ["Tu dich auf!", "Steh auf!", "Sei still!", "Folge mir nach!"], ref: "Markus 7,34" }
+    { f: "Was bedeutet das Wort „Ephata“?", a: ["Tu dich auf!", "Steh auf!", "Sei still!", "Folge mir nach!"], ref: "Markus 7,34" },
+    { f: "Woran hielten sich die Pharisäer beim Händewaschen?", a: ["An die Überlieferung der Alten", "An einen Befehl des Kaisers", "An ein Wort des Täufers", "An den Rat der Ärzte"], ref: "Markus 7,3" },
+    { f: "Welchen Propheten nannte Jesus, als er mit den Pharisäern sprach?", a: ["Jesaja", "Jona", "Daniel", "Elia"], ref: "Markus 7,6" },
+    { f: "Womit ehrte das Volk Gott, während das Herz fern war?", a: ["Mit den Lippen", "Mit Gold", "Mit Tänzen", "Mit Opfertieren"], ref: "Markus 7,6" },
+    { f: "Woher kommen nach den Worten Jesu die bösen Gedanken?", a: ["Aus dem Herzen des Menschen", "Aus dem Essen", "Aus der Wüste", "Aus ungewaschenen Händen"], ref: "Markus 7,21" },
+    { f: "Was essen die Hunde unter dem Tisch, wie die Frau sagte?", a: ["Von den Brosamen der Kinder", "Von den Fischen der Jünger", "Vom Opferfleisch", "Vom Brot der Priester"], ref: "Markus 7,28" }
   ],
   "Markus 8": [
     { f: "Wie viele Brote hatten die Jünger bei der Speisung der Viertausend?", a: ["Sieben", "Fünf", "Zwei", "Zwölf"], ref: "Markus 8,5" },
     { f: "Vor welchem Sauerteig warnte Jesus die Jünger?", a: ["Vor dem der Pharisäer und des Herodes", "Vor dem der Römer", "Vor dem der Fischer", "Vor dem der Samariter"], ref: "Markus 8,15" },
     { f: "Was sah der Blinde von Bethsaida zuerst, als er wieder sehen konnte?", a: ["Leute, als sähe er wandelnde Bäume", "Ein helles Licht am Himmel", "Nur das Gesicht Jesu", "Den Tempel in Jerusalem"], ref: "Markus 8,24" },
     { f: "Was antwortete Petrus auf die Frage, wer Jesus sei?", a: ["Du bist der Christus!", "Du bist Elia!", "Du bist Johannes der Täufer!", "Du bist ein Schriftgelehrter!"], ref: "Markus 8,29" },
-    { f: "Was soll tun, wer Jesus nachkommen will?", a: ["Sich selbst verleugnen und sein Kreuz auf sich nehmen", "Nach Jerusalem ziehen", "Vierzig Tage fasten", "Alle Schriften auswendig lernen"], ref: "Markus 8,34" }
+    { f: "Was soll tun, wer Jesus nachkommen will?", a: ["Sich selbst verleugnen und sein Kreuz auf sich nehmen", "Nach Jerusalem ziehen", "Vierzig Tage fasten", "Alle Schriften auswendig lernen"], ref: "Markus 8,34" },
+    { f: "Wie lange war die Volksmenge schon bei Jesus geblieben?", a: ["Drei Tage", "Einen Tag", "Sieben Tage", "Zwei Wochen"], ref: "Markus 8,2" },
+    { f: "Was forderten die Pharisäer von Jesus?", a: ["Ein Zeichen vom Himmel", "Ein Opfer im Tempel", "Geld für die Armen", "Ein Lied Davids"], ref: "Markus 8,11" },
+    { f: "Was hatten die Jünger auf dem Schiff vergessen?", a: ["Brote mitzunehmen", "Die Netze zu flicken", "Die Segel zu setzen", "Wasser zu schöpfen"], ref: "Markus 8,14" },
+    { f: "Mit welchen Worten wies Jesus den Petrus zurecht?", a: ["Weiche von mir, Satan!", "Schweig, werde still!", "Du Kleingläubiger!", "Geh hin und schlafe!"], ref: "Markus 8,33" },
+    { f: "Was hilft einem Menschen nichts, wenn er dabei sein Leben verliert?", a: ["Die ganze Welt zu gewinnen", "Viele Freunde zu haben", "Lange zu fasten", "Das Gesetz zu kennen"], ref: "Markus 8,36" }
   ],
   "Markus 9": [
     { f: "Welche beiden Männer erschienen auf dem Berg und redeten mit Jesus?", a: ["Elia und Mose", "David und Salomo", "Abraham und Isaak", "Jesaja und Jeremia"], ref: "Markus 9,4" },
     { f: "Was sagte die Stimme aus der Wolke?", a: ["Dies ist mein geliebter Sohn; auf ihn sollt ihr hören!", "Baut mir hier drei Hütten!", "Fürchtet euch nicht!", "Geht hin in alle Welt!"], ref: "Markus 9,7" },
     { f: "Was rief der Vater des kranken Jungen?", a: ["Ich glaube, Herr; hilf mir, loszukommen von meinem Unglauben!", "Herr, lehre uns beten!", "Herr, wohin sollen wir gehen?", "Herr, ich habe gesündigt!"], ref: "Markus 9,24" },
     { f: "Worüber hatten die Jünger auf dem Weg gesprochen?", a: ["Wer der Größte sei", "Wer das Essen kauft", "Wohin sie gehen sollten", "Wer Jesus verraten werde"], ref: "Markus 9,34" },
-    { f: "Wen stellte Jesus mitten unter die Jünger?", a: ["Ein Kind", "Einen Schriftgelehrten", "Eine Witwe", "Einen Hirten"], ref: "Markus 9,36" }
+    { f: "Wen stellte Jesus mitten unter die Jünger?", a: ["Ein Kind", "Einen Schriftgelehrten", "Eine Witwe", "Einen Hirten"], ref: "Markus 9,36" },
+    { f: "Welche drei Jünger nahm Jesus mit auf den Berg?", a: ["Petrus, Jakobus und Johannes", "Andreas, Philippus und Thomas", "Petrus, Andreas und Matthäus", "Judas, Simon und Bartholomäus"], ref: "Markus 9,2" },
+    { f: "Was wollte Petrus auf dem Berg bauen?", a: ["Drei Hütten", "Einen Altar", "Einen Turm", "Ein Boot"], ref: "Markus 9,5" },
+    { f: "Wie wurden die Kleider Jesu auf dem Berg?", a: ["Glänzend und sehr weiß", "Rot wie Purpur", "Golden wie die Sonne", "Dunkel wie die Nacht"], ref: "Markus 9,3" },
+    { f: "Was muss nach den Worten Jesu sein, wer der Erste sein will?", a: ["Von allen der Letzte und aller Diener", "Der Stärkste von allen", "Der Klügste unter den Lehrern", "Der Älteste im Haus"], ref: "Markus 9,35" },
+    { f: "Was wird belohnt, wenn man es im Namen Jesu reicht?", a: ["Ein Becher Wasser", "Ein Korb Feigen", "Ein goldener Ring", "Ein Krug Öl"], ref: "Markus 9,41" }
   ],
   "Markus 10": [
     { f: "Worüber wollten die Pharisäer Jesus mit einer Frage versuchen?", a: ["Über die Ehescheidung", "Über die Steuer", "Über das Fasten", "Über den Zehnten"], ref: "Markus 10,2" },
     { f: "Warum ging der reiche Mann traurig davon?", a: ["Er hatte viele Güter", "Er war krank", "Er hatte seine Familie verloren", "Er hatte sich verlaufen"], ref: "Markus 10,22" },
     { f: "Was baten Jakobus und Johannes von Jesus?", a: ["Neben ihm in seiner Herrlichkeit zu sitzen", "Feuer vom Himmel fallen zu lassen", "Auf dem Wasser zu gehen", "Nach Hause gehen zu dürfen"], ref: "Markus 10,37" },
     { f: "Wozu ist der Sohn des Menschen gekommen?", a: ["Um zu dienen und sein Leben zu geben", "Um sich dienen zu lassen", "Um ein irdischer König zu werden", "Um den Tempel zu bauen"], ref: "Markus 10,45" },
-    { f: "Wie hieß der blinde Bettler bei Jericho?", a: ["Bartimäus", "Jairus", "Zachäus", "Malchus"], ref: "Markus 10,46" }
+    { f: "Wie hieß der blinde Bettler bei Jericho?", a: ["Bartimäus", "Jairus", "Zachäus", "Malchus"], ref: "Markus 10,46" },
+    { f: "Wen tadelten die Jünger?", a: ["Die Leute, die Kinder zu Jesus brachten", "Die Pharisäer mit ihren Fragen", "Den reichen Mann", "Die Hirten vom Feld"], ref: "Markus 10,13" },
+    { f: "Wie soll man das Reich Gottes annehmen?", a: ["Wie ein Kind", "Wie ein König", "Wie ein Krieger", "Wie ein Gelehrter"], ref: "Markus 10,15" },
+    { f: "Was geht leichter durch ein Nadelöhr, als dass ein Reicher ins Reich Gottes kommt?", a: ["Ein Kamel", "Ein Elefant", "Ein Pferd", "Ein Ochse"], ref: "Markus 10,25" },
+    { f: "Was sagte Jesus voraus: Wann wird der Sohn des Menschen auferstehen?", a: ["Am dritten Tag", "Am siebten Tag", "Nach vierzig Tagen", "Am Passahfest des nächsten Jahres"], ref: "Markus 10,34" },
+    { f: "Was warf Bartimäus ab, als Jesus ihn rufen ließ?", a: ["Seinen Mantel", "Seinen Stab", "Seine Schuhe", "Seine Schale"], ref: "Markus 10,50" }
   ],
   "Markus 11": [
     { f: "Worauf ritt Jesus nach Jerusalem hinein?", a: ["Auf einem Füllen", "Auf einem Kamel", "Auf einem Pferd", "Auf einem Ochsen"], ref: "Markus 11,7" },
     { f: "Was riefen die Leute beim Einzug?", a: ["Hosianna!", "Kreuzige ihn!", "Maranatha!", "Ephata!"], ref: "Markus 11,9" },
     { f: "Was fand Jesus an dem Feigenbaum?", a: ["Nur Blätter", "Reife Feigen", "Einen Vogel", "Dornen"], ref: "Markus 11,13" },
     { f: "Was soll das Haus Gottes nach den Worten Jesu heißen?", a: ["Ein Bethaus für alle Völker", "Ein Haus des Handels", "Ein Palast der Könige", "Ein Haus der Schriftgelehrten"], ref: "Markus 11,17" },
-    { f: "Welche Gegenfrage stellte Jesus den obersten Priestern?", a: ["Ob die Taufe des Johannes vom Himmel war", "Ob der Tempel alt sei", "Ob David König war", "Ob man am Sabbat heilen dürfe"], ref: "Markus 11,30" }
+    { f: "Welche Gegenfrage stellte Jesus den obersten Priestern?", a: ["Ob die Taufe des Johannes vom Himmel war", "Ob der Tempel alt sei", "Ob David König war", "Ob man am Sabbat heilen dürfe"], ref: "Markus 11,30" },
+    { f: "Wie viele Jünger schickte Jesus voraus, um das Füllen zu holen?", a: ["Zwei", "Drei", "Vier", "Zwölf"], ref: "Markus 11,1" },
+    { f: "Was breiteten viele auf dem Weg aus?", a: ["Ihre Kleider", "Ihre Netze", "Teppiche aus dem Tempel", "Weizengarben"], ref: "Markus 11,8" },
+    { f: "Wessen Tische stieß Jesus im Tempel um?", a: ["Die der Wechsler", "Die der Schreiber", "Die der Fischer", "Die der Bäcker"], ref: "Markus 11,15" },
+    { f: "Was war am nächsten Morgen mit dem Feigenbaum geschehen?", a: ["Er war von den Wurzeln an verdorrt", "Er trug viele Früchte", "Er war umgehauen", "Er stand in Blüte"], ref: "Markus 11,20" },
+    { f: "Was soll man tun, wenn man betet und etwas gegen jemand hat?", a: ["Ihm vergeben", "Ihn anklagen", "Ihm aus dem Weg gehen", "Dem Priester davon erzählen"], ref: "Markus 11,25" }
   ],
   "Markus 12": [
     { f: "Wen sandte der Besitzer des Weinbergs zuletzt?", a: ["Seinen geliebten Sohn", "Seinen Verwalter", "Einen Hauptmann", "Seinen Bruder"], ref: "Markus 12,6" },
     { f: "Wessen Bild war auf dem Denar, den Jesus sich zeigen ließ?", a: ["Das des Kaisers", "Das des Herodes", "Das des Mose", "Das des Hohenpriesters"], ref: "Markus 12,16" },
     { f: "Welche Gruppe sagt, es gebe keine Auferstehung?", a: ["Die Sadduzäer", "Die Pharisäer", "Die Schriftgelehrten", "Die Jünger des Johannes"], ref: "Markus 12,18" },
     { f: "Welches ist das zweite Gebot, das Jesus nennt?", a: ["Du sollst deinen Nächsten lieben wie dich selbst", "Du sollst nicht stehlen", "Du sollst den Sabbat halten", "Du sollst nicht lügen"], ref: "Markus 12,31" },
-    { f: "Was warf die arme Witwe in den Opferkasten?", a: ["Zwei Scherflein", "Einen Denar", "Dreißig Silberlinge", "Eine goldene Münze"], ref: "Markus 12,42" }
+    { f: "Was warf die arme Witwe in den Opferkasten?", a: ["Zwei Scherflein", "Einen Denar", "Dreißig Silberlinge", "Eine goldene Münze"], ref: "Markus 12,42" },
+    { f: "Was baute der Mensch in seinem Weinberg?", a: ["Einen Wachtturm", "Einen Brunnen", "Eine Scheune", "Einen Altar"], ref: "Markus 12,1" },
+    { f: "Was soll man dem Kaiser geben?", a: ["Was des Kaisers ist", "Den zehnten Teil von allem", "Nichts", "Die erste Ernte"], ref: "Markus 12,17" },
+    { f: "Wie viele Brüder kamen in der Frage der Sadduzäer vor?", a: ["Sieben", "Drei", "Zwölf", "Zwei"], ref: "Markus 12,20" },
+    { f: "Welches ist das erste Gebot, das Jesus nennt?", a: ["Den Herrn, deinen Gott, zu lieben", "Den Sabbat zu halten", "Vater und Mutter zu ehren", "Kein Bild zu machen"], ref: "Markus 12,29–30" },
+    { f: "Worin wollen die Schriftgelehrten gern einhergehen?", a: ["Im Talar", "In Kamelhaaren", "In einer Rüstung", "In alten Sandalen"], ref: "Markus 12,38" }
   ],
   "Markus 13": [
     { f: "Was kündigte Jesus über die Gebäude des Tempels an?", a: ["Kein Stein wird auf dem anderen bleiben", "Sie werden vergoldet", "Sie bleiben ewig stehen", "Sie werden vergrößert"], ref: "Markus 13,2" },
     { f: "An welchem Berg saß Jesus, als die Jünger ihn fragten?", a: ["Am Ölberg", "Am Sinai", "Am Karmel", "Am Tabor"], ref: "Markus 13,3" },
     { f: "Was muss zuvor allen Heidenvölkern verkündigt werden?", a: ["Das Evangelium", "Das Gesetz des Kaisers", "Die Zerstörung Roms", "Der Stammbaum Davids"], ref: "Markus 13,10" },
     { f: "Was wird nicht vergehen, wenn Himmel und Erde vergehen?", a: ["Die Worte Jesu", "Der Tempel", "Die Sterne", "Die Stadt Jerusalem"], ref: "Markus 13,31" },
-    { f: "Wozu fordert Jesus am Ende des Kapitels alle auf?", a: ["Wacht!", "Flieht!", "Schweigt!", "Kämpft!"], ref: "Markus 13,37" }
+    { f: "Wozu fordert Jesus am Ende des Kapitels alle auf?", a: ["Wacht!", "Flieht!", "Schweigt!", "Kämpft!"], ref: "Markus 13,37" },
+    { f: "Wovor warnt Jesus, weil viele in seinem Namen kommen werden?", a: ["Vor Verführung", "Vor Armut", "Vor Müdigkeit", "Vor Krankheit"], ref: "Markus 13,5–6" },
+    { f: "Wer wird gerettet werden?", a: ["Wer ausharrt bis ans Ende", "Wer am schnellsten flieht", "Wer sich gut versteckt", "Wer am meisten weiß"], ref: "Markus 13,13" },
+    { f: "Wohin sollen die Bewohner von Judäa fliehen?", a: ["Auf die Berge", "Auf das Meer", "In den Tempel", "Nach Ägypten"], ref: "Markus 13,14" },
+    { f: "Von welchem Baum sollen die Jünger ein Gleichnis lernen?", a: ["Vom Feigenbaum", "Vom Ölbaum", "Von der Zeder", "Von der Palme"], ref: "Markus 13,28" },
+    { f: "Wer kennt nach den Worten Jesu jenen Tag und jene Stunde?", a: ["Nur der Vater", "Die Engel im Himmel", "Die Schriftgelehrten", "Die Propheten"], ref: "Markus 13,32" }
   ],
   "Markus 14": [
     { f: "Was goss die Frau in Bethanien auf das Haupt Jesu?", a: ["Salböl aus echter, kostbarer Narde", "Wasser aus dem Jordan", "Neuen Wein", "Milch und Honig"], ref: "Markus 14,3" },
     { f: "In wessen Haus war Jesus in Bethanien zu Gast?", a: ["Im Haus Simons des Aussätzigen", "Im Haus des Zachäus", "Im Haus des Jairus", "Im Haus des Pilatus"], ref: "Markus 14,3" },
     { f: "Wie hieß das Grundstück, auf dem Jesus betete?", a: ["Gethsemane", "Golgatha", "Bethesda", "Emmaus"], ref: "Markus 14,32" },
     { f: "Woran sollte man Jesus bei der Gefangennahme erkennen?", a: ["An einem Kuss des Judas", "An seinem Mantel", "An seiner Stimme", "An einer Fackel"], ref: "Markus 14,44–45" },
-    { f: "Was geschah, unmittelbar nachdem Petrus Jesus zum dritten Mal verleugnet hatte?", a: ["Der Hahn krähte zum zweiten Mal", "Die Erde bebte", "Der Vorhang zerriss", "Ein Engel erschien"], ref: "Markus 14,71–72" }
+    { f: "Was geschah, unmittelbar nachdem Petrus Jesus zum dritten Mal verleugnet hatte?", a: ["Der Hahn krähte zum zweiten Mal", "Die Erde bebte", "Der Vorhang zerriss", "Ein Engel erschien"], ref: "Markus 14,71–72" },
+    { f: "Woran sollten zwei Jünger den Mann erkennen, dem sie in der Stadt folgen sollten?", a: ["Er trug einen Wasserkrug", "Er trug eine Fackel", "Er führte einen Esel", "Er trug ein Lamm"], ref: "Markus 14,13" },
+    { f: "Was sagte Jesus über das Brot, das er brach?", a: ["Das ist mein Leib", "Das ist das Brot Moses", "Das ist für die Armen", "Das ist das letzte Brot"], ref: "Markus 14,22" },
+    { f: "Wohin gingen Jesus und die Jünger nach dem Lobgesang?", a: ["An den Ölberg", "In den Tempel", "An den See Genezareth", "Nach Bethlehem"], ref: "Markus 14,26" },
+    { f: "Was taten die Jünger, während Jesus betete?", a: ["Sie schliefen", "Sie sangen", "Sie stritten", "Sie hielten Wache"], ref: "Markus 14,37" },
+    { f: "Wo wärmte sich Petrus?", a: ["Am Feuer im Hof des Hohenpriesters", "In einem Haus in Bethanien", "Am Herd des Pilatus", "Bei den Hirten auf dem Feld"], ref: "Markus 14,54" }
   ],
   "Markus 15": [
     { f: "Wen ließ Pilatus für die Volksmenge frei?", a: ["Barabbas", "Barnabas", "Bartimäus", "Simon von Kyrene"], ref: "Markus 15,15" },
     { f: "Wer wurde gezwungen, das Kreuz Jesu zu tragen?", a: ["Simon von Kyrene", "Joseph von Arimathia", "Simon Petrus", "Johannes"], ref: "Markus 15,21" },
     { f: "Was geschah im Tempel, als Jesus starb?", a: ["Der Vorhang riss entzwei", "Der Altar stürzte um", "Der Leuchter erlosch", "Die Türen fielen zu"], ref: "Markus 15,38" },
     { f: "Was sagte der Hauptmann, der Jesus gegenüberstand?", a: ["Wahrhaftig, dieser Mensch war Gottes Sohn!", "Nehmt ihn vom Kreuz ab!", "Seht, er ruft den Elia!", "Ich wasche meine Hände in Unschuld!"], ref: "Markus 15,39" },
-    { f: "Wer bat Pilatus um den Leib Jesu?", a: ["Joseph von Arimathia", "Simon von Kyrene", "Petrus", "Maria Magdalena"], ref: "Markus 15,43" }
+    { f: "Wer bat Pilatus um den Leib Jesu?", a: ["Joseph von Arimathia", "Simon von Kyrene", "Petrus", "Maria Magdalena"], ref: "Markus 15,43" },
+    { f: "Was fragte Pilatus Jesus?", a: ["Bist du der König der Juden?", "Bist du Elia?", "Woher kommst du?", "Wo sind deine Jünger?"], ref: "Markus 15,2" },
+    { f: "Woraus war die Krone, die die Soldaten Jesus aufsetzten?", a: ["Aus Dornen", "Aus Gold", "Aus Palmzweigen", "Aus Eisen"], ref: "Markus 15,17" },
+    { f: "Was bedeutet der Name Golgatha?", a: ["Schädelstätte", "Ölkelter", "Haus des Brotes", "Blutacker"], ref: "Markus 15,22" },
+    { f: "Wie viele Räuber wurden mit Jesus gekreuzigt?", a: ["Zwei", "Einer", "Drei", "Vier"], ref: "Markus 15,27" },
+    { f: "Wohinein wickelte Joseph den Leib Jesu?", a: ["In Leinwand", "In einen Purpurmantel", "In Wolle", "In ein Fell"], ref: "Markus 15,46" }
   ],
   "Markus 16": [
     { f: "Worüber sorgten sich die Frauen auf dem Weg zum Grab?", a: ["Wer ihnen den Stein wegwälzt", "Ob die Tore der Stadt offen sind", "Wo sie Salben kaufen können", "Ob es regnen wird"], ref: "Markus 16,3" },
     { f: "Was trug der junge Mann im Grab?", a: ["Ein langes, weißes Gewand", "Eine Rüstung", "Einen Purpurmantel", "Ein Kleid aus Kamelhaaren"], ref: "Markus 16,5" },
     { f: "Wohin ging Jesus den Jüngern voraus?", a: ["Nach Galiläa", "Nach Ägypten", "Nach Damaskus", "Nach Rom"], ref: "Markus 16,7" },
     { f: "Wem erschien der auferstandene Jesus nach Vers 9 zuerst?", a: ["Maria Magdalena", "Petrus", "Thomas", "Pilatus"], ref: "Markus 16,9" },
-    { f: "Was sollen die Jünger der ganzen Schöpfung verkündigen?", a: ["Das Evangelium", "Das Gesetz Moses", "Den Zorn des Kaisers", "Den Untergang Roms"], ref: "Markus 16,15" }
+    { f: "Was sollen die Jünger der ganzen Schöpfung verkündigen?", a: ["Das Evangelium", "Das Gesetz Moses", "Den Zorn des Kaisers", "Den Untergang Roms"], ref: "Markus 16,15" },
+    { f: "Wann kamen die Frauen zum Grab?", a: ["Sehr früh, als die Sonne aufging", "Um Mitternacht", "Am Mittag", "Am Abend des Sabbats"], ref: "Markus 16,2" },
+    { f: "Was fanden die Frauen am Grab vor?", a: ["Der Stein war weggewälzt", "Das Grab war bewacht", "Die Jünger warteten schon", "Der Stein war versiegelt"], ref: "Markus 16,4" },
+    { f: "Welchen Jünger nannte der junge Mann mit Namen?", a: ["Petrus", "Johannes", "Thomas", "Andreas"], ref: "Markus 16,7" },
+    { f: "Wofür tadelte Jesus die Elf?", a: ["Für ihren Unglauben", "Für ihre Flucht", "Für ihren Streit", "Für ihren Schlaf"], ref: "Markus 16,14" },
+    { f: "Wohin setzte sich der Herr, nachdem er aufgenommen worden war?", a: ["Zur Rechten Gottes", "Auf den Thron Davids", "Auf den Ölberg", "Zu Mose und Elia"], ref: "Markus 16,19" }
   ],
   "Apostelgeschichte 1": [
     { f: "Wie lange erschien Jesus den Aposteln nach seinem Leiden?", a: ["40 Tage", "3 Tage", "7 Tage", "50 Tage"], ref: "Apostelgeschichte 1,3" },
     { f: "Was sollten die Jünger in Jerusalem abwarten?", a: ["Die Verheißung des Vaters", "Das Ende des Winters", "Die Ankunft des Kaisers", "Das Laubhüttenfest"], ref: "Apostelgeschichte 1,4" },
     { f: "Was nahm Jesus vor den Augen der Jünger weg?", a: ["Eine Wolke", "Ein feuriger Wagen", "Ein Sturmwind", "Ein Boot"], ref: "Apostelgeschichte 1,9" },
     { f: "Wessen Platz unter den Aposteln musste neu besetzt werden?", a: ["Der des Judas", "Der des Thomas", "Der des Jakobus", "Der des Andreas"], ref: "Apostelgeschichte 1,16–20" },
-    { f: "Auf wen fiel das Los?", a: ["Auf Matthias", "Auf Barnabas", "Auf Stephanus", "Auf Silas"], ref: "Apostelgeschichte 1,26" }
+    { f: "Auf wen fiel das Los?", a: ["Auf Matthias", "Auf Barnabas", "Auf Stephanus", "Auf Silas"], ref: "Apostelgeschichte 1,26" },
+    { f: "An wen ist die Apostelgeschichte gerichtet?", a: ["An Theophilus", "An Timotheus", "An Titus", "An Philemon"], ref: "Apostelgeschichte 1,1" },
+    { f: "Bis wohin sollten die Jünger Zeugen Jesu sein?", a: ["Bis an das Ende der Erde", "Bis an die Grenze Galiläas", "Bis nach Rom", "Bis an das Rote Meer"], ref: "Apostelgeschichte 1,8" },
+    { f: "Wie waren die zwei Männer gekleidet, die bei den Jüngern standen?", a: ["In weißer Kleidung", "In Purpur", "In Kamelhaaren", "In Rüstungen"], ref: "Apostelgeschichte 1,10" },
+    { f: "Von welchem Berg kehrten die Jünger nach Jerusalem zurück?", a: ["Vom Ölberg", "Vom Sinai", "Vom Tabor", "Vom Karmel"], ref: "Apostelgeschichte 1,12" },
+    { f: "Wie viele Menschen waren beisammen, als Petrus aufstand?", a: ["Etwa 120", "Etwa 12", "Etwa 70", "Etwa 3000"], ref: "Apostelgeschichte 1,15" }
   ],
   "Apostelgeschichte 2": [
     { f: "Womit wird das Brausen vom Himmel verglichen?", a: ["Mit einem daherfahrenden gewaltigen Wind", "Mit einer Posaune", "Mit einem Wasserfall", "Mit brüllenden Löwen"], ref: "Apostelgeschichte 2,2" },
     { f: "Was erschien den Versammelten am Pfingsttag?", a: ["Zungen wie von Feuer", "Ein Regenbogen", "Ein heller Stern", "Tauben"], ref: "Apostelgeschichte 2,3" },
     { f: "Welchen Propheten zitierte Petrus zuerst in seiner Predigt?", a: ["Joel", "Jona", "Amos", "Micha"], ref: "Apostelgeschichte 2,16–17" },
     { f: "Wie viele Seelen wurden an diesem Tag hinzugetan?", a: ["Etwa dreitausend", "Etwa zwölf", "Etwa fünfhundert", "Etwa siebzig"], ref: "Apostelgeschichte 2,41" },
-    { f: "Worin blieben die Gläubigen beständig?", a: ["In der Lehre der Apostel, in der Gemeinschaft, im Brotbrechen und in den Gebeten", "Im Handel und im Reisen", "Im Fasten und im Schweigen", "Im Bau eines neuen Tempels"], ref: "Apostelgeschichte 2,42" }
+    { f: "Worin blieben die Gläubigen beständig?", a: ["In der Lehre der Apostel, in der Gemeinschaft, im Brotbrechen und in den Gebeten", "Im Handel und im Reisen", "Im Fasten und im Schweigen", "Im Bau eines neuen Tempels"], ref: "Apostelgeschichte 2,42" },
+    { f: "An welchem Tag waren alle einmütig beisammen?", a: ["Am Tag der Pfingsten", "Am Passahfest", "Am Laubhüttenfest", "Am Versöhnungstag"], ref: "Apostelgeschichte 2,1" },
+    { f: "Was sagten Spötter über die Jünger?", a: ["Sie sind voll süßen Weines", "Sie sind verrückt vor Hunger", "Sie sind Räuber", "Sie sind entlaufene Sklaven"], ref: "Apostelgeschichte 2,13" },
+    { f: "Welche Stunde des Tages war es, als Petrus redete?", a: ["Die dritte", "Die sechste", "Die neunte", "Die zwölfte"], ref: "Apostelgeschichte 2,15" },
+    { f: "Wie ging es den Zuhörern nach der Predigt?", a: ["Es drang ihnen durchs Herz", "Sie lachten laut", "Sie schliefen ein", "Sie wurden zornig"], ref: "Apostelgeschichte 2,37" },
+    { f: "Wozu forderte Petrus die Zuhörer auf?", a: ["Buße zu tun und sich taufen zu lassen", "Nach Galiläa zu gehen", "Ein Opfer zu bringen", "Den Tempel zu reinigen"], ref: "Apostelgeschichte 2,38" }
   ],
   "Apostelgeschichte 3": [
     { f: "Zu welcher Zeit gingen Petrus und Johannes in den Tempel?", a: ["Um die neunte Stunde, da man zu beten pflegte", "Um Mitternacht, als alle schliefen", "Bei Sonnenaufgang, vor der Arbeit", "Um die dritte Stunde, beim Opfer"], ref: "Apostelgeschichte 3,1" },
     { f: "Wie hieß die Pforte, an der der Lahme saß?", a: ["Die „Schöne“", "Die „Enge“", "Die „Goldene“", "Die „Alte“"], ref: "Apostelgeschichte 3,2" },
     { f: "Was hatte Petrus nach eigenen Worten nicht?", a: ["Silber und Gold", "Brot und Wein", "Zeit und Kraft", "Stab und Mantel"], ref: "Apostelgeschichte 3,6" },
     { f: "Was tat der Geheilte im Tempel?", a: ["Er lief und sprang umher und lobte Gott", "Er schlief vor Müdigkeit ein", "Er kaufte ein Opfertier", "Er versteckte sich"], ref: "Apostelgeschichte 3,8" },
-    { f: "Wodurch wurde der Mann nach den Worten des Petrus stark gemacht?", a: ["Durch den Glauben an den Namen Jesu", "Durch die Kraft des Petrus", "Durch eine besondere Salbe", "Durch das Wasser im Tempel"], ref: "Apostelgeschichte 3,12–16" }
+    { f: "Wodurch wurde der Mann nach den Worten des Petrus stark gemacht?", a: ["Durch den Glauben an den Namen Jesu", "Durch die Kraft des Petrus", "Durch eine besondere Salbe", "Durch das Wasser im Tempel"], ref: "Apostelgeschichte 3,12–16" },
+    { f: "Seit wann war der Mann lahm?", a: ["Von Mutterleib an", "Seit einem Sturz", "Seit zwölf Jahren", "Seit einem Krieg"], ref: "Apostelgeschichte 3,2" },
+    { f: "Worum bat der Lahme Petrus und Johannes?", a: ["Um ein Almosen", "Um Heilung", "Um Wasser", "Um einen neuen Stab"], ref: "Apostelgeschichte 3,3" },
+    { f: "Wie heißt die Halle, in der das Volk zusammenlief?", a: ["Halle Salomos", "Halle Davids", "Halle des Herodes", "Halle der Könige"], ref: "Apostelgeschichte 3,11" },
+    { f: "Wen hatte das Volk statt Jesus freigebeten?", a: ["Einen Mörder", "Einen Propheten", "Einen Zöllner", "Einen Priester"], ref: "Apostelgeschichte 3,14" },
+    { f: "Wen hat Mose den Vätern angekündigt?", a: ["Einen Propheten aus ihren Brüdern", "Einen König aus Rom", "Einen Engel mit dem Schwert", "Einen Richter aus Ägypten"], ref: "Apostelgeschichte 3,22" }
   ],
   "Apostelgeschichte 4": [
     { f: "Warum waren die Priester und Sadduzäer aufgebracht?", a: ["Die Apostel verkündigten in Jesus die Auferstehung aus den Toten", "Die Apostel hatten Geld gestohlen", "Die Apostel aßen am Sabbat", "Die Apostel hatten den Tempel beschädigt"], ref: "Apostelgeschichte 4,2" },
     { f: "Was ist aus dem Stein geworden, den die Bauleute verworfen haben?", a: ["Der Eckstein", "Ein Altar", "Eine Stufe", "Ein Mühlstein"], ref: "Apostelgeschichte 4,11" },
     { f: "Was verbot der Hohe Rat Petrus und Johannes?", a: ["Im Namen Jesu zu reden und zu lehren", "Die Stadt zu verlassen", "Im Tempel zu beten", "Mit Fischern zu sprechen"], ref: "Apostelgeschichte 4,18" },
     { f: "Was geschah nach dem Gebet der Gemeinde?", a: ["Die Stätte erbebte", "Es begann zu regnen", "Das Licht erlosch", "Die Türen öffneten sich"], ref: "Apostelgeschichte 4,31" },
-    { f: "Was bedeutet der Name Barnabas?", a: ["Sohn des Trostes", "Sohn des Donners", "Fels", "Der Kleine"], ref: "Apostelgeschichte 4,36" }
+    { f: "Was bedeutet der Name Barnabas?", a: ["Sohn des Trostes", "Sohn des Donners", "Fels", "Der Kleine"], ref: "Apostelgeschichte 4,36" },
+    { f: "Auf wie viele stieg die Zahl der Männer, die gläubig wurden?", a: ["Etwa fünftausend", "Etwa zwölf", "Etwa fünfhundert", "Etwa siebzig"], ref: "Apostelgeschichte 4,4" },
+    { f: "In wem allein ist das Heil zu finden?", a: ["In Jesus Christus", "In Mose", "In Abraham", "In den Engeln"], ref: "Apostelgeschichte 4,10–12" },
+    { f: "Was erkannte der Hohe Rat an Petrus und Johannes?", a: ["Dass sie mit Jesus gewesen waren", "Dass sie aus Rom kamen", "Dass sie Priester waren", "Dass sie Soldaten gewesen waren"], ref: "Apostelgeschichte 4,13" },
+    { f: "Wovon konnten die Apostel nicht schweigen?", a: ["Von dem, was sie gesehen und gehört hatten", "Von ihrer Heimat", "Von den Fehlern der Priester", "Von ihrer Arbeit als Fischer"], ref: "Apostelgeschichte 4,20" },
+    { f: "Was hatten die Gläubigen miteinander gemeinsam?", a: ["Alle Dinge", "Nur das Brot", "Nur die Häuser", "Nur die Kleider"], ref: "Apostelgeschichte 4,32" }
   ],
   "Apostelgeschichte 5": [
     { f: "Was hielten Ananias und Saphira heimlich zurück?", a: ["Etwas vom Erlös ihres Gutes", "Ein Stück Land", "Einen Brief des Paulus", "Vorräte an Korn"], ref: "Apostelgeschichte 5,1–2" },
     { f: "Wen hatte Ananias nach den Worten des Petrus belogen?", a: ["Gott", "Den Kaiser", "Den Hohenpriester", "Seine Nachbarn"], ref: "Apostelgeschichte 5,4" },
     { f: "Wer öffnete den Aposteln die Türen des Gefängnisses?", a: ["Ein Engel des Herrn", "Der Kerkermeister", "Ein römischer Hauptmann", "Gamaliel"], ref: "Apostelgeschichte 5,19" },
     { f: "Was antworteten Petrus und die Apostel dem Hohen Rat?", a: ["Man muss Gott mehr gehorchen als den Menschen!", "Wir werden von nun an schweigen!", "Wir berufen uns auf den Kaiser!", "Wir wissen nichts von Jesus!"], ref: "Apostelgeschichte 5,29" },
-    { f: "Was riet Gamaliel dem Hohen Rat?", a: ["Lasst ab von diesen Menschen", "Bringt sie nach Rom", "Werft sie den Löwen vor", "Schickt sie in die Wüste"], ref: "Apostelgeschichte 5,34–38" }
+    { f: "Was riet Gamaliel dem Hohen Rat?", a: ["Lasst ab von diesen Menschen", "Bringt sie nach Rom", "Werft sie den Löwen vor", "Schickt sie in die Wüste"], ref: "Apostelgeschichte 5,34–38" },
+    { f: "Wie viel Zeit lag zwischen dem Tod des Ananias und dem Kommen seiner Frau?", a: ["Etwa drei Stunden", "Drei Tage", "Eine Woche", "Etwa zehn Minuten"], ref: "Apostelgeschichte 5,7" },
+    { f: "Was sollte auf die Kranken auf den Straßen fallen?", a: ["Der Schatten des Petrus", "Das Licht der Sonne", "Wasser aus dem Jordan", "Öl vom Altar"], ref: "Apostelgeschichte 5,15" },
+    { f: "Wo sollten die Apostel nach den Worten des Engels reden?", a: ["Im Tempel", "Auf dem Marktplatz in Rom", "Am See Genezareth", "In der Wüste"], ref: "Apostelgeschichte 5,20" },
+    { f: "Was fanden die Diener im Gefängnis?", a: ["Niemanden", "Einen schlafenden Petrus", "Einen Engel", "Zwei tote Wächter"], ref: "Apostelgeschichte 5,22–23" },
+    { f: "Warum freuten sich die Apostel nach den Schlägen?", a: ["Sie waren gewürdigt, für seinen Namen Schmach zu leiden", "Sie bekamen Geld als Entschädigung", "Sie durften nach Hause reisen", "Der Hohe Rat hatte sich entschuldigt"], ref: "Apostelgeschichte 5,41" }
   ],
   "Apostelgeschichte 6": [
     { f: "Wer wurde bei der täglichen Hilfeleistung übersehen?", a: ["Die Witwen der Hellenisten", "Die Kinder der Priester", "Die Kranken aus Galiläa", "Die Knechte der Leviten"], ref: "Apostelgeschichte 6,1" },
     { f: "Wie viele Männer sollten für diesen Dienst ausgewählt werden?", a: ["Sieben", "Drei", "Zehn", "Zwölf"], ref: "Apostelgeschichte 6,3" },
     { f: "Worin wollten die Apostel selbst beständig bleiben?", a: ["Im Gebet und im Dienst des Wortes", "Im Fasten und im Schweigen", "Im Dienst an den Tischen", "Im Sammeln von Spenden"], ref: "Apostelgeschichte 6,4" },
     { f: "Wie wird Stephanus beschrieben?", a: ["Voll Glaubens und Heiligen Geistes", "Reich und angesehen", "Schüchtern und still", "Ein Schüler des Gamaliel"], ref: "Apostelgeschichte 6,5" },
-    { f: "Wie sah das Angesicht des Stephanus vor dem Hohen Rat aus?", a: ["Wie das Angesicht eines Engels", "Wie von Tränen nass", "Wie das eines alten Mannes", "Bleich vor Angst"], ref: "Apostelgeschichte 6,15" }
+    { f: "Wie sah das Angesicht des Stephanus vor dem Hohen Rat aus?", a: ["Wie das Angesicht eines Engels", "Wie von Tränen nass", "Wie das eines alten Mannes", "Bleich vor Angst"], ref: "Apostelgeschichte 6,15" },
+    { f: "Welche Gruppe murrte gegen die Hebräer?", a: ["Die Hellenisten", "Die Samariter", "Die Römer", "Die Ägypter"], ref: "Apostelgeschichte 6,1" },
+    { f: "Was taten die Apostel mit den gewählten Männern?", a: ["Sie beteten und legten ihnen die Hände auf", "Sie gaben ihnen neue Kleider", "Sie schickten sie nach Rom", "Sie salbten sie zu Königen"], ref: "Apostelgeschichte 6,6" },
+    { f: "Wer wurde in großer Zahl dem Glauben gehorsam?", a: ["Priester", "Soldaten", "Zöllner", "Könige"], ref: "Apostelgeschichte 6,7" },
+    { f: "Was konnten die Gegner des Stephanus nicht?", a: ["Der Weisheit widerstehen, in der er redete", "Seine Sprache verstehen", "Ihn in der Stadt finden", "Seinen Namen herausfinden"], ref: "Apostelgeschichte 6,10" },
+    { f: "Wen stellten die Gegner gegen Stephanus auf?", a: ["Falsche Zeugen", "Römische Soldaten", "Seine eigenen Brüder", "Bezahlte Räuber"], ref: "Apostelgeschichte 6,13" }
   ],
   "Apostelgeschichte 7": [
     { f: "Wem erschien der Gott der Herrlichkeit in Mesopotamien?", a: ["Abraham", "Mose", "Jakob", "David"], ref: "Apostelgeschichte 7,2" },
     { f: "Wen verkauften die Patriarchen aus Neid nach Ägypten?", a: ["Joseph", "Benjamin", "Isaak", "Aaron"], ref: "Apostelgeschichte 7,9" },
     { f: "Wer zog Mose als ihren Sohn auf?", a: ["Die Tochter des Pharao", "Die Frau des Potiphar", "Eine Schwester Aarons", "Die Königin von Saba"], ref: "Apostelgeschichte 7,21" },
     { f: "Wen sah Stephanus zur Rechten Gottes stehen?", a: ["Jesus", "Mose", "Abraham", "Elia"], ref: "Apostelgeschichte 7,55–56" },
-    { f: "Worum bat Stephanus, als er gesteinigt wurde?", a: ["Herr, rechne ihnen diese Sünde nicht an!", "Herr, räche mein Blut!", "Herr, lass Feuer vom Himmel fallen!", "Herr, rette mich aus ihrer Hand!"], ref: "Apostelgeschichte 7,60" }
+    { f: "Worum bat Stephanus, als er gesteinigt wurde?", a: ["Herr, rechne ihnen diese Sünde nicht an!", "Herr, räche mein Blut!", "Herr, lass Feuer vom Himmel fallen!", "Herr, rette mich aus ihrer Hand!"], ref: "Apostelgeschichte 7,60" },
+    { f: "Wie viele Jahre sollten die Nachkommen Abrahams geknechtet werden?", a: ["400 Jahre", "40 Jahre", "70 Jahre", "12 Jahre"], ref: "Apostelgeschichte 7,6" },
+    { f: "Worin wurde Mose unterrichtet?", a: ["In aller Weisheit der Ägypter", "Im Handwerk der Zeltmacher", "Im Fischfang", "In der Kunst der Töpfer"], ref: "Apostelgeschichte 7,22" },
+    { f: "Wo erschien Mose der Engel des Herrn?", a: ["In der Feuerflamme eines Busches", "Auf dem Dach eines Palastes", "Am Ufer des Jordan", "In einem Boot auf dem Nil"], ref: "Apostelgeschichte 7,30" },
+    { f: "Wer baute Gott ein Haus?", a: ["Salomo", "David", "Mose", "Josua"], ref: "Apostelgeschichte 7,47" },
+    { f: "Bei wem legten die Zeugen ihre Kleider nieder?", a: ["Bei Saulus", "Bei Gamaliel", "Bei Philippus", "Bei Barnabas"], ref: "Apostelgeschichte 7,58" }
   ],
   "Apostelgeschichte 8": [
     { f: "Wer verkündigte in Samaria Christus?", a: ["Philippus", "Matthias", "Barnabas", "Thomas"], ref: "Apostelgeschichte 8,5" },
     { f: "Was wollte Simon mit Geld bekommen?", a: ["Die Vollmacht, den Heiligen Geist durch Handauflegung zu geben", "Einen Platz im Hohen Rat", "Das Grab Jesu in Jerusalem", "Die Freiheit eines Gefangenen"], ref: "Apostelgeschichte 8,18–19" },
     { f: "Wem diente der Kämmerer aus Äthiopien?", a: ["Der Königin Kandake", "Dem König Herodes", "Dem Kaiser Claudius", "Der Königin von Saba"], ref: "Apostelgeschichte 8,27" },
     { f: "Welchen Propheten las der Kämmerer auf seinem Wagen?", a: ["Jesaja", "Jeremia", "Daniel", "Joel"], ref: "Apostelgeschichte 8,28" },
-    { f: "Was geschah mit dem Kämmerer, nachdem er zum Glauben gekommen war?", a: ["Er wurde getauft", "Er kehrte nach Jerusalem um", "Er wurde blind", "Er verkaufte seinen Wagen"], ref: "Apostelgeschichte 8,36–38" }
+    { f: "Was geschah mit dem Kämmerer, nachdem er zum Glauben gekommen war?", a: ["Er wurde getauft", "Er kehrte nach Jerusalem um", "Er wurde blind", "Er verkaufte seinen Wagen"], ref: "Apostelgeschichte 8,36–38" },
+    { f: "Was tat Saulus mit der Gemeinde?", a: ["Er verwüstete sie", "Er half ihr", "Er lehrte sie", "Er beschenkte sie"], ref: "Apostelgeschichte 8,3" },
+    { f: "Was hatte Simon in der Stadt früher getrieben?", a: ["Zauberei", "Fischfang", "Handel mit Purpur", "Töpferei"], ref: "Apostelgeschichte 8,9" },
+    { f: "Welche Apostel wurden nach Samaria gesandt?", a: ["Petrus und Johannes", "Jakobus und Andreas", "Thomas und Matthäus", "Paulus und Barnabas"], ref: "Apostelgeschichte 8,14" },
+    { f: "Was fragte Philippus den Kämmerer?", a: ["Verstehst du auch, was du liest?", "Wohin führt dein Weg?", "Wem gehört dieser Wagen?", "Kennst du den Kaiser?"], ref: "Apostelgeschichte 8,30" },
+    { f: "Womit wird der Mann verglichen, von dem der Kämmerer las?", a: ["Mit einem Schaf, das zur Schlachtung geführt wird", "Mit einem brüllenden Löwen", "Mit einem Adler in der Höhe", "Mit einem Baum am Wasser"], ref: "Apostelgeschichte 8,32" }
   ],
   "Apostelgeschichte 9": [
     { f: "Wohin war Saulus unterwegs, als ihn ein Licht umstrahlte?", a: ["Nach Damaskus", "Nach Antiochia", "Nach Tarsus", "Nach Cäsarea"], ref: "Apostelgeschichte 9,3" },
     { f: "Was fragte die Stimme vom Himmel?", a: ["Saul! Saul! Warum verfolgst du mich?", "Saul, wo ist dein Bruder?", "Saul, hast du mich lieb?", "Saul, warum schläfst du?"], ref: "Apostelgeschichte 9,4" },
     { f: "Wie lange konnte Saulus nicht sehen?", a: ["Drei Tage", "Sieben Tage", "Eine Stunde", "Vierzig Tage"], ref: "Apostelgeschichte 9,9" },
     { f: "Wie entkam Saulus aus der Stadt Damaskus?", a: ["In einem Korb über die Mauer hinab", "Verkleidet als Hirte", "Auf einem Handelsschiff", "Durch einen Tunnel"], ref: "Apostelgeschichte 9,25" },
-    { f: "Welche Jüngerin erweckte Petrus in Joppe vom Tod?", a: ["Tabitha", "Lydia", "Rhode", "Priscilla"], ref: "Apostelgeschichte 9,36–41" }
+    { f: "Welche Jüngerin erweckte Petrus in Joppe vom Tod?", a: ["Tabitha", "Lydia", "Rhode", "Priscilla"], ref: "Apostelgeschichte 9,36–41" },
+    { f: "Worum bat Saulus den Hohenpriester?", a: ["Um Briefe an die Synagogen in Damaskus", "Um Geld für die Reise", "Um ein schnelles Pferd", "Um eine Wohnung in Jerusalem"], ref: "Apostelgeschichte 9,1–2" },
+    { f: "Zu wem sprach der Herr in Damaskus in einem Gesicht?", a: ["Zu Ananias", "Zu Barnabas", "Zu Kornelius", "Zu Simon"], ref: "Apostelgeschichte 9,10" },
+    { f: "Was fiel Saulus von den Augen?", a: ["Etwas wie Schuppen", "Etwas wie Staub", "Etwas wie Asche", "Etwas wie ein Schleier"], ref: "Apostelgeschichte 9,18" },
+    { f: "Wer nahm sich in Jerusalem des Saulus an und führte ihn zu den Aposteln?", a: ["Barnabas", "Philippus", "Gamaliel", "Matthias"], ref: "Apostelgeschichte 9,27" },
+    { f: "Wie hieß der Mann in Lydda, der seit acht Jahren gelähmt war?", a: ["Aeneas", "Eutychus", "Tychikus", "Demas"], ref: "Apostelgeschichte 9,33" }
   ],
   "Apostelgeschichte 10": [
     { f: "Welchen Beruf hatte Kornelius?", a: ["Hauptmann", "Zöllner", "Zeltmacher", "Fischer"], ref: "Apostelgeschichte 10,1" },
     { f: "Bei wem war Petrus in Joppe zu Gast?", a: ["Bei Simon, einem Gerber", "Bei Lydia, einer Händlerin", "Bei Philippus, dem Evangelisten", "Bei Jason, einem Verwandten"], ref: "Apostelgeschichte 10,5–6" },
     { f: "Was sah Petrus aus dem Himmel herabkommen?", a: ["Ein großes, leinenes Tuch", "Eine Leiter mit Engeln", "Eine goldene Schale", "Ein Buch mit sieben Siegeln"], ref: "Apostelgeschichte 10,11" },
     { f: "Was erkannte Petrus im Haus des Kornelius?", a: ["Dass Gott die Person nicht ansieht", "Dass nur Juden gerettet werden", "Dass er nach Rom gehen muss", "Dass der Tempel zerstört wird"], ref: "Apostelgeschichte 10,34–35" },
-    { f: "Was geschah, während Petrus noch redete?", a: ["Der Heilige Geist fiel auf alle, die das Wort hörten", "Die Erde bebte", "Soldaten verhafteten ihn", "Kornelius verließ das Haus"], ref: "Apostelgeschichte 10,44" }
+    { f: "Was geschah, während Petrus noch redete?", a: ["Der Heilige Geist fiel auf alle, die das Wort hörten", "Die Erde bebte", "Soldaten verhafteten ihn", "Kornelius verließ das Haus"], ref: "Apostelgeschichte 10,44" },
+    { f: "Woran hatte Gott bei Kornelius gedacht?", a: ["An seine Gebete und Almosen", "An seine Siege", "An seine Opfertiere", "An seine Reisen"], ref: "Apostelgeschichte 10,4" },
+    { f: "Wo betete Petrus um die sechste Stunde?", a: ["Auf dem Dach", "Im Tempel", "Am Strand", "In einem Garten"], ref: "Apostelgeschichte 10,9" },
+    { f: "Wie oft geschah es, bis das Gefäß wieder in den Himmel hinaufgezogen wurde?", a: ["Dreimal", "Einmal", "Siebenmal", "Zwölfmal"], ref: "Apostelgeschichte 10,16" },
+    { f: "Was tat Kornelius, als Petrus hereinkam?", a: ["Er fiel ihm zu Füßen", "Er verschloss die Tür", "Er gab ihm Geld", "Er rief die Wachen"], ref: "Apostelgeschichte 10,25" },
+    { f: "Was empfängt jeder, der an Jesus glaubt, durch seinen Namen?", a: ["Vergebung der Sünden", "Ein langes Leben", "Reichtum", "Macht über andere"], ref: "Apostelgeschichte 10,43" }
   ],
   "Apostelgeschichte 11": [
     { f: "Was warfen manche in Jerusalem dem Petrus vor?", a: ["Er habe mit Unbeschnittenen gegessen", "Er habe am Sabbat gefischt", "Er habe Geld veruntreut", "Er habe den Kaiser beleidigt"], ref: "Apostelgeschichte 11,2–3" },
     { f: "Was hat Gott nach den Worten der Zuhörer auch den Heiden gegeben?", a: ["Die Buße zum Leben", "Das Land Kanaan", "Die Gesetzestafeln", "Einen eigenen Tempel"], ref: "Apostelgeschichte 11,18" },
     { f: "Wen suchte Barnabas in Tarsus auf?", a: ["Saulus", "Petrus", "Silas", "Timotheus"], ref: "Apostelgeschichte 11,25" },
     { f: "Wo wurden die Jünger zuerst Christen genannt?", a: ["In Antiochia", "In Jerusalem", "In Rom", "In Korinth"], ref: "Apostelgeschichte 11,26" },
-    { f: "Was sagte der Prophet Agabus voraus?", a: ["Eine große Hungersnot", "Einen Krieg gegen Rom", "Eine Sonnenfinsternis", "Den Tod des Petrus"], ref: "Apostelgeschichte 11,28" }
+    { f: "Was sagte der Prophet Agabus voraus?", a: ["Eine große Hungersnot", "Einen Krieg gegen Rom", "Eine Sonnenfinsternis", "Den Tod des Petrus"], ref: "Apostelgeschichte 11,28" },
+    { f: "In welcher Stadt war Petrus, als er das Gesicht sah?", a: ["In Joppe", "In Antiochia", "In Damaskus", "In Tarsus"], ref: "Apostelgeschichte 11,5" },
+    { f: "Was antwortete die Stimme vom Himmel dem Petrus?", a: ["Was Gott gereinigt hat, das halte du nicht für gemein!", "Was du hast, das gib den Armen!", "Was du gesehen hast, das verschweige!", "Was du säst, das wirst du ernten!"], ref: "Apostelgeschichte 11,9" },
+    { f: "Wie viele Brüder gingen mit Petrus in das Haus des Mannes?", a: ["Sechs", "Zwei", "Drei", "Zwölf"], ref: "Apostelgeschichte 11,12" },
+    { f: "Wie wird Barnabas beschrieben?", a: ["Ein guter Mann, voll Heiligen Geistes und Glaubens", "Ein strenger Richter", "Ein reicher Kaufmann aus Rom", "Ein junger Mann ohne Erfahrung"], ref: "Apostelgeschichte 11,24" },
+    { f: "Wem wollten die Jünger in Antiochia eine Hilfe senden?", a: ["Den Brüdern in Judäa", "Den Soldaten in Rom", "Den Fischern in Galiläa", "Den Priestern in Ägypten"], ref: "Apostelgeschichte 11,29" }
   ],
   "Apostelgeschichte 12": [
     { f: "Wen ließ Herodes mit dem Schwert töten?", a: ["Jakobus, den Bruder des Johannes", "Andreas, den Bruder des Petrus", "Philippus, den Evangelisten", "Barnabas, den Leviten"], ref: "Apostelgeschichte 12,2" },
     { f: "Was tat die Gemeinde, während Petrus im Gefängnis war?", a: ["Sie betete unablässig für ihn", "Sie sammelte Lösegeld", "Sie floh aus der Stadt", "Sie wählte einen Nachfolger"], ref: "Apostelgeschichte 12,5" },
     { f: "Womit war Petrus gebunden, als er schlief?", a: ["Mit zwei Ketten", "Mit einem Strick", "Mit einem Holzblock an den Füßen", "Mit sieben Seilen"], ref: "Apostelgeschichte 12,6" },
     { f: "Wie hieß die Magd, die Petrus an der Stimme erkannte?", a: ["Rhode", "Lydia", "Martha", "Tabitha"], ref: "Apostelgeschichte 12,13–14" },
-    { f: "Warum schlug ein Engel den Herodes?", a: ["Weil er nicht Gott die Ehre gab", "Weil er den Tempel beraubte", "Weil er am Sabbat reiste", "Weil er seinen Bruder verriet"], ref: "Apostelgeschichte 12,23" }
+    { f: "Warum schlug ein Engel den Herodes?", a: ["Weil er nicht Gott die Ehre gab", "Weil er den Tempel beraubte", "Weil er am Sabbat reiste", "Weil er seinen Bruder verriet"], ref: "Apostelgeschichte 12,23" },
+    { f: "Was geschah mit den Ketten, als der Engel Petrus weckte?", a: ["Sie fielen ihm von den Händen", "Sie wurden glühend heiß", "Sie wurden zu Seilen", "Sie blieben verschlossen"], ref: "Apostelgeschichte 12,7" },
+    { f: "Was tat das eiserne Tor, das zur Stadt führt?", a: ["Es öffnete sich von selbst", "Es fiel um", "Es blieb verschlossen", "Es wurde von Wächtern geöffnet"], ref: "Apostelgeschichte 12,10" },
+    { f: "In wessen Haus waren viele versammelt und beteten?", a: ["Im Haus der Maria, der Mutter des Markus", "Im Haus Simons, des Gerbers", "Im Haus des Kornelius", "Im Haus der Lydia"], ref: "Apostelgeschichte 12,12" },
+    { f: "Was sagten die Leute im Haus zuerst zu Rhode?", a: ["Du bist nicht bei Sinnen!", "Öffne schnell die Tür!", "Lauf und hole Jakobus!", "Lösche das Licht!"], ref: "Apostelgeschichte 12,15" },
+    { f: "Was wuchs und mehrte sich nach dem Tod des Herodes?", a: ["Das Wort Gottes", "Das Heer der Römer", "Der Reichtum der Stadt", "Der Hass der Leute"], ref: "Apostelgeschichte 12,24" }
   ],
   "Apostelgeschichte 13": [
     { f: "Wen sollte die Gemeinde in Antiochia für das Werk aussondern?", a: ["Barnabas und Saulus", "Petrus und Johannes", "Silas und Timotheus", "Aquila und Priscilla"], ref: "Apostelgeschichte 13,2" },
     { f: "Was geschah mit dem Zauberer Elymas?", a: ["Er wurde eine Zeit lang blind", "Er wurde stumm", "Er wurde aussätzig", "Er wurde ins Meer geworfen"], ref: "Apostelgeschichte 13,11" },
     { f: "Wer trennte sich von Paulus und kehrte nach Jerusalem zurück?", a: ["Johannes", "Timotheus", "Silas", "Lukas"], ref: "Apostelgeschichte 13,13" },
     { f: "Was wird nach der Predigt des Paulus durch Jesus verkündigt?", a: ["Vergebung der Sünden", "Reichtum und Erfolg", "Sieg über die Römer", "Ein neues Speisegesetz"], ref: "Apostelgeschichte 13,38" },
-    { f: "Was taten die Jünger trotz der Verfolgung?", a: ["Sie wurden voll Freude und Heiligen Geistes", "Sie gaben ihren Glauben auf", "Sie griffen zu den Waffen", "Sie versteckten sich in Höhlen"], ref: "Apostelgeschichte 13,52" }
+    { f: "Was taten die Jünger trotz der Verfolgung?", a: ["Sie wurden voll Freude und Heiligen Geistes", "Sie gaben ihren Glauben auf", "Sie griffen zu den Waffen", "Sie versteckten sich in Höhlen"], ref: "Apostelgeschichte 13,52" },
+    { f: "Auf welche Insel fuhren Barnabas und Saulus zuerst?", a: ["Zypern", "Kreta", "Malta", "Patmos"], ref: "Apostelgeschichte 13,4" },
+    { f: "Wie hieß der Statthalter, der das Wort Gottes hören wollte?", a: ["Sergius Paulus", "Porcius Festus", "Pontius Pilatus", "Felix"], ref: "Apostelgeschichte 13,7" },
+    { f: "Wen gab Gott dem Volk zum König, bevor David König wurde?", a: ["Saul", "Salomo", "Samuel", "Josia"], ref: "Apostelgeschichte 13,21–22" },
+    { f: "Wer versammelte sich am nächsten Sabbat, um das Wort Gottes zu hören?", a: ["Fast die ganze Stadt", "Nur zwei Frauen", "Nur die Priester", "Niemand"], ref: "Apostelgeschichte 13,44" },
+    { f: "Was taten Paulus und Barnabas, als man sie aus dem Gebiet vertrieb?", a: ["Sie schüttelten den Staub von ihren Füßen", "Sie zerrissen ihre Kleider", "Sie riefen den Kaiser an", "Sie versteckten sich im Tempel"], ref: "Apostelgeschichte 13,50–51" }
   ],
   "Apostelgeschichte 14": [
     { f: "Was konnte der Mann in Lystra von Geburt an nicht?", a: ["Gehen", "Sehen", "Hören", "Sprechen"], ref: "Apostelgeschichte 14,8" },
     { f: "Wofür hielt die Volksmenge Barnabas und Paulus?", a: ["Für Götter in Menschengestalt", "Für römische Spione", "Für entlaufene Sklaven", "Für reiche Kaufleute"], ref: "Apostelgeschichte 14,11–12" },
     { f: "Was taten die Apostel, als man ihnen opfern wollte?", a: ["Sie zerrissen ihre Kleider", "Sie nahmen das Opfer an", "Sie flohen auf ein Schiff", "Sie schwiegen dazu"], ref: "Apostelgeschichte 14,14" },
     { f: "Was geschah in Lystra später mit Paulus?", a: ["Er wurde gesteinigt", "Er wurde zum König gekrönt", "Er wurde als Sklave verkauft", "Er wurde schwer krank"], ref: "Apostelgeschichte 14,19" },
-    { f: "Wodurch müssen wir in das Reich Gottes eingehen?", a: ["Durch viele Bedrängnisse", "Durch viele Reisen", "Durch große Opfergaben", "Durch strenges Fasten"], ref: "Apostelgeschichte 14,22" }
+    { f: "Wodurch müssen wir in das Reich Gottes eingehen?", a: ["Durch viele Bedrängnisse", "Durch viele Reisen", "Durch große Opfergaben", "Durch strenges Fasten"], ref: "Apostelgeschichte 14,22" },
+    { f: "In welcher Stadt redeten Paulus und Barnabas zu Beginn des Kapitels in der Synagoge?", a: ["In Ikonium", "In Athen", "In Korinth", "In Damaskus"], ref: "Apostelgeschichte 14,1" },
+    { f: "Wie nannte die Volksmenge den Barnabas?", a: ["Zeus", "Hermes", "Apollo", "Mars"], ref: "Apostelgeschichte 14,12" },
+    { f: "Was brachte der Priester des Zeus an die Tore?", a: ["Stiere und Kränze", "Gold und Silber", "Brot und Wein", "Lämmer und Öl"], ref: "Apostelgeschichte 14,13" },
+    { f: "Was gibt uns Gott nach den Worten der Apostel vom Himmel?", a: ["Regen und fruchtbare Zeiten", "Gold und Edelsteine", "Fertige Häuser", "Schwerter und Schilde"], ref: "Apostelgeschichte 14,17" },
+    { f: "Wen bestimmten Paulus und Barnabas in jeder Gemeinde?", a: ["Älteste", "Könige", "Torwächter", "Schatzmeister"], ref: "Apostelgeschichte 14,23" }
   ],
   "Apostelgeschichte 15": [
     { f: "Worüber gab es unter den Brüdern Streit?", a: ["Ob die Beschneidung zur Errettung nötig ist", "Wer der größte Apostel ist", "Wo der Tempel stehen soll", "Wann das Passah gefeiert wird"], ref: "Apostelgeschichte 15,1–2" },
     { f: "Wodurch wird nach den Worten des Petrus jeder gerettet?", a: ["Durch die Gnade des Herrn Jesus Christus", "Durch das Halten des Gesetzes", "Durch viele gute Werke", "Durch die Beschneidung"], ref: "Apostelgeschichte 15,11" },
     { f: "Welche Männer wurden mit dem Brief nach Antiochia gesandt?", a: ["Judas und Silas", "Petrus und Johannes", "Timotheus und Titus", "Aquila und Apollos"], ref: "Apostelgeschichte 15,22" },
     { f: "Wovon sollten sich die Gläubigen aus den Heiden unter anderem enthalten?", a: ["Von Götzenopfern", "Von Brot und Wein", "Vom Reisen", "Von Fischen"], ref: "Apostelgeschichte 15,29" },
-    { f: "Worüber stritten Paulus und Barnabas?", a: ["Ob sie Johannes Markus mitnehmen", "Ob sie nach Rom reisen", "Wer predigen darf", "Wie viel Geld sie brauchen"], ref: "Apostelgeschichte 15,37–39" }
+    { f: "Worüber stritten Paulus und Barnabas?", a: ["Ob sie Johannes Markus mitnehmen", "Ob sie nach Rom reisen", "Wer predigen darf", "Wie viel Geld sie brauchen"], ref: "Apostelgeschichte 15,37–39" },
+    { f: "Zu wem reisten Paulus und Barnabas wegen der Streitfrage?", a: ["Zu den Aposteln und Ältesten in Jerusalem", "Zum Statthalter in Cäsarea", "Zum Kaiser in Rom", "Zu den Weisen in Athen"], ref: "Apostelgeschichte 15,2" },
+    { f: "Wer ergriff das Wort, nachdem Barnabas und Paulus geredet hatten?", a: ["Jakobus", "Gamaliel", "Thomas", "Philippus"], ref: "Apostelgeschichte 15,13" },
+    { f: "Wie reagierte die Gemeinde in Antiochia auf den Brief?", a: ["Sie freute sich über den Trost", "Sie zerriss den Brief", "Sie wurde traurig", "Sie schickte ihn zurück"], ref: "Apostelgeschichte 15,31" },
+    { f: "Wohin fuhr Barnabas mit Markus?", a: ["Nach Zypern", "Nach Rom", "Nach Kreta", "Nach Ägypten"], ref: "Apostelgeschichte 15,39" },
+    { f: "Wen wählte Paulus als Begleiter?", a: ["Silas", "Lukas", "Titus", "Apollos"], ref: "Apostelgeschichte 15,40" }
   ],
   "Apostelgeschichte 16": [
     { f: "Wen sah Paulus nachts in einem Gesicht?", a: ["Einen mazedonischen Mann", "Einen Engel mit einem Schwert", "Den Kaiser von Rom", "Den Propheten Elia"], ref: "Apostelgeschichte 16,9" },
     { f: "Womit handelte Lydia?", a: ["Mit Purpur", "Mit Gewürzen", "Mit Töpferwaren", "Mit Zelten"], ref: "Apostelgeschichte 16,14" },
     { f: "Was taten Paulus und Silas um Mitternacht im Gefängnis?", a: ["Sie beteten und lobten Gott mit Gesang", "Sie planten ihre Flucht", "Sie schrieben Briefe", "Sie klagten über ihr Leid"], ref: "Apostelgeschichte 16,25" },
     { f: "Was wollte der Kerkermeister tun, als er die Türen offen sah?", a: ["Sich selbst töten", "Die Gefangenen verfolgen", "Den Hauptmann rufen", "Die Stadt verlassen"], ref: "Apostelgeschichte 16,27" },
-    { f: "Was sollte der Kerkermeister tun, um gerettet zu werden?", a: ["An den Herrn Jesus Christus glauben", "Nach Jerusalem pilgern", "Seinen Besitz verkaufen", "Sieben Tage fasten"], ref: "Apostelgeschichte 16,31" }
+    { f: "Was sollte der Kerkermeister tun, um gerettet zu werden?", a: ["An den Herrn Jesus Christus glauben", "Nach Jerusalem pilgern", "Seinen Besitz verkaufen", "Sieben Tage fasten"], ref: "Apostelgeschichte 16,31" },
+    { f: "Welchen Jünger wollte Paulus in Lystra mitnehmen?", a: ["Timotheus", "Titus", "Apollos", "Onesimus"], ref: "Apostelgeschichte 16,1–3" },
+    { f: "Wo sprachen Paulus und seine Begleiter in Philippi mit den Frauen?", a: ["An einem Fluss vor der Stadt", "Auf dem Marktplatz", "In einem Palast", "In einem Schiff"], ref: "Apostelgeschichte 16,13" },
+    { f: "Wem brachte die Magd mit dem Wahrsagegeist viel Gewinn?", a: ["Ihren Herren", "Ihren Eltern", "Den Armen", "Den Aposteln"], ref: "Apostelgeschichte 16,16" },
+    { f: "Was öffnete im Gefängnis alle Türen?", a: ["Ein großes Erdbeben", "Der Schlüssel des Wächters", "Ein starker Sturm", "Eine Schar Soldaten"], ref: "Apostelgeschichte 16,26" },
+    { f: "Was tat der Kerkermeister noch in jener Stunde der Nacht?", a: ["Er wusch ihnen die Striemen ab und ließ sich taufen", "Er brachte sie vor den Kaiser", "Er floh mit seiner Familie", "Er schloss sie wieder in den Stock"], ref: "Apostelgeschichte 16,33" }
   ],
   "Apostelgeschichte 17": [
     { f: "Wessen Haus wurde in Thessalonich gestürmt?", a: ["Das Haus Jasons", "Das Haus Lydias", "Das Haus des Titus", "Das Haus des Krispus"], ref: "Apostelgeschichte 17,5–6" },
     { f: "Was taten die Juden in Beröa täglich?", a: ["Sie forschten in der Schrift", "Sie brachten Opfer dar", "Sie stritten auf dem Markt", "Sie fasteten bis zum Abend"], ref: "Apostelgeschichte 17,11" },
     { f: "Welche Aufschrift fand Paulus auf einem Altar in Athen?", a: ["Dem unbekannten Gott", "Dem König der Juden", "Dem Gott des Meeres", "Dem großen Kaiser"], ref: "Apostelgeschichte 17,23" },
     { f: "Was sagt Paulus darüber, wie nahe Gott uns ist?", a: ["Er ist jedem Einzelnen von uns nicht ferne", "Er wohnt nur im Tempel", "Er ist nur den Weisen nahe", "Er hat sich von uns abgewandt"], ref: "Apostelgeschichte 17,27" },
-    { f: "Worüber spotteten einige Zuhörer auf dem Areopag?", a: ["Über die Auferstehung der Toten", "Über die Kleidung des Paulus", "Über die Herkunft des Paulus", "Über das Gebet vor dem Essen"], ref: "Apostelgeschichte 17,32" }
+    { f: "Worüber spotteten einige Zuhörer auf dem Areopag?", a: ["Über die Auferstehung der Toten", "Über die Kleidung des Paulus", "Über die Herkunft des Paulus", "Über das Gebet vor dem Essen"], ref: "Apostelgeschichte 17,32" },
+    { f: "Was warfen die Gegner in Thessalonich den Christen vor?", a: ["Sie sagen, ein anderer sei König, nämlich Jesus", "Sie haben den Markt beraubt", "Sie essen kein Fleisch", "Sie sind aus dem Gefängnis entflohen"], ref: "Apostelgeschichte 17,7" },
+    { f: "Worüber war Paulus in Athen im Geist ergrimmt?", a: ["Die Stadt war voll Götzenbilder", "Niemand wollte mit ihm reden", "Die Synagoge war verschlossen", "Es gab nichts zu essen"], ref: "Apostelgeschichte 17,16" },
+    { f: "Womit verbrachten die Athener am liebsten ihre Zeit?", a: ["Etwas Neues zu sagen und zu hören", "Wettkämpfe zu veranstalten", "Schiffe zu bauen", "Im Garten zu arbeiten"], ref: "Apostelgeschichte 17,21" },
+    { f: "Wo wohnt Gott nach den Worten des Paulus nicht?", a: ["In Tempeln, die von Händen gemacht sind", "In der Höhe des Himmels", "Bei den Demütigen", "Bei seinem Volk"], ref: "Apostelgeschichte 17,24" },
+    { f: "Wozu ruft Gott jetzt alle Menschen überall auf?", a: ["Buße zu tun", "Tempel zu bauen", "Nach Athen zu reisen", "Opfer zu bringen"], ref: "Apostelgeschichte 17,30" }
   ],
   "Apostelgeschichte 18": [
     { f: "Welches Handwerk hatten Paulus und Aquila gemeinsam?", a: ["Zeltmacher", "Fischer", "Zimmermann", "Töpfer"], ref: "Apostelgeschichte 18,3" },
     { f: "Was sagte der Herr nachts zu Paulus in Korinth?", a: ["Fürchte dich nicht, sondern rede und schweige nicht!", "Steh auf und verlass die Stadt!", "Geh hin und baue einen Altar!", "Kehre um nach Tarsus!"], ref: "Apostelgeschichte 18,9" },
     { f: "Wie lange blieb Paulus in Korinth und lehrte?", a: ["Ein Jahr und sechs Monate", "Drei Sabbate", "Vierzig Tage", "Sieben Jahre"], ref: "Apostelgeschichte 18,11" },
     { f: "Wie reagierte Gallion auf die Klage gegen Paulus?", a: ["Er wollte nicht Richter darüber sein", "Er ließ Paulus auspeitschen", "Er schickte Paulus nach Rom", "Er ließ die Synagoge schließen"], ref: "Apostelgeschichte 18,14–16" },
-    { f: "Was taten Aquila und Priscilla mit Apollos?", a: ["Sie legten ihm den Weg Gottes genauer aus", "Sie verboten ihm das Predigen", "Sie kauften ihm ein Haus", "Sie nahmen ihn gefangen"], ref: "Apostelgeschichte 18,26" }
+    { f: "Was taten Aquila und Priscilla mit Apollos?", a: ["Sie legten ihm den Weg Gottes genauer aus", "Sie verboten ihm das Predigen", "Sie kauften ihm ein Haus", "Sie nahmen ihn gefangen"], ref: "Apostelgeschichte 18,26" },
+    { f: "Warum mussten Aquila und Priscilla Rom verlassen?", a: ["Der Kaiser Claudius hatte es allen Juden befohlen", "Ihr Haus war abgebrannt", "Sie hatten Schulden", "Sie suchten einen Arzt"], ref: "Apostelgeschichte 18,2" },
+    { f: "Wer kam aus Mazedonien zu Paulus nach Korinth?", a: ["Silas und Timotheus", "Petrus und Johannes", "Barnabas und Markus", "Lukas und Titus"], ref: "Apostelgeschichte 18,5" },
+    { f: "Welcher Vorsteher der Synagoge wurde mit seinem ganzen Haus gläubig?", a: ["Krispus", "Jairus", "Gallion", "Demetrius"], ref: "Apostelgeschichte 18,8" },
+    { f: "Was hatte der Herr nach seinen Worten in Korinth?", a: ["Ein großes Volk", "Einen großen Tempel", "Viele Feinde", "Viele Schiffe"], ref: "Apostelgeschichte 18,10" },
+    { f: "Worin war Apollos mächtig?", a: ["In den Schriften", "Im Kampf", "Im Handel", "Im Gesang"], ref: "Apostelgeschichte 18,24" }
   ],
   "Apostelgeschichte 19": [
     { f: "Auf welche Taufe waren die Jünger in Ephesus zuerst getauft?", a: ["Auf die Taufe des Johannes", "Auf die Taufe des Petrus", "Auf die Taufe des Apollos", "Auf die Taufe des Philippus"], ref: "Apostelgeschichte 19,3" },
     { f: "Was antwortete der böse Geist den Söhnen des Skevas?", a: ["Jesus kenne ich, und von Paulus weiß ich; wer aber seid ihr?", "Lasst uns in Ruhe, wir gehen freiwillig!", "Ihr seid Diener des höchsten Gottes!", "Wir fürchten nur den Kaiser!"], ref: "Apostelgeschichte 19,15" },
     { f: "Was taten viele, die Zauberkünste getrieben hatten?", a: ["Sie verbrannten ihre Bücher", "Sie verkauften ihre Bücher", "Sie vergruben ihre Bücher", "Sie schenkten Paulus ihre Bücher"], ref: "Apostelgeschichte 19,19" },
     { f: "Was stellte Demetrius her?", a: ["Silberne Tempel der Diana", "Goldene Kronen", "Zelte aus Leder", "Statuen des Kaisers"], ref: "Apostelgeschichte 19,24" },
-    { f: "Was schrie die Menge im Theater etwa zwei Stunden lang?", a: ["Groß ist die Diana der Epheser!", "Es lebe der Kaiser!", "Kreuzige ihn!", "Gebt uns Brot!"], ref: "Apostelgeschichte 19,34" }
+    { f: "Was schrie die Menge im Theater etwa zwei Stunden lang?", a: ["Groß ist die Diana der Epheser!", "Es lebe der Kaiser!", "Kreuzige ihn!", "Gebt uns Brot!"], ref: "Apostelgeschichte 19,34" },
+    { f: "Wie viele Jünger traf Paulus in Ephesus, die nur die Taufe des Johannes kannten?", a: ["Etwa zwölf", "Etwa dreitausend", "Etwa siebzig", "Zwei"], ref: "Apostelgeschichte 19,7" },
+    { f: "In wessen Schule redete Paulus täglich?", a: ["In der Schule des Tyrannus", "In der Schule des Gamaliel", "In der Schule des Demetrius", "In der Schule des Apollos"], ref: "Apostelgeschichte 19,9" },
+    { f: "Was hielt man auf die Kranken, sodass sie gesund wurden?", a: ["Schweißtücher vom Leib des Paulus", "Steine aus dem Tempel", "Zweige vom Ölberg", "Seiten aus alten Büchern"], ref: "Apostelgeschichte 19,11–12" },
+    { f: "Wie viele Söhne hatte Skevas?", a: ["Sieben", "Zwei", "Vier", "Zwölf"], ref: "Apostelgeschichte 19,14" },
+    { f: "Warum fürchtete Demetrius die Predigt des Paulus?", a: ["Sein Geschäft war in Gefahr", "Er wollte selbst Apostel werden", "Er hatte Angst vor der Wüste", "Er verstand kein Griechisch"], ref: "Apostelgeschichte 19,25–27" }
   ],
   "Apostelgeschichte 20": [
     { f: "Was geschah mit Eutychus während der langen Rede des Paulus?", a: ["Er schlief ein und fiel vom dritten Stock hinab", "Er lief weinend aus dem Haus", "Er begann laut zu singen", "Er wurde von Soldaten verhaftet"], ref: "Apostelgeschichte 20,9" },
     { f: "Wen ließ Paulus nach Milet rufen?", a: ["Die Ältesten der Gemeinde von Ephesus", "Die Priester aus Jerusalem", "Die Obersten der Stadt Korinth", "Die Brüder aus Rom"], ref: "Apostelgeschichte 20,17" },
     { f: "Was wartete nach dem Zeugnis des Heiligen Geistes auf Paulus?", a: ["Fesseln und Bedrängnisse", "Reichtum und Ehre", "Ruhe und Frieden", "Ein Amt am Hof des Kaisers"], ref: "Apostelgeschichte 20,23" },
     { f: "Wovor warnte Paulus die Ältesten?", a: ["Vor räuberischen Wölfen, die die Herde nicht schonen", "Vor einer großen Hungersnot", "Vor einem Sturm auf dem Meer", "Vor hohen Steuern"], ref: "Apostelgeschichte 20,29" },
-    { f: "Welches Wort des Herrn Jesus nannte Paulus?", a: ["Geben ist glückseliger als Nehmen", "Wer sucht, der findet", "Ihr seid das Licht der Welt", "Selig sind die Friedfertigen"], ref: "Apostelgeschichte 20,35" }
+    { f: "Welches Wort des Herrn Jesus nannte Paulus?", a: ["Geben ist glückseliger als Nehmen", "Wer sucht, der findet", "Ihr seid das Licht der Welt", "Selig sind die Friedfertigen"], ref: "Apostelgeschichte 20,35" },
+    { f: "An welchem Tag waren die Jünger versammelt, um das Brot zu brechen?", a: ["Am ersten Tag der Woche", "Am letzten Tag des Jahres", "Am Tag der Pfingsten", "Am Versöhnungstag"], ref: "Apostelgeschichte 20,7" },
+    { f: "Wo saß Eutychus?", a: ["Am Fenster", "Auf der Treppe", "Auf dem Dach", "Auf einer Mauer"], ref: "Apostelgeschichte 20,9" },
+    { f: "Wohin wollte Paulus zum Pfingsttag kommen?", a: ["Nach Jerusalem", "Nach Rom", "Nach Athen", "Nach Damaskus"], ref: "Apostelgeschichte 20,16" },
+    { f: "Was hatte Paulus den Ältesten verkündigt, ohne etwas zu verschweigen?", a: ["Den ganzen Ratschluss Gottes", "Die Geschichte Roms", "Die Pläne des Kaisers", "Die Regeln der Zeltmacher"], ref: "Apostelgeschichte 20,27" },
+    { f: "Was betrübte die Ältesten beim Abschied am meisten?", a: ["Dass sie sein Angesicht nicht mehr sehen würden", "Dass das Schiff zu klein war", "Dass er kein Geld hinterließ", "Dass ein Sturm aufzog"], ref: "Apostelgeschichte 20,38" }
   ],
   "Apostelgeschichte 21": [
     { f: "Was hatten die vier Töchter des Philippus gemeinsam?", a: ["Sie weissagten", "Sie handelten mit Purpur", "Sie waren blind", "Sie waren mit Priestern verheiratet"], ref: "Apostelgeschichte 21,9" },
     { f: "Womit band sich Agabus Hände und Füße?", a: ["Mit dem Gürtel des Paulus", "Mit einer eisernen Kette", "Mit dem Seil eines Schiffes", "Mit seinem eigenen Mantel"], ref: "Apostelgeschichte 21,11" },
     { f: "Wozu war Paulus in Jerusalem bereit?", a: ["Sich binden zu lassen und sogar zu sterben", "Sich zu verstecken", "Den Hohenpriester abzusetzen", "Eine Schule zu gründen"], ref: "Apostelgeschichte 21,13" },
     { f: "Was warfen die Juden aus Asia Paulus vor?", a: ["Er habe Griechen in den Tempel geführt", "Er habe den Tempelschatz gestohlen", "Er habe den Vorhang zerrissen", "Er habe Opfertiere freigelassen"], ref: "Apostelgeschichte 21,28" },
-    { f: "Wer rettete Paulus vor der Menge?", a: ["Der Befehlshaber mit seinen Soldaten", "Der Hohepriester Ananias", "Der König Agrippa", "Die Söhne des Skevas"], ref: "Apostelgeschichte 21,31–32" }
+    { f: "Wer rettete Paulus vor der Menge?", a: ["Der Befehlshaber mit seinen Soldaten", "Der Hohepriester Ananias", "Der König Agrippa", "Die Söhne des Skevas"], ref: "Apostelgeschichte 21,31–32" },
+    { f: "Wie lange blieben Paulus und seine Begleiter in Tyrus?", a: ["Sieben Tage", "Einen Tag", "Drei Monate", "Vierzig Tage"], ref: "Apostelgeschichte 21,4" },
+    { f: "In wessen Haus wohnten sie in Cäsarea?", a: ["Im Haus des Philippus", "Im Haus des Kornelius", "Im Haus des Agrippa", "Im Haus des Jason"], ref: "Apostelgeschichte 21,8" },
+    { f: "Was sagten die Brüder, als Paulus sich nicht überreden ließ?", a: ["Der Wille des Herrn geschehe!", "Dann gehen wir nach Hause!", "Der Kaiser soll entscheiden!", "Wir werden dich einsperren!"], ref: "Apostelgeschichte 21,14" },
+    { f: "Zu wem ging Paulus in Jerusalem am Tag nach seiner Ankunft?", a: ["Zu Jakobus", "Zu Pilatus", "Zu Gamaliel", "Zu Felix"], ref: "Apostelgeschichte 21,18" },
+    { f: "Welche Stadt nannte Paulus dem Befehlshaber als seine Heimat?", a: ["Tarsus", "Jerusalem", "Rom", "Antiochia"], ref: "Apostelgeschichte 21,39" }
   ],
   "Apostelgeschichte 22": [
     { f: "In welcher Sprache redete Paulus zum Volk?", a: ["In hebräischer Sprache", "In lateinischer Sprache", "In ägyptischer Sprache", "In persischer Sprache"], ref: "Apostelgeschichte 22,2" },
     { f: "Zu wessen Füßen war Paulus unterwiesen worden?", a: ["Zu den Füßen Gamaliels", "Zu den Füßen des Hannas", "Zu den Füßen des Nikodemus", "Zu den Füßen des Kajaphas"], ref: "Apostelgeschichte 22,3" },
     { f: "Wer kam in Damaskus zu Paulus, damit er wieder sehend wurde?", a: ["Ananias", "Barnabas", "Philippus", "Silas"], ref: "Apostelgeschichte 22,12–13" },
     { f: "Zu wem wollte der Herr Paulus senden?", a: ["In die Ferne zu den Heiden", "Zurück nach Tarsus zu seiner Familie", "Zu den Priestern in Samaria", "Zum König von Äthiopien"], ref: "Apostelgeschichte 22,21" },
-    { f: "Was bewahrte Paulus vor der Geißelung?", a: ["Er war römischer Bürger", "Er war krank", "Er zahlte ein Lösegeld", "Er war ein Verwandter des Hauptmanns"], ref: "Apostelgeschichte 22,25–29" }
+    { f: "Was bewahrte Paulus vor der Geißelung?", a: ["Er war römischer Bürger", "Er war krank", "Er zahlte ein Lösegeld", "Er war ein Verwandter des Hauptmanns"], ref: "Apostelgeschichte 22,25–29" },
+    { f: "Um welche Tageszeit umstrahlte Paulus das Licht vom Himmel?", a: ["Um die Mittagszeit", "Um Mitternacht", "Bei Sonnenaufgang", "Am späten Abend"], ref: "Apostelgeschichte 22,6" },
+    { f: "Was hörten die Begleiter des Paulus nicht?", a: ["Die Stimme dessen, der mit ihm redete", "Das Rauschen des Meeres", "Den Lärm der Stadt", "Die Schritte der Soldaten"], ref: "Apostelgeschichte 22,9" },
+    { f: "Was sagte Ananias zu Paulus?", a: ["Steh auf und lass dich taufen!", "Geh zurück nach Jerusalem!", "Bleib drei Jahre in Damaskus!", "Schweige und schreibe alles auf!"], ref: "Apostelgeschichte 22,16" },
+    { f: "Was hatte Paulus getan, als das Blut des Stephanus vergossen wurde?", a: ["Er hatte die Kleider der Mörder verwahrt", "Er hatte den ersten Stein geworfen", "Er hatte Stephanus verteidigt", "Er war nicht dabei gewesen"], ref: "Apostelgeschichte 22,20" },
+    { f: "Wie hatte der Befehlshaber sein Bürgerrecht erworben?", a: ["Für eine große Summe", "Durch seine Geburt", "Durch einen Sieg", "Als Geschenk des Kaisers"], ref: "Apostelgeschichte 22,28" }
   ],
   "Apostelgeschichte 23": [
     { f: "Was befahl der Hohepriester Ananias, als Paulus zu reden begann?", a: ["Ihn auf den Mund zu schlagen", "Ihn freizulassen", "Ihm Wasser zu geben", "Ihn nach Rom zu bringen"], ref: "Apostelgeschichte 23,2" },
     { f: "Worüber gerieten Pharisäer und Sadduzäer in Streit?", a: ["Über die Auferstehung", "Über den Sabbat", "Über die Steuern", "Über das Passahlamm"], ref: "Apostelgeschichte 23,6–8" },
     { f: "Was schworen mehr als vierzig Männer?", a: ["Weder zu essen noch zu trinken, bis sie Paulus umgebracht hätten", "Paulus bis nach Rom zu begleiten", "Den Tempel Tag und Nacht zu bewachen", "Nie wieder nach Jerusalem zu kommen"], ref: "Apostelgeschichte 23,12–13" },
     { f: "Wer hörte von dem Anschlag und berichtete Paulus davon?", a: ["Der Sohn seiner Schwester", "Sein Bruder", "Der Arzt Lukas", "Ein Diener des Hohenpriesters"], ref: "Apostelgeschichte 23,16" },
-    { f: "Zu wem sollten die Soldaten Paulus sicher bringen?", a: ["Zum Statthalter Felix", "Zum Kaiser", "Zu König Agrippa", "Zu Pilatus"], ref: "Apostelgeschichte 23,23–24" }
+    { f: "Zu wem sollten die Soldaten Paulus sicher bringen?", a: ["Zum Statthalter Felix", "Zum Kaiser", "Zu König Agrippa", "Zu Pilatus"], ref: "Apostelgeschichte 23,23–24" },
+    { f: "Womit verglich Paulus den Hohenpriester?", a: ["Mit einer getünchten Wand", "Mit einem leeren Krug", "Mit einem reißenden Wolf", "Mit einem dürren Baum"], ref: "Apostelgeschichte 23,3" },
+    { f: "Wozu bekannte sich Paulus vor dem Hohen Rat?", a: ["Er sei ein Pharisäer", "Er sei ein Sadduzäer", "Er sei ein Priester", "Er sei ein Samariter"], ref: "Apostelgeschichte 23,6" },
+    { f: "Was sagte der Herr nachts zu Paulus?", a: ["Du sollst auch in Rom Zeugnis ablegen", "Du sollst nach Tarsus fliehen", "Du sollst hier schweigen", "Du sollst ein Schiff bauen"], ref: "Apostelgeschichte 23,11" },
+    { f: "Wie viele Reiter sollten Paulus begleiten?", a: ["Siebzig", "Sieben", "Zehn", "Tausend"], ref: "Apostelgeschichte 23,23" },
+    { f: "Wie hieß der Befehlshaber, der den Brief schrieb?", a: ["Claudius Lysias", "Porcius Festus", "Sergius Paulus", "Julius"], ref: "Apostelgeschichte 23,26" }
   ],
   "Apostelgeschichte 24": [
     { f: "Wer trug vor Felix die Anklage gegen Paulus vor?", a: ["Der Anwalt Tertullus", "Der Silberschmied Demetrius", "Der Hauptmann Kornelius", "Der Prophet Agabus"], ref: "Apostelgeschichte 24,1–2" },
     { f: "Als Anführer welcher Gruppe wurde Paulus angeklagt?", a: ["Der Sekte der Nazarener", "Der Partei der Zeloten", "Der Schule der Stoiker", "Der Partei der Herodianer"], ref: "Apostelgeschichte 24,5" },
     { f: "Worin übte sich Paulus?", a: ["Allezeit ein unverletztes Gewissen zu haben", "Jeden Tag zwölf Stunden zu fasten", "Alle Menschen im Streit zu besiegen", "Kein Wort mehr zu reden"], ref: "Apostelgeschichte 24,16" },
     { f: "Was hoffte Felix von Paulus zu bekommen?", a: ["Geld", "Einen Brief", "Ein Zelt", "Eine Heilung"], ref: "Apostelgeschichte 24,26" },
-    { f: "Wer folgte Felix im Amt nach?", a: ["Porcius Festus", "Claudius Lysias", "Pontius Pilatus", "Sergius Paulus"], ref: "Apostelgeschichte 24,27" }
+    { f: "Wer folgte Felix im Amt nach?", a: ["Porcius Festus", "Claudius Lysias", "Pontius Pilatus", "Sergius Paulus"], ref: "Apostelgeschichte 24,27" },
+    { f: "Wie heißt der Hohepriester, der nach Cäsarea hinabkam?", a: ["Ananias", "Kajaphas", "Hannas", "Zacharias"], ref: "Apostelgeschichte 24,1" },
+    { f: "Vor wie vielen Tagen war Paulus nach Jerusalem hinaufgezogen?", a: ["Nicht mehr als zwölf", "Mehr als vierzig", "Genau sieben", "Fast hundert"], ref: "Apostelgeschichte 24,11" },
+    { f: "Was glaubte Paulus?", a: ["Alles, was im Gesetz und in den Propheten steht", "Nur, was er selbst gesehen hatte", "Nur, was der Hohe Rat beschloss", "Alles, was die Philosophen lehrten"], ref: "Apostelgeschichte 24,14" },
+    { f: "Wie hieß die Frau des Felix?", a: ["Drusilla", "Bernice", "Priscilla", "Damaris"], ref: "Apostelgeschichte 24,24" },
+    { f: "Wie reagierte Felix, als Paulus über das kommende Gericht redete?", a: ["Er wurde von Furcht erfüllt", "Er lachte laut", "Er schlief ein", "Er ließ sich taufen"], ref: "Apostelgeschichte 24,25" }
   ],
   "Apostelgeschichte 25": [
     { f: "Was planten die Gegner des Paulus auf dem Weg nach Jerusalem?", a: ["Ihn umzubringen", "Ihn zu befreien", "Ihn zu verkaufen", "Ihn zu bestechen"], ref: "Apostelgeschichte 25,3" },
     { f: "Auf wen berief sich Paulus?", a: ["Auf den Kaiser", "Auf den Hohenpriester", "Auf König Agrippa", "Auf den Hohen Rat"], ref: "Apostelgeschichte 25,11" },
     { f: "Wer kam mit König Agrippa nach Cäsarea?", a: ["Bernice", "Drusilla", "Herodias", "Salome"], ref: "Apostelgeschichte 25,13" },
     { f: "Was behauptete Paulus nach den Worten des Festus von Jesus?", a: ["Dass er lebe", "Dass er geflohen sei", "Dass er König von Rom sei", "Dass er ein Prophet wie Elia sei"], ref: "Apostelgeschichte 25,19" },
-    { f: "Was hatte Festus über Paulus erkannt?", a: ["Dass er nichts getan hatte, was den Tod verdient", "Dass er den Kaiser stürzen wollte", "Dass er aus dem Gefängnis fliehen wollte", "Dass er den Tempel entweiht hatte"], ref: "Apostelgeschichte 25,25" }
+    { f: "Was hatte Festus über Paulus erkannt?", a: ["Dass er nichts getan hatte, was den Tod verdient", "Dass er den Kaiser stürzen wollte", "Dass er aus dem Gefängnis fliehen wollte", "Dass er den Tempel entweiht hatte"], ref: "Apostelgeschichte 25,25" },
+    { f: "Wohin zog Festus drei Tage nach seiner Ankunft?", a: ["Nach Jerusalem", "Nach Rom", "Nach Damaskus", "Nach Korinth"], ref: "Apostelgeschichte 25,1" },
+    { f: "Was konnten die Ankläger des Paulus nicht?", a: ["Ihre Anklagen beweisen", "Ihre Namen nennen", "Die Sprache verstehen", "Den Weg finden"], ref: "Apostelgeschichte 25,7" },
+    { f: "Was entschied Festus, als Paulus sich auf den Kaiser berief?", a: ["Zum Kaiser sollst du gehen!", "Du bist frei!", "Du bleibst für immer hier!", "Der Hohe Rat soll richten!"], ref: "Apostelgeschichte 25,12" },
+    { f: "Was wollte Agrippa, als Festus ihm von Paulus erzählte?", a: ["Den Menschen selbst hören", "Ihn sofort freilassen", "Nach Hause reisen", "Ihn nach Ägypten schicken"], ref: "Apostelgeschichte 25,22" },
+    { f: "Was erschien Festus unvernünftig?", a: ["Einen Gefangenen zu senden, ohne die Klagen anzugeben", "Bei Nacht zu reisen", "Mit einem König zu essen", "Im Winter Schiffe zu bauen"], ref: "Apostelgeschichte 25,27" }
   ]
 };

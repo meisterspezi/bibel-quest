@@ -1,4 +1,4 @@
-/* Regenbogen-Quiz: 396 Fragen zu den 66 Büchern (Schlachter 2000). a[0] ist die richtige Antwort, die App mischt. */
+/* Regenbogen-Quiz: 660 Fragen zu den 66 Büchern (Schlachter 2000). a[0] ist die richtige Antwort, die App mischt. */
 const BUECHER_FRAGEN = {
   "1. Mose": [
     { f: "Was erschuf Gott am ersten Tag?", a: ["Das Licht","Die Tiere","Die Bäume","Die Sterne"], ref: "1. Mose 1,3-5" },
@@ -6,7 +6,11 @@ const BUECHER_FRAGEN = {
     { f: "Wo verwirrte Gott die Sprache der Menschen?", a: ["In Babel","In Sodom","In Bethel","In Ägypten"], ref: "1. Mose 11,9" },
     { f: "Woher rief Gott Abram in ein neues Land?", a: ["Aus Haran","Aus Ninive","Aus Jericho","Aus Damaskus"], ref: "1. Mose 12,1-4" },
     { f: "Wie viele Söhne hatte Jakob?", a: ["Zwölf","Sieben","Zehn","Vierzehn"], ref: "1. Mose 35,22" },
-    { f: "Was sagte Joseph zu seinen Brüdern über ihr böses Tun?", a: ["Gott gedachte es gut zu machen","Ich werde es euch vergelten","Der Vater soll euch richten","Ihr müsst das Land verlassen"], ref: "1. Mose 50,20" }
+    { f: "Was sagte Joseph zu seinen Brüdern über ihr böses Tun?", a: ["Gott gedachte es gut zu machen","Ich werde es euch vergelten","Der Vater soll euch richten","Ihr müsst das Land verlassen"], ref: "1. Mose 50,20" },
+    { f: "Woraus bildete Gott der HERR den Menschen?", a: ["Aus Staub von der Erde","Aus Holz","Aus Stein","Aus Wasser"], ref: "1. Mose 2,7" },
+    { f: "Wer erschlug seinen Bruder Abel?", a: ["Kain","Set","Henoch","Lamech"], ref: "1. Mose 4,8" },
+    { f: "Was sah Jakob im Traum in Bethel?", a: ["Eine Leiter bis zum Himmel","Einen brennenden Busch","Eine große Stadt","Einen goldenen Thron"], ref: "1. Mose 28,12" },
+    { f: "Was sagt 1. Mose 15,6 über Abram?", a: ["Er glaubte dem HERRN","Er zweifelte am HERRN","Er baute eine Stadt","Er zog nach Ägypten zurück"], ref: "1. Mose 15,6" }
   ],
   "2. Mose": [
     { f: "Woraus rief Gott Mose am Berg Horeb?", a: ["Aus einem brennenden Dornbusch","Aus einer Wolke über dem Meer","Aus einem Zelt","Aus einem tiefen Brunnen"], ref: "2. Mose 3,2-4" },
@@ -14,7 +18,11 @@ const BUECHER_FRAGEN = {
     { f: "Was strichen die Israeliten beim Passah an die Türpfosten?", a: ["Das Blut eines Lammes","Öl aus Oliven","Rote Farbe","Asche"], ref: "2. Mose 12,7" },
     { f: "Durch welches Meer führte Gott sein Volk trockenen Fußes?", a: ["Durch das Schilfmeer","Durch das Salzmeer","Durch das große Meer","Durch den See Genezareth"], ref: "2. Mose 14,21-22" },
     { f: "Wie nannte das Volk das Brot vom Himmel?", a: ["Manna","Schaubrot","Mazzen","Gerste"], ref: "2. Mose 16,31" },
-    { f: "Was machte das Volk, als Mose lange auf dem Berg blieb?", a: ["Ein goldenes Kalb","Eine bronzene Schlange","Einen Turm","Ein neues Zelt"], ref: "2. Mose 32,1-4" }
+    { f: "Was machte das Volk, als Mose lange auf dem Berg blieb?", a: ["Ein goldenes Kalb","Eine bronzene Schlange","Einen Turm","Ein neues Zelt"], ref: "2. Mose 32,1-4" },
+    { f: "Wer fand das Kind Mose im Schilf am Nil?", a: ["Die Tochter des Pharao","Die Frau des Pharao","Eine hebräische Magd","Eine Hebamme"], ref: "2. Mose 2,5-6" },
+    { f: "Wie nennt sich Gott gegenüber Mose am Dornbusch?", a: ["Ich bin, der ich bin","Der Alte an Tagen","Das A und das O","Der gute Hirte"], ref: "2. Mose 3,14" },
+    { f: "Worin zog der HERR bei Nacht vor dem Volk her?", a: ["In einer Feuersäule","In einem Stern","In einem Sturmwind","In einem Lichtbogen"], ref: "2. Mose 13,21" },
+    { f: "Auf welchem Berg gab Gott dem Volk die Gebote?", a: ["Auf dem Sinai","Auf dem Karmel","Auf dem Nebo","Auf dem Ölberg"], ref: "2. Mose 19,20" }
   ],
   "3. Mose": [
     { f: "Was verlangt Gott im 3. Buch Mose, weil er selbst so ist?", a: ["Heilig zu sein","Reich zu sein","Stark zu sein","Allein zu leben"], ref: "3. Mose 19,2" },
@@ -22,7 +30,11 @@ const BUECHER_FRAGEN = {
     { f: "Wohin wurde am Versöhnungstag ein Ziegenbock geschickt?", a: ["In die Wüste","In den Jordan","Nach Ägypten","Auf den Berg Sinai"], ref: "3. Mose 16,21-22" },
     { f: "Wer durfte am Versöhnungstag in das Innerste des Heiligtums gehen?", a: ["Der Hohepriester Aaron","Jeder Israelit","Die Ältesten","Die Söhne Korahs"], ref: "3. Mose 16,2-3" },
     { f: "Das wievielte Jahr war das Halljahr?", a: ["Das fünfzigste","Das siebte","Das zehnte","Das hundertste"], ref: "3. Mose 25,10" },
-    { f: "Was sollte man bei der Ernte am Rand des Feldes tun?", a: ["Etwas für die Armen stehen lassen","Eine Mauer bauen","Alles bis zum Rand abernten","Einen Altar errichten"], ref: "3. Mose 19,9-10" }
+    { f: "Was sollte man bei der Ernte am Rand des Feldes tun?", a: ["Etwas für die Armen stehen lassen","Eine Mauer bauen","Alles bis zum Rand abernten","Einen Altar errichten"], ref: "3. Mose 19,9-10" },
+    { f: "Womit beginnt das 3. Buch Mose?", a: ["Mit den Vorschriften für das Brandopfer","Mit dem Auszug aus Ägypten","Mit dem Tod Moses","Mit einem Lied Mirjams"], ref: "3. Mose 1,2-3" },
+    { f: "Welche zwei Söhne Aarons brachten fremdes Feuer vor den HERRN?", a: ["Nadab und Abihu","Eleasar und Itamar","Hophni und Pinehas","Gersom und Elieser"], ref: "3. Mose 10,1" },
+    { f: "Was ist nach 3. Mose 17 im Blut?", a: ["Das Leben des Fleisches","Die Weisheit","Der Name des Menschen","Die Kraft der Erde"], ref: "3. Mose 17,11" },
+    { f: "Vor wem soll man aufstehen und ihn ehren?", a: ["Vor einem grauen Haupt","Vor einem reichen Mann","Vor einem starken Krieger","Vor einem klugen Händler"], ref: "3. Mose 19,32" }
   ],
   "4. Mose": [
     { f: "Womit beginnt das 4. Buch Mose?", a: ["Mit der Zählung des Volkes","Mit dem Bau der Arche","Mit dem Auszug aus Ägypten","Mit dem Tod von Mose"], ref: "4. Mose 1,2" },
@@ -30,7 +42,11 @@ const BUECHER_FRAGEN = {
     { f: "Was brachten die Kundschafter an einer Stange getragen mit?", a: ["Eine Weinrebe mit einer Traube","Einen Krug mit Honig","Einen Sack Weizen","Einen Ölbaumzweig"], ref: "4. Mose 13,23" },
     { f: "Wie viele Jahre musste das Volk in der Wüste bleiben?", a: ["Vierzig Jahre","Sieben Jahre","Zwölf Jahre","Siebzig Jahre"], ref: "4. Mose 14,33-34" },
     { f: "Was stellte Mose auf, damit Gebissene am Leben blieben?", a: ["Eine eherne Schlange","Einen goldenen Leuchter","Einen Stein mit Namen","Eine Säule aus Holz"], ref: "4. Mose 21,8-9" },
-    { f: "Wie beginnt der Segen, den Aaron sprechen sollte?", a: ["Der HERR segne dich und behüte dich","Der HERR ist mein Hirte","Der HERR gebe dir viel Reichtum","Der HERR ist unser Schild"], ref: "4. Mose 6,24" }
+    { f: "Wie beginnt der Segen, den Aaron sprechen sollte?", a: ["Der HERR segne dich und behüte dich","Der HERR ist mein Hirte","Der HERR gebe dir viel Reichtum","Der HERR ist unser Schild"], ref: "4. Mose 6,24" },
+    { f: "Welcher Stamm wurde für den Dienst an der Stiftshütte ausgesondert?", a: ["Levi","Juda","Benjamin","Ephraim"], ref: "4. Mose 1,50" },
+    { f: "Welche zwei Kundschafter vertrauten Gott?", a: ["Josua und Kaleb","Nadab und Abihu","Eldad und Medad","Korah und Datan"], ref: "4. Mose 14,6-8" },
+    { f: "Welches Tier redete mit Bileam?", a: ["Seine Eselin","Sein Kamel","Ein Rabe","Ein Löwe"], ref: "4. Mose 22,28" },
+    { f: "Wessen Stab grünte und trug Mandeln?", a: ["Aarons Stab","Josuas Stab","Kalebs Stab","Korahs Stab"], ref: "4. Mose 17,23" }
   ],
   "5. Mose": [
     { f: "Wie beginnt das bekannte Bekenntnis „Höre Israel“?", a: ["Höre Israel, der HERR ist unser Gott, der HERR allein!","Höre Israel, das Land ist weit und schön!","Höre Israel, heute beginnt der Kampf!","Höre Israel, baue mir ein Haus!"], ref: "5. Mose 6,4" },
@@ -38,7 +54,11 @@ const BUECHER_FRAGEN = {
     { f: "Wovon lebt der Mensch nicht allein?", a: ["Vom Brot","Vom Wasser","Vom Fleisch","Vom Honig"], ref: "5. Mose 8,3" },
     { f: "Was legte Mose dem Volk vor, damit es wählt?", a: ["Leben und Tod, Segen und Fluch","Ägypten oder Kanaan","Krieg oder Frieden","Gold oder Silber"], ref: "5. Mose 30,19" },
     { f: "Von welchem Berg aus sah Mose das verheißene Land?", a: ["Vom Berg Nebo","Vom Berg Karmel","Vom Berg Zion","Vom Berg Tabor"], ref: "5. Mose 34,1" },
-    { f: "Wer wurde Moses Nachfolger?", a: ["Josua","Aaron","Kaleb","Gideon"], ref: "5. Mose 34,9" }
+    { f: "Wer wurde Moses Nachfolger?", a: ["Josua","Aaron","Kaleb","Gideon"], ref: "5. Mose 34,9" },
+    { f: "Wo redete Mose diese Worte zum Volk?", a: ["Jenseits des Jordan","In Jerusalem","In Ägypten","In Babel"], ref: "5. Mose 1,1" },
+    { f: "Was gingen dem Volk in vierzig Jahren Wüste nicht kaputt?", a: ["Die Kleider","Die Zelte","Die Wagen","Die Krüge"], ref: "5. Mose 8,4" },
+    { f: "Wen will der HERR aus der Mitte der Brüder erwecken?", a: ["Einen Propheten wie Mose","Einen König wie Saul","Einen Priester wie Aaron","Einen Richter wie Gideon"], ref: "5. Mose 18,15" },
+    { f: "Wer begrub Mose?", a: ["Gott selbst","Josua","Aaron","Kaleb"], ref: "5. Mose 34,5-6" }
   ],
   "Josua": [
     { f: "Was sagte Gott zu Josua, bevor er ins Land zog?", a: ["Sei stark und mutig","Bleib am Jordan","Baue eine Stadt","Kehre nach Ägypten um"], ref: "Josua 1,9" },
@@ -46,7 +66,11 @@ const BUECHER_FRAGEN = {
     { f: "Welchen Fluss durchquerte das Volk trocken?", a: ["Den Jordan","Den Nil","Den Euphrat","Den Kison"], ref: "Josua 3,17" },
     { f: "Wie viele Tage zog das Volk um Jericho?", a: ["Sieben","Drei","Zwölf","Vierzig"], ref: "Josua 6,3-4" },
     { f: "Welchen Himmelskörper ließ Gott auf Josuas Gebet stillstehen?", a: ["Die Sonne","Den Morgenstern","Den Abendstern","Das Siebengestirn"], ref: "Josua 10,12-13" },
-    { f: "Was sagte Josua am Ende über sich und sein Haus?", a: ["Wir wollen dem HERRN dienen","Wir wollen nach Ägypten ziehen","Wir wollen einen König","Wir wollen in Zelten bleiben"], ref: "Josua 24,15" }
+    { f: "Was sagte Josua am Ende über sich und sein Haus?", a: ["Wir wollen dem HERRN dienen","Wir wollen nach Ägypten ziehen","Wir wollen einen König","Wir wollen in Zelten bleiben"], ref: "Josua 24,15" },
+    { f: "Was hängte Rahab als Zeichen an ihr Fenster?", a: ["Eine rote Schnur","Eine weiße Fahne","Eine Öllampe","Einen Kranz"], ref: "Josua 2,18" },
+    { f: "Wie viele Steine nahm das Volk aus dem Jordan mit?", a: ["Zwölf","Sieben","Drei","Vierzig"], ref: "Josua 4,3" },
+    { f: "Wer nahm verbotenes Gut aus Jericho?", a: ["Achan","Kaleb","Pinehas","Eleasar"], ref: "Josua 7,20-21" },
+    { f: "Welches Volk schloss mit List einen Bund mit Josua?", a: ["Die Gibeoniter","Die Philister","Die Ägypter","Die Midianiter"], ref: "Josua 9,3-6" }
   ],
   "Richter": [
     { f: "Welche Prophetin war Richterin in Israel?", a: ["Debora","Mirjam","Hulda","Esther"], ref: "Richter 4,4" },
@@ -54,7 +78,11 @@ const BUECHER_FRAGEN = {
     { f: "Worauf legte Gideon Wolle, um ein Zeichen von Gott zu bekommen?", a: ["Auf die Tenne","Auf den Altar","Auf das Dach","Auf einen Baum"], ref: "Richter 6,37" },
     { f: "Was durfte bei Simson nicht geschnitten werden?", a: ["Sein Haar","Sein Bart","Sein Gewand","Seine Fingernägel"], ref: "Richter 13,5" },
     { f: "Wem verriet Simson das Geheimnis seiner Kraft?", a: ["Delila","Jael","Debora","Abigail"], ref: "Richter 16,17-18" },
-    { f: "Was sagt das Buch Richter über die Zeit ohne König?", a: ["Jeder tat, was recht war in seinen Augen","Alle lebten in Frieden","Jeder diente dem HERRN","Alle zogen nach Ägypten"], ref: "Richter 21,25" }
+    { f: "Was sagt das Buch Richter über die Zeit ohne König?", a: ["Jeder tat, was recht war in seinen Augen","Alle lebten in Frieden","Jeder diente dem HERRN","Alle zogen nach Ägypten"], ref: "Richter 21,25" },
+    { f: "Welcher Richter konnte die linke Hand besonders gut gebrauchen?", a: ["Ehud","Simson","Jephtah","Tola"], ref: "Richter 3,15" },
+    { f: "Womit tötete Jael den Feldherrn Sisera?", a: ["Mit einem Zeltpflock","Mit einem Schwert","Mit einem Stein","Mit einem Bogen"], ref: "Richter 4,21" },
+    { f: "Was trugen Gideons Männer in leeren Krügen?", a: ["Fackeln","Wasser","Brot","Öl"], ref: "Richter 7,16" },
+    { f: "Was fand Simson im Kadaver des Löwen?", a: ["Honig","Gold","Einen Ring","Wasser"], ref: "Richter 14,8" }
   ],
   "Ruth": [
     { f: "Warum zog die Familie Naemis aus Bethlehem weg?", a: ["Wegen einer Hungersnot","Wegen eines Krieges","Wegen eines Erdbebens","Wegen einer Hochzeit"], ref: "Ruth 1,1" },
@@ -62,7 +90,11 @@ const BUECHER_FRAGEN = {
     { f: "Wie hieß die andere Schwiegertochter Naemis?", a: ["Orpa","Hanna","Peninna","Lea"], ref: "Ruth 1,4" },
     { f: "Was sammelte Ruth auf den Feldern auf?", a: ["Ähren","Trauben","Oliven","Feigen"], ref: "Ruth 2,2" },
     { f: "Wer heiratete Ruth?", a: ["Boas","Obed","Elimelech","Isai"], ref: "Ruth 4,13" },
-    { f: "Von welchem König war Ruth die Urgroßmutter?", a: ["Von David","Von Saul","Von Ahab","Von Jerobeam"], ref: "Ruth 4,17" }
+    { f: "Von welchem König war Ruth die Urgroßmutter?", a: ["Von David","Von Saul","Von Ahab","Von Jerobeam"], ref: "Ruth 4,17" },
+    { f: "Aus welchem Volk stammte Ruth?", a: ["Aus Moab","Aus Ägypten","Aus Edom","Aus Midian"], ref: "Ruth 1,4" },
+    { f: "Wie wollte Naemi nach ihrer Rückkehr genannt werden?", a: ["Mara","Sarah","Hanna","Lea"], ref: "Ruth 1,20" },
+    { f: "Welche Ernte begann, als Naemi und Ruth nach Bethlehem kamen?", a: ["Die Gerstenernte","Die Weinlese","Die Olivenernte","Die Feigenernte"], ref: "Ruth 1,22" },
+    { f: "Wie hieß der Sohn von Ruth und Boas?", a: ["Obed","Samuel","Eliab","Jesse"], ref: "Ruth 4,17" }
   ],
   "1. Samuel": [
     { f: "Wer betete um einen Sohn und brachte Samuel ins Heiligtum?", a: ["Hanna","Peninna","Naemi","Michal"], ref: "1. Samuel 1,27-28" },
@@ -70,7 +102,11 @@ const BUECHER_FRAGEN = {
     { f: "Wer wurde der erste König Israels?", a: ["Saul","David","Salomo","Samuel"], ref: "1. Samuel 10,24" },
     { f: "Worauf sieht der HERR, wenn der Mensch auf das Äußere sieht?", a: ["Auf das Herz","Auf die Hände","Auf den Besitz","Auf die Herkunft"], ref: "1. Samuel 16,7" },
     { f: "Womit besiegte David den Philister Goliath?", a: ["Mit Schleuder und Stein","Mit Pfeil und Bogen","Mit einem Speer","Mit einer Keule"], ref: "1. Samuel 17,50" },
-    { f: "Welcher Sohn Sauls war Davids treuer Freund?", a: ["Jonathan","Abner","Absalom","Ischboseth"], ref: "1. Samuel 18,1-3" }
+    { f: "Welcher Sohn Sauls war Davids treuer Freund?", a: ["Jonathan","Abner","Absalom","Ischboseth"], ref: "1. Samuel 18,1-3" },
+    { f: "Bei welchem Priester wuchs Samuel auf?", a: ["Bei Eli","Bei Zadok","Bei Abjatar","Bei Aaron"], ref: "1. Samuel 2,11" },
+    { f: "Was erbeuteten die Philister in der Schlacht?", a: ["Die Lade Gottes","Die Krone Sauls","Den goldenen Leuchter","Das Buch des Gesetzes"], ref: "1. Samuel 4,11" },
+    { f: "Wie hieß Davids Vater?", a: ["Isai","Boas","Kis","Elkana"], ref: "1. Samuel 16,1" },
+    { f: "Welche kluge Frau hielt David von Blutvergießen ab?", a: ["Abigail","Michal","Batseba","Rizpa"], ref: "1. Samuel 25,32-33" }
   ],
   "2. Samuel": [
     { f: "Um wen trauerte David am Anfang des Buches mit einem Lied?", a: ["Um Saul und Jonathan","Um Samuel und Eli","Um Goliath","Um Absalom"], ref: "2. Samuel 1,17" },
@@ -78,7 +114,11 @@ const BUECHER_FRAGEN = {
     { f: "Was brachte David mit Jubel nach Jerusalem?", a: ["Die Lade Gottes","Das goldene Kalb","Den Stab Aarons","Das Schwert Goliaths"], ref: "2. Samuel 6,15" },
     { f: "Wen lud David um Jonathans willen an seinen Tisch?", a: ["Mephiboseth","Ziba","Joab","Uria"], ref: "2. Samuel 9,7" },
     { f: "Welcher Prophet sagte David seine Sünde auf den Kopf zu?", a: ["Nathan","Elia","Jesaja","Jona"], ref: "2. Samuel 12,7" },
-    { f: "Welcher Sohn Davids wollte ihm das Königreich nehmen?", a: ["Absalom","Salomo","Rehabeam","Jonathan"], ref: "2. Samuel 15,10" }
+    { f: "Welcher Sohn Davids wollte ihm das Königreich nehmen?", a: ["Absalom","Salomo","Rehabeam","Jonathan"], ref: "2. Samuel 15,10" },
+    { f: "Wo wurde David zuerst zum König über Juda gesalbt?", a: ["In Hebron","In Bethlehem","In Gilgal","In Sichem"], ref: "2. Samuel 2,1-4" },
+    { f: "Was verheißt Gott David über seinen Thron?", a: ["Er soll auf ewig fest stehen","Er soll hundert Jahre bestehen","Er soll nach Ägypten kommen","Er soll aus Elfenbein sein"], ref: "2. Samuel 7,16" },
+    { f: "Wie hieß der Mann Batsebas, den David töten ließ?", a: ["Urija","Joab","Abner","Amnon"], ref: "2. Samuel 11,3" },
+    { f: "Woran blieb Absalom hängen?", a: ["An einer Terebinthe","An einem Weinstock","An einem Stadttor","An einem Felsen"], ref: "2. Samuel 18,9" }
   ],
   "1. Könige": [
     { f: "Worum bat Salomo Gott?", a: ["Um ein verständiges Herz","Um ein langes Leben","Um großen Reichtum","Um den Tod seiner Feinde"], ref: "1. Könige 3,9" },
@@ -86,7 +126,11 @@ const BUECHER_FRAGEN = {
     { f: "Welche Königin besuchte Salomo?", a: ["Die Königin von Saba","Die Königin von Persien","Isebel","Esther"], ref: "1. Könige 10,1" },
     { f: "Welche Vögel brachten Elia am Bach Krit Brot und Fleisch?", a: ["Raben","Tauben","Adler","Sperlinge"], ref: "1. Könige 17,4-6" },
     { f: "Auf welchem Berg trat Elia gegen die Propheten Baals an?", a: ["Auf dem Karmel","Auf dem Sinai","Auf dem Nebo","Auf dem Ölberg"], ref: "1. Könige 18,19-20" },
-    { f: "Was geschah nach Salomos Tod mit dem Königreich?", a: ["Es wurde geteilt","Es wurde sofort zerstört","Es zog nach Ägypten","Es blieb ohne König"], ref: "1. Könige 12,19-20" }
+    { f: "Was geschah nach Salomos Tod mit dem Königreich?", a: ["Es wurde geteilt","Es wurde sofort zerstört","Es zog nach Ägypten","Es blieb ohne König"], ref: "1. Könige 12,19-20" },
+    { f: "Worum stritten zwei Frauen vor König Salomo?", a: ["Um ein Kind","Um einen Acker","Um einen Ring","Um einen Brunnen"], ref: "1. Könige 3,25-26" },
+    { f: "Wie viele Jahre baute Salomo am Haus des HERRN?", a: ["Sieben","Zwanzig","Drei","Vierzig"], ref: "1. Könige 6,38" },
+    { f: "Wessen Weinberg wollte König Ahab haben?", a: ["Naboths","Obadjas","Elisas","Hirams"], ref: "1. Könige 21,1-2" },
+    { f: "Worin war der HERR nicht, als er Elia am Horeb begegnete?", a: ["Im Feuer","Im Traum","Im Lied der Vögel","Im Regen"], ref: "1. Könige 19,12" }
   ],
   "2. Könige": [
     { f: "Wie kam Elia in den Himmel?", a: ["Im Sturmwind","Auf einer Leiter","In einer Wolke mit Mose","Auf einem Schiff"], ref: "2. Könige 2,11" },
@@ -94,7 +138,11 @@ const BUECHER_FRAGEN = {
     { f: "Wie oft tauchte Naeman im Jordan unter?", a: ["Siebenmal","Einmal","Dreimal","Zwölfmal"], ref: "2. Könige 5,14" },
     { f: "Welches Volk führte das Nordreich Israel gefangen weg?", a: ["Die Assyrer","Die Ägypter","Die Perser","Die Römer"], ref: "2. Könige 17,6" },
     { f: "Was fand man unter König Josia im Haus des HERRN?", a: ["Das Buch des Gesetzes","Die Krone Davids","Einen Schatz aus Ophir","Die Arche Noahs"], ref: "2. Könige 22,8" },
-    { f: "Welcher König von Babel eroberte Jerusalem?", a: ["Nebukadnezar","Kyrus","Sanherib","Darius"], ref: "2. Könige 25,1" }
+    { f: "Welcher König von Babel eroberte Jerusalem?", a: ["Nebukadnezar","Kyrus","Sanherib","Darius"], ref: "2. Könige 25,1" },
+    { f: "Worum bat Elisa, bevor Elia zum Himmel fuhr?", a: ["Um den zweifachen Anteil an seinem Geist","Um ein langes Leben","Um ein großes Haus","Um viele Schüler"], ref: "2. Könige 2,9" },
+    { f: "Was sah Elisas Diener, als seine Augen geöffnet wurden?", a: ["Feurige Rosse und Wagen","Eine offene Tür","Einen großen Regenbogen","Zwölf Engel mit Posaunen"], ref: "2. Könige 6,17" },
+    { f: "Wie viele Jahre legte Gott zum Leben Hiskias hinzu?", a: ["Fünfzehn","Sieben","Vierzig","Drei"], ref: "2. Könige 20,6" },
+    { f: "Was ließ Elisa auf dem Wasser schwimmen?", a: ["Ein Axteisen","Einen Mühlstein","Ein Schwert","Einen Krug"], ref: "2. Könige 6,5-6" }
   ],
   "1. Chronik": [
     { f: "Womit beginnt das 1. Buch der Chronik?", a: ["Mit Adam und einem Geschlechtsregister","Mit Davids Krönung","Mit dem Tempelbau","Mit dem Auszug aus Ägypten"], ref: "1. Chronik 1,1" },
@@ -102,7 +150,11 @@ const BUECHER_FRAGEN = {
     { f: "Wen setzte David ein, um dem HERRN zu singen und zu danken?", a: ["Asaph und seine Brüder","Joab und seine Männer","Die Philister","Die Söhne Sauls"], ref: "1. Chronik 16,7" },
     { f: "Wer durfte den Tempel nicht bauen, obwohl er es wollte?", a: ["David","Salomo","Hiskia","Josia"], ref: "1. Chronik 22,7-8" },
     { f: "Wem übergab David den Plan für den Tempel?", a: ["Seinem Sohn Salomo","Dem Propheten Nathan","Dem Feldherrn Joab","Seinem Sohn Absalom"], ref: "1. Chronik 28,11" },
-    { f: "Was sagte David, als das Volk für den Tempel gab?", a: ["Von dir kommt alles, und aus deiner Hand haben wir dir gegeben","Es ist noch lange nicht genug","Gebt lieber alles mir","Behaltet euer Gold"], ref: "1. Chronik 29,14" }
+    { f: "Was sagte David, als das Volk für den Tempel gab?", a: ["Von dir kommt alles, und aus deiner Hand haben wir dir gegeben","Es ist noch lange nicht genug","Gebt lieber alles mir","Behaltet euer Gold"], ref: "1. Chronik 29,14" },
+    { f: "Wie hieß Jerusalem, bevor David die Stadt einnahm?", a: ["Jebus","Hebron","Silo","Sichem"], ref: "1. Chronik 11,4-5" },
+    { f: "Woraus holten drei Helden Wasser für David?", a: ["Aus dem Brunnen in Bethlehem","Aus dem Jordan","Aus dem Teich Siloah","Aus dem Bach Krit"], ref: "1. Chronik 11,17-18" },
+    { f: "Wer starb, weil er nach der Lade griff?", a: ["Ussa","Obed-Edom","Joab","Asaph"], ref: "1. Chronik 13,9-10" },
+    { f: "Was ließ David zählen und bereute es danach?", a: ["Das Volk Israel","Die Steine für den Tempel","Seine Schafe","Die Schätze der Philister"], ref: "1. Chronik 21,1-8" }
   ],
   "2. Chronik": [
     { f: "Was erfüllte das Haus des HERRN, als Salomo fertig gebetet hatte?", a: ["Die Herrlichkeit des HERRN","Ein großer Regen","Der Duft von Brot","Ein Schwarm Vögel"], ref: "2. Chronik 7,1" },
@@ -110,7 +162,11 @@ const BUECHER_FRAGEN = {
     { f: "Wen stellte Josaphat vor das Heer?", a: ["Sänger, die den HERRN lobten","Die stärksten Reiter","Bogenschützen","Kriegswagen"], ref: "2. Chronik 20,21" },
     { f: "Wie alt war Joas, als er König wurde?", a: ["Sieben Jahre","Zwanzig Jahre","Vierzig Jahre","Dreißig Jahre"], ref: "2. Chronik 24,1" },
     { f: "Welches Fest ließ König Hiskia wieder für das ganze Volk feiern?", a: ["Das Passah","Das Purimfest","Das Halljahr","Die Tempelweihe"], ref: "2. Chronik 30,1" },
-    { f: "Welcher König erlaubte am Ende den Wiederaufbau des Tempels?", a: ["Kyrus von Persien","Nebukadnezar von Babel","Der Pharao Necho","Sanherib von Assyrien"], ref: "2. Chronik 36,22-23" }
+    { f: "Welcher König erlaubte am Ende den Wiederaufbau des Tempels?", a: ["Kyrus von Persien","Nebukadnezar von Babel","Der Pharao Necho","Sanherib von Assyrien"], ref: "2. Chronik 36,22-23" },
+    { f: "Worum bat Salomo Gott in Gibeon?", a: ["Um Weisheit und Erkenntnis","Um Reichtum und Ehre","Um ein langes Leben","Um den Tod seiner Feinde"], ref: "2. Chronik 1,10" },
+    { f: "Auf welchem Berg baute Salomo das Haus des HERRN?", a: ["Auf dem Berg Morija","Auf dem Ölberg","Auf dem Berg Tabor","Auf dem Berg Nebo"], ref: "2. Chronik 3,1" },
+    { f: "Wessen Augen durchstreifen die ganze Erde?", a: ["Die Augen des HERRN","Die Augen der Wächter","Die Augen des Königs","Die Augen des Adlers"], ref: "2. Chronik 16,9" },
+    { f: "Welcher König wurde stolz und im Tempel aussätzig?", a: ["Ussija","Josia","Asa","Jotam"], ref: "2. Chronik 26,16-19" }
   ],
   "Esra": [
     { f: "Wozu rief König Kyrus die Juden auf?", a: ["Das Haus des HERRN in Jerusalem zu bauen","Nach Ägypten zu ziehen","Persien zu verteidigen","Eine Mauer um Babel zu bauen"], ref: "Esra 1,2-3" },
@@ -118,7 +174,11 @@ const BUECHER_FRAGEN = {
     { f: "Was hörte man, als der Grund des Tempels gelegt wurde?", a: ["Freudengeschrei und lautes Weinen","Nur Stille","Den Klang von Schwertern","Ein Erdbeben"], ref: "Esra 3,12-13" },
     { f: "Welche Propheten ermutigten die Juden beim Bau?", a: ["Haggai und Sacharja","Elia und Elisa","Jona und Nahum","Amos und Hosea"], ref: "Esra 5,1" },
     { f: "Worauf hatte Esra sein Herz gerichtet?", a: ["Das Gesetz des HERRN zu erforschen und zu lehren","Ein großes Haus zu bauen","König zu werden","Schätze zu sammeln"], ref: "Esra 7,10" },
-    { f: "Was rief Esra am Fluss Ahava aus?", a: ["Ein Fasten","Einen Krieg","Eine Hochzeit","Eine Volkszählung"], ref: "Esra 8,21" }
+    { f: "Was rief Esra am Fluss Ahava aus?", a: ["Ein Fasten","Einen Krieg","Eine Hochzeit","Eine Volkszählung"], ref: "Esra 8,21" },
+    { f: "Was gab König Kyrus den Heimkehrern zurück?", a: ["Die Geräte aus dem Haus des HERRN","Die Krone Davids","Die Bundeslade","Die Tafeln Moses"], ref: "Esra 1,7" },
+    { f: "Was bauten die Heimkehrer zuerst wieder auf?", a: ["Den Altar","Die Stadtmauer","Den Königspalast","Die Tore"], ref: "Esra 3,2-3" },
+    { f: "Welcher König ließ in alten Urkunden nach dem Befehl des Kyrus suchen?", a: ["Darius","Nebukadnezar","Belsazar","Sanherib"], ref: "Esra 6,1-3" },
+    { f: "Welchen Beruf hatte Esra neben dem Priesteramt?", a: ["Schriftgelehrter","Mundschenk","Baumeister","Feldherr"], ref: "Esra 7,6" }
   ],
   "Nehemia": [
     { f: "Welche Aufgabe hatte Nehemia am Königshof?", a: ["Er war Mundschenk","Er war Feldherr","Er war Schreiber","Er war Baumeister"], ref: "Nehemia 1,11" },
@@ -126,7 +186,11 @@ const BUECHER_FRAGEN = {
     { f: "Wer spottete über den Bau der Mauer?", a: ["Sanballat und Tobija","Haman und Seresch","Goliath und Achis","Ahab und Isebel"], ref: "Nehemia 4,1-3" },
     { f: "Was hielten die Bauleute neben der Arbeit bereit?", a: ["Ihre Waffen","Ihre Instrumente","Ihre Netze","Ihre Kronen"], ref: "Nehemia 4,11" },
     { f: "In wie vielen Tagen wurde die Mauer fertig?", a: ["In zweiundfünfzig","In sieben","In hundertzwanzig","In dreihundert"], ref: "Nehemia 6,15" },
-    { f: "Was ist nach Nehemia 8 die Stärke des Volkes?", a: ["Die Freude am HERRN","Die hohe Mauer","Das große Heer","Das viele Gold"], ref: "Nehemia 8,10" }
+    { f: "Was ist nach Nehemia 8 die Stärke des Volkes?", a: ["Die Freude am HERRN","Die hohe Mauer","Das große Heer","Das viele Gold"], ref: "Nehemia 8,10" },
+    { f: "Was tat Nehemia, als er vom Zustand Jerusalems hörte?", a: ["Er weinte, fastete und betete","Er schrieb sofort einen Brief","Er zog in den Krieg","Er ging zum Tempelbau"], ref: "Nehemia 1,4" },
+    { f: "Welchem König diente Nehemia?", a: ["Artasasta","Kyrus","Nebukadnezar","Ahab"], ref: "Nehemia 2,1" },
+    { f: "Wer las dem Volk aus dem Buch des Gesetzes vor?", a: ["Esra","Tobija","Serubbabel","Sacharja"], ref: "Nehemia 8,2-3" },
+    { f: "Wann ritt Nehemia zur Besichtigung um die Mauer?", a: ["Bei Nacht","Am Mittag","Am Sabbat","Bei Sonnenaufgang"], ref: "Nehemia 2,12-13" }
   ],
   "Esther": [
     { f: "Über welches Reich herrschte König Ahasveros?", a: ["Über Persien und Medien","Über Ägypten","Über Rom","Über Assyrien"], ref: "Esther 1,3" },
@@ -134,7 +198,11 @@ const BUECHER_FRAGEN = {
     { f: "Wer wollte alle Juden vernichten?", a: ["Haman","Mordechai","Memuchan","Hatach"], ref: "Esther 3,5-6" },
     { f: "Was sagte Esther, bevor sie zum König ging?", a: ["Komme ich um, so komme ich um!","Ich gehe nie zum König","Schickt einen anderen","Der König muss zu mir kommen"], ref: "Esther 4,16" },
     { f: "Wen musste Haman auf einem Pferd durch die Stadt führen?", a: ["Mordechai","Esther","Den König","Seinen Sohn"], ref: "Esther 6,10-11" },
-    { f: "Welches Fest erinnert an die Rettung der Juden?", a: ["Purim","Passah","Pfingsten","Das Laubhüttenfest"], ref: "Esther 9,26-28" }
+    { f: "Welches Fest erinnert an die Rettung der Juden?", a: ["Purim","Passah","Pfingsten","Das Laubhüttenfest"], ref: "Esther 9,26-28" },
+    { f: "Welche Königin weigerte sich, vor dem König zu erscheinen?", a: ["Vasti","Isebel","Atalja","Seresch"], ref: "Esther 1,12" },
+    { f: "Vor wem wollte Mordechai sich nicht niederwerfen?", a: ["Vor Haman","Vor dem König","Vor Esther","Vor den Eunuchen"], ref: "Esther 3,2" },
+    { f: "Was hielt der König Esther entgegen, als sie zu ihm kam?", a: ["Sein goldenes Zepter","Seinen Ring","Seine Krone","Einen Becher Wein"], ref: "Esther 5,2" },
+    { f: "Was ließ Haman für Mordechai aufrichten?", a: ["Einen Galgen","Ein Denkmal","Einen Thron","Ein Zelt"], ref: "Esther 5,14" }
   ],
   "Hiob": [
     { f: "Aus welchem Land kam Hiob?", a: ["Aus dem Land Uz","Aus Ägypten","Aus Moab","Aus Persien"], ref: "Hiob 1,1" },
@@ -142,7 +210,11 @@ const BUECHER_FRAGEN = {
     { f: "Wie viele Freunde kamen zuerst, um Hiob zu trösten?", a: ["Drei","Sieben","Zwei","Zwölf"], ref: "Hiob 2,11" },
     { f: "Was weiß Hiob mitten im Leid?", a: ["Dass sein Erlöser lebt","Dass seine Freunde recht haben","Dass er reich wird","Dass Gott ihn vergessen hat"], ref: "Hiob 19,25" },
     { f: "Woraus antwortete der HERR dem Hiob?", a: ["Aus dem Gewittersturm","Aus dem Dornbusch","Aus dem Meer","Aus dem Tempel"], ref: "Hiob 38,1" },
-    { f: "Wie viel gab der HERR Hiob am Ende?", a: ["Doppelt so viel, wie er gehabt hatte","Halb so viel wie vorher","Nur das Haus zurück","Gar nichts mehr"], ref: "Hiob 42,10" }
+    { f: "Wie viel gab der HERR Hiob am Ende?", a: ["Doppelt so viel, wie er gehabt hatte","Halb so viel wie vorher","Nur das Haus zurück","Gar nichts mehr"], ref: "Hiob 42,10" },
+    { f: "Was tat Hiob, nachdem er von seinem Unglück gehört hatte?", a: ["Er fiel nieder und betete an","Er verfluchte Gott","Er floh in die Wüste","Er zog in den Krieg"], ref: "Hiob 1,20" },
+    { f: "Womit schlug der Satan Hiob?", a: ["Mit bösen Geschwüren","Mit Blindheit","Mit Hunger","Mit Schlangenbissen"], ref: "Hiob 2,7" },
+    { f: "Welcher jüngere Mann redete nach den drei Freunden?", a: ["Elihu","Eliphas","Bildad","Zophar"], ref: "Hiob 32,6" },
+    { f: "Was bekannte Hiob am Ende über Gott?", a: ["Dass er alles vermag","Dass er weit weg ist","Dass er vergesslich ist","Dass er nur Israel sieht"], ref: "Hiob 42,2" }
   ],
   "Psalmen": [
     { f: "Wie beginnt Psalm 23?", a: ["Der HERR ist mein Hirte","Lobe den HERRN, meine Seele","Aus der Tiefe rufe ich","Der HERR ist König"], ref: "Psalm 23,1" },
@@ -150,7 +222,11 @@ const BUECHER_FRAGEN = {
     { f: "Womit wird der Mann verglichen, der Lust hat am Gesetz des HERRN?", a: ["Mit einem Baum an Wasserbächen","Mit einem Schiff im Sturm","Mit einem Löwen","Mit einem Haus auf Sand"], ref: "Psalm 1,2-3" },
     { f: "Was erzählen die Himmel?", a: ["Die Ehre Gottes","Das Wetter","Die Zahl der Menschen","Die Taten der Könige"], ref: "Psalm 19,2" },
     { f: "Was ist Gottes Wort nach Psalm 119?", a: ["Eine Leuchte für den Fuß","Ein Stein im Weg","Ein Schiff auf dem Meer","Ein Schleier vor dem Gesicht"], ref: "Psalm 119,105" },
-    { f: "Worum bat David in Psalm 51?", a: ["Um ein reines Herz","Um ein großes Heer","Um eine neue Krone","Um reiche Ernte"], ref: "Psalm 51,12" }
+    { f: "Worum bat David in Psalm 51?", a: ["Um ein reines Herz","Um ein großes Heer","Um eine neue Krone","Um reiche Ernte"], ref: "Psalm 51,12" },
+    { f: "Woher kommt nach Psalm 121 meine Hilfe?", a: ["Vom HERRN","Von den Bergen","Vom König","Von den Freunden"], ref: "Psalm 121,2" },
+    { f: "Welcher Psalm ist der längste?", a: ["Psalm 119","Psalm 23","Psalm 1","Psalm 150"], ref: "Psalm 119" },
+    { f: "Wer soll nach Psalm 150 den HERRN loben?", a: ["Alles, was Odem hat","Nur die Priester","Nur die Könige","Die Berge allein"], ref: "Psalm 150,6" },
+    { f: "Was sollen wir nach Psalm 103 nicht vergessen?", a: ["Was der HERR uns Gutes getan hat","Was die Nachbarn sagen","Wie reich wir sind","Wo unsere Väter wohnten"], ref: "Psalm 103,2" }
   ],
   "Sprüche": [
     { f: "Was ist der Anfang der Erkenntnis?", a: ["Die Furcht des HERRN","Das Alter","Der Reichtum","Das Reisen"], ref: "Sprüche 1,7" },
@@ -158,7 +234,11 @@ const BUECHER_FRAGEN = {
     { f: "Worauf soll man sich nicht verlassen?", a: ["Auf seinen Verstand","Auf den HERRN","Auf den Rat der Weisen","Auf Gottes Wort"], ref: "Sprüche 3,5" },
     { f: "Was wendet eine sanfte Antwort ab?", a: ["Den Grimm","Den Hunger","Den Regen","Die Müdigkeit"], ref: "Sprüche 15,1" },
     { f: "Was kommt vor dem Fall?", a: ["Hochmut","Demut","Freude","Weisheit"], ref: "Sprüche 16,18" },
-    { f: "Wen beschreibt das letzte Kapitel der Sprüche?", a: ["Eine tugendhafte Frau","Einen reichen König","Einen jungen Hirten","Einen fremden Händler"], ref: "Sprüche 31,10" }
+    { f: "Wen beschreibt das letzte Kapitel der Sprüche?", a: ["Eine tugendhafte Frau","Einen reichen König","Einen jungen Hirten","Einen fremden Händler"], ref: "Sprüche 31,10" },
+    { f: "Was sollen wir mehr als alles andere behüten?", a: ["Unser Herz","Unser Geld","Unser Haus","Unseren Weinberg"], ref: "Sprüche 4,23" },
+    { f: "Wohin läuft der Gerechte und ist in Sicherheit?", a: ["Zum Namen des HERRN","Zur Stadt Jericho","Zu seinem Reichtum","Zum Haus des Königs"], ref: "Sprüche 18,10" },
+    { f: "Von wem sind die Sprüche nach dem ersten Vers des Buches?", a: ["Von Salomo","Von Mose","Von Jesaja","Von Esra"], ref: "Sprüche 1,1" },
+    { f: "Was ist nach Sprüche 27 besser als verborgene Liebe?", a: ["Offene Zurechtweisung","Süßer Wein","Ein teures Geschenk","Langes Schweigen"], ref: "Sprüche 27,5" }
   ],
   "Prediger": [
     { f: "Welches Wort steht gleich am Anfang des Buches immer wieder?", a: ["Nichtigkeit","Hoffnung","Freiheit","Gnade"], ref: "Prediger 1,2" },
@@ -166,7 +246,11 @@ const BUECHER_FRAGEN = {
     { f: "Was hat alles nach Prediger 3?", a: ["Seine bestimmte Stunde","Seinen Preis","Seinen König","Sein Gewicht"], ref: "Prediger 3,1" },
     { f: "Was hat Gott den Menschen ins Herz gelegt?", a: ["Die Ewigkeit","Die Angst","Den Reichtum","Den Schlaf"], ref: "Prediger 3,11" },
     { f: "Welche Schnur zerreißt nicht so schnell?", a: ["Eine dreifache","Eine goldene","Eine kurze","Eine nasse"], ref: "Prediger 4,12" },
-    { f: "Was ist am Ende die Hauptsumme?", a: ["Fürchte Gott und halte seine Gebote","Sammle so viel du kannst","Reise in ferne Länder","Vertraue nur dir selbst"], ref: "Prediger 12,13" }
+    { f: "Was ist am Ende die Hauptsumme?", a: ["Fürchte Gott und halte seine Gebote","Sammle so viel du kannst","Reise in ferne Länder","Vertraue nur dir selbst"], ref: "Prediger 12,13" },
+    { f: "Wessen Sohn ist der Prediger?", a: ["Davids","Moses","Aarons","Samuels"], ref: "Prediger 1,1" },
+    { f: "Warum sind zwei besser dran als einer?", a: ["Fällt der eine, hilft ihm der andere auf","Sie müssen nie arbeiten","Sie werden schneller reich","Sie haben mehr Diener"], ref: "Prediger 4,9-10" },
+    { f: "Woran soll man in den Tagen der Jugend denken?", a: ["An seinen Schöpfer","An sein Erbe","An seine Feinde","An sein Grab"], ref: "Prediger 12,1" },
+    { f: "Was soll man auf das Wasser werfen?", a: ["Sein Brot","Sein Netz","Sein Gold","Seine Kleider"], ref: "Prediger 11,1" }
   ],
   "Hohelied": [
     { f: "Von wem ist das Hohelied nach dem ersten Vers?", a: ["Von Salomo","Von David","Von Mose","Von Asaph"], ref: "Hoheslied 1,1" },
@@ -174,7 +258,11 @@ const BUECHER_FRAGEN = {
     { f: "Mit welcher Blume unter Dornen wird die Freundin verglichen?", a: ["Mit einer Lilie","Mit einer Distel","Mit einem Mohn","Mit einer Tulpe"], ref: "Hoheslied 2,2" },
     { f: "Welche kleinen Tiere verderben die Weinberge?", a: ["Füchse","Mäuse","Hasen","Raben"], ref: "Hoheslied 2,15" },
     { f: "So stark wie was ist die Liebe?", a: ["Wie der Tod","Wie ein Stier","Wie der Wind","Wie ein Turm"], ref: "Hoheslied 8,6" },
-    { f: "Was kann die Liebe nicht auslöschen?", a: ["Große Wasser","Ein kleiner Funke","Ein langer Weg","Der Schnee"], ref: "Hoheslied 8,7" }
+    { f: "Was kann die Liebe nicht auslöschen?", a: ["Große Wasser","Ein kleiner Funke","Ein langer Weg","Der Schnee"], ref: "Hoheslied 8,7" },
+    { f: "Wie nennt sich die Freundin in Kapitel 2?", a: ["Eine Narzisse von Saron","Eine Rose von Jericho","Eine Palme von Elim","Eine Zeder vom Karmel"], ref: "Hoheslied 2,1" },
+    { f: "Was ist nach Kapitel 2 vorbei, als der Geliebte ruft?", a: ["Der Winter","Der Sommer","Die Ernte","Das Fest"], ref: "Hoheslied 2,11" },
+    { f: "Womit vergleicht der Bräutigam die Augen der Freundin?", a: ["Mit Tauben","Mit Sternen","Mit Perlen","Mit Lampen"], ref: "Hoheslied 1,15" },
+    { f: "Wohin soll die Liebe wie ein Siegel gelegt werden?", a: ["Auf das Herz","Auf die Stirn","Auf die Tür","Auf den Altar"], ref: "Hoheslied 8,6" }
   ],
   "Jesaja": [
     { f: "Was antwortete Jesaja, als Gott fragte, wen er senden soll?", a: ["Hier bin ich, sende mich!","Ich bin zu jung","Sende meinen Bruder","Ich fliehe nach Tarsis"], ref: "Jesaja 6,8" },
@@ -182,7 +270,11 @@ const BUECHER_FRAGEN = {
     { f: "Welchen Namen soll der Sohn der Jungfrau bekommen?", a: ["Immanuel","Samuel","Daniel","Benjamin"], ref: "Jesaja 7,14" },
     { f: "Wie heißt das verheißene Kind in Jesaja 9?", a: ["Friedefürst","Kriegsheld von Babel","Richter der Wüste","Hüter der Schafe"], ref: "Jesaja 9,5" },
     { f: "Was bekommen die, die auf den HERRN harren?", a: ["Neue Kraft","Viel Silber","Ein großes Haus","Neue Kleider"], ref: "Jesaja 40,31" },
-    { f: "Womit wird der leidende Knecht in Jesaja 53 verglichen?", a: ["Mit einem Lamm, das zur Schlachtbank geführt wird","Mit einem brüllenden Löwen","Mit einem Adler in der Höhe","Mit einem starken Turm"], ref: "Jesaja 53,7" }
+    { f: "Womit wird der leidende Knecht in Jesaja 53 verglichen?", a: ["Mit einem Lamm, das zur Schlachtbank geführt wird","Mit einem brüllenden Löwen","Mit einem Adler in der Höhe","Mit einem starken Turm"], ref: "Jesaja 53,7" },
+    { f: "In welchem Todesjahr eines Königs sah Jesaja den Herrn auf dem Thron?", a: ["Im Todesjahr des Ussija","Im Todesjahr des David","Im Todesjahr des Saul","Im Todesjahr des Josia"], ref: "Jesaja 6,1" },
+    { f: "Womit berührte ein Seraph Jesajas Lippen?", a: ["Mit einer glühenden Kohle","Mit einem Tropfen Öl","Mit einer Feder","Mit einem Schwert"], ref: "Jesaja 6,6-7" },
+    { f: "Was bleibt, wenn das Gras verdorrt?", a: ["Das Wort unseres Gottes","Die Stadt der Könige","Die Kraft der Jugend","Der Ruhm der Völker"], ref: "Jesaja 40,8" },
+    { f: "Wie sollen Sünden werden, die rot wie Scharlach sind?", a: ["Weiß wie Schnee","Klar wie Glas","Blau wie Saphir","Grau wie Asche"], ref: "Jesaja 1,18" }
   ],
   "Jeremia": [
     { f: "Was wandte Jeremia ein, als Gott ihn berief?", a: ["Ich bin noch zu jung","Ich bin schon zu alt","Ich habe kein Pferd","Ich kenne den Weg nicht"], ref: "Jeremia 1,6" },
@@ -190,7 +282,11 @@ const BUECHER_FRAGEN = {
     { f: "Wohin warf man Jeremia, sodass er im Schlamm versank?", a: ["In eine Zisterne","In den Jordan","In eine Löwengrube","In einen Ofen"], ref: "Jeremia 38,6" },
     { f: "Wie viele Jahre sollte die Gefangenschaft in Babel dauern?", a: ["Siebzig","Sieben","Vierzig","Hundert"], ref: "Jeremia 25,11" },
     { f: "Welche Gedanken hat Gott über sein Volk?", a: ["Gedanken des Friedens","Gedanken der Rache","Gedanken des Vergessens","Gedanken des Krieges"], ref: "Jeremia 29,11" },
-    { f: "Was verheißt Gott in Jeremia 31?", a: ["Einen neuen Bund","Einen neuen Krieg","Eine neue Flut","Ein neues Meer"], ref: "Jeremia 31,31" }
+    { f: "Was verheißt Gott in Jeremia 31?", a: ["Einen neuen Bund","Einen neuen Krieg","Eine neue Flut","Ein neues Meer"], ref: "Jeremia 31,31" },
+    { f: "Seit wann kannte Gott Jeremia?", a: ["Ehe er ihn im Mutterleib bildete","Seit seiner Priesterweihe","Seit dem Fall Jerusalems","Seit seinem ersten Gebet"], ref: "Jeremia 1,5" },
+    { f: "Wie hieß der Schreiber Jeremias?", a: ["Baruch","Gedalja","Paschhur","Ebed-Melech"], ref: "Jeremia 36,4" },
+    { f: "Was tat König Jojakim mit der Buchrolle Jeremias?", a: ["Er verbrannte sie","Er küsste sie","Er versiegelte sie","Er vergrub sie"], ref: "Jeremia 36,23" },
+    { f: "Was kaufte Jeremia als Zeichen der Hoffnung?", a: ["Einen Acker","Ein Pferd","Ein Schiff","Einen Mantel"], ref: "Jeremia 32,9" }
   ],
   "Klagelieder": [
     { f: "Worüber klagen die Klagelieder?", a: ["Über das zerstörte Jerusalem","Über den Tod Goliaths","Über die Flut","Über den Turm von Babel"], ref: "Klagelieder 1,1" },
@@ -198,7 +294,11 @@ const BUECHER_FRAGEN = {
     { f: "Was ist jeden Morgen neu?", a: ["Gottes Barmherzigkeit","Die Sorge der Menschen","Der Zorn der Feinde","Die Mauer der Stadt"], ref: "Klagelieder 3,22-23" },
     { f: "Was sagt der Beter in Kapitel 3 über den HERRN?", a: ["Der HERR ist mein Teil","Der HERR ist fern","Der HERR ist verstummt","Der HERR ist mein Feind für immer"], ref: "Klagelieder 3,24" },
     { f: "Was ist gut für den Menschen?", a: ["Schweigend auf die Rettung des HERRN zu hoffen","Schnell zu fliehen","Laut zu streiten","Viel Gold zu sammeln"], ref: "Klagelieder 3,26" },
-    { f: "Worum bittet das Volk am Ende des Buches?", a: ["Bringe uns zu dir zurück, HERR","Gib uns einen neuen Turm","Lass uns nach Ägypten ziehen","Gib uns viele Pferde"], ref: "Klagelieder 5,21" }
+    { f: "Worum bittet das Volk am Ende des Buches?", a: ["Bringe uns zu dir zurück, HERR","Gib uns einen neuen Turm","Lass uns nach Ägypten ziehen","Gib uns viele Pferde"], ref: "Klagelieder 5,21" },
+    { f: "Wie sitzt die Stadt am Anfang da, die voller Volk war?", a: ["Einsam","Fröhlich","Geschmückt","Bewacht"], ref: "Klagelieder 1,1" },
+    { f: "Warum sind wir nach Klagelieder 3 nicht ganz aufgerieben?", a: ["Wegen der Gnade des HERRN","Wegen der hohen Mauern","Wegen der eigenen Kraft","Wegen der Hilfe Ägyptens"], ref: "Klagelieder 3,22" },
+    { f: "Was sollen wir zu Gott im Himmel erheben?", a: ["Unser Herz samt den Händen","Unsere Schwerter","Unsere Krüge","Unsere Banner"], ref: "Klagelieder 3,41" },
+    { f: "Wie lange bleibt der HERR auf seinem Thron?", a: ["In Ewigkeit","Siebzig Jahre","Bis zum Krieg","Tausend Tage"], ref: "Klagelieder 5,19" }
   ],
   "Hesekiel": [
     { f: "Was sollte Hesekiel in einer Vision essen?", a: ["Eine Buchrolle","Einen Honigkuchen","Eine Feige","Ein Stück Fisch"], ref: "Hesekiel 3,1-3" },
@@ -206,7 +306,11 @@ const BUECHER_FRAGEN = {
     { f: "Womit war die Ebene in der Vision von Kapitel 37 gefüllt?", a: ["Mit Totengebeinen","Mit Schafen","Mit Weizen","Mit Zelten"], ref: "Hesekiel 37,1" },
     { f: "Was will Gott statt des steinernen Herzens geben?", a: ["Ein fleischernes Herz","Ein goldenes Herz","Ein tapferes Herz","Ein stummes Herz"], ref: "Hesekiel 36,26" },
     { f: "Gegen wen redet Hesekiel in Kapitel 34, weil sie sich selbst weiden?", a: ["Gegen die Hirten Israels","Gegen die Fischer","Gegen die Töpfer","Gegen die Sänger"], ref: "Hesekiel 34,2" },
-    { f: "Was floss in der Vision unter der Schwelle des Tempels hervor?", a: ["Wasser","Öl","Wein","Honig"], ref: "Hesekiel 47,1" }
+    { f: "Was floss in der Vision unter der Schwelle des Tempels hervor?", a: ["Wasser","Öl","Wein","Honig"], ref: "Hesekiel 47,1" },
+    { f: "An welchem Fluss hatte Hesekiel seine Gesichte?", a: ["Am Fluss Kebar","Am Jordan","Am Nil","Am Tigris"], ref: "Hesekiel 1,1" },
+    { f: "Wie schmeckte die Buchrolle, die Hesekiel aß?", a: ["Süß wie Honig","Bitter wie Wermut","Salzig wie Meerwasser","Sauer wie Essig"], ref: "Hesekiel 3,3" },
+    { f: "Wer soll nach Hesekiel 34 selbst die Schafe suchen?", a: ["Gott der HERR","Der König von Babel","Hesekiel","Die Priester"], ref: "Hesekiel 34,11" },
+    { f: "Was kam in die Gebeine, sodass sie lebendig wurden?", a: ["Der Odem","Der Regen","Das Feuer","Das Blut"], ref: "Hesekiel 37,10" }
   ],
   "Daniel": [
     { f: "Welche Speise wollten Daniel und seine Freunde statt der Königsspeise?", a: ["Gemüse und Wasser","Fleisch und Wein","Fisch und Honig","Brot und Milch"], ref: "Daniel 1,12" },
@@ -214,7 +318,11 @@ const BUECHER_FRAGEN = {
     { f: "Wie viele Männer sah der König im Feuerofen?", a: ["Vier","Drei","Zwei","Sieben"], ref: "Daniel 3,25" },
     { f: "Was erschien bei Belsazars Fest an der Wand?", a: ["Finger einer Menschenhand, die schrieben","Ein helles Licht","Ein Bild des Königs","Eine Schlange"], ref: "Daniel 5,5" },
     { f: "Warum wurde Daniel in die Löwengrube geworfen?", a: ["Weil er zu seinem Gott betete","Weil er gestohlen hatte","Weil er geflohen war","Weil er den König verletzt hatte"], ref: "Daniel 6,12-17" },
-    { f: "Wie oft am Tag betete Daniel?", a: ["Dreimal","Einmal","Siebenmal","Zwölfmal"], ref: "Daniel 6,11" }
+    { f: "Wie oft am Tag betete Daniel?", a: ["Dreimal","Einmal","Siebenmal","Zwölfmal"], ref: "Daniel 6,11" },
+    { f: "Wie hießen Daniels drei Freunde in Babel?", a: ["Sadrach, Mesach und Abednego","Sem, Ham und Japhet","Eliphas, Bildad und Zophar","Hananja, Tobija und Sanballat"], ref: "Daniel 1,7" },
+    { f: "Wie bewahrte Gott Daniel in der Löwengrube?", a: ["Ein Engel verschloss den Löwen den Rachen","Die Löwen waren satt","Daniel hatte ein Schwert","Der König hielt die Löwen fest"], ref: "Daniel 6,23" },
+    { f: "Was geschah mit König Nebukadnezar, als er stolz war?", a: ["Er aß Gras wie die Rinder","Er verlor seine Augen","Er wurde aussätzig","Er fiel im Kampf"], ref: "Daniel 4,30" },
+    { f: "Wer kam in Daniels Gesicht mit den Wolken des Himmels?", a: ["Einer, der einem Sohn des Menschen glich","Der König von Persien","Ein großer Adler","Ein Reiter mit goldener Krone"], ref: "Daniel 7,13" }
   ],
   "Hosea": [
     { f: "Wie hieß die Frau Hoseas?", a: ["Gomer","Isebel","Hulda","Abigail"], ref: "Hosea 1,3" },
@@ -222,7 +330,11 @@ const BUECHER_FRAGEN = {
     { f: "Woran hat Gott Wohlgefallen und nicht am Opfer?", a: ["An Liebe","An Gold","An Musik","An Feiertagen"], ref: "Hosea 6,6" },
     { f: "Was ernten die, die Wind säen?", a: ["Sturm","Regen","Weizen","Frieden"], ref: "Hosea 8,7" },
     { f: "Woher rief Gott seinen Sohn, als Israel jung war?", a: ["Aus Ägypten","Aus Babel","Aus Ninive","Aus Edom"], ref: "Hosea 11,1" },
-    { f: "Woran geht das Volk nach Hosea 4 zugrunde?", a: ["Aus Mangel an Erkenntnis","Aus Mangel an Pferden","Aus Mangel an Gold","Aus Mangel an Regen"], ref: "Hosea 4,6" }
+    { f: "Woran geht das Volk nach Hosea 4 zugrunde?", a: ["Aus Mangel an Erkenntnis","Aus Mangel an Pferden","Aus Mangel an Gold","Aus Mangel an Regen"], ref: "Hosea 4,6" },
+    { f: "Womit vergleicht sich Gott in Hosea 14 für Israel?", a: ["Mit dem Tau","Mit dem Hagel","Mit dem Mond","Mit dem Sand"], ref: "Hosea 14,6" },
+    { f: "Wie hieß Hoseas erster Sohn?", a: ["Jesreel","Immanuel","Baruch","Ephraim"], ref: "Hosea 1,4" },
+    { f: "Womit zog Gott sein Volk?", a: ["Mit Seilen der Liebe","Mit eisernen Ketten","Mit goldenen Ringen","Mit starken Pferden"], ref: "Hosea 11,4" },
+    { f: "Wozu ruft Hosea Israel im letzten Kapitel auf?", a: ["Zum HERRN umzukehren","Nach Ägypten zu ziehen","Einen König zu wählen","Die Mauern zu bauen"], ref: "Hosea 14,2" }
   ],
   "Joel": [
     { f: "Welche Tiere fraßen das Land kahl?", a: ["Heuschrecken","Mäuse","Löwen","Schafe"], ref: "Joel 1,4" },
@@ -230,7 +342,11 @@ const BUECHER_FRAGEN = {
     { f: "Was will Gott über alles Fleisch ausgießen?", a: ["Seinen Geist","Feines Öl","Starken Wein","Kaltes Wasser"], ref: "Joel 3,1" },
     { f: "Wer wird gerettet werden?", a: ["Wer den Namen des HERRN anruft","Wer schnell läuft","Wer viel besitzt","Wer weit weg wohnt"], ref: "Joel 3,5" },
     { f: "Welcher Tag ist nach Joel nahe?", a: ["Der Tag des HERRN","Der Tag der Ernte","Der Tag des Königs","Der Tag der Hochzeit"], ref: "Joel 1,15" },
-    { f: "Was will Gott seinem Volk erstatten?", a: ["Die Jahre, die die Heuschrecken fraßen","Den Zehnten","Die verlorenen Schiffe","Die alten Kronen"], ref: "Joel 2,25" }
+    { f: "Was will Gott seinem Volk erstatten?", a: ["Die Jahre, die die Heuschrecken fraßen","Den Zehnten","Die verlorenen Schiffe","Die alten Kronen"], ref: "Joel 2,25" },
+    { f: "Wie hieß Joels Vater?", a: ["Petuel","Amoz","Hilkija","Beeri"], ref: "Joel 1,1" },
+    { f: "Was sollen sie in Zion blasen?", a: ["Das Schopharhorn","Die Flöte","Die Harfe","Die Pfeife"], ref: "Joel 2,1" },
+    { f: "Was werden die Ältesten haben, wenn Gott seinen Geist ausgießt?", a: ["Träume","Reichtum","Waffen","Schmerzen"], ref: "Joel 3,1" },
+    { f: "Wozu werden bei Joel die Pflugscharen geschmiedet?", a: ["Zu Schwertern","Zu Glocken","Zu Ringen","Zu Toren"], ref: "Joel 4,10" }
   ],
   "Amos": [
     { f: "Was war Amos von Beruf, bevor er Prophet wurde?", a: ["Hirte","Fischer","Zeltmacher","Arzt"], ref: "Amos 7,14" },
@@ -238,7 +354,11 @@ const BUECHER_FRAGEN = {
     { f: "Wie soll das Recht einherfluten?", a: ["Wie Wasser","Wie Honig","Wie Sand","Wie Feuer"], ref: "Amos 5,24" },
     { f: "Was hielt der Herr in einer Vision in der Hand?", a: ["Ein Senkblei","Eine Harfe","Ein Schwert","Einen Krug"], ref: "Amos 7,7" },
     { f: "Was sah Amos in der Vision von Kapitel 8?", a: ["Einen Korb mit reifem Obst","Ein leeres Boot","Eine goldene Krone","Einen brennenden Busch"], ref: "Amos 8,1" },
-    { f: "Wonach werden die Menschen einmal hungern?", a: ["Nach den Worten des HERRN","Nach Fleisch","Nach Gold","Nach Honig"], ref: "Amos 8,11" }
+    { f: "Wonach werden die Menschen einmal hungern?", a: ["Nach den Worten des HERRN","Nach Fleisch","Nach Gold","Nach Honig"], ref: "Amos 8,11" },
+    { f: "Wem offenbart Gott nach Amos 3 sein Geheimnis?", a: ["Seinen Knechten, den Propheten","Den Königen der Völker","Den Sterndeutern","Den reichen Händlern"], ref: "Amos 3,7" },
+    { f: "Was sollen die Israeliten suchen, damit sie leben?", a: ["Den HERRN","Die Stadt Bethel","Gold und Silber","Frisches Wasser"], ref: "Amos 5,6" },
+    { f: "Welcher Priester in Bethel wollte Amos vertreiben?", a: ["Amazja","Eli","Zadok","Hilkija"], ref: "Amos 7,10-12" },
+    { f: "Was will Gott am Ende wieder aufrichten?", a: ["Die zerfallene Hütte Davids","Den Turm zu Babel","Die Mauer Ninives","Den Altar Baals"], ref: "Amos 9,11" }
   ],
   "Obadja": [
     { f: "Gegen welches Volk richtet sich das Buch Obadja?", a: ["Gegen Edom","Gegen Ägypten","Gegen Babel","Gegen Rom"], ref: "Obadja 1,1" },
@@ -246,7 +366,11 @@ const BUECHER_FRAGEN = {
     { f: "Welche Haltung hatte Edom betrogen?", a: ["Der Übermut seines Herzens","Die Müdigkeit","Die Traurigkeit","Die Freundlichkeit"], ref: "Obadja 1,3" },
     { f: "Gegen welchen Bruder hatte Edom gefrevelt?", a: ["Gegen Jakob","Gegen Isaak","Gegen Lot","Gegen Ismael"], ref: "Obadja 1,10" },
     { f: "Mit welchem Vogel vergleicht Obadja das hohe Nest Edoms?", a: ["Mit dem Adler","Mit der Taube","Mit dem Raben","Mit dem Sperling"], ref: "Obadja 1,4" },
-    { f: "Wem wird am Ende die Königsherrschaft gehören?", a: ["Dem HERRN","Dem König von Edom","Dem Pharao","Dem König von Babel"], ref: "Obadja 1,21" }
+    { f: "Wem wird am Ende die Königsherrschaft gehören?", a: ["Dem HERRN","Dem König von Edom","Dem Pharao","Dem König von Babel"], ref: "Obadja 1,21" },
+    { f: "Was hätte Edom am Unglückstag seines Bruders nicht tun sollen?", a: ["Schadenfroh zusehen","Ihm Brot geben","Für ihn beten","Mit ihm weinen"], ref: "Obadja 1,12" },
+    { f: "Welcher Tag ist nach Obadja nahe über alle Heidenvölker?", a: ["Der Tag des HERRN","Der Tag der Ernte","Der Tag des Königs","Der Tag des Sabbats"], ref: "Obadja 1,15" },
+    { f: "Wo wird nach Obadja Errettung sein?", a: ["Auf dem Berg Zion","Auf dem Berg Esaus","In Ägypten","In Babel"], ref: "Obadja 1,17" },
+    { f: "Was fällt nach Obadja auf den eigenen Kopf zurück?", a: ["Was man anderen getan hat","Was man gekauft hat","Was man gesungen hat","Was man geträumt hat"], ref: "Obadja 1,15" }
   ],
   "Jona": [
     { f: "In welche Stadt schickte Gott Jona?", a: ["Nach Ninive","Nach Tarsis","Nach Damaskus","Nach Jericho"], ref: "Jona 1,2" },
@@ -254,7 +378,11 @@ const BUECHER_FRAGEN = {
     { f: "Wie lange war Jona im Bauch des Fisches?", a: ["Drei Tage und drei Nächte","Einen Tag","Sieben Tage","Vierzig Tage"], ref: "Jona 2,1" },
     { f: "Was taten die Leute von Ninive nach der Predigt?", a: ["Sie glaubten Gott und fasteten","Sie lachten über Jona","Sie warfen Jona hinaus","Sie flohen aus der Stadt"], ref: "Jona 3,5" },
     { f: "Was ließ Gott über Jona wachsen, um ihm Schatten zu geben?", a: ["Eine Rizinusstaude","Einen Weinstock","Eine Zeder","Einen Feigenbaum"], ref: "Jona 4,6" },
-    { f: "Was zerstörte die Pflanze am nächsten Morgen?", a: ["Ein Wurm","Ein Löwe","Ein Hagel","Ein Feuer"], ref: "Jona 4,7" }
+    { f: "Was zerstörte die Pflanze am nächsten Morgen?", a: ["Ein Wurm","Ein Löwe","Ein Hagel","Ein Feuer"], ref: "Jona 4,7" },
+    { f: "Was tat Gott, als Jona mit dem Schiff floh?", a: ["Er schickte einen starken Wind","Er ließ das Meer austrocknen","Er zündete das Schiff an","Er schickte Dunkelheit"], ref: "Jona 1,4" },
+    { f: "Was machte Jona, während der Sturm tobte?", a: ["Er schlief unten im Schiff","Er ruderte mit","Er sang Psalmen","Er warf Netze aus"], ref: "Jona 1,5" },
+    { f: "Was sollten die Seeleute mit Jona tun?", a: ["Ihn ins Meer werfen","Ihn anbinden","Ihn an Land rudern","Ihn zum König bringen"], ref: "Jona 1,12" },
+    { f: "Wie lange sollte Ninive nach Jonas Predigt noch bestehen?", a: ["Vierzig Tage","Drei Tage","Sieben Jahre","Hundert Tage"], ref: "Jona 3,4" }
   ],
   "Micha": [
     { f: "Aus welcher kleinen Stadt soll der Herrscher über Israel kommen?", a: ["Aus Bethlehem-Ephrata","Aus Samaria","Aus Jericho","Aus Kapernaum"], ref: "Micha 5,1" },
@@ -262,7 +390,11 @@ const BUECHER_FRAGEN = {
     { f: "Was fordert der HERR nach Micha 6?", a: ["Recht tun, Güte lieben und demütig wandeln mit Gott","Viele Opfer und lange Reisen","Schwere Rüstung und Mut","Gold für den Tempel"], ref: "Micha 6,8" },
     { f: "Wohin wirft Gott die Sünden seines Volkes?", a: ["In die Tiefen des Meeres","In den Ofen","In die Wüste","In den Jordan"], ref: "Micha 7,19" },
     { f: "Unter welchem Baum wird jeder sicher sitzen?", a: ["Unter seinem Feigenbaum","Unter seiner Zeder","Unter seiner Palme","Unter seiner Eiche"], ref: "Micha 4,4" },
-    { f: "Aus welchem Ort stammte Micha?", a: ["Aus Moreschet","Aus Tekoa","Aus Anatot","Aus Elkosch"], ref: "Micha 1,1" }
+    { f: "Aus welchem Ort stammte Micha?", a: ["Aus Moreschet","Aus Tekoa","Aus Anatot","Aus Elkosch"], ref: "Micha 1,1" },
+    { f: "Wozu werden die Völker ihre Speere machen?", a: ["Zu Rebmessern","Zu Fackeln","Zu Angeln","Zu Glocken"], ref: "Micha 4,3" },
+    { f: "Über welche zwei Städte schaute Micha sein Wort?", a: ["Über Samaria und Jerusalem","Über Ninive und Babel","Über Tyrus und Sidon","Über Sodom und Gomorra"], ref: "Micha 1,1" },
+    { f: "Was sagt Micha über Gott, den man mit keinem vergleichen kann?", a: ["Er vergibt die Sünde","Er wohnt in Tempeln","Er liebt das Gold","Er schläft in der Nacht"], ref: "Micha 7,18" },
+    { f: "Wen sandte Gott nach Micha 6 vor seinem Volk her?", a: ["Mose, Aaron und Mirjam","David und Salomo","Elia und Elisa","Josua und Kaleb"], ref: "Micha 6,4" }
   ],
   "Nahum": [
     { f: "Gegen welche Stadt richtet sich das Buch Nahum?", a: ["Gegen Ninive","Gegen Jerusalem","Gegen Jericho","Gegen Korinth"], ref: "Nahum 1,1" },
@@ -270,7 +402,11 @@ const BUECHER_FRAGEN = {
     { f: "Was ist der HERR am Tag der Not?", a: ["Eine Zuflucht","Ein Fremder","Ein Wanderer","Ein Schatten"], ref: "Nahum 1,7" },
     { f: "Was wird über den Zorn des HERRN gesagt?", a: ["Er ist langsam zum Zorn und von großer Kraft","Er zürnt jeden Morgen","Er kennt keinen Zorn","Er zürnt nur den Tieren"], ref: "Nahum 1,3" },
     { f: "Wessen Füße sieht man auf den Bergen?", a: ["Die eines Freudenboten","Die eines Diebes","Die eines Jägers","Die eines Königs"], ref: "Nahum 2,1" },
-    { f: "Wie nennt Nahum die Stadt in Kapitel 3?", a: ["Blutstadt","Friedensstadt","Goldene Stadt","Palmenstadt"], ref: "Nahum 3,1" }
+    { f: "Wie nennt Nahum die Stadt in Kapitel 3?", a: ["Blutstadt","Friedensstadt","Goldene Stadt","Palmenstadt"], ref: "Nahum 3,1" },
+    { f: "Wie nennt Nahum Gott gleich am Anfang?", a: ["Einen eifersüchtigen und rächenden Gott","Einen schlafenden Gott","Einen fernen Gott","Einen unbekannten Gott"], ref: "Nahum 1,2" },
+    { f: "Wen kennt der HERR nach Nahum 1?", a: ["Die auf ihn vertrauen","Die Reichen","Die Schnellen","Die Könige allein"], ref: "Nahum 1,7" },
+    { f: "Was ist nach Nahum 1 der Staub von Gottes Füßen?", a: ["Die Wolken","Die Sterne","Die Berge","Die Felder"], ref: "Nahum 1,3" },
+    { f: "Was verkündigt der Freudenbote bei Nahum?", a: ["Frieden","Eine Hungersnot","Einen neuen König","Eine Flut"], ref: "Nahum 2,1" }
   ],
   "Habakuk": [
     { f: "Was fragte Habakuk den HERRN gleich am Anfang?", a: ["Wie lange rufe ich schon, ohne dass du hörst?","Wo ist mein Haus?","Wann beginnt die Ernte?","Wer baut den Tempel?"], ref: "Habakuk 1,2" },
@@ -278,7 +414,11 @@ const BUECHER_FRAGEN = {
     { f: "Wohin stellte sich Habakuk, um Gottes Antwort zu erwarten?", a: ["Auf seine Warte","In eine Höhle","An den Jordan","Auf ein Schiff"], ref: "Habakuk 2,1" },
     { f: "Wodurch wird der Gerechte leben?", a: ["Durch seinen Glauben","Durch seine Kraft","Durch sein Gold","Durch seine Klugheit"], ref: "Habakuk 2,4" },
     { f: "Was soll vor dem HERRN in seinem heiligen Tempel sein?", a: ["Die ganze Erde soll stille sein","Lauter Streit","Ein großer Markt","Ein Festmahl"], ref: "Habakuk 2,20" },
-    { f: "Worüber will Habakuk sich auch ohne Ernte freuen?", a: ["Über den HERRN","Über sein Vieh","Über seinen Wein","Über seine Feinde"], ref: "Habakuk 3,17-18" }
+    { f: "Worüber will Habakuk sich auch ohne Ernte freuen?", a: ["Über den HERRN","Über sein Vieh","Über seinen Wein","Über seine Feinde"], ref: "Habakuk 3,17-18" },
+    { f: "Was soll Habakuk mit dem Gesicht tun?", a: ["Es deutlich auf Tafeln schreiben","Es geheim halten","Es dem König verkaufen","Es verbrennen"], ref: "Habakuk 2,2" },
+    { f: "Wovon wird die Erde voll werden?", a: ["Von der Erkenntnis der Herrlichkeit des HERRN","Von Gold und Silber","Von Kriegern","Von Heuschrecken"], ref: "Habakuk 2,14" },
+    { f: "Worum bittet Habakuk Gott im Zorn?", a: ["An seine Barmherzigkeit zu denken","Die Sonne zu verdunkeln","Schnell zu strafen","Ihn zum König zu machen"], ref: "Habakuk 3,2" },
+    { f: "Wessen Füßen gleichen Habakuks Füße durch Gottes Kraft?", a: ["Denen der Hirsche","Denen der Löwen","Denen der Pferde","Denen der Kamele"], ref: "Habakuk 3,19" }
   ],
   "Zephanja": [
     { f: "Welcher Tag steht im Mittelpunkt des Buches?", a: ["Der große Tag des HERRN","Der Tag der Tempelweihe","Der Tag der Hochzeit","Der Tag des Auszugs"], ref: "Zephanja 1,14" },
@@ -286,7 +426,11 @@ const BUECHER_FRAGEN = {
     { f: "Womit durchsucht Gott Jerusalem?", a: ["Mit Leuchten","Mit Hunden","Mit Netzen","Mit Pferden"], ref: "Zephanja 1,12" },
     { f: "Was sollen die Demütigen im Land suchen?", a: ["Den HERRN","Das Gold","Den Krieg","Das Meer"], ref: "Zephanja 2,3" },
     { f: "Was tut Gott über sein Volk nach Zephanja 3?", a: ["Er freut sich mit Jubel","Er schweigt für immer","Er klagt ohne Ende","Er wendet sich ab"], ref: "Zephanja 3,17" },
-    { f: "Welche stolze Stadt soll zur Wüste werden?", a: ["Ninive","Jerusalem","Bethlehem","Hebron"], ref: "Zephanja 2,13" }
+    { f: "Welche stolze Stadt soll zur Wüste werden?", a: ["Ninive","Jerusalem","Bethlehem","Hebron"], ref: "Zephanja 2,13" },
+    { f: "Was will Gott den Völkern geben, damit sie seinen Namen anrufen?", a: ["Reine Lippen","Goldene Kronen","Neue Könige","Starke Mauern"], ref: "Zephanja 3,9" },
+    { f: "Was kann die Menschen am Tag des Zorns nicht retten?", a: ["Ihr Silber und ihr Gold","Der HERR","Die Demut","Die Gerechtigkeit"], ref: "Zephanja 1,18" },
+    { f: "Wer ist nach Zephanja 3 in der Mitte seines Volkes?", a: ["Der HERR, ein Held, der retten kann","Ein fremder König","Ein großer Krieger aus Assur","Ein Priester aus Bethel"], ref: "Zephanja 3,17" },
+    { f: "Was für ein Volk will Gott in Jerusalem übrig lassen?", a: ["Ein demütiges und geringes","Ein reiches und stolzes","Ein starkes und kriegerisches","Ein fremdes und kluges"], ref: "Zephanja 3,12" }
   ],
   "Haggai": [
     { f: "Wozu forderte Haggai das Volk auf?", a: ["Das Haus des HERRN zu bauen","In den Krieg zu ziehen","Nach Babel zurückzukehren","Eine Flotte zu bauen"], ref: "Haggai 1,8" },
@@ -294,7 +438,11 @@ const BUECHER_FRAGEN = {
     { f: "Wohin steckte der Lohnarbeiter seinen Lohn?", a: ["In einen durchlöcherten Beutel","In eine goldene Kiste","In einen Tonkrug","In die Erde"], ref: "Haggai 1,6" },
     { f: "Wer war damals Statthalter von Juda?", a: ["Serubbabel","Nehemia","Daniel","Mordechai"], ref: "Haggai 1,1" },
     { f: "Wie soll die Herrlichkeit des neuen Hauses sein?", a: ["Größer als die des früheren","Kleiner als die des früheren","Genau gleich","Ganz verborgen"], ref: "Haggai 2,9" },
-    { f: "Was gehört nach Haggai dem HERRN?", a: ["Das Silber und das Gold","Nur das Meer","Nur der Himmel","Nur das Vieh"], ref: "Haggai 2,8" }
+    { f: "Was gehört nach Haggai dem HERRN?", a: ["Das Silber und das Gold","Nur das Meer","Nur der Himmel","Nur das Vieh"], ref: "Haggai 2,8" },
+    { f: "In welchem Jahr des Königs Darius redete Haggai?", a: ["Im zweiten","Im zehnten","Im siebten","Im zwanzigsten"], ref: "Haggai 1,1" },
+    { f: "Wie hieß der Hohepriester zur Zeit Haggais?", a: ["Jeschua","Eli","Aaron","Kajaphas"], ref: "Haggai 1,1" },
+    { f: "Was sagt der HERR dem Volk, als es gehorcht?", a: ["Ich bin mit euch","Ihr kommt zu spät","Zieht nach Babel","Baut erst eure Häuser"], ref: "Haggai 1,13" },
+    { f: "Worauf soll das Volk nach Haggai achten?", a: ["Auf seine Wege","Auf die Sterne","Auf die Nachbarvölker","Auf das Meer"], ref: "Haggai 1,7" }
   ],
   "Sacharja": [
     { f: "Wodurch soll es geschehen, nicht durch Macht und nicht durch Kraft?", a: ["Durch Gottes Geist","Durch ein großes Heer","Durch kluge Pläne","Durch viel Geld"], ref: "Sacharja 4,6" },
@@ -302,7 +450,11 @@ const BUECHER_FRAGEN = {
     { f: "Was sah Sacharja in Kapitel 4?", a: ["Einen goldenen Leuchter und zwei Ölbäume","Ein Schiff und zwei Anker","Einen Ofen und zwei Löwen","Einen Turm und zwei Tore"], ref: "Sacharja 4,2-3" },
     { f: "Wie hieß der Hohepriester mit den unreinen Kleidern?", a: ["Jeschua","Aaron","Eli","Kajaphas"], ref: "Sacharja 3,1-3" },
     { f: "Wie viele Silberlinge wurden als Lohn abgewogen?", a: ["Dreißig","Zehn","Zwanzig","Hundert"], ref: "Sacharja 11,12" },
-    { f: "Was verspricht Gott, wenn das Volk zu ihm umkehrt?", a: ["Dass er sich zu ihm kehrt","Dass er sich ausruht","Dass er die Erde flutet","Dass er schweigt"], ref: "Sacharja 1,3" }
+    { f: "Was verspricht Gott, wenn das Volk zu ihm umkehrt?", a: ["Dass er sich zu ihm kehrt","Dass er sich ausruht","Dass er die Erde flutet","Dass er schweigt"], ref: "Sacharja 1,3" },
+    { f: "Wie wird der König beschrieben, der zu Zion kommt?", a: ["Gerecht und demütig","Reich und streng","Stolz und stark","Alt und müde"], ref: "Sacharja 9,9" },
+    { f: "Auf wen werden sie nach Sacharja 12 blicken?", a: ["Auf den, den sie durchstochen haben","Auf den König von Persien","Auf den Engel am Tor","Auf den goldenen Leuchter"], ref: "Sacharja 12,10" },
+    { f: "Wer wird geschlagen, sodass sich die Schafe zerstreuen?", a: ["Der Hirte","Der König von Tyrus","Der Wolf","Der Weingärtner"], ref: "Sacharja 13,7" },
+    { f: "Wo werden die Füße des HERRN an jenem Tag stehen?", a: ["Auf dem Ölberg","Auf dem Sinai","Auf dem Karmel","Auf dem Nebo"], ref: "Sacharja 14,4" }
   ],
   "Maleachi": [
     { f: "Was sagt Gott am Anfang des Buches zu seinem Volk?", a: ["Ich habe euch geliebt","Ich habe euch vergessen","Ich kenne euch nicht","Ich ziehe fort"], ref: "Maleachi 1,2" },
@@ -310,7 +462,11 @@ const BUECHER_FRAGEN = {
     { f: "Was soll das Volk ganz in das Vorratshaus bringen?", a: ["Den Zehnten","Die Waffen","Die Briefe","Die Netze"], ref: "Maleachi 3,10" },
     { f: "Was wird über denen aufgehen, die Gottes Namen fürchten?", a: ["Die Sonne der Gerechtigkeit","Der Mond von Babel","Ein dunkler Nebel","Ein Stern aus Ägypten"], ref: "Maleachi 3,20" },
     { f: "Welchen Propheten will Gott vor dem Tag des HERRN senden?", a: ["Elia","Mose","Jona","Samuel"], ref: "Maleachi 3,23" },
-    { f: "Was sagt Gott über sich selbst in Maleachi 3?", a: ["Ich, der HERR, verändere mich nicht","Ich werde müde","Ich habe keinen Namen","Ich wohne nur auf dem Berg"], ref: "Maleachi 3,6" }
+    { f: "Was sagt Gott über sich selbst in Maleachi 3?", a: ["Ich, der HERR, verändere mich nicht","Ich werde müde","Ich habe keinen Namen","Ich wohne nur auf dem Berg"], ref: "Maleachi 3,6" },
+    { f: "An wen richtet sich die Last im Buch Maleachi?", a: ["An Israel","An Ninive","An Ägypten","An Babel"], ref: "Maleachi 1,1" },
+    { f: "Welche Lippen sollen die Erkenntnis bewahren?", a: ["Die des Priesters","Die des Königs","Die des Händlers","Die des Kriegers"], ref: "Maleachi 2,7" },
+    { f: "Wen sendet Gott, damit er vor ihm den Weg bereitet?", a: ["Seinen Boten","Einen König","Ein Heer","Einen Händler"], ref: "Maleachi 3,1" },
+    { f: "Womit vergleicht Maleachi den, der die Söhne Levis reinigt?", a: ["Mit dem Feuer des Silberschmelzers","Mit einem starken Wind","Mit einem tiefen Fluss","Mit einem scharfen Messer"], ref: "Maleachi 3,2-3" }
   ],
   "Matthäus": [
     { f: "Wer kam aus dem Osten, um den neugeborenen König anzubeten?", a: ["Weise","Hirten","Soldaten","Fischer"], ref: "Matthäus 2,1-2" },
@@ -318,7 +474,11 @@ const BUECHER_FRAGEN = {
     { f: "Wer ist glückselig, weil ihm das Reich der Himmel gehört?", a: ["Die geistlich Armen","Die Reichen","Die Mächtigen","Die Gelehrten"], ref: "Matthäus 5,3" },
     { f: "Worauf baute der kluge Mann sein Haus?", a: ["Auf den Felsen","Auf den Sand","Auf einen Baum","Auf ein Schiff"], ref: "Matthäus 7,24" },
     { f: "Mit welchem kleinen Samen vergleicht Jesus das Reich der Himmel?", a: ["Mit einem Senfkorn","Mit einem Apfelkern","Mit einem Gerstenkorn","Mit einem Feigenkern"], ref: "Matthäus 13,31" },
-    { f: "Was befiehlt Jesus seinen Jüngern am Ende?", a: ["Geht hin und macht zu Jüngern alle Völker","Bleibt für immer in Galiläa","Baut einen neuen Tempel","Erzählt niemandem davon"], ref: "Matthäus 28,19" }
+    { f: "Was befiehlt Jesus seinen Jüngern am Ende?", a: ["Geht hin und macht zu Jüngern alle Völker","Bleibt für immer in Galiläa","Baut einen neuen Tempel","Erzählt niemandem davon"], ref: "Matthäus 28,19" },
+    { f: "Womit beginnt das Matthäusevangelium?", a: ["Mit dem Geschlechtsregister Jesu","Mit der Taufe Jesu","Mit der Schöpfung","Mit einem Brief"], ref: "Matthäus 1,1" },
+    { f: "Wohin floh Joseph mit Maria und dem Kind?", a: ["Nach Ägypten","Nach Rom","Nach Damaskus","Nach Syrien"], ref: "Matthäus 2,13-14" },
+    { f: "Wie oft soll Petrus seinem Bruder vergeben?", a: ["Bis siebzigmalsiebenmal","Bis dreimal","Bis siebenmal","Bis zwölfmal"], ref: "Matthäus 18,21-22" },
+    { f: "Wie viele der zehn Jungfrauen waren klug?", a: ["Fünf","Drei","Zwei","Neun"], ref: "Matthäus 25,1-2" }
   ],
   "Markus": [
     { f: "Wer taufte Jesus im Jordan?", a: ["Johannes","Petrus","Philippus","Jakobus"], ref: "Markus 1,9" },
@@ -326,7 +486,11 @@ const BUECHER_FRAGEN = {
     { f: "Was tat Jesus im Boot, als der Sturm kam?", a: ["Er schlief","Er ruderte","Er sang","Er fischte"], ref: "Markus 4,38" },
     { f: "Wie hieß der blinde Bettler bei Jericho?", a: ["Bartimäus","Zachäus","Lazarus","Nikodemus"], ref: "Markus 10,46" },
     { f: "Wie viel legte die arme Witwe in den Opferkasten?", a: ["Zwei Scherflein","Dreißig Silberlinge","Einen Beutel Gold","Zehn Talente"], ref: "Markus 12,42" },
-    { f: "Wozu ist der Sohn des Menschen gekommen?", a: ["Um zu dienen und sein Leben zu geben","Um sich bedienen zu lassen","Um ein Heer zu führen","Um Reichtum zu sammeln"], ref: "Markus 10,45" }
+    { f: "Wozu ist der Sohn des Menschen gekommen?", a: ["Um zu dienen und sein Leben zu geben","Um sich bedienen zu lassen","Um ein Heer zu führen","Um Reichtum zu sammeln"], ref: "Markus 10,45" },
+    { f: "Wovon ernährte sich Johannes der Täufer?", a: ["Von Heuschrecken und wildem Honig","Von Brot und Fisch","Von Feigen und Milch","Von Trauben und Nüssen"], ref: "Markus 1,6" },
+    { f: "Wie hieß der Vorsteher der Synagoge, dessen Tochter krank war?", a: ["Jairus","Nikodemus","Zacharias","Simon"], ref: "Markus 5,22-23" },
+    { f: "Wie viele Brote hatten die Jünger bei der Speisung der Fünftausend?", a: ["Fünf","Zwölf","Zwei","Sieben"], ref: "Markus 6,38" },
+    { f: "Wer trug Jesus das Kreuz?", a: ["Simon von Kyrene","Joseph von Arimathia","Petrus","Barabbas"], ref: "Markus 15,21" }
   ],
   "Lukas": [
     { f: "Wohin legte Maria das neugeborene Kind?", a: ["In eine Krippe","In ein Körbchen auf dem Fluss","In ein Königsbett","In ein Boot"], ref: "Lukas 2,7" },
@@ -334,7 +498,11 @@ const BUECHER_FRAGEN = {
     { f: "Was tat der Vater, als der verlorene Sohn heimkam?", a: ["Er lief ihm entgegen und umarmte ihn","Er schloss die Tür","Er schickte ihn aufs Feld","Er verlangte das Geld zurück"], ref: "Lukas 15,20" },
     { f: "Wie viele Schafe ließ der Hirte zurück, um das eine zu suchen?", a: ["Neunundneunzig","Zwölf","Fünfzig","Neun"], ref: "Lukas 15,4" },
     { f: "Wie viele Aussätzige kehrten nach der Heilung um und dankten?", a: ["Einer von zehn","Alle zehn","Drei von zehn","Keiner"], ref: "Lukas 17,15-17" },
-    { f: "Wohin gingen die zwei Jünger, als Jesus zu ihnen trat?", a: ["Nach Emmaus","Nach Damaskus","Nach Tyrus","Nach Kana"], ref: "Lukas 24,13" }
+    { f: "Wohin gingen die zwei Jünger, als Jesus zu ihnen trat?", a: ["Nach Emmaus","Nach Damaskus","Nach Tyrus","Nach Kana"], ref: "Lukas 24,13" },
+    { f: "Welcher Engel kam zu Maria?", a: ["Gabriel","Michael","Raphael","Uriel"], ref: "Lukas 1,26-27" },
+    { f: "Wem brachte der Engel die Botschaft von der Geburt Jesu zuerst?", a: ["Den Hirten","Den Weisen","Dem König Herodes","Den Priestern"], ref: "Lukas 2,8-11" },
+    { f: "Auf welchen Baum stieg Zachäus?", a: ["Auf einen Maulbeerbaum","Auf einen Ölbaum","Auf eine Zeder","Auf eine Palme"], ref: "Lukas 19,4" },
+    { f: "Welche der Schwestern hörte Jesus zu seinen Füßen zu?", a: ["Maria","Martha","Salome","Johanna"], ref: "Lukas 10,39" }
   ],
   "Johannes": [
     { f: "Wie beginnt das Johannesevangelium?", a: ["Im Anfang war das Wort","Es war einmal ein König","Dies ist das Buch der Kriege","Im fünften Jahr des Kaisers"], ref: "Johannes 1,1" },
@@ -342,7 +510,11 @@ const BUECHER_FRAGEN = {
     { f: "Wer kam bei Nacht zu Jesus?", a: ["Nikodemus","Pilatus","Zachäus","Barabbas"], ref: "Johannes 3,1-2" },
     { f: "Wie lange war Lazarus schon im Grab?", a: ["Vier Tage","Einen Tag","Zwei Tage","Sieben Tage"], ref: "Johannes 11,17" },
     { f: "Was tat Jesus vor dem Passahfest für seine Jünger?", a: ["Er wusch ihnen die Füße","Er schenkte ihnen Boote","Er baute ihnen ein Haus","Er gab ihnen Geld"], ref: "Johannes 13,5" },
-    { f: "Was sagte Jesus über sich selbst?", a: ["Ich bin der Weg und die Wahrheit und das Leben","Ich bin nur ein Bote","Ich bin ein König von Rom","Ich bin der letzte Prophet Baals"], ref: "Johannes 14,6" }
+    { f: "Was sagte Jesus über sich selbst?", a: ["Ich bin der Weg und die Wahrheit und das Leben","Ich bin nur ein Bote","Ich bin ein König von Rom","Ich bin der letzte Prophet Baals"], ref: "Johannes 14,6" },
+    { f: "Wer nannte Jesus das Lamm Gottes?", a: ["Johannes der Täufer","Petrus","Pilatus","Nathanael"], ref: "Johannes 1,29" },
+    { f: "Mit wem redete Jesus am Jakobsbrunnen?", a: ["Mit einer samaritischen Frau","Mit einem Zöllner","Mit einem Hauptmann","Mit Nikodemus"], ref: "Johannes 4,6-7" },
+    { f: "Welcher Jünger wollte erst die Nägelmale sehen?", a: ["Thomas","Philippus","Andreas","Petrus"], ref: "Johannes 20,24-25" },
+    { f: "Als was für einen Hirten bezeichnet sich Jesus?", a: ["Als den guten Hirten","Als den strengen Hirten","Als den jungen Hirten","Als den gemieteten Hirten"], ref: "Johannes 10,11" }
   ],
   "Apostelgeschichte": [
     { f: "Was geschah mit Jesus vor den Augen der Jünger?", a: ["Er wurde emporgehoben, und eine Wolke nahm ihn auf","Er ging in den Tempel","Er stieg in ein Boot","Er wanderte nach Rom"], ref: "Apostelgeschichte 1,9" },
@@ -350,7 +522,11 @@ const BUECHER_FRAGEN = {
     { f: "Wer wurde gesteinigt und sah den Himmel offen?", a: ["Stephanus","Barnabas","Silas","Timotheus"], ref: "Apostelgeschichte 7,56-59" },
     { f: "Wem begegnete Saulus auf dem Weg nach Damaskus?", a: ["Jesus","Petrus","Philippus","Kornelius"], ref: "Apostelgeschichte 9,3-5" },
     { f: "Was taten Paulus und Silas um Mitternacht im Gefängnis?", a: ["Sie beteten und lobten Gott mit Gesang","Sie gruben einen Tunnel","Sie schrieben einen Brief","Sie schliefen fest"], ref: "Apostelgeschichte 16,25" },
-    { f: "In welcher Stadt endet die Apostelgeschichte?", a: ["In Rom","In Athen","In Jerusalem","In Ephesus"], ref: "Apostelgeschichte 28,16" }
+    { f: "In welcher Stadt endet die Apostelgeschichte?", a: ["In Rom","In Athen","In Jerusalem","In Ephesus"], ref: "Apostelgeschichte 28,16" },
+    { f: "Wer wurde anstelle von Judas zum Apostel gewählt?", a: ["Matthias","Barnabas","Silas","Timotheus"], ref: "Apostelgeschichte 1,26" },
+    { f: "Wie viele Menschen kamen an Pfingsten etwa dazu?", a: ["Dreitausend","Hundertzwanzig","Siebzig","Zwölftausend"], ref: "Apostelgeschichte 2,41" },
+    { f: "Welche Händlerin von Purpurstoffen kam in Philippi zum Glauben?", a: ["Lydia","Priscilla","Tabitha","Rhode"], ref: "Apostelgeschichte 16,14" },
+    { f: "Vor welcher Insel strandete das Schiff mit Paulus?", a: ["Vor Malta","Vor Kreta","Vor Zypern","Vor Patmos"], ref: "Apostelgeschichte 28,1" }
   ],
   "Römer": [
     { f: "Was ist das Evangelium nach Römer 1?", a: ["Gottes Kraft zur Errettung für jeden, der glaubt","Eine Sammlung von Liedern","Ein Gesetz der Römer","Ein Geheimnis für wenige"], ref: "Römer 1,16" },
@@ -358,7 +534,11 @@ const BUECHER_FRAGEN = {
     { f: "Wann ist Christus für uns gestorben?", a: ["Als wir noch Sünder waren","Als wir alles gut machten","Als wir schon gerecht waren","Als wir ihn darum baten"], ref: "Römer 5,8" },
     { f: "Wem dienen alle Dinge zum Besten?", a: ["Denen, die Gott lieben","Denen, die reich sind","Denen, die stark sind","Denen, die klug reden"], ref: "Römer 8,28" },
     { f: "Womit soll man das Böse überwinden?", a: ["Mit dem Guten","Mit Gewalt","Mit Spott","Mit Schweigen"], ref: "Römer 12,21" },
-    { f: "Woraus kommt der Glaube?", a: ["Aus der Verkündigung","Aus dem Reichtum","Aus dem Schlaf","Aus der Stärke"], ref: "Römer 10,17" }
+    { f: "Woraus kommt der Glaube?", a: ["Aus der Verkündigung","Aus dem Reichtum","Aus dem Schlaf","Aus der Stärke"], ref: "Römer 10,17" },
+    { f: "Wie viele Menschen haben gesündigt?", a: ["Alle","Nur die Heiden","Nur die Könige","Nur wenige"], ref: "Römer 3,23" },
+    { f: "Was kann uns von der Liebe Gottes scheiden?", a: ["Nichts","Der Tod","Mächte und Gewalten","Hohes und Tiefes"], ref: "Römer 8,38-39" },
+    { f: "Als was sollen die Gläubigen ihre Leiber darbringen?", a: ["Als lebendiges Opfer","Als starke Mauer","Als stilles Gebet","Als reife Frucht"], ref: "Römer 12,1" },
+    { f: "Wem wurde nach Römer 4 sein Glaube zur Gerechtigkeit angerechnet?", a: ["Abraham","Pharao","Esau","Kain"], ref: "Römer 4,3" }
   ],
   "1. Korinther": [
     { f: "Welches Bild benutzt Paulus für die Gemeinde?", a: ["Ein Leib mit vielen Gliedern","Ein Schiff mit vielen Segeln","Ein Heer mit vielen Pferden","Ein Berg mit vielen Höhlen"], ref: "1. Korinther 12,12" },
@@ -366,7 +546,11 @@ const BUECHER_FRAGEN = {
     { f: "Was gab es in der Gemeinde in Korinth, über das Paulus klagte?", a: ["Streitigkeiten","Hungersnot","Zu wenige Häuser","Zu viele Könige"], ref: "1. Korinther 1,11" },
     { f: "Wer gab beim Pflanzen und Begießen das Gedeihen?", a: ["Gott","Paulus","Apollos","Petrus"], ref: "1. Korinther 3,6" },
     { f: "Wovon handelt das große Kapitel 15?", a: ["Von der Auferstehung","Vom Tempelbau","Von der Seefahrt","Von der Arche"], ref: "1. Korinther 15,20" },
-    { f: "Was verkündigt man, sooft man das Brot isst und den Kelch trinkt?", a: ["Den Tod des Herrn, bis er kommt","Den Geburtstag des Kaisers","Den Auszug aus Babel","Das Ende der Ernte"], ref: "1. Korinther 11,26" }
+    { f: "Was verkündigt man, sooft man das Brot isst und den Kelch trinkt?", a: ["Den Tod des Herrn, bis er kommt","Den Geburtstag des Kaisers","Den Auszug aus Babel","Das Ende der Ernte"], ref: "1. Korinther 11,26" },
+    { f: "Wessen Tempel sind die Gläubigen?", a: ["Gottes Tempel","Salomos Tempel","Der Tempel in Korinth","Der Tempel der Weisheit"], ref: "1. Korinther 3,16" },
+    { f: "Für wen ist das Wort vom Kreuz Gottes Kraft?", a: ["Für die, die gerettet werden","Für die Weisen der Welt","Für die Reichen","Für die Starken"], ref: "1. Korinther 1,18" },
+    { f: "Was geschieht nach 1. Korinther 15 mit dem Tod?", a: ["Er ist verschlungen in Sieg","Er herrscht für immer","Er kommt nur zu den Armen","Er wird zum König gemacht"], ref: "1. Korinther 15,54" },
+    { f: "Was baut auf, während Erkenntnis aufbläht?", a: ["Die Liebe","Die Arbeit","Der Reichtum","Die Klugheit"], ref: "1. Korinther 8,1" }
   ],
   "2. Korinther": [
     { f: "Was ist jemand, der in Christus ist?", a: ["Eine neue Schöpfung","Ein alter Diener","Ein fremder Gast","Ein reicher Mann"], ref: "2. Korinther 5,17" },
@@ -374,7 +558,11 @@ const BUECHER_FRAGEN = {
     { f: "Was wurde Paulus ins Fleisch gegeben?", a: ["Ein Pfahl","Ein Ring","Ein Siegel","Ein Pfeil aus Gold"], ref: "2. Korinther 12,7" },
     { f: "Was antwortete der Herr auf Paulus’ Bitte?", a: ["Lass dir an meiner Gnade genügen","Du sollst reich werden","Kehre nach Tarsus zurück","Frage die Ältesten"], ref: "2. Korinther 12,9" },
     { f: "Was für einen Geber hat Gott lieb?", a: ["Einen fröhlichen","Einen reichen","Einen heimlichen","Einen zögernden"], ref: "2. Korinther 9,7" },
-    { f: "Wessen Botschafter sind die Gläubigen?", a: ["Botschafter für Christus","Botschafter für den Kaiser","Botschafter für Korinth","Botschafter für die Könige"], ref: "2. Korinther 5,20" }
+    { f: "Wessen Botschafter sind die Gläubigen?", a: ["Botschafter für Christus","Botschafter für den Kaiser","Botschafter für Korinth","Botschafter für die Könige"], ref: "2. Korinther 5,20" },
+    { f: "Wodurch wandeln wir und nicht durch Schauen?", a: ["Durch Glauben","Durch Wissen","Durch Kraft","Durch Träume"], ref: "2. Korinther 5,7" },
+    { f: "Wo ist Freiheit?", a: ["Wo der Geist des Herrn ist","Wo viel Geld ist","Wo kein König ist","Wo die Straße endet"], ref: "2. Korinther 3,17" },
+    { f: "In welcher Stadt wurde Paulus in einem Korb die Mauer hinabgelassen?", a: ["In Damaskus","In Jericho","In Rom","In Korinth"], ref: "2. Korinther 11,32-33" },
+    { f: "Als was verstellt sich der Satan?", a: ["Als Engel des Lichts","Als armer Bettler","Als weiser König","Als treuer Hirte"], ref: "2. Korinther 11,14" }
   ],
   "Galater": [
     { f: "Wodurch wird der Mensch gerechtfertigt?", a: ["Durch den Glauben an Jesus Christus","Durch Werke des Gesetzes","Durch viel Geld","Durch weite Reisen"], ref: "Galater 2,16" },
@@ -382,7 +570,11 @@ const BUECHER_FRAGEN = {
     { f: "Welche Eigenschaft gehört zur Frucht des Geistes?", a: ["Geduld","Neid","Stolz","Zorn"], ref: "Galater 5,22" },
     { f: "Was soll einer dem anderen tragen?", a: ["Die Last","Die Krone","Das Schwert","Das Zelt"], ref: "Galater 6,2" },
     { f: "Was wird der Mensch ernten?", a: ["Was er sät","Was er sich wünscht","Was er verliert","Was andere besitzen"], ref: "Galater 6,7" },
-    { f: "Wer lebt nun in Paulus?", a: ["Christus","Mose","Abraham","Petrus"], ref: "Galater 2,20" }
+    { f: "Wer lebt nun in Paulus?", a: ["Christus","Mose","Abraham","Petrus"], ref: "Galater 2,20" },
+    { f: "Wen wies Paulus in Antiochia öffentlich zurecht?", a: ["Petrus","Timotheus","Lukas","Titus"], ref: "Galater 2,11" },
+    { f: "Wen sandte Gott, als die Zeit erfüllt war?", a: ["Seinen Sohn","Einen Engel","Einen König","Ein Heer"], ref: "Galater 4,4" },
+    { f: "Wovon hat Christus uns losgekauft?", a: ["Vom Fluch des Gesetzes","Von der Arbeit","Von den Römern","Von der Krankheit"], ref: "Galater 3,13" },
+    { f: "Worin allein will Paulus sich rühmen?", a: ["Im Kreuz unseres Herrn Jesus Christus","In seiner Herkunft","In seinen Reisen","In seiner Klugheit"], ref: "Galater 6,14" }
   ],
   "Epheser": [
     { f: "Wodurch sind wir errettet?", a: ["Aus Gnade durch den Glauben","Aus eigener Kraft","Durch gute Werke","Durch unsere Herkunft"], ref: "Epheser 2,8-9" },
@@ -390,7 +582,11 @@ const BUECHER_FRAGEN = {
     { f: "Was ist das Schwert des Geistes?", a: ["Das Wort Gottes","Das Gebot des Kaisers","Der eigene Mut","Das Gold des Tempels"], ref: "Epheser 6,17" },
     { f: "Was soll nicht über dem Zorn untergehen?", a: ["Die Sonne","Der Mond","Das Schiff","Der Stern"], ref: "Epheser 4,26" },
     { f: "Wer ist der Eckstein des Hauses?", a: ["Jesus Christus","Petrus","Paulus","Johannes"], ref: "Epheser 2,20" },
-    { f: "Was verheißt das Gebot, Vater und Mutter zu ehren?", a: ["Dass es dir gut geht und du lange lebst","Dass du König wirst","Dass du viele Schafe hast","Dass du nie arbeiten musst"], ref: "Epheser 6,2-3" }
+    { f: "Was verheißt das Gebot, Vater und Mutter zu ehren?", a: ["Dass es dir gut geht und du lange lebst","Dass du König wirst","Dass du viele Schafe hast","Dass du nie arbeiten musst"], ref: "Epheser 6,2-3" },
+    { f: "Wie sollen die Männer ihre Frauen lieben?", a: ["Wie Christus die Gemeinde geliebt hat","Wie die Könige ihr Reich","Wie die Hirten ihre Herde","Wie die Kinder ihre Eltern"], ref: "Epheser 5,25" },
+    { f: "Was für ein Schild gehört zur Waffenrüstung Gottes?", a: ["Der Schild des Glaubens","Der Schild der Klugheit","Der Schild der Geduld","Der Schild der Kraft"], ref: "Epheser 6,16" },
+    { f: "Womit wurden die Gläubigen versiegelt?", a: ["Mit dem Heiligen Geist der Verheißung","Mit rotem Wachs","Mit einem Ring","Mit Öl aus Jerusalem"], ref: "Epheser 1,13" },
+    { f: "Wozu sind wir in Christus Jesus erschaffen?", a: ["Zu guten Werken","Zu großem Reichtum","Zum Herrschen über andere","Zum Ausruhen"], ref: "Epheser 2,10" }
   ],
   "Philipper": [
     { f: "Wo war Paulus, als er den Brief schrieb?", a: ["In Fesseln","Auf einem Schiff","In Jerusalem auf einer Hochzeit","In der Wüste"], ref: "Philipper 1,13" },
@@ -398,7 +594,11 @@ const BUECHER_FRAGEN = {
     { f: "Was bedeutet Sterben für Paulus?", a: ["Gewinn","Verlust","Strafe","Schande"], ref: "Philipper 1,21" },
     { f: "Wie weit erniedrigte sich Christus selbst?", a: ["Bis zum Tod am Kreuz","Bis zum Dienst im Palast","Bis zur Reise nach Rom","Bis zur Arbeit im Weinberg"], ref: "Philipper 2,8" },
     { f: "Was bewahrt die Herzen und Gedanken?", a: ["Der Friede Gottes","Die Klugheit der Menschen","Die Mauer der Stadt","Das Gesetz der Römer"], ref: "Philipper 4,7" },
-    { f: "Was vermag Paulus durch den, der ihn stark macht?", a: ["Alles","Wenig","Nichts","Nur das Reden"], ref: "Philipper 4,13" }
+    { f: "Was vermag Paulus durch den, der ihn stark macht?", a: ["Alles","Wenig","Nichts","Nur das Reden"], ref: "Philipper 4,13" },
+    { f: "Wo ist unser Bürgerrecht?", a: ["Im Himmel","In Rom","In Philippi","In Jerusalem"], ref: "Philipper 3,20" },
+    { f: "Wofür hält Paulus alles andere, um Christus zu gewinnen?", a: ["Für Dreck","Für Gold","Für Weisheit","Für Pflicht"], ref: "Philipper 3,8" },
+    { f: "Wer war im Dienst für Christus dem Tod nahe gekommen?", a: ["Epaphroditus","Demas","Onesimus","Titus"], ref: "Philipper 2,25-30" },
+    { f: "Welche beiden Frauen ermahnte Paulus, eines Sinnes zu sein?", a: ["Euodia und Syntyche","Lois und Eunike","Maria und Martha","Phöbe und Priscilla"], ref: "Philipper 4,2" }
   ],
   "Kolosser": [
     { f: "Wessen Ebenbild ist der Sohn?", a: ["Des unsichtbaren Gottes","Des Kaisers","Des ersten Königs","Des Engels Gabriel"], ref: "Kolosser 1,15" },
@@ -406,7 +606,11 @@ const BUECHER_FRAGEN = {
     { f: "Was liegt in Christus verborgen?", a: ["Alle Schätze der Weisheit und der Erkenntnis","Alles Gold der Erde","Alle Pläne der Könige","Alle Lieder Davids"], ref: "Kolosser 2,3" },
     { f: "Was ist das Band der Vollkommenheit?", a: ["Die Liebe","Der Gehorsam","Die Klugheit","Die Tapferkeit"], ref: "Kolosser 3,14" },
     { f: "Wie sollen wir alles tun, was wir tun?", a: ["Von Herzen, als für den Herrn","Schnell und laut","Nur wenn es bezahlt wird","Heimlich"], ref: "Kolosser 3,23" },
-    { f: "Welcher geliebte Arzt grüßt die Kolosser?", a: ["Lukas","Demas","Markus","Tychikus"], ref: "Kolosser 4,14" }
+    { f: "Welcher geliebte Arzt grüßt die Kolosser?", a: ["Lukas","Demas","Markus","Tychikus"], ref: "Kolosser 4,14" },
+    { f: "Wer hat die Kolosser das Evangelium gelehrt?", a: ["Epaphras","Barnabas","Apollos","Petrus"], ref: "Kolosser 1,7" },
+    { f: "Was soll in den Herzen der Gläubigen regieren?", a: ["Der Friede Gottes","Die Sorge","Der Ehrgeiz","Die Angst"], ref: "Kolosser 3,15" },
+    { f: "Was soll reichlich unter ihnen wohnen?", a: ["Das Wort des Christus","Der Wohlstand","Die Weisheit der Philosophen","Das Lob der Menschen"], ref: "Kolosser 3,16" },
+    { f: "Womit soll ihr Wort gewürzt sein?", a: ["Mit Salz","Mit Honig","Mit Essig","Mit Myrrhe"], ref: "Kolosser 4,6" }
   ],
   "1. Thessalonicher": [
     { f: "Was sollen die Thessalonicher ohne Unterlass tun?", a: ["Beten","Arbeiten","Reisen","Fasten"], ref: "1. Thessalonicher 5,17" },
@@ -414,7 +618,11 @@ const BUECHER_FRAGEN = {
     { f: "Wie kommt der Tag des Herrn?", a: ["Wie ein Dieb in der Nacht","Wie ein Fest am Mittag","Wie ein langer Winter","Wie ein leiser Regen"], ref: "1. Thessalonicher 5,2" },
     { f: "Wer wird zuerst auferstehen, wenn der Herr kommt?", a: ["Die Toten in Christus","Die Könige","Die Engel","Die Propheten Baals"], ref: "1. Thessalonicher 4,16" },
     { f: "Wovon hatten sich die Thessalonicher zu Gott bekehrt?", a: ["Von den Götzen","Von ihren Familien","Von der Arbeit","Von den Aposteln"], ref: "1. Thessalonicher 1,9" },
-    { f: "Was sollen sie tun, wenn sie alles geprüft haben?", a: ["Das Gute behalten","Alles vergessen","Alles verkaufen","Das Neue verbieten"], ref: "1. Thessalonicher 5,21" }
+    { f: "Was sollen sie tun, wenn sie alles geprüft haben?", a: ["Das Gute behalten","Alles vergessen","Alles verkaufen","Das Neue verbieten"], ref: "1. Thessalonicher 5,21" },
+    { f: "Wen sandte Paulus nach Thessalonich, um die Gemeinde zu stärken?", a: ["Timotheus","Lukas","Titus","Barnabas"], ref: "1. Thessalonicher 3,2" },
+    { f: "Wo werden die Gläubigen dem Herrn begegnen?", a: ["In der Luft","Am Meer","Im Tempel","Auf dem Ölberg"], ref: "1. Thessalonicher 4,17" },
+    { f: "Was ist nach Kapitel 4 der Wille Gottes?", a: ["Eure Heiligung","Euer Reichtum","Euer Ruhm","Eure Klugheit"], ref: "1. Thessalonicher 4,3" },
+    { f: "Welchen Helm sollen die Gläubigen tragen?", a: ["Die Hoffnung auf das Heil","Die Kraft der Jugend","Die Weisheit der Alten","Den Mut der Krieger"], ref: "1. Thessalonicher 5,8" }
   ],
   "2. Thessalonicher": [
     { f: "Was soll der nicht, der nicht arbeiten will?", a: ["Essen","Schlafen","Singen","Reisen"], ref: "2. Thessalonicher 3,10" },
@@ -422,7 +630,11 @@ const BUECHER_FRAGEN = {
     { f: "Was muss vor dem Tag des Christus zuerst kommen?", a: ["Der Abfall","Die Ernte","Eine Hungersnot","Ein neuer Kaiser"], ref: "2. Thessalonicher 2,3" },
     { f: "Wovor wird der treue Herr sie bewahren?", a: ["Vor dem Bösen","Vor der Arbeit","Vor dem Regen","Vor jeder Reise"], ref: "2. Thessalonicher 3,3" },
     { f: "Worin sollen sie nicht müde werden?", a: ["Gutes zu tun","Zu wandern","Zu handeln","Zu reden"], ref: "2. Thessalonicher 3,13" },
-    { f: "Woran erkennt man jeden Brief von Paulus?", a: ["Am Gruß mit seiner eigenen Hand","An einem goldenen Rand","An einem roten Siegel","An der Länge"], ref: "2. Thessalonicher 3,17" }
+    { f: "Woran erkennt man jeden Brief von Paulus?", a: ["Am Gruß mit seiner eigenen Hand","An einem goldenen Rand","An einem roten Siegel","An der Länge"], ref: "2. Thessalonicher 3,17" },
+    { f: "Von wo wird der Herr Jesus offenbart werden?", a: ["Vom Himmel her","Aus der Wüste","Aus Rom","Vom Meer her"], ref: "2. Thessalonicher 1,7" },
+    { f: "Worum bittet Paulus die Gemeinde?", a: ["Für ihn und seine Begleiter zu beten","Ihm ein Haus zu bauen","Ein Heer aufzustellen","Nach Rom zu ziehen"], ref: "2. Thessalonicher 3,1" },
+    { f: "Wie arbeitete Paulus bei ihnen, um niemand zur Last zu fallen?", a: ["Tag und Nacht","Nur am Morgen","Einmal im Jahr","Gar nicht"], ref: "2. Thessalonicher 3,8" },
+    { f: "Woran sollen die Gläubigen festhalten?", a: ["An den Überlieferungen, die sie gelehrt wurden","An alten Fabeln","An ihrem Besitz","An den Sitten der Heiden"], ref: "2. Thessalonicher 2,15" }
   ],
   "1. Timotheus": [
     { f: "Wozu ist Christus Jesus in die Welt gekommen?", a: ["Um Sünder zu retten","Um Könige zu krönen","Um Städte zu bauen","Um Reiche zu belohnen"], ref: "1. Timotheus 1,15" },
@@ -430,7 +642,11 @@ const BUECHER_FRAGEN = {
     { f: "Weswegen soll niemand Timotheus verachten?", a: ["Wegen seiner Jugend","Wegen seiner Herkunft","Wegen seiner Sprache","Wegen seiner Armut"], ref: "1. Timotheus 4,12" },
     { f: "Was ist eine Wurzel alles Bösen?", a: ["Die Geldgier","Der Hunger","Die Müdigkeit","Die Traurigkeit"], ref: "1. Timotheus 6,10" },
     { f: "Was für einen Kampf soll Timotheus kämpfen?", a: ["Den guten Kampf des Glaubens","Den Kampf um Rom","Den Kampf um Gold","Den Kampf gegen Paulus"], ref: "1. Timotheus 6,12" },
-    { f: "Womit ist die Gottesfurcht eine große Bereicherung?", a: ["Mit Genügsamkeit","Mit Reichtum","Mit Ruhm","Mit Schönheit"], ref: "1. Timotheus 6,6" }
+    { f: "Womit ist die Gottesfurcht eine große Bereicherung?", a: ["Mit Genügsamkeit","Mit Reichtum","Mit Ruhm","Mit Schönheit"], ref: "1. Timotheus 6,6" },
+    { f: "Was für eine Frau soll ein Aufseher haben?", a: ["Nur eine","Zwei","Eine reiche","Eine adlige"], ref: "1. Timotheus 3,2" },
+    { f: "Was ist die Gemeinde des lebendigen Gottes?", a: ["Der Pfeiler und die Grundfeste der Wahrheit","Ein Haus für die Reichen","Eine Schule der Redner","Ein Ort des Handels"], ref: "1. Timotheus 3,15" },
+    { f: "Für wen soll man vor allem beten?", a: ["Für alle Menschen","Nur für Freunde","Nur für Israel","Nur für die Kranken"], ref: "1. Timotheus 2,1" },
+    { f: "Was ist nach 1. Timotheus 4 für alles nützlich?", a: ["Die Gottesfurcht","Die leibliche Übung","Der Reichtum","Das lange Fasten"], ref: "1. Timotheus 4,8" }
   ],
   "2. Timotheus": [
     { f: "Wie hieß die Großmutter von Timotheus?", a: ["Lois","Eunike","Hanna","Lydia"], ref: "2. Timotheus 1,5" },
@@ -438,7 +654,11 @@ const BUECHER_FRAGEN = {
     { f: "Was für einen Geist hat Gott uns gegeben?", a: ["Einen Geist der Kraft, der Liebe und der Zucht","Einen Geist der Furcht","Einen Geist des Schlafes","Einen Geist des Streits"], ref: "2. Timotheus 1,7" },
     { f: "Was liegt für Paulus bereit?", a: ["Die Krone der Gerechtigkeit","Ein Haus in Tarsus","Ein Schiff nach Spanien","Ein Schatz aus Gold"], ref: "2. Timotheus 4,8" },
     { f: "Was sollte Timotheus aus Troas mitbringen?", a: ["Den Mantel und die Bücher","Wein und Brot","Ein Netz und ein Boot","Schwert und Schild"], ref: "2. Timotheus 4,13" },
-    { f: "Mit wem vergleicht Paulus Timotheus im Leiden?", a: ["Mit einem guten Streiter Christi","Mit einem müden Wanderer","Mit einem reichen Händler","Mit einem stummen Fisch"], ref: "2. Timotheus 2,3" }
+    { f: "Mit wem vergleicht Paulus Timotheus im Leiden?", a: ["Mit einem guten Streiter Christi","Mit einem müden Wanderer","Mit einem reichen Händler","Mit einem stummen Fisch"], ref: "2. Timotheus 2,3" },
+    { f: "Wie hieß die Mutter von Timotheus?", a: ["Eunike","Lydia","Phöbe","Martha"], ref: "2. Timotheus 1,5" },
+    { f: "Wer hatte Paulus verlassen und die Welt lieb gewonnen?", a: ["Demas","Lukas","Markus","Titus"], ref: "2. Timotheus 4,10" },
+    { f: "Was soll Timotheus zu gelegener und ungelegener Zeit tun?", a: ["Das Wort verkündigen","Zelte nähen","Geld sammeln","Briefe abschreiben"], ref: "2. Timotheus 4,2" },
+    { f: "Was hat Paulus am Ende seines Lebens bewahrt?", a: ["Den Glauben","Sein Vermögen","Sein Haus","Sein Amt in Rom"], ref: "2. Timotheus 4,7" }
   ],
   "Titus": [
     { f: "Auf welcher Insel ließ Paulus Titus zurück?", a: ["Auf Kreta","Auf Zypern","Auf Malta","Auf Patmos"], ref: "Titus 1,5" },
@@ -446,7 +666,11 @@ const BUECHER_FRAGEN = {
     { f: "Was ist allen Menschen heilbringend erschienen?", a: ["Die Gnade Gottes","Der Stern von Bethlehem","Das Gesetz der Römer","Der Reichtum Kretas"], ref: "Titus 2,11" },
     { f: "Weshalb hat Gott uns errettet?", a: ["Aufgrund seiner Barmherzigkeit","Wegen unserer guten Werke","Wegen unserer Herkunft","Wegen unseres Reichtums"], ref: "Titus 3,5" },
     { f: "Wie nennt Paulus Titus?", a: ["Echtes Kind im Glauben","Bruder aus Tarsus","König der Kreter","Lehrer der Römer"], ref: "Titus 1,4" },
-    { f: "Welche Fragen soll Titus meiden?", a: ["Törichte Streitfragen","Fragen nach Gott","Fragen der Kinder","Fragen nach dem Weg"], ref: "Titus 3,9" }
+    { f: "Welche Fragen soll Titus meiden?", a: ["Törichte Streitfragen","Fragen nach Gott","Fragen der Kinder","Fragen nach dem Weg"], ref: "Titus 3,9" },
+    { f: "Was sollen die älteren Frauen die jüngeren lehren?", a: ["Ihre Männer und Kinder zu lieben","Handel zu treiben","Kriegslieder zu singen","Allein zu reisen"], ref: "Titus 2,4" },
+    { f: "Auf welche glückselige Hoffnung warten die Gläubigen?", a: ["Auf die Erscheinung Jesu Christi","Auf ein neues Weltreich","Auf eine reiche Ernte","Auf den Frieden mit Rom"], ref: "Titus 2,13" },
+    { f: "Was sind den Reinen alle Dinge?", a: ["Rein","Fremd","Schwer","Verboten"], ref: "Titus 1,15" },
+    { f: "In welcher Stadt wollte Paulus den Winter verbringen?", a: ["In Nikopolis","In Ephesus","In Antiochia","In Troas"], ref: "Titus 3,12" }
   ],
   "Philemon": [
     { f: "Für wen bittet Paulus in diesem Brief?", a: ["Für Onesimus","Für Timotheus","Für Titus","Für Lukas"], ref: "Philemon 1,10" },
@@ -454,7 +678,11 @@ const BUECHER_FRAGEN = {
     { f: "Wie soll Philemon ihn aufnehmen?", a: ["Als geliebten Bruder","Als Gefangenen","Als Fremden","Als König"], ref: "Philemon 1,16" },
     { f: "Was will Paulus tun, wenn der Mann etwas schuldig ist?", a: ["Er will es bezahlen","Er will ihn verkaufen","Er will es vergessen","Er will ihn bestrafen"], ref: "Philemon 1,18-19" },
     { f: "Wo war Paulus, als er den Brief schrieb?", a: ["In Gefangenschaft","Auf einem Schiff","In seinem Elternhaus","In der Wüste"], ref: "Philemon 1,1" },
-    { f: "Was soll Philemon für Paulus vorbereiten?", a: ["Eine Herberge","Ein Pferd","Ein Schiff","Einen Mantel"], ref: "Philemon 1,22" }
+    { f: "Was soll Philemon für Paulus vorbereiten?", a: ["Eine Herberge","Ein Pferd","Ein Schiff","Einen Mantel"], ref: "Philemon 1,22" },
+    { f: "Wer ist mit Paulus zusammen Absender des Briefes?", a: ["Timotheus","Silas","Barnabas","Petrus"], ref: "Philemon 1,1" },
+    { f: "Wo versammelte sich die Gemeinde?", a: ["In Philemons Haus","In der Synagoge","Am Fluss","Im Gefängnis"], ref: "Philemon 1,2" },
+    { f: "Wie war Onesimus früher für Philemon?", a: ["Unnütz","Unersetzlich","Reich","Berühmt"], ref: "Philemon 1,11" },
+    { f: "Wie nennt Paulus Onesimus?", a: ["Sein Kind","Seinen Lehrer","Seinen Wächter","Seinen Vater"], ref: "Philemon 1,10" }
   ],
   "Hebräer": [
     { f: "Durch wen hat Gott zuletzt zu uns geredet?", a: ["Durch den Sohn","Durch einen König","Durch einen Stern","Durch das Meer"], ref: "Hebräer 1,1-2" },
@@ -462,7 +690,11 @@ const BUECHER_FRAGEN = {
     { f: "Was ist der Glaube?", a: ["Eine feste Zuversicht auf das, was man hofft","Ein Wissen über alle Dinge","Ein Gefühl der Freude","Eine Regel für den Sabbat"], ref: "Hebräer 11,1" },
     { f: "Wer ist unser großer Hoherpriester?", a: ["Jesus, der Sohn Gottes","Aaron","Melchisedek, König von Salem","Eli"], ref: "Hebräer 4,14" },
     { f: "Wer baute durch Glauben eine Arche?", a: ["Noah","Abraham","Mose","Henoch"], ref: "Hebräer 11,7" },
-    { f: "Wie ist Jesus Christus gestern, heute und in Ewigkeit?", a: ["Derselbe","Jedes Mal anders","Verborgen","Weit entfernt"], ref: "Hebräer 13,8" }
+    { f: "Wie ist Jesus Christus gestern, heute und in Ewigkeit?", a: ["Derselbe","Jedes Mal anders","Verborgen","Weit entfernt"], ref: "Hebräer 13,8" },
+    { f: "Nach wessen Weise ist Jesus Priester in Ewigkeit?", a: ["Nach der Weise Melchisedeks","Nach der Weise Aarons","Nach der Weise Elis","Nach der Weise Zadoks"], ref: "Hebräer 5,6" },
+    { f: "Was geschieht nicht ohne Blutvergießen?", a: ["Vergebung","Anbetung","Hoffnung","Erkenntnis"], ref: "Hebräer 9,22" },
+    { f: "Auf wen sollen wir im Wettlauf hinschauen?", a: ["Auf Jesus","Auf die Engel","Auf Mose","Auf die Zuschauer"], ref: "Hebräer 12,2" },
+    { f: "Wen haben manche durch Gastfreundschaft ohne ihr Wissen beherbergt?", a: ["Engel","Könige","Propheten","Räuber"], ref: "Hebräer 13,2" }
   ],
   "Jakobus": [
     { f: "Was sollen wir außer Hörer des Wortes sein?", a: ["Täter","Schreiber","Richter","Sänger"], ref: "Jakobus 1,22" },
@@ -470,7 +702,11 @@ const BUECHER_FRAGEN = {
     { f: "Welches kleine Glied kann viel anrichten?", a: ["Die Zunge","Das Ohr","Der Finger","Die Nase"], ref: "Jakobus 3,5" },
     { f: "Was soll tun, wem es an Weisheit mangelt?", a: ["Sie von Gott erbitten","Sie kaufen","Weit reisen","Still aufgeben"], ref: "Jakobus 1,5" },
     { f: "Welcher Prophet betete, und es regnete dreieinhalb Jahre nicht?", a: ["Elia","Jona","Samuel","Daniel"], ref: "Jakobus 5,17" },
-    { f: "Was tut Gott mit den Hochmütigen?", a: ["Er widersteht ihnen","Er belohnt sie","Er bewundert sie","Er folgt ihnen"], ref: "Jakobus 4,6" }
+    { f: "Was tut Gott mit den Hochmütigen?", a: ["Er widersteht ihnen","Er belohnt sie","Er bewundert sie","Er folgt ihnen"], ref: "Jakobus 4,6" },
+    { f: "An wen schreibt Jakobus?", a: ["An die zwölf Stämme in der Zerstreuung","An die Gemeinde in Rom","An die Weisen Griechenlands","An König Herodes"], ref: "Jakobus 1,1" },
+    { f: "Woher kommt jede gute Gabe?", a: ["Von oben, vom Vater der Lichter","Von fleißigen Händen","Von den Reichen","Vom Zufall"], ref: "Jakobus 1,17" },
+    { f: "Was soll jeder Mensch schnell und was langsam tun?", a: ["Schnell hören, langsam reden","Schnell reden, langsam hören","Schnell zürnen, langsam vergeben","Schnell essen, langsam gehen"], ref: "Jakobus 1,19" },
+    { f: "Was vermag viel, wenn es ernstlich ist?", a: ["Das Gebet eines Gerechten","Das Wort eines Königs","Der Plan eines Klugen","Das Geld eines Reichen"], ref: "Jakobus 5,16" }
   ],
   "1. Petrus": [
     { f: "Worauf sollen wir alle unsere Sorge werfen?", a: ["Auf Gott","Auf die Freunde","Auf den Kaiser","Auf die Engel"], ref: "1. Petrus 5,7" },
@@ -478,7 +714,11 @@ const BUECHER_FRAGEN = {
     { f: "Womit sind die Gläubigen losgekauft?", a: ["Mit dem kostbaren Blut des Christus","Mit Silber und Gold","Mit vielen Opfertieren","Mit guten Taten"], ref: "1. Petrus 1,18-19" },
     { f: "Als was sollen sich die Gläubigen aufbauen lassen?", a: ["Als lebendige Steine","Als hohe Türme","Als stille Brunnen","Als starke Bäume"], ref: "1. Petrus 2,5" },
     { f: "Wozu sollen die Gläubigen allezeit bereit sein?", a: ["Von ihrer Hoffnung Rechenschaft zu geben","In den Krieg zu ziehen","Ihr Haus zu verkaufen","Nach Rom zu reisen"], ref: "1. Petrus 3,15" },
-    { f: "Was deckt die Liebe zu?", a: ["Eine Menge von Sünden","Das Meer","Die Armut","Den Himmel"], ref: "1. Petrus 4,8" }
+    { f: "Was deckt die Liebe zu?", a: ["Eine Menge von Sünden","Das Meer","Die Armut","Den Himmel"], ref: "1. Petrus 4,8" },
+    { f: "Wozu sind die Gläubigen wiedergeboren?", a: ["Zu einer lebendigen Hoffnung","Zu einem ruhigen Leben","Zu weltlichem Ruhm","Zu großer Macht"], ref: "1. Petrus 1,3" },
+    { f: "Wodurch sind wir heil geworden?", a: ["Durch die Wunden Jesu","Durch gute Ärzte","Durch lange Reisen","Durch eigene Kraft"], ref: "1. Petrus 2,24" },
+    { f: "Was gibt Gott den Demütigen?", a: ["Gnade","Gold","Land","Waffen"], ref: "1. Petrus 5,5" },
+    { f: "Wessen Tage dienen Petrus als Bild für die Taufe?", a: ["Die Tage Noahs","Die Tage Davids","Die Tage Elias","Die Tage Esras"], ref: "1. Petrus 3,20-21" }
   ],
   "2. Petrus": [
     { f: "Wie sind tausend Jahre beim Herrn?", a: ["Wie ein Tag","Wie ein Jahr","Wie eine Woche","Wie eine Ewigkeit"], ref: "2. Petrus 3,8" },
@@ -486,7 +726,11 @@ const BUECHER_FRAGEN = {
     { f: "Wie redeten die heiligen Menschen Gottes?", a: ["Getrieben vom Heiligen Geist","Aus eigener Fantasie","Auf Befehl des Kaisers","Für viel Geld"], ref: "2. Petrus 1,21" },
     { f: "Vor wem warnt Petrus in Kapitel 2?", a: ["Vor falschen Lehrern","Vor wilden Tieren","Vor Händlern","Vor Seeleuten"], ref: "2. Petrus 2,1" },
     { f: "Worin sollen die Gläubigen wachsen?", a: ["In der Gnade und Erkenntnis Jesu Christi","In Macht und Ruhm","In Reichtum","In der Kunst der Rede"], ref: "2. Petrus 3,18" },
-    { f: "Was erwarten wir nach Gottes Verheißung?", a: ["Neue Himmel und eine neue Erde","Eine zweite Flut","Einen neuen Kaiser","Ein größeres Rom"], ref: "2. Petrus 3,13" }
+    { f: "Was erwarten wir nach Gottes Verheißung?", a: ["Neue Himmel und eine neue Erde","Eine zweite Flut","Einen neuen Kaiser","Ein größeres Rom"], ref: "2. Petrus 3,13" },
+    { f: "Warum zögert der Herr nicht, sondern ist langmütig?", a: ["Weil er will, dass jedermann Raum zur Buße hat","Weil er vergessen hat","Weil er müde ist","Weil die Engel es wünschen"], ref: "2. Petrus 3,9" },
+    { f: "Wie kommt der Tag des Herrn?", a: ["Wie ein Dieb in der Nacht","Wie ein leiser Regen","Wie ein Schiff im Hafen","Wie ein langer Winter"], ref: "2. Petrus 3,10" },
+    { f: "Womit wird das prophetische Wort verglichen?", a: ["Mit einem Licht an einem dunklen Ort","Mit einem tiefen Brunnen","Mit einem schweren Stein","Mit einem schnellen Pferd"], ref: "2. Petrus 1,19" },
+    { f: "Wessen Briefe nennt Petrus zum Teil schwer zu verstehen?", a: ["Die des Paulus","Die des Jakobus","Die des Judas","Die des Lukas"], ref: "2. Petrus 3,15-16" }
   ],
   "1. Johannes": [
     { f: "Was ist Gott, und in ihm ist keine Finsternis?", a: ["Licht","Wind","Feuer","Wasser"], ref: "1. Johannes 1,5" },
@@ -494,7 +738,11 @@ const BUECHER_FRAGEN = {
     { f: "Was ist Gott nach 1. Johannes 4?", a: ["Liebe","Zorn","Müde","Einsam"], ref: "1. Johannes 4,8" },
     { f: "Was treibt die vollkommene Liebe aus?", a: ["Die Furcht","Die Freude","Den Hunger","Den Schlaf"], ref: "1. Johannes 4,18" },
     { f: "Wie dürfen wir uns nennen, weil der Vater uns liebt?", a: ["Kinder Gottes","Könige von Israel","Engel","Propheten"], ref: "1. Johannes 3,1" },
-    { f: "Wer hat das ewige Leben?", a: ["Wer den Sohn hat","Wer reich ist","Wer das Gesetz schreibt","Wer lange lebt"], ref: "1. Johannes 5,12" }
+    { f: "Wer hat das ewige Leben?", a: ["Wer den Sohn hat","Wer reich ist","Wer das Gesetz schreibt","Wer lange lebt"], ref: "1. Johannes 5,12" },
+    { f: "Was reinigt uns von aller Sünde?", a: ["Das Blut Jesu Christi","Das Wasser des Jordan","Ein langes Fasten","Viel Arbeit"], ref: "1. Johannes 1,7" },
+    { f: "Wer hat zuerst geliebt?", a: ["Gott","Abraham","Johannes","Die Engel"], ref: "1. Johannes 4,19" },
+    { f: "Wie soll man nach 1. Johannes 3 lieben?", a: ["In Tat und Wahrheit","Nur mit Worten","Nur im Stillen","Nur zu Festen"], ref: "1. Johannes 3,18" },
+    { f: "Was hat die Welt überwunden?", a: ["Unser Glaube","Unsere Klugheit","Unser Heer","Unser Reichtum"], ref: "1. Johannes 5,4" }
   ],
   "2. Johannes": [
     { f: "An wen ist der 2. Johannesbrief gerichtet?", a: ["An die auserwählte Frau und ihre Kinder","An die Gemeinde in Rom","An König Agrippa","An Timotheus"], ref: "2. Johannes 1,1" },
@@ -502,7 +750,11 @@ const BUECHER_FRAGEN = {
     { f: "Worüber hatte er sich sehr gefreut?", a: ["Dass einige ihrer Kinder in der Wahrheit wandeln","Dass sie viel Gold hatten","Dass sie ein Haus bauten","Dass sie nach Rom reisten"], ref: "2. Johannes 1,4" },
     { f: "An welches Gebot erinnert der Brief?", a: ["Dass wir einander lieben sollen","Dass wir Steine sammeln sollen","Dass wir fasten sollen","Dass wir schweigen sollen"], ref: "2. Johannes 1,5" },
     { f: "Was bekennen die Verführer nicht?", a: ["Dass Jesus Christus im Fleisch gekommen ist","Dass David König war","Dass Mose am Sinai war","Dass Rom groß ist"], ref: "2. Johannes 1,7" },
-    { f: "Warum schreibt er nicht alles auf?", a: ["Er hofft, zu ihnen zu kommen und mündlich zu reden","Er hat kein Papier","Er hat alles vergessen","Er darf nicht schreiben"], ref: "2. Johannes 1,12" }
+    { f: "Warum schreibt er nicht alles auf?", a: ["Er hofft, zu ihnen zu kommen und mündlich zu reden","Er hat kein Papier","Er hat alles vergessen","Er darf nicht schreiben"], ref: "2. Johannes 1,12" },
+    { f: "Wen hat der, der in der Lehre des Christus bleibt?", a: ["Den Vater und den Sohn","Viele Diener","Die Weisen der Welt","Einen starken König"], ref: "2. Johannes 1,9" },
+    { f: "Worin besteht nach diesem Brief die Liebe?", a: ["Dass wir nach Gottes Geboten wandeln","Dass wir viele Briefe schreiben","Dass wir allein leben","Dass wir niemals trauern"], ref: "2. Johannes 1,6" },
+    { f: "Wen soll man nicht ins Haus aufnehmen?", a: ["Wer die Lehre des Christus nicht bringt","Wer arm ist","Wer fremd ist","Wer krank ist"], ref: "2. Johannes 1,10" },
+    { f: "Wer lässt am Ende des Briefes grüßen?", a: ["Die Kinder der auserwählten Schwester","Die Ältesten von Ephesus","Die Soldaten in Rom","Die Hirten von Bethlehem"], ref: "2. Johannes 1,13" }
   ],
   "3. Johannes": [
     { f: "An wen ist der 3. Johannesbrief gerichtet?", a: ["An Gajus","An Titus","An Philemon","An Theophilus"], ref: "3. Johannes 1,1" },
@@ -510,7 +762,11 @@ const BUECHER_FRAGEN = {
     { f: "Wer wollte in der Gemeinde der Erste sein?", a: ["Diotrephes","Demetrius","Onesimus","Apollos"], ref: "3. Johannes 1,9" },
     { f: "Wer bekam von allen ein gutes Zeugnis?", a: ["Demetrius","Diotrephes","Demas","Hermogenes"], ref: "3. Johannes 1,12" },
     { f: "Wen soll man aufnehmen und unterstützen?", a: ["Brüder, die für den Namen des Herrn ausziehen","Händler auf dem Weg nach Rom","Soldaten des Kaisers","Nur Verwandte"], ref: "3. Johannes 1,7-8" },
-    { f: "Was soll man nachahmen?", a: ["Das Gute","Das Böse","Das Neue","Das Fremde"], ref: "3. Johannes 1,11" }
+    { f: "Was soll man nachahmen?", a: ["Das Gute","Das Böse","Das Neue","Das Fremde"], ref: "3. Johannes 1,11" },
+    { f: "Was ist für den Schreiber die größte Freude?", a: ["Dass seine Kinder in der Wahrheit wandeln","Dass er bald reich wird","Dass er nach Rom kommt","Dass der Winter vorbei ist"], ref: "3. Johannes 1,4" },
+    { f: "Was tat Diotrephes mit denen, die Brüder aufnehmen wollten?", a: ["Er stieß sie aus der Gemeinde","Er gab ihnen Geld","Er schrieb ihnen Briefe","Er lud sie zum Essen ein"], ref: "3. Johannes 1,10" },
+    { f: "Von wem ist der, der Gutes tut?", a: ["Von Gott","Von den Vätern","Vom Kaiser","Von sich selbst"], ref: "3. Johannes 1,11" },
+    { f: "Was hatten die Brüder vor der Gemeinde von Gajus bezeugt?", a: ["Seine Liebe","Seinen Reichtum","Seine Herkunft","Seine Klugheit"], ref: "3. Johannes 1,6" }
   ],
   "Judas": [
     { f: "Wessen Bruder war Judas, der Schreiber des Briefes?", a: ["Der Bruder des Jakobus","Der Bruder des Petrus","Der Bruder des Paulus","Der Bruder des Lukas"], ref: "Judas 1,1" },
@@ -518,7 +774,11 @@ const BUECHER_FRAGEN = {
     { f: "Welcher Erzengel stritt mit dem Teufel?", a: ["Michael","Gabriel","Raphael","Uriel"], ref: "Judas 1,9" },
     { f: "Wer weissagte als siebter nach Adam?", a: ["Henoch","Noah","Methusalah","Seth"], ref: "Judas 1,14" },
     { f: "Worin sollen sich die Gläubigen bewahren?", a: ["In der Liebe Gottes","In großen Häusern","In der Einsamkeit","Im Reichtum"], ref: "Judas 1,21" },
-    { f: "Wovor kann Gott die Gläubigen bewahren?", a: ["Vor dem Straucheln","Vor der Arbeit","Vor dem Alter","Vor dem Reisen"], ref: "Judas 1,24" }
+    { f: "Wovor kann Gott die Gläubigen bewahren?", a: ["Vor dem Straucheln","Vor der Arbeit","Vor dem Alter","Vor dem Reisen"], ref: "Judas 1,24" },
+    { f: "Woraus sollen die Gläubigen andere reißen und so retten?", a: ["Aus dem Feuer","Aus dem Schlaf","Aus der Armut","Aus dem Meer"], ref: "Judas 1,23" },
+    { f: "Womit vergleicht Judas die falschen Lehrer?", a: ["Mit Wolken ohne Wasser","Mit starken Zedern","Mit klaren Quellen","Mit treuen Hunden"], ref: "Judas 1,12" },
+    { f: "Um wessen Leib ging der Streit mit dem Teufel?", a: ["Um den Leib Moses","Um den Leib Davids","Um den Leib Elias","Um den Leib Adams"], ref: "Judas 1,9" },
+    { f: "Worin sollen die Gläubigen beten?", a: ["Im Heiligen Geist","In fremden Tempeln","In großer Eile","In Versen"], ref: "Judas 1,20" }
   ],
   "Offenbarung": [
     { f: "Auf welcher Insel war Johannes?", a: ["Auf Patmos","Auf Kreta","Auf Zypern","Auf Malta"], ref: "Offenbarung 1,9" },
@@ -526,6 +786,10 @@ const BUECHER_FRAGEN = {
     { f: "Was sagt Jesus an der Tür?", a: ["Ich stehe vor der Tür und klopfe an","Ich schließe die Tür für immer","Niemand darf hinein","Ich suche den Schlüssel"], ref: "Offenbarung 3,20" },
     { f: "Wer ist würdig, das Buch mit den sieben Siegeln zu öffnen?", a: ["Das Lamm","Ein starker Engel","Der Drache","Johannes"], ref: "Offenbarung 5,9" },
     { f: "Was wird Gott im neuen Jerusalem abwischen?", a: ["Alle Tränen","Allen Staub","Alle Namen","Alle Farben"], ref: "Offenbarung 21,4" },
-    { f: "Woraus sind die zwölf Tore der Stadt?", a: ["Aus Perlen","Aus Holz","Aus Eisen","Aus Ton"], ref: "Offenbarung 21,21" }
+    { f: "Woraus sind die zwölf Tore der Stadt?", a: ["Aus Perlen","Aus Holz","Aus Eisen","Aus Ton"], ref: "Offenbarung 21,21" },
+    { f: "Wie nennt sich der Herr in Offenbarung 1?", a: ["Das A und das O","Der Tag und die Nacht","Das Silber und das Gold","Der Anfang der Zeit allein"], ref: "Offenbarung 1,8" },
+    { f: "Wie war die Gemeinde in Laodizea?", a: ["Lau","Heiß","Kalt","Treu bis zum Tod"], ref: "Offenbarung 3,15-16" },
+    { f: "Wie heißt die Stadt, die aus dem Himmel herabkommt?", a: ["Das neue Jerusalem","Das neue Rom","Das große Babylon","Das neue Ephesus"], ref: "Offenbarung 21,2" },
+    { f: "Was sagt Jesus am Ende des Buches?", a: ["Ja, ich komme bald!","Geht nach Rom!","Es ist alles vergessen!","Baut mir ein Haus!"], ref: "Offenbarung 22,20" }
   ]
 };

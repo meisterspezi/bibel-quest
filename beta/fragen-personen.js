@@ -1,4 +1,4 @@
-/* Regenbogen-Quiz: 1854 Fragen zu 309 Personen (Schlachter 2000). a[0] ist die richtige Antwort, die App mischt. */
+/* Regenbogen-Quiz: 1938 Fragen zu 309 Personen (Schlachter 2000). a[0] ist die richtige Antwort, die App mischt. */
 const PERSONEN_FRAGEN = {
   adam: [
     { f: "Woraus bildete Gott der HERR Adam?", a: ["Aus Staub von der Erde","Aus Holz","Aus Wasser","Aus Licht"], ref: "1. Mose 2,7" },
@@ -6,7 +6,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wem gab Adam Namen?", a: ["Den Tieren","Den Sternen","Den Bergen","Den Engeln"], ref: "1. Mose 2,19-20" },
     { f: "Was nahm Gott von Adam, um die Frau zu bilden?", a: ["Eine Rippe","Eine Hand","Eine Locke","Ein Stück Haut"], ref: "1. Mose 2,21-22" },
     { f: "Von welchem Baum durfte Adam nicht essen?", a: ["Vom Baum der Erkenntnis des Guten und des Bösen","Vom Feigenbaum","Vom Ölbaum","Von der Zeder"], ref: "1. Mose 2,17" },
-    { f: "Wie alt wurde Adam?", a: ["930 Jahre","120 Jahre","175 Jahre","365 Jahre"], ref: "1. Mose 5,5" }
+    { f: "Wie alt wurde Adam?", a: ["930 Jahre","120 Jahre","175 Jahre","365 Jahre"], ref: "1. Mose 5,5" },
+    { f: "Was blies Gott Adam in die Nase?", a: ["Den Odem des Lebens","Den Duft der Blumen","Warme Luft aus dem Süden","Den Rauch des Opfers"], ref: "1. Mose 2,7" },
+    { f: "Was sagte Gott über das Alleinsein des Menschen?", a: ["Es ist nicht gut","Es ist sehr gut","Es macht ihn stark","Es macht ihn klug"], ref: "1. Mose 2,18" },
+    { f: "Was tat Adam, als er Gottes Stimme im Garten hörte?", a: ["Er versteckte sich","Er sang ein Lied","Er lief ihm entgegen","Er baute einen Altar"], ref: "1. Mose 3,8-10" },
+    { f: "Was kam nach dem Römerbrief durch einen Menschen in die Welt?", a: ["Die Sünde","Das Gesetz","Die Weisheit","Die Musik"], ref: "Römer 5,12" }
   ],
   eva: [
     { f: "Wer verführte Eva zum Essen der verbotenen Frucht?", a: ["Die Schlange","Der Löwe","Kain","Der Rabe"], ref: "1. Mose 3,1-6" },
@@ -14,7 +18,11 @@ const PERSONEN_FRAGEN = {
     { f: "Woraus machten Adam und Eva sich Schurze?", a: ["Aus Feigenblättern","Aus Palmzweigen","Aus Schafwolle","Aus Leinen"], ref: "1. Mose 3,7" },
     { f: "Woraus machte Gott Kleidung für Adam und Eva?", a: ["Aus Fell","Aus Leinen","Aus Seide","Aus Blättern"], ref: "1. Mose 3,21" },
     { f: "Wer gab Eva ihren Namen?", a: ["Adam","Seth","Ein Engel","Abel"], ref: "1. Mose 3,20" },
-    { f: "Wie hieß Evas erster Sohn?", a: ["Kain","Abel","Seth","Henoch"], ref: "1. Mose 4,1" }
+    { f: "Wie hieß Evas erster Sohn?", a: ["Kain","Abel","Seth","Henoch"], ref: "1. Mose 4,1" },
+    { f: "Was sagte Adam, als Gott ihm die Frau brachte?", a: ["Das ist endlich Gebein von meinem Gebein","Das ist die Königin des Gartens","Das ist meine Schwester","Das ist ein Engel Gottes"], ref: "1. Mose 2,23" },
+    { f: "Was versprach die Schlange Eva, wenn sie isst?", a: ["Ihr werdet sein wie Gott","Ihr werdet nie mehr arbeiten","Ihr werdet fliegen können","Ihr werdet reich sein"], ref: "1. Mose 3,5" },
+    { f: "Was antwortete Eva, als Gott sie nach ihrer Tat fragte?", a: ["Die Schlange hat mich verführt","Ich weiß von nichts","Ich hatte großen Hunger","Der Engel hat es erlaubt"], ref: "1. Mose 3,13" },
+    { f: "Was sagte Eva, als sie Kain geboren hatte?", a: ["Ich habe einen Mann erworben mit der Hilfe des HERRN","Er soll ein König werden","Er soll in Eden wohnen","Ich will ihn dem Tempel weihen"], ref: "1. Mose 4,1" }
   ],
   kain: [
     { f: "Welchen Beruf hatte Kain?", a: ["Ackerbauer","Schafhirte","Fischer","Zimmermann"], ref: "1. Mose 4,2" },
@@ -22,7 +30,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was tat Kain seinem Bruder Abel an?", a: ["Er erschlug ihn","Er verkaufte ihn","Er warf ihn in eine Zisterne","Er sperrte ihn ein"], ref: "1. Mose 4,8" },
     { f: "Was antwortete Kain, als Gott nach Abel fragte?", a: ["Soll ich meines Bruders Hüter sein?","Er schläft im Zelt","Er ist bei seinen Schafen","Ich habe gesündigt"], ref: "1. Mose 4,9" },
     { f: "In welchem Land wohnte Kain später?", a: ["Nod","Gosen","Moab","Midian"], ref: "1. Mose 4,16" },
-    { f: "Wie hieß Kains Sohn, nach dem er eine Stadt benannte?", a: ["Henoch","Seth","Noah","Lamech"], ref: "1. Mose 4,17" }
+    { f: "Wie hieß Kains Sohn, nach dem er eine Stadt benannte?", a: ["Henoch","Seth","Noah","Lamech"], ref: "1. Mose 4,17" },
+    { f: "Wie wurde Kain, als Gott sein Opfer nicht ansah?", a: ["Sehr wütend","Sehr müde","Sehr fröhlich","Sehr krank"], ref: "1. Mose 4,5" },
+    { f: "Was lauert nach Gottes Warnung an Kain vor der Tür?", a: ["Die Sünde","Ein Löwe","Ein Dieb","Der Hunger"], ref: "1. Mose 4,7" },
+    { f: "Was machte Gott an Kain, damit ihn niemand erschlug?", a: ["Ein Zeichen","Einen Schild","Einen goldenen Ring","Einen Mantel aus Fell"], ref: "1. Mose 4,15" },
+    { f: "Was sollte Kain nach Gottes Urteil auf der Erde sein?", a: ["Ruhelos und flüchtig","Reich und angesehen","Ein Hirte ohne Herde","Ein Wächter des Gartens"], ref: "1. Mose 4,12" }
   ],
   abel: [
     { f: "Welchen Beruf hatte Abel?", a: ["Schafhirte","Ackerbauer","Schmied","Jäger"], ref: "1. Mose 4,2" },
@@ -30,7 +42,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie hieß Abels älterer Bruder?", a: ["Kain","Seth","Noah","Ham"], ref: "1. Mose 4,1-2" },
     { f: "Wo wurde Abel getötet?", a: ["Auf dem Feld","Im Garten Eden","In einer Stadt","Am Fluss"], ref: "1. Mose 4,8" },
     { f: "Was schrie nach Gottes Worten von der Erde zu ihm?", a: ["Das Blut Abels","Die Schafe Abels","Die Mutter Abels","Der Wind"], ref: "1. Mose 4,10" },
-    { f: "Wodurch brachte Abel laut Hebräerbrief ein besseres Opfer dar?", a: ["Durch Glauben","Durch Reichtum","Durch Stärke","Durch Klugheit"], ref: "Hebräer 11,4" }
+    { f: "Wodurch brachte Abel laut Hebräerbrief ein besseres Opfer dar?", a: ["Durch Glauben","Durch Reichtum","Durch Stärke","Durch Klugheit"], ref: "Hebräer 11,4" },
+    { f: "Wer waren die Eltern von Abel?", a: ["Adam und Eva","Noah und seine Frau","Abraham und Sarah","Lamech und Ada"], ref: "1. Mose 4,1-2" },
+    { f: "Wie nannte Jesus Abel?", a: ["Den Gerechten","Den Kleinen","Den Starken","Den Propheten des Volkes"], ref: "Matthäus 23,35" },
+    { f: "Was sah der HERR bei Abel an?", a: ["Ihn und sein Opfer","Nur seine Kleidung","Sein großes Haus","Seine schnellen Füße"], ref: "1. Mose 4,4" },
+    { f: "Wessen Blut redet nach dem Hebräerbrief Besseres als das Blut Abels?", a: ["Das Blut Jesu","Das Blut der Stiere","Das Blut Kains","Das Blut der Böcke"], ref: "Hebräer 12,24" }
   ],
   seth: [
     { f: "Wer waren die Eltern von Seth?", a: ["Adam und Eva","Abraham und Sarah","Isaak und Rebekka","Noah und seine Frau"], ref: "1. Mose 4,25" },
@@ -38,7 +54,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie hieß der Sohn von Seth?", a: ["Enosch","Kain","Jared","Lamech"], ref: "1. Mose 4,26" },
     { f: "Was begann man zur Zeit von Seths Sohn zu tun?", a: ["Den Namen des HERRN anzurufen","Eine Arche zu bauen","Einen Turm zu bauen","Den Sabbat zu verbieten"], ref: "1. Mose 4,26" },
     { f: "Wie alt war Adam, als Seth geboren wurde?", a: ["130 Jahre","30 Jahre","65 Jahre","500 Jahre"], ref: "1. Mose 5,3" },
-    { f: "Wie alt wurde Seth?", a: ["912 Jahre","120 Jahre","365 Jahre","600 Jahre"], ref: "1. Mose 5,8" }
+    { f: "Wie alt wurde Seth?", a: ["912 Jahre","120 Jahre","365 Jahre","600 Jahre"], ref: "1. Mose 5,8" },
+    { f: "Wer gab Seth seinen Namen?", a: ["Eva","Noah","Abel","Henoch"], ref: "1. Mose 4,25" },
+    { f: "Nach wessen Bild war Seth nach 1. Mose 5?", a: ["Nach Adams Bild","Nach Kains Bild","Nach dem Bild der Engel","Nach Noahs Bild"], ref: "1. Mose 5,3" },
+    { f: "Wie alt war Seth, als sein Sohn Enosch geboren wurde?", a: ["105 Jahre","30 Jahre","65 Jahre","500 Jahre"], ref: "1. Mose 5,6" },
+    { f: "In wessen Stammbaum nennt Lukas auch Seth?", a: ["Im Stammbaum Jesu","Im Stammbaum des Herodes","Im Stammbaum des Pilatus","Im Stammbaum des Mose"], ref: "Lukas 3,38" }
   ],
   henoch: [
     { f: "Wie hieß Henochs Vater?", a: ["Jared","Noah","Seth","Lamech"], ref: "1. Mose 5,18" },
@@ -46,7 +66,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie viele Jahre lebte Henoch auf der Erde?", a: ["365 Jahre","969 Jahre","930 Jahre","120 Jahre"], ref: "1. Mose 5,23" },
     { f: "Was geschah am Ende mit Henoch?", a: ["Gott nahm ihn hinweg","Er ertrank in der Flut","Er zog nach Ägypten","Kain erschlug ihn"], ref: "1. Mose 5,24" },
     { f: "Welches Zeugnis hatte Henoch laut Hebräerbrief, bevor er entrückt wurde?", a: ["Dass er Gott wohlgefallen hatte","Dass er sehr reich war","Dass er viele Kriege gewann","Dass er eine Stadt baute"], ref: "Hebräer 11,5" },
-    { f: "Was tat Henoch laut Judasbrief?", a: ["Er weissagte","Er baute einen Altar","Er schrieb Psalmen","Er heilte Kranke"], ref: "Judas 1,14" }
+    { f: "Was tat Henoch laut Judasbrief?", a: ["Er weissagte","Er baute einen Altar","Er schrieb Psalmen","Er heilte Kranke"], ref: "Judas 1,14" },
+    { f: "Wie alt war Henochs Vater, als Henoch geboren wurde?", a: ["162 Jahre","65 Jahre","30 Jahre","500 Jahre"], ref: "1. Mose 5,18" },
+    { f: "Wie lange wandelte Henoch nach der Geburt seines Sohnes mit Gott?", a: ["300 Jahre","40 Jahre","70 Jahre","12 Jahre"], ref: "1. Mose 5,22" },
+    { f: "Was musste Henoch nach dem Hebräerbrief nicht sehen?", a: ["Den Tod","Die Sonne","Die Flut","Den Garten Eden"], ref: "Hebräer 11,5" },
+    { f: "Mit wem kommt der Herr nach Henochs Weissagung?", a: ["Mit seinen heiligen Zehntausenden","Mit zwölf Königen","Mit einem einzigen Boten","Mit den Söhnen Noahs"], ref: "Judas 1,14" }
   ],
   methusalah: [
     { f: "Wer war der Vater von Methusalah?", a: ["Henoch","Noah","Adam","Jared"], ref: "1. Mose 5,21" },
@@ -54,7 +78,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welcher bekannte Mann war Methusalahs Enkel?", a: ["Noah","Abraham","Mose","David"], ref: "1. Mose 5,25-29" },
     { f: "Wie alt war Methusalah, als Lamech geboren wurde?", a: ["187 Jahre","65 Jahre","30 Jahre","500 Jahre"], ref: "1. Mose 5,25" },
     { f: "Wie viele Jahre lebte Methusalah nach der Geburt Lamechs noch?", a: ["782 Jahre","300 Jahre","100 Jahre","40 Jahre"], ref: "1. Mose 5,26" },
-    { f: "Zu wessen Stammbaum gehört Methusalah laut Lukas?", a: ["Zum Stammbaum Jesu","Zum Stammbaum des Pharao","Zum Stammbaum des Goliath","Zum Stammbaum des Herodes"], ref: "Lukas 3,23-37" }
+    { f: "Zu wessen Stammbaum gehört Methusalah laut Lukas?", a: ["Zum Stammbaum Jesu","Zum Stammbaum des Pharao","Zum Stammbaum des Goliath","Zum Stammbaum des Herodes"], ref: "Lukas 3,23-37" },
+    { f: "Wie hieß Methusalahs Großvater?", a: ["Jared","Noah","Kain","Abel"], ref: "1. Mose 5,18-21" },
+    { f: "Wie alt war Henoch, als Methusalah geboren wurde?", a: ["65 Jahre","187 Jahre","20 Jahre","300 Jahre"], ref: "1. Mose 5,21" },
+    { f: "Was tat Methusalahs Vater dreihundert Jahre lang?", a: ["Er wandelte mit Gott","Er baute einen Turm","Er zog durch die Wüste","Er herrschte als König"], ref: "1. Mose 5,22" },
+    { f: "In welchem Geschichtsbuch steht Methusalah noch einmal im Stammbaum?", a: ["Im 1. Buch der Chronik","Im Buch Esra","Im Buch Esther","Im 2. Buch Samuel"], ref: "1. Chronik 1,3" }
   ],
   noah: [
     { f: "Wie hießen Noahs drei Söhne?", a: ["Sem, Ham und Japhet","Kain, Abel und Seth","Ruben, Simeon und Levi","Abraham, Nahor und Haran"], ref: "1. Mose 6,10" },
@@ -62,7 +90,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie lange regnete es auf die Erde?", a: ["40 Tage und 40 Nächte","7 Tage und 7 Nächte","3 Tage und 3 Nächte","100 Tage und 100 Nächte"], ref: "1. Mose 7,12" },
     { f: "Auf welchem Gebirge ließ sich die Arche nieder?", a: ["Ararat","Sinai","Karmel","Libanon"], ref: "1. Mose 8,4" },
     { f: "Was brachte die Taube Noah im Schnabel mit?", a: ["Ein frisches Ölbaumblatt","Eine Feige","Eine Ähre","Einen Palmzweig"], ref: "1. Mose 8,11" },
-    { f: "Was baute Noah nach der Flut für den HERRN?", a: ["Einen Altar","Einen Tempel","Einen Turm","Eine Mauer"], ref: "1. Mose 8,20" }
+    { f: "Was baute Noah nach der Flut für den HERRN?", a: ["Einen Altar","Einen Tempel","Einen Turm","Eine Mauer"], ref: "1. Mose 8,20" },
+    { f: "Was fand Noah in den Augen des HERRN?", a: ["Gnade","Reichtum","Zorn","Strafe"], ref: "1. Mose 6,8" },
+    { f: "Wie viele Stockwerke sollte die Arche haben?", a: ["Drei","Eines","Sieben","Zwölf"], ref: "1. Mose 6,16" },
+    { f: "Wer schloss hinter Noah die Arche zu?", a: ["Der HERR","Sein Sohn Sem","Noahs Frau","Ein Engel"], ref: "1. Mose 7,16" },
+    { f: "Welchen Vogel ließ Noah zuerst aus der Arche?", a: ["Einen Raben","Einen Adler","Einen Sperling","Einen Storch"], ref: "1. Mose 8,6-7" }
   ],
   noahssoehne: [
     { f: "Wer war der Vater von Sem, Ham und Japhet?", a: ["Noah","Abraham","Adam","Henoch"], ref: "1. Mose 6,10" },
@@ -70,7 +102,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was legten Sem und Japhet rücklings über ihren Vater?", a: ["Ein Gewand","Eine Zeltplane","Ein Fell","Zweige"], ref: "1. Mose 9,23" },
     { f: "Welcher Sohn sah die Blöße seines Vaters und erzählte es draußen?", a: ["Ham","Sem","Japhet","Kusch"], ref: "1. Mose 9,22" },
     { f: "Wie hieß ein Sohn von Ham?", a: ["Kanaan","Isaak","Seth","Laban"], ref: "1. Mose 9,18" },
-    { f: "Wessen Gott pries Noah in seinem Segen?", a: ["Den Gott Sems","Den Gott Kains","Den Gott Lots","Den Gott Labans"], ref: "1. Mose 9,26" }
+    { f: "Wessen Gott pries Noah in seinem Segen?", a: ["Den Gott Sems","Den Gott Kains","Den Gott Lots","Den Gott Labans"], ref: "1. Mose 9,26" },
+    { f: "Wen nahmen Sem, Ham und Japhet mit in die Arche?", a: ["Ihre Frauen","Ihre Lehrer","Ihre Nachbarn","Ihre Diener"], ref: "1. Mose 7,13" },
+    { f: "Was ist von den drei Söhnen Noahs ausgegangen?", a: ["Die Bevölkerung der ganzen Erde","Nur ein kleines Volk","Die Priester von Jerusalem","Die zwölf Stämme Israels"], ref: "1. Mose 9,19" },
+    { f: "Wer verfluchte Kanaan, den Sohn Hams?", a: ["Noah","Sem","Mose","Abraham"], ref: "1. Mose 9,24-25" },
+    { f: "Wessen Vorfahre war Sem?", a: ["Abrams","Pharaos","Goliaths","Kains"], ref: "1. Mose 11,10-26" }
   ],
   nimrod: [
     { f: "Wer war Nimrods Vater?", a: ["Kusch","Sem","Noah","Abraham"], ref: "1. Mose 10,8" },
@@ -78,7 +114,11 @@ const PERSONEN_FRAGEN = {
     { f: "Mit welcher Stadt begann Nimrods Königreich?", a: ["Babel","Jerusalem","Jericho","Bethel"], ref: "1. Mose 10,10" },
     { f: "Welche große Stadt baute er in Assyrien?", a: ["Ninive","Damaskus","Hebron","Sodom"], ref: "1. Mose 10,11" },
     { f: "In welchem Land lagen Babel, Erek und Akkad?", a: ["Im Land Sinear","Im Land Gosen","Im Land Moab","Im Land Midian"], ref: "1. Mose 10,10" },
-    { f: "Was war Nimrod auf der Erde?", a: ["Der erste Gewalthaber","Der erste Priester","Der erste Prophet","Der erste Seefahrer"], ref: "1. Mose 10,8" }
+    { f: "Was war Nimrod auf der Erde?", a: ["Der erste Gewalthaber","Der erste Priester","Der erste Prophet","Der erste Seefahrer"], ref: "1. Mose 10,8" },
+    { f: "Wer war Nimrods Großvater?", a: ["Ham","Sem","Japhet","Abraham"], ref: "1. Mose 10,6-8" },
+    { f: "Vor wem war Nimrod ein gewaltiger Jäger?", a: ["Vor dem HERRN","Vor dem Pharao","Vor seinen Brüdern","Vor dem König von Salem"], ref: "1. Mose 10,9" },
+    { f: "Welche Stadt gehörte neben Babel, Erek und Akkad zu seinem Reich?", a: ["Kalne","Jericho","Hebron","Damaskus"], ref: "1. Mose 10,10" },
+    { f: "Welches Land nennt der Prophet Micha zusammen mit dem Land Nimrods?", a: ["Assyrien","Ägypten","Moab","Griechenland"], ref: "Micha 5,5" }
   ],
   abraham: [
     { f: "Aus welcher Stadt in Chaldäa kam Abraham?", a: ["Ur","Ninive","Babel","Jericho"], ref: "1. Mose 11,31" },
@@ -86,7 +126,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was sollte Abraham zählen, um die Größe seiner Nachkommenschaft zu ahnen?", a: ["Die Sterne","Die Schafe","Die Tage","Die Bäume"], ref: "1. Mose 15,5" },
     { f: "Wie hieß Abraham, bevor Gott ihm einen neuen Namen gab?", a: ["Abram","Jakob","Saul","Simon"], ref: "1. Mose 17,5" },
     { f: "Wie alt war Abraham, als Isaak geboren wurde?", a: ["100 Jahre","50 Jahre","75 Jahre","130 Jahre"], ref: "1. Mose 21,5" },
-    { f: "In welches Land sollte Abraham mit Isaak gehen, um zu opfern?", a: ["Morija","Gosen","Edom","Midian"], ref: "1. Mose 22,2" }
+    { f: "In welches Land sollte Abraham mit Isaak gehen, um zu opfern?", a: ["Morija","Gosen","Edom","Midian"], ref: "1. Mose 22,2" },
+    { f: "Was versprach Gott, aus Abraham zu machen?", a: ["Ein großes Volk","Einen großen Krieger","Einen reichen Händler","Einen Baumeister"], ref: "1. Mose 12,2" },
+    { f: "Was bedeutet der Name Abraham nach Gottes Worten?", a: ["Vater vieler Völker","Freund der Hirten","König der Wüste","Mann aus Ur"], ref: "1. Mose 17,5" },
+    { f: "Worin verfing sich der Widder, den Abraham opferte?", a: ["Im Gestrüpp","In einem Netz","In einem Zaun","In einem Brunnen"], ref: "1. Mose 22,13" },
+    { f: "Wie wird Abraham im Jakobusbrief genannt?", a: ["Freund Gottes","Knecht der Könige","Hirte Israels","Prophet der Heiden"], ref: "Jakobus 2,23" }
   ],
   lot: [
     { f: "Wie war Lot mit Abram verwandt?", a: ["Er war der Sohn seines Bruders","Er war sein Vater","Er war sein Sohn","Er war sein Schwiegervater"], ref: "1. Mose 12,5" },
@@ -94,7 +138,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie viele Engel kamen am Abend nach Sodom zu Lot?", a: ["Zwei","Einer","Sieben","Zwölf"], ref: "1. Mose 19,1" },
     { f: "Was durften Lot und seine Familie auf der Flucht nicht tun?", a: ["Zurückschauen","Wasser trinken","Miteinander reden","Brot essen"], ref: "1. Mose 19,17" },
     { f: "Was geschah mit Lots Frau, als sie zurückschaute?", a: ["Sie wurde zu einer Salzsäule","Sie wurde blind","Sie wurde stumm","Sie wurde aussätzig"], ref: "1. Mose 19,26" },
-    { f: "In welche kleine Stadt floh Lot?", a: ["Zoar","Bethel","Jericho","Haran"], ref: "1. Mose 19,22-23" }
+    { f: "In welche kleine Stadt floh Lot?", a: ["Zoar","Bethel","Jericho","Haran"], ref: "1. Mose 19,22-23" },
+    { f: "Warum trennten sich Abram und Lot?", a: ["Das Land konnte ihre Herden nicht gemeinsam tragen","Lot wollte zurück nach Ur","Sie glaubten nicht an denselben Gott","Der Pharao befahl es"], ref: "1. Mose 13,6-9" },
+    { f: "Wer befreite Lot, als feindliche Könige ihn gefangen nahmen?", a: ["Abram","Melchisedek","Der König von Sodom","Ein Engel"], ref: "1. Mose 14,14-16" },
+    { f: "Was backte Lot für die Engel, die ihn besuchten?", a: ["Ungesäuertes Brot","Honigkuchen","Feigenkuchen","Gerstenbrot mit Öl"], ref: "1. Mose 19,3" },
+    { f: "Wie nennt der 2. Petrusbrief Lot?", a: ["Den Gerechten","Den Verlorenen","Den Reichen","Den Fremden aus Haran"], ref: "2. Petrus 2,7" }
   ],
   melchisedek: [
     { f: "Was brachte Melchisedek Abram entgegen?", a: ["Brot und Wein","Gold und Silber","Milch und Honig","Myrrhe und Weihrauch"], ref: "1. Mose 14,18" },
@@ -102,7 +150,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was tat Melchisedek mit Abram?", a: ["Er segnete ihn","Er nahm ihn gefangen","Er taufte ihn","Er verkaufte ihm Land"], ref: "1. Mose 14,19" },
     { f: "Was gab Abram dem Melchisedek?", a: ["Den Zehnten von allem","Zehn Kamele","Seinen Ring","Ein Stück Land"], ref: "1. Mose 14,20" },
     { f: "Was bedeutet Melchisedeks Titel „König von Salem“ laut Hebräerbrief?", a: ["König des Friedens","König des Meeres","König der Berge","König der Stärke"], ref: "Hebräer 7,2" },
-    { f: "In welchem Psalm wird Melchisedek erwähnt?", a: ["Psalm 110","Psalm 23","Psalm 1","Psalm 150"], ref: "Psalm 110,4" }
+    { f: "In welchem Psalm wird Melchisedek erwähnt?", a: ["Psalm 110","Psalm 23","Psalm 1","Psalm 150"], ref: "Psalm 110,4" },
+    { f: "Von welcher Stadt war Melchisedek König?", a: ["Salem","Sodom","Gerar","Damaskus"], ref: "1. Mose 14,18" },
+    { f: "Wer hatte nach Melchisedeks Worten Abrams Feinde in seine Hand gegeben?", a: ["Gott, der Allerhöchste","Der König von Sodom","Abrams Knechte","Die Engel"], ref: "1. Mose 14,20" },
+    { f: "Wer ist nach dem Hebräerbrief Hoherpriester nach der Weise Melchisedeks?", a: ["Jesus","Aaron","Mose","Samuel"], ref: "Hebräer 6,20" },
+    { f: "Was wird im Hebräerbrief über Melchisedeks Vorfahren gesagt?", a: ["Sein Geschlechtsregister wird nicht genannt","Er stammte von Levi ab","Er war ein Sohn Noahs","Sein Vater war Pharao"], ref: "Hebräer 7,3" }
   ],
   hagar: [
     { f: "Aus welchem Land stammte Hagar?", a: ["Aus Ägypten","Aus Moab","Aus Babel","Aus Midian"], ref: "1. Mose 16,1" },
@@ -110,7 +162,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wo fand der Engel des HERRN Hagar in der Wüste?", a: ["Bei einer Wasserquelle","Unter einer Palme","In einer Höhle","Auf einem Berg"], ref: "1. Mose 16,7" },
     { f: "Wie hieß Hagars Sohn?", a: ["Ismael","Isaak","Esau","Joseph"], ref: "1. Mose 16,15" },
     { f: "Was sah Hagar, als Gott ihr die Augen öffnete?", a: ["Einen Wasserbrunnen","Eine Stadt","Einen Feigenbaum","Eine Karawane"], ref: "1. Mose 21,19" },
-    { f: "In welcher Wüste irrte Hagar mit ihrem Sohn umher?", a: ["In der Wüste Beerscheba","In der Wüste Sin","In der Wüste Juda","In der Wüste Kadesch"], ref: "1. Mose 21,14" }
+    { f: "In welcher Wüste irrte Hagar mit ihrem Sohn umher?", a: ["In der Wüste Beerscheba","In der Wüste Sin","In der Wüste Juda","In der Wüste Kadesch"], ref: "1. Mose 21,14" },
+    { f: "Was sagte der Engel des HERRN der geflohenen Hagar?", a: ["Kehre wieder zurück zu deiner Herrin","Geh allein nach Ägypten","Bleib für immer in der Wüste","Baue hier ein Haus"], ref: "1. Mose 16,9" },
+    { f: "Wie nannte Hagar den HERRN, der mit ihr geredet hatte?", a: ["Du bist der Gott, der mich sieht","Du bist der Gott der Berge","Du bist der ferne Gott","Du bist der Gott Ägyptens"], ref: "1. Mose 16,13" },
+    { f: "Was gab Abraham Hagar mit, als er sie fortschickte?", a: ["Brot und einen Schlauch Wasser","Gold und Silber","Zehn Kamele","Ein Zelt und Decken"], ref: "1. Mose 21,14" },
+    { f: "Wohin legte Hagar ihr Kind, als das Wasser zu Ende war?", a: ["Unter einen Strauch","In ein Kästlein","In eine Höhle","Auf einen Felsen"], ref: "1. Mose 21,15" }
   ],
   ismael: [
     { f: "Wer war Ismaels Mutter?", a: ["Hagar","Sarah","Rebekka","Ketura"], ref: "1. Mose 16,15" },
@@ -118,7 +174,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wer gab ihm den Namen Ismael vor der Geburt?", a: ["Der Engel des HERRN","Sarah","Der Pharao","Lot"], ref: "1. Mose 16,11" },
     { f: "Was ging in der Wüste von Beerscheba zu Ende?", a: ["Das Wasser im Schlauch","Das Öl im Krug","Das Holz für das Feuer","Das Mehl im Topf"], ref: "1. Mose 21,15" },
     { f: "Was wurde Ismael, als er in der Wüste aufwuchs?", a: ["Ein Bogenschütze","Ein Töpfer","Ein Seemann","Ein Schreiber"], ref: "1. Mose 21,20" },
-    { f: "Wie viele Fürsten sollten von ihm abstammen?", a: ["Zwölf","Drei","Sieben","Zwanzig"], ref: "1. Mose 17,20" }
+    { f: "Wie viele Fürsten sollten von ihm abstammen?", a: ["Zwölf","Drei","Sieben","Zwanzig"], ref: "1. Mose 17,20" },
+    { f: "Was bedeutet Ismaels Name nach den Worten des Engels?", a: ["Der HERR hat gehört","Der HERR ist mein Hirte","Der HERR baut","Der HERR kommt bald"], ref: "1. Mose 16,11" },
+    { f: "Wie alt war Ismael, als er beschnitten wurde?", a: ["Dreizehn Jahre","Acht Tage","Vierzig Jahre","Drei Jahre"], ref: "1. Mose 17,25" },
+    { f: "Woher kam die Frau, die Hagar für Ismael nahm?", a: ["Aus Ägypten","Aus Haran","Aus Sodom","Aus Moab"], ref: "1. Mose 21,21" },
+    { f: "Mit wem zusammen begrub Ismael seinen Vater Abraham?", a: ["Mit Isaak","Mit Lot","Mit Esau","Mit Laban"], ref: "1. Mose 25,9" }
   ],
   abimelechg: [
     { f: "Von welcher Stadt war Abimelech König?", a: ["Gerar","Salem","Sodom","Babel"], ref: "1. Mose 20,2" },
@@ -126,7 +186,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie sprach Gott zu Abimelech?", a: ["In einem Traum in der Nacht","Aus einem Dornbusch","Durch einen Vogel","Aus einer Wolkensäule"], ref: "1. Mose 20,3" },
     { f: "Was gab Abimelech Abraham zurück?", a: ["Seine Frau Sarah","Seinen Sohn Isaak","Seinen Brunnen in Hebron","Sein Schwert"], ref: "1. Mose 20,14" },
     { f: "Wie viele Silberlinge gab er Abraham?", a: ["Tausend","Dreißig","Zwanzig","Zwölf"], ref: "1. Mose 20,16" },
-    { f: "Was schlossen Abraham und Abimelech bei Beerscheba?", a: ["Einen Bund","Einen Brunnen","Eine Schule","Ein Tor"], ref: "1. Mose 21,32" }
+    { f: "Was schlossen Abraham und Abimelech bei Beerscheba?", a: ["Einen Bund","Einen Brunnen","Eine Schule","Ein Tor"], ref: "1. Mose 21,32" },
+    { f: "Wie hatte Abimelech nach seinen eigenen Worten gehandelt?", a: ["In der Einfalt seines Herzens","Im Zorn","Auf Befehl des Pharao","Aus Rache"], ref: "1. Mose 20,5" },
+    { f: "Als was bezeichnete Gott Abraham gegenüber Abimelech?", a: ["Als einen Propheten","Als einen König","Als einen Dieb","Als einen Baumeister"], ref: "1. Mose 20,7" },
+    { f: "Was tat Abraham für Abimelech, sodass Gott ihn heilte?", a: ["Er betete","Er gab ihm Kräuter","Er wusch ihn im Fluss","Er schickte ihm einen Arzt"], ref: "1. Mose 20,17" },
+    { f: "Wie viele Lämmer gab Abraham Abimelech als Zeugnis für den Brunnen?", a: ["Sieben","Zwei","Zwölf","Vierzig"], ref: "1. Mose 21,28-30" }
   ],
   sarah: [
     { f: "Wie hieß Sarah, bevor Gott ihr einen neuen Namen gab?", a: ["Sarai","Naemi","Orpa","Mara"], ref: "1. Mose 17,15" },
@@ -134,7 +198,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wo stand Sarah, als sie die Verheißung mithörte?", a: ["Am Eingang des Zeltes","Am Brunnen","Auf dem Dach","Am Stadttor"], ref: "1. Mose 18,10" },
     { f: "Wie hieß Sarahs Sohn?", a: ["Isaak","Ismael","Jakob","Joseph"], ref: "1. Mose 21,3" },
     { f: "Wie alt wurde Sarah?", a: ["127 Jahre","90 Jahre","70 Jahre","175 Jahre"], ref: "1. Mose 23,1" },
-    { f: "Wo begrub Abraham seine Frau Sarah?", a: ["In der Höhle Machpelah","Im Garten Gethsemane","Auf dem Berg Nebo","Unter einer Palme in Jericho"], ref: "1. Mose 23,19" }
+    { f: "Wo begrub Abraham seine Frau Sarah?", a: ["In der Höhle Machpelah","Im Garten Gethsemane","Auf dem Berg Nebo","Unter einer Palme in Jericho"], ref: "1. Mose 23,19" },
+    { f: "Warum gab Sarai ihre Magd Hagar dem Abram zur Frau?", a: ["Weil sie selbst keine Kinder hatte","Weil sie verreisen wollte","Weil Hagar reich war","Weil Pharao es verlangte"], ref: "1. Mose 16,1-3" },
+    { f: "Wie alt war Sarah, als ihr ein Sohn verheißen wurde?", a: ["90 Jahre","40 Jahre","60 Jahre","120 Jahre"], ref: "1. Mose 17,17" },
+    { f: "Was backte Sarah für die drei Besucher?", a: ["Brotfladen aus Feinmehl","Einen Kuchen aus Feigen","Gerstenbrot","Süßes Gebäck mit Honig"], ref: "1. Mose 18,6" },
+    { f: "Wodurch empfing Sarah nach dem Hebräerbrief Kraft, Mutter zu werden?", a: ["Durch Glauben","Durch Kräuter","Durch lange Ruhe","Durch ein Opfer"], ref: "Hebräer 11,11" }
   ],
   isaak: [
     { f: "Wer waren Isaaks Eltern?", a: ["Abraham und Sarah","Jakob und Rahel","Adam und Eva","Boas und Ruth"], ref: "1. Mose 21,3" },
@@ -142,7 +210,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie alt war Isaak, als er Rebekka zur Frau nahm?", a: ["40 Jahre","18 Jahre","100 Jahre","75 Jahre"], ref: "1. Mose 25,20" },
     { f: "Wie hießen Isaaks Zwillingssöhne?", a: ["Esau und Jakob","Kain und Abel","Perez und Serach","Ephraim und Manasse"], ref: "1. Mose 25,24-26" },
     { f: "Was ließ Isaak wieder aufgraben, was die Philister verstopft hatten?", a: ["Die Brunnen seines Vaters","Die Gräber der Könige","Die Silberminen","Die Stadttore"], ref: "1. Mose 26,18" },
-    { f: "Was konnte Isaak im Alter nicht mehr?", a: ["Sehen","Hören","Sprechen","Essen"], ref: "1. Mose 27,1" }
+    { f: "Was konnte Isaak im Alter nicht mehr?", a: ["Sehen","Hören","Sprechen","Essen"], ref: "1. Mose 27,1" },
+    { f: "Was fragte Isaak seinen Vater auf dem Weg zum Opfer?", a: ["Wo ist das Lamm zum Brandopfer?","Wann gehen wir nach Hause?","Warum weinst du?","Wie heißt dieser Berg?"], ref: "1. Mose 22,7" },
+    { f: "Wo war Isaak, als Rebekka mit den Kamelen kam?", a: ["Auf dem Feld","Im Zelt","In Haran","Auf einem Berg"], ref: "1. Mose 24,63" },
+    { f: "Was versprach Gott Isaak bei Beerscheba?", a: ["Fürchte dich nicht, denn ich bin mit dir","Du sollst König von Ägypten werden","Du sollst nie mehr reisen","Du sollst einen Tempel bauen"], ref: "1. Mose 26,24" },
+    { f: "Wen segnete Isaak, weil er ihn nicht erkannte?", a: ["Jakob","Laban","Ismael","Joseph"], ref: "1. Mose 27,22-23" }
   ],
   knecht: [
     { f: "Für wen sollte der Knecht eine Frau suchen?", a: ["Für Isaak","Für Ismael","Für Lot","Für Jakob"], ref: "1. Mose 24,4" },
@@ -150,7 +222,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wo wartete der Knecht am Abend vor der Stadt?", a: ["Am Wasserbrunnen","Am Hafen","Am Königspalast","Auf dem Markt"], ref: "1. Mose 24,11" },
     { f: "Um welches Zeichen bat er Gott?", a: ["Dass ein Mädchen auch seine Kamele tränkt","Dass es sofort regnet","Dass ein Stern fällt","Dass ein Baum blüht"], ref: "1. Mose 24,14" },
     { f: "Was gab er Rebekka am Brunnen?", a: ["Einen goldenen Ring und Armspangen","Ein Schwert","Einen Krug mit Öl","Eine Krone"], ref: "1. Mose 24,22" },
-    { f: "Was tat der Knecht, als er merkte, dass Gott ihn geführt hatte?", a: ["Er betete den HERRN an","Er baute ein Haus","Er schlief ein","Er kehrte allein heim"], ref: "1. Mose 24,26" }
+    { f: "Was tat der Knecht, als er merkte, dass Gott ihn geführt hatte?", a: ["Er betete den HERRN an","Er baute ein Haus","Er schlief ein","Er kehrte allein heim"], ref: "1. Mose 24,26" },
+    { f: "Was durfte der Knecht für Isaak nicht nehmen?", a: ["Eine Frau von den Töchtern der Kanaaniter","Ein Pferd aus Ägypten","Gold aus Haran","Wasser aus fremden Brunnen"], ref: "1. Mose 24,3" },
+    { f: "In die Stadt welches Mannes zog der Knecht?", a: ["In die Stadt Nahors","In die Stadt Davids","In die Stadt Lots","In die Stadt Pharaos"], ref: "1. Mose 24,10" },
+    { f: "Was wollte der Knecht im Haus tun, bevor er aß?", a: ["Seine Botschaft ausrichten","Ein Bad nehmen","Schlafen","Die Kamele verkaufen"], ref: "1. Mose 24,33" },
+    { f: "Wann kam Rebekka, als der Knecht betete?", a: ["Bevor er ausgeredet hatte","Drei Tage später","Am nächsten Morgen","Nach sieben Stunden"], ref: "1. Mose 24,15" }
   ],
   rebekka: [
     { f: "Wo traf Abrahams Knecht Rebekka?", a: ["Am Wasserbrunnen","Auf dem Markt","Im Tempel","Im Weinberg"], ref: "1. Mose 24,11-15" },
@@ -158,7 +234,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie hieß Rebekkas Bruder?", a: ["Laban","Lot","Haran","Ismael"], ref: "1. Mose 24,29" },
     { f: "Wie hieß Rebekkas Vater?", a: ["Bethuel","Jethro","Laban","Terach"], ref: "1. Mose 24,15" },
     { f: "Was antwortete Rebekka auf die Frage, ob sie mit dem Mann ziehen will?", a: ["Ja, ich will mit ihm ziehen!","Nein, ich bleibe hier!","Fragt meinen Vater!","Erst in zehn Jahren!"], ref: "1. Mose 24,58" },
-    { f: "Welchen ihrer Söhne hatte Rebekka lieb?", a: ["Jakob","Esau","Ismael","Joseph"], ref: "1. Mose 25,28" }
+    { f: "Welchen ihrer Söhne hatte Rebekka lieb?", a: ["Jakob","Esau","Ismael","Joseph"], ref: "1. Mose 25,28" },
+    { f: "Was trug Rebekka auf ihrer Schulter, als sie zum Brunnen kam?", a: ["Einen Krug","Ein Lamm","Ein Bündel Holz","Einen Korb Brot"], ref: "1. Mose 24,15" },
+    { f: "Womit bedeckte sich Rebekka, als sie Isaak sah?", a: ["Mit dem Schleier","Mit einem Fell","Mit einem Schild","Mit Zweigen"], ref: "1. Mose 24,65" },
+    { f: "Was sagte der HERR zu Rebekka über die Kinder in ihrem Leib?", a: ["Der Ältere wird dem Jüngeren dienen","Beide werden Könige sein","Der Jüngere wird bald sterben","Sie werden nie streiten"], ref: "1. Mose 25,23" },
+    { f: "Was legte Rebekka Jakob um Hände und Hals?", a: ["Felle von Ziegenböcken","Goldene Ketten","Leinene Tücher","Blätter vom Feigenbaum"], ref: "1. Mose 27,16" }
   ],
   laban: [
     { f: "Wer war Labans Schwester?", a: ["Rebekka","Rahel","Sarah","Mirjam"], ref: "1. Mose 24,29" },
@@ -166,7 +246,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wen gab Laban Jakob zuerst zur Frau?", a: ["Lea","Rahel","Dina","Bilha"], ref: "1. Mose 29,23-25" },
     { f: "Wie oft veränderte Laban nach Jakobs Worten den Lohn?", a: ["Zehnmal","Einmal","Dreimal","Nie"], ref: "1. Mose 31,7" },
     { f: "Was suchte Laban in den Zelten Jakobs?", a: ["Seine Götterfiguren","Sein Schwert","Seine Schuhe","Seinen Kelch"], ref: "1. Mose 31,30-33" },
-    { f: "Was errichteten Jakob und Laban zum Zeichen ihres Bundes?", a: ["Einen Steinhaufen","Einen Turm","Ein Tor aus Holz","Einen Tempel"], ref: "1. Mose 31,45-46" }
+    { f: "Was errichteten Jakob und Laban zum Zeichen ihres Bundes?", a: ["Einen Steinhaufen","Einen Turm","Ein Tor aus Holz","Einen Tempel"], ref: "1. Mose 31,45-46" },
+    { f: "Wie viele Jahre sollte Jakob bei Laban für Rahel dienen?", a: ["Sieben","Drei","Zwölf","Vierzig"], ref: "1. Mose 29,18" },
+    { f: "Woran merkte Laban, dass der HERR ihn segnete?", a: ["An dem, was er durch Jakob gewann","An einem Stern","An einem neuen Brunnen","An der Weinernte"], ref: "1. Mose 30,27" },
+    { f: "Wie lange jagte Laban Jakob nach, bis er ihn einholte?", a: ["Sieben Tage","Einen Tag","Vierzig Tage","Ein Jahr"], ref: "1. Mose 31,23" },
+    { f: "Wovor warnte Gott Laban im Traum?", a: ["Mit Jakob anders als freundlich zu reden","Nach Ägypten zu ziehen","Sein Haus zu verkaufen","Seine Töchter zu suchen"], ref: "1. Mose 31,24" }
   ],
   esau: [
     { f: "Wie sah Esau bei seiner Geburt aus?", a: ["Rötlich und ganz behaart","Klein und blass","Mit goldenen Locken","Mit einem Mal auf der Stirn"], ref: "1. Mose 25,25" },
@@ -2414,7 +2498,7 @@ const PERSONEN_FRAGEN = {
     { f: "Wie nennt Paulus ihn?", a: ["Unseren geliebten Mitknecht","Meinen Bruder nach dem Fleisch","Den Hauptmann","Den Arzt"], ref: "Kolosser 1,7" },
     { f: "Wovon berichtete er Paulus?", a: ["Von der Liebe der Kolosser im Geist","Von einem Krieg","Von einem Sturm","Von einer Hungersnot"], ref: "Kolosser 1,8" },
     { f: "Um welche weiteren Städte mühte er sich?", a: ["Laodizea und Hierapolis","Rom und Athen","Jericho und Bethel","Tyrus und Zidon"], ref: "Kolosser 4,13" },
-    { f: "Wie bezeichnet ihn der Brief an Philemon?", a: ["Als Mitgefangenen in Christus Jesus","Als König","Als Sklaven des Philemon","Als Zöllner"], ref: "Philemon 23" }
+    { f: "Wie bezeichnet ihn der Brief an Philemon?", a: ["Als Mitgefangenen in Christus Jesus","Als König","Als Sklaven des Philemon","Als Zöllner"], ref: "Philemon 1,23" }
   ],
   tychikus: [
     { f: "Wohin brachte Tychikus Nachrichten von Paulus?", a: ["Nach Ephesus und Kolossä","Nach Ägypten und Babel","Nach Athen und Malta","Nach Jericho und Joppe"], ref: "Epheser 6,21 und Kolosser 4,7" },
@@ -2430,7 +2514,7 @@ const PERSONEN_FRAGEN = {
     { f: "Wer wurde mit ihm ergriffen?", a: ["Gajus","Titus","Silas","Petrus"], ref: "Apostelgeschichte 19,29" },
     { f: "Wohin fuhr er mit Paulus im Schiff?", a: ["Richtung Italien","Richtung Spanien","Richtung Ägypten","Richtung Zypern allein"], ref: "Apostelgeschichte 27,1-2" },
     { f: "Wie nennt Paulus ihn im Kolosserbrief?", a: ["Meinen Mitgefangenen","Meinen Vater","Meinen Schüler","Meinen Arzt"], ref: "Kolosser 4,10" },
-    { f: "Wie nennt Paulus ihn im Brief an Philemon?", a: ["Einen Mitarbeiter","Einen Fremden","Einen Soldaten","Einen Sklaven"], ref: "Philemon 24" }
+    { f: "Wie nennt Paulus ihn im Brief an Philemon?", a: ["Einen Mitarbeiter","Einen Fremden","Einen Soldaten","Einen Sklaven"], ref: "Philemon 1,24" }
   ],
   philemon: [
     { f: "Wer schrieb den Brief an Philemon?", a: ["Paulus","Petrus","Jakobus","Lukas"], ref: "Philemon 1,1" },
@@ -2461,15 +2545,15 @@ const PERSONEN_FRAGEN = {
     { f: "Was hatte er lieb gewonnen?", a: ["Die jetzige Weltzeit","Das Meer","Die Musik","Seine Bücher"], ref: "2. Timotheus 4,10" },
     { f: "Wohin zog er?", a: ["Nach Thessalonich","Nach Rom","Nach Jerusalem","Nach Galatien"], ref: "2. Timotheus 4,10" },
     { f: "Mit wem zusammen grüßte er die Kolosser?", a: ["Mit Lukas, dem Arzt","Mit Petrus","Mit Barnabas","Mit Apollos"], ref: "Kolosser 4,14" },
-    { f: "Wie nennt Paulus ihn im Brief an Philemon?", a: ["Einen Mitarbeiter","Einen Feind","Einen Bruder des Philemon","Einen Hauptmann"], ref: "Philemon 24" },
+    { f: "Wie nennt Paulus ihn im Brief an Philemon?", a: ["Einen Mitarbeiter","Einen Feind","Einen Bruder des Philemon","Einen Hauptmann"], ref: "Philemon 1,24" },
     { f: "Wer war später allein noch bei Paulus?", a: ["Lukas","Titus","Markus","Demas"], ref: "2. Timotheus 4,11" }
   ],
   gajus: [
-    { f: "Wer schrieb Gajus einen Brief?", a: ["Der Älteste, der ihn in Wahrheit liebt","Der Kaiser","Pilatus","Barnabas"], ref: "3. Johannes 1" },
-    { f: "Was wünschte ihm der Schreiber?", a: ["Dass es ihm wohl geht und er gesund ist","Dass er reich wird","Dass er nach Rom zieht","Dass er König wird"], ref: "3. Johannes 2" },
-    { f: "Worüber freute sich der Schreiber sehr?", a: ["Dass Gajus in der Wahrheit wandelt","Dass Gajus ein Haus baute","Dass Gajus heiratete","Dass Gajus Gold fand"], ref: "3. Johannes 3" },
-    { f: "Wem half Gajus treu?", a: ["Den Brüdern, auch den fremden","Nur seiner Familie","Den Soldaten","Den Zöllnern"], ref: "3. Johannes 5" },
-    { f: "Wer wollte in der Gemeinde der Erste sein?", a: ["Diotrephes","Demetrius","Gajus","Timotheus"], ref: "3. Johannes 9" },
-    { f: "Was sollte Gajus nachahmen?", a: ["Das Gute, nicht das Böse","Die Reichen","Die Philosophen","Die Kaiser"], ref: "3. Johannes 11" }
+    { f: "Wer schrieb Gajus einen Brief?", a: ["Der Älteste, der ihn in Wahrheit liebt","Der Kaiser","Pilatus","Barnabas"], ref: "3. Johannes 1,1" },
+    { f: "Was wünschte ihm der Schreiber?", a: ["Dass es ihm wohl geht und er gesund ist","Dass er reich wird","Dass er nach Rom zieht","Dass er König wird"], ref: "3. Johannes 1,2" },
+    { f: "Worüber freute sich der Schreiber sehr?", a: ["Dass Gajus in der Wahrheit wandelt","Dass Gajus ein Haus baute","Dass Gajus heiratete","Dass Gajus Gold fand"], ref: "3. Johannes 1,3" },
+    { f: "Wem half Gajus treu?", a: ["Den Brüdern, auch den fremden","Nur seiner Familie","Den Soldaten","Den Zöllnern"], ref: "3. Johannes 1,5" },
+    { f: "Wer wollte in der Gemeinde der Erste sein?", a: ["Diotrephes","Demetrius","Gajus","Timotheus"], ref: "3. Johannes 1,9" },
+    { f: "Was sollte Gajus nachahmen?", a: ["Das Gute, nicht das Böse","Die Reichen","Die Philosophen","Die Kaiser"], ref: "3. Johannes 1,11" }
   ]
 };
