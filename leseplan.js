@@ -10,7 +10,7 @@
      Die Ziffern steigen nur, darum gewinnt beim Abgleich zweier Geräte einfach die größere (lpMischen).
    - Fragen in fragen-leseplan.js (laden erst beim Quiz). LP_FRAGEN_BIS = so viele Kapitel haben schon Fragen.
    Lädt vor spiel.js, damit die Tageskarte beim ersten Zeichnen der Startseite schon ihren Platz hat. */
-const LP_JAHR = 2027, LP_FRAGEN_BIS = 64, LP_N = 5, LP_TEXT = true;
+const LP_JAHR = 2027, LP_FRAGEN_BIS = 86, LP_N = 5, LP_TEXT = true;
 /* Reihenfolge wie im Plan der Gemeinde. „Phil 1“ am 28. Juni ist dort Philemon. */
 const LP_PLAN = "Markus 1-16,Apostelgeschichte 1-28,Hebräer 1-13,Galater 1-6,Jakobus 1-5,Matthäus 1-28,Römer 1-16,Epheser 1-6,Philipper 1-4,Kolosser 1-4,Philemon 1-1,Lukas 1-24,1. Korinther 1-16,2. Korinther 1-13,1. Timotheus 1-6,2. Timotheus 1-4,Titus 1-3,1. Johannes 1-5,2. Johannes 1-1,3. Johannes 1-1,1. Petrus 1-5,Johannes 1-21,1. Thessalonicher 1-5,Offenbarung 1-22,2. Thessalonicher 1-3,2. Petrus 1-3,Judas 1-1"
   .split(",").flatMap(t => { const m = t.match(/^(.*) (\d+)-(\d+)$/), l = []; for (let k = +m[2]; k <= +m[3]; k++) l.push([m[1], k]); return l; });
