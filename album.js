@@ -67,19 +67,20 @@ function saKachel(k, g, gi) {
   const z = saZaehlen(k, g.idx), da = n - g.idx.filter(i => !saStufe(k, i)).length, voll = z[0] + z[1] === n;
   return `<button class="sa-k${voll ? " voll" : ""}" data-gr="${k + gi}" style="--rb:${g.farbe}" aria-label="${g.n}, ${da} von ${n} gefunden">${bild}<span class="sa-z">${voll ? "✓ " : ""}${da}/${n}</span><span class="sa-u"><b>${g.n}</b><span class="sa-b">${saBand(z, n)}</span></span></button>`;
 }
-function saLeiste() {
+/* 10.188 (MiDo): Bronze, Silber und daneben der Goldsack mit dem Regenbogen-Quiz im selben Feld, weil die Goldkarten das Quiz starten */
+function saLeiste(k) {
   const g = saSack(SM_MAX);
   return `${[1, 2].map(r => { const n = saSack(r); return `<button class="smt-sack${n >= SM_TAUSCH[r] && saHebbar(r).length ? " voll" : ""}" data-sack="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b>${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}
-    <button class="smt-sack goldsack${g ? " da" : ""}" data-sack="3" style="--c:${SM_RC[SM_MAX]}" aria-label="Goldsack: ${g} Goldkarten">${SM_GOLDSACK}<b>${smSackZahl(g)}</b></button>`;
+    <div class="sa-gq${g ? " da" : ""}"><button class="smt-sack goldsack" data-sack="3" style="--c:${SM_RC[SM_MAX]}" aria-label="Goldsack: ${g} Goldkarten">${SM_GOLDSACK}<b>${smSackZahl(g)}</b></button>${rqLeiste(k)}</div>`;
 }
-/* Eine Zeile: Krug öffnen, Geschenk-Krüge (mit dem Weg zum Silber- und Goldkrug), Regenbogen-Quiz */
-function saKrugKarte() {
+/* Eine Zeile: Krug öffnen und Geschenk-Krüge (mit dem Weg zum Silber- und Goldkrug) */
+function saKrugKarte(k) {
   const m = smInit(), art = smKrugMoeglich(), gold = smGold(), st = smKrugStand(), heute = Math.min(SM_KRUG_TAG, st.n), offline = art === "tag" && !st.t, gN = smGeschenke(), best = SM_GESCH_STIL[smGeschenkBest()] || "silber";
   const siebter = (m.kz + 1) % SM_TREUE === 0, ic = smKrugIc(siebter ? "silber" : "bronze");
   const knopf = art === "tag" ? `<p class="sa-fertig"><b>${offline ? "Kein Internet" : "Heute erledigt ✓"}</b><small>${offline ? "Für neue Krüge kurz verbinden" : "Neue Krüge " + smNeueKruegeText()}</small></p>`
     : art === "arm" ? `<button class="sa-los arm" id="saSpielen">${ic}<span>Spiel eine Runde<small>Noch ${SM_KRUG_PREIS - gold} Manna bis zum Krug</small></span></button>`
     : `<button class="sa-los" id="saKrugKn">${ic}<span>${siebter ? "Silberkrug" : "Krug"} öffnen<small>${SM_KRUG_PREIS} Manna · noch ${SM_KRUG_TAG - heute} heute</small></span></button>`;
-  return `<div class="sa-krug">${knopf}<button class="sa-ge g-${best}${gN ? "" : " leer"}" id="saGeschenkKn" aria-label="${gN ? `Geschenk-Krüge: ${gN} bereit` : "Geschenk-Krüge, wie bekomme ich sie?"}">${smKrugIc(best)}${gN ? `<i>${gN}</i>` : ""}</button>${rqLeiste()}</div>`;
+  return `<div class="sa-krug">${knopf}<button class="sa-ge g-${best}${gN ? "" : " leer"}" id="saGeschenkKn" aria-label="${gN ? `Geschenk-Krüge: ${gN} bereit` : "Geschenk-Krüge, wie bekomme ich sie?"}">${smKrugIc(best)}${gN ? `<i>${gN}</i>` : ""}</button></div>`;
 }
 /* Fenster hinter dem Geschenk-Krug: öffnen, der Weg zum nächsten Silber- und Goldkrug, kurze Regeln */
 function saKrugFenster(oeffnen) {
@@ -101,8 +102,8 @@ let saGr = "b0", saVon = "";
 function saAnsicht(k) {
   saAutoTausch(); const m = smInit(), gr = SA[k].gruppen();
   screen.innerHTML = `<h1 class="sa-nurlaut">Sammelalbum</h1><div class="sa-tab" role="tablist" aria-label="Alben">${saReiter(k)}</div>
-    ${saKrugKarte()}
-    <div class="sa-saecke" id="saLeiste">${saLeiste()}</div>
+    ${saKrugKarte(k)}
+    <div class="sa-saecke" id="saLeiste">${saLeiste(k)}</div>
     ${saKacheln(k, gr)}`;
   wireGo(); saVerdrahten(k);
   if (saVon === SA[k].ansicht) scrollTo(0, saRoll[k] | 0); saVon = "";
@@ -129,7 +130,7 @@ function saKartenWaehlen(raster, k, f) {
 }
 function saVerdrahten(k) {
   const klick = (id, f) => { const e = $(id); if (e) e.onclick = () => { if (saFliegt) return; SFX.tap(); f(); }; }, oeffnen = w => { const o = smKrugKaufen(w); if (o) smKrugBuehne(o, false); };
-  klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen")); klick("rqLeiste", rqTippen);
+  klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen"));
   screen.querySelectorAll("[data-album]").forEach(b => b.onclick = () => { if (saFliegt || b.dataset.album === k) return; SFX.tap(); go(SA[b.dataset.album].ansicht); });
   screen.querySelectorAll("[data-gr]").forEach(b => b.onclick = () => saKachelTipp(b));
   saLeisteVerdrahten(k);
@@ -140,6 +141,7 @@ function saKachelTipp(b) {
   saRoll[k] = scrollY; go("albumgruppe", b.dataset.gr);
 }
 function saLeisteVerdrahten(k) {
+  $("rqLeiste").onclick = () => { if (saFliegt) return; SFX.tap(); rqTippen(k); };
   screen.querySelectorAll("#saLeiste [data-sack]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); if (+b.dataset.sack === SM_MAX) saGoldsackZeigen(); else saTauschen(k, +b.dataset.sack); });
 }
 function saErklaerung(zu) {
@@ -229,7 +231,7 @@ function saEinsortieren(zug) {
   const ploppen = e => { if (!e) return; e.classList.remove("sm-plopp"); void e.offsetWidth; e.classList.add("sm-plopp"); };
   const gi = c => c.k === "b" ? ALL[c.i].gi : PERSONEN[c.i][4];
   const ziel = c => screen.querySelector(c.d ? `#saLeiste [data-sack="${c.s}"]` : `[data-gr="${c.k + gi(c)}"]`);
-  const landen = c => { smKlang("flip"); const lst = () => { $("saLeiste").innerHTML = saLeiste(); saLeisteVerdrahten(c.k); };
+  const landen = c => { smKlang("flip"); const lst = () => { $("saLeiste").innerHTML = saLeiste(c.k); saLeisteVerdrahten(c.k); };
     if (c.d) { saFehlt[sack(c)]--; lst(); ploppen(ziel(c)); return; }
     delete saVor[c.k + c.i]; if (c.a) { saFehlt[c.k + c.v]--; lst(); ploppen(screen.querySelector(`#saLeiste [data-sack="${c.v}"]`)); }
     const alt = ziel(c), t = document.createElement("div"); t.innerHTML = saKachel(c.k, SA[c.k].gruppen()[gi(c)], gi(c)); const neu = t.firstElementChild, bild = alt.querySelector("img");
