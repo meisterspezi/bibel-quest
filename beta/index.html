@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.208">
+<html lang="de" data-v="10.209">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -4776,6 +4776,43 @@ summary{min-height:28px}
   .evk .ev-ring,.evk .ev-in svg,.evk .ev-in img{width:35px!important;height:35px!important}.evk .ev-tx b{font-size:.88rem}.ev-tx em{font-size:.7rem}
 }
 #betaMarke{left:39%}/* neben der Schatztruhe */
+/* ===== 10.209 Emaille (MiDo 27.12.2026): Fußleiste und alle runden Symbole der Startseite als Emaille-Medaillon – farbiger Grund (--e1, --e2), Goldrand, Glanzbogen, bisherige Symbole ===== */
+.tabbar .tb-ic,.md .mr,.start9 .lp-md,.start9 section.lv.lvd .lv-kopf .lv-ic,.evk .ev-in,.evk .ev-m.grau .ev-in,.start9 .mit-bild .lp-c i{position:relative;box-sizing:border-box;border:2.5px solid transparent;border-radius:50%;overflow:visible;
+ background:radial-gradient(circle at 38% 28%,var(--e1),var(--e2)) padding-box,linear-gradient(135deg,#fff3c4,#f2c14e 45%,#9a6a1c) border-box;box-shadow:0 2px 5px #0007}
+.tabbar .tb-ic::before,.md .mr::before,.start9 .lp-md::before,.start9 section.lv.lvd .lv-kopf .lv-ic::before,.evk .ev-in::before,.start9 .mit-bild .lp-c i::before,.hud .hav-in .av::before{content:"";position:absolute;left:12%;top:6%;width:52%;height:34%;border-top:2px solid #ffffff78;border-radius:50%;transform:rotate(-24deg);pointer-events:none}
+.tabbar .tb-ic svg,.md .mr svg,.start9 .lp-md svg,.start9 section.lv.lvd .lv-ic svg,.evk .ev-in svg,.evk .ev-in img,.start9 .mit-bild .lp-c i svg{position:relative}
+/* Fußleiste */
+.tabbar{height:84px;padding:0 3px}.tabbar::after{display:none}
+.tabbar button{gap:4px;padding:0 0 11px;justify-content:flex-end;font-size:.75rem;letter-spacing:-.02em;color:#c5cbee}
+.tabbar .tb-ic,.tabbar [data-tab] .tb-ic{flex:none;width:50px;height:50px;filter:none}
+.tabbar .tb-ic svg{width:37px;height:37px}
+.tabbar [data-tab="home"] .tb-ic svg,.tabbar [data-tab="duelle"] .tb-ic svg{width:49px;height:49px;margin:-2px}
+.tabbar [data-tab="bib"] .tb-ic svg{width:43px;height:43px}
+.tabbar [data-tab="home"]{--e1:#2f3f9e;--e2:#141a4a}.tabbar [data-tab="lernen"]{--e1:#79b8ea;--e2:#1d4a86}.tabbar [data-tab="spielen"]{--e1:#8f6fe0;--e2:#38217c}.tabbar [data-tab="bib"]{--e1:#4c9a3a;--e2:#123a1c}.tabbar [data-tab="duelle"]{--e1:#d5604a;--e2:#5a1430}.tabbar [data-tab="rank"]{--e1:#3fae92;--e2:#0f4a48}
+.tabbar button.an .tb-ic{box-shadow:0 0 0 1.5px #fff3c4,0 0 16px 3px var(--ar)}.tabbar button.an .tb-ic svg{filter:none}
+.tabbar button.an::after{bottom:4px;width:32px}
+.tabbar .tb-du,.tabbar button.an .tb-du{top:3px;left:calc(50% + 9px);z-index:3}
+.tabbar .tb-neu{top:3px;left:calc(50% + 4px)}
+.tabbar button.an::before{display:none}.tabbar .tb-funk{position:absolute;inset:0;pointer-events:none}
+html.gross .tabbar{height:88px}
+/* Kopf */
+.md .mr{position:absolute;border-width:3px}.md .mr svg{width:36px;height:36px}
+.md-truhe{--e1:#d8604f;--e2:#541430}.md-manna{--e1:#86c4f2;--e2:#1d4a86}.md-tal{--e1:#55cdbb;--e2:#0f4a52}
+.hud .hav-in .av{background:radial-gradient(circle at 38% 28%,#6f86ea,#1c2560)}
+/* Karten und Events */
+.start9 .lp-karte{--e1:#79b8ea;--e2:#1d4a86}.start9 section.lv.lvd .lv-kopf .lv-ic{--e1:#a57ff0;--e2:#38217c}.start9 section.lv.lvd.eigen .lv-kopf .lv-ic{--e1:#79b8ea;--e2:#1d4a86}.evk .ev-kopf{--e1:#58cfb0;--e2:#0f4a48}
+.start9 .mit-bild .lp-c i{--e1:#8a97dc;--e2:#232c66;border-width:2px;color:#fff}.start9 .mit-bild .lp-c.an i{--e1:#5fdcab;--e2:#1b6a47}
+.evk .ev-m{--e1:color-mix(in srgb,var(--c) 85%,#fff);--e2:color-mix(in srgb,var(--c) 30%,#14183c)}.evk .ev-m[data-ev="bib"]{--e1:#4c9a3a;--e2:#123a1c}.evk .ev-m[data-ev="rb"]{--e1:#a57ff0;--e2:#38217c}.evk .ev-m[data-ev="advent"]{--e1:#5367cc;--e2:#1c2462}
+.evk .ev-in{display:grid;place-items:center}.evk .ev-in svg{width:30px!important;height:30px!important}.evk .ev-in img{width:35px!important;height:35px!important}
+/* Schätzfrage: SZ_SYM bringt das ganze Medaillon schon mit */
+.evk .ev-m[data-ev="sz"] .ev-in{border:0;background:none}.evk .ev-m[data-ev="sz"] .ev-in::before{display:none}.evk .ev-m[data-ev="sz"] .ev-in svg{width:40px!important;height:40px!important}
+@media (max-width:375px){
+  .tabbar .tb-ic,.tabbar [data-tab] .tb-ic{width:48px;height:48px}.tabbar button{font-size:.7rem}.tabbar [data-tab="home"] .tb-ic svg,.tabbar [data-tab="duelle"] .tb-ic svg{width:47px;height:47px}.tabbar [data-tab="bib"] .tb-ic svg{width:41px;height:41px}
+  .evk .ev-m{gap:5px}.evk .ev-tx em{font-size:.66rem}.evk .ev-tx b{font-size:.85rem}.evk .ev-in svg{width:27px!important;height:27px!important}.evk .ev-in img{width:31px!important;height:31px!important}.evk .ev-m[data-ev="sz"] .ev-in svg{width:35px!important;height:35px!important}
+}
+@media (max-width:359px){.tabbar .tb-ic,.tabbar [data-tab] .tb-ic{width:42px;height:42px}.tabbar button{font-size:.62rem;letter-spacing:-.04em}.tabbar .tb-ic svg{width:32px;height:32px}.tabbar [data-tab="home"] .tb-ic svg,.tabbar [data-tab="duelle"] .tb-ic svg{width:41px;height:41px}.tabbar [data-tab="bib"] .tb-ic svg{width:36px;height:36px}}
+@media (max-height:680px){.tabbar{height:68px}.tabbar button{padding-bottom:8px;gap:2px;font-size:.7rem}.tabbar .tb-ic,.tabbar [data-tab] .tb-ic{width:40px;height:40px}.tabbar .tb-ic svg{width:30px;height:30px}.tabbar [data-tab="home"] .tb-ic svg,.tabbar [data-tab="duelle"] .tb-ic svg{width:39px;height:39px}.tabbar [data-tab="bib"] .tb-ic svg{width:34px;height:34px}.tabbar button.an::after{bottom:3px;height:3px}}
+@media (max-width:340px){.start9 .lp-karte{grid-template-columns:minmax(0,1fr)}.lp-felder.mit-bild{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.start9 .lp-vb{display:none}.start9 .lp-bd{font-size:.76rem}.start9 .lp-za{font-size:.7rem;white-space:nowrap}.evk .ev-tx small{font-size:.74rem}.hud .hlvl-t{white-space:nowrap;font-size:.74rem}}
 </style>
 </head>
 <body>
