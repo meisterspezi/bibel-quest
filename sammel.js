@@ -1097,10 +1097,11 @@ function smTour() {
 }
 
 /* ---------- Jahresrückblick ---------- */
-/* Sichtbar vom 26.12. bis 6.1. (Datum zum Testen mit ?edDatum=… auf localhost); in der Beta immer zum Ausprobieren */
+/* Sichtbar vom 26. bis 31.12. (10.179, MiDo; vorher bis 6.1.) (Datum zum Testen mit ?edDatum=… auf localhost). Ring und Profil-Knopf
+   richten sich auch in der Beta nach dem Datum; die Ansicht selbst lässt sich dort übers Testlabor immer öffnen */
 function rbJahr() {
   const t = edTag(), d = datumVon(t), y = d.getFullYear();
-  if (t >= dayNum(`${y}-12-26`)) return y; if (t <= dayNum(`${y}-1-6`)) return y - 1; return 0;
+  return t >= dayNum(`${y}-12-26`) ? y : 0;
 }
 const rbSichtbar = () => rbJahr() || (typeof BETA !== "undefined" && BETA ? datumVon(edTag()).getFullYear() : 0);
 function rbDaten() {
@@ -1133,7 +1134,7 @@ function rbPop(jahr) {
   const kopf = screen.querySelector(".start-aufg"), btn = screen.querySelector('[data-ev="rb"]'); if (!kopf) { rbSeite = 0; go("rueckblick"); return; }
   const m = smInit(); if (m.rb.p !== jahr) { m.rb.p = jahr; save(); const n = btn && btn.querySelector(".ev-neu"); if (n) n.remove(); }
   const D = rbDaten(), p = document.createElement("div"); p.className = "rb-pop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Dein Bibeljahr " + jahr);
-  p.innerHTML = `<h3>${SM_ALBUM_SVG}Dein Bibeljahr ${jahr}</h3><p>Dein Rückblick ist da${rbJahr() ? " – bis 6. Januar" : ""}.</p>
+  p.innerHTML = `<h3>${SM_ALBUM_SVG}Dein Bibeljahr ${jahr}</h3><p>Dein Rückblick ist da${rbJahr() ? " – bis 31. Dezember" : ""}.</p>
     <div class="st"><span><b>${pkt(D.right)}</b>richtig</span><span><b>${D.buecher}/66</b>Bücher</span><span><b>${D.level}</b>Level</span></div>
     <div class="bt"><button class="btn primary" data-a="los">Ansehen</button><button class="btn" data-a="teilen">Teilen</button></div>`;
   kopf.appendChild(p);
@@ -1148,7 +1149,7 @@ const RB_FARBE = { Lernen: "#7fc8ff", Solo: "#c49bff", Biblionär: "#7be04a", Ar
 /* ---------- 10.65: Jahreszähler (Runden je Spielart) – gezählt über spielWdh, Lernvers über die XP-Quelle ---------- */
 const rbzJahr = () => { try { return datumVon(edTag()).getFullYear(); } catch (e) { return new Date().getFullYear(); } };
 function rbz() { const j = rbzJahr(); if (!S.rbz || S.rbz.j !== j || typeof S.rbz.s !== "object") { if (S.rbz && typeof S.rbz.s === "object" && S.rbz.j < j) S.rbzAlt = { j: S.rbz.j, s: S.rbz.s }; S.rbz = { j, s: {} }; } return S.rbz; }
-/* 10.123: Zähler des Rückblick-Jahres – vom 1. bis 6.1. stehen die Runden des Vorjahres in S.rbzAlt (vorher war die Aufteilung der Ketten an Neujahr weg) */
+/* 10.123: Zähler des Rückblick-Jahres – ab 1.1. stehen die Runden des Vorjahres in S.rbzAlt (vorher war die Aufteilung der Ketten an Neujahr weg) */
 function rbzFuer(j) { const z = rbz(); if (z.j === j) return z; return S.rbzAlt && S.rbzAlt.j === j && typeof S.rbzAlt.s === "object" ? S.rbzAlt : { j, s: {} }; }
 function rbzZaehlen(key) { if (!key || typeof gesperrt !== "undefined" && gesperrt) return; const k = /^lektion-/.test(key) ? "lektion" : key, z = rbz(); z.s[k] = (z.s[k] | 0) + 1; }
 function rbzMischen(r) { if (!r) return; const z = rbz(), misch = (q, ziel) => Object.entries(q.s).forEach(([k, v]) => { ziel.s[k] = Math.max(ziel.s[k] | 0, v | 0); });
@@ -2098,9 +2099,9 @@ VIEWS.rblink = () => {
 /* Start: Banner und einmaliges Fenster */
 /* 10.60: statt Banner ein Eintrag in der Info-Leiste der Kopfzeile; Antippen öffnet ein kleines Overlay. 10.63: eigene Funktion (Nachtrag beim ersten Start) */
 function rbEv() {
-  const jahr = rbSichtbar(); if (!jahr || !S.lbName || current !== "home") return 0;
+  const jahr = rbJahr(); if (!jahr || !S.lbName || current !== "home") return 0;
   const m = smInit();
-  const rest = rbJahr() ? dayNum(`${jahr + 1}-1-6`) - edTag() + 1 : 0; /* 10.123: ab 4.1. „noch 3 Tage“ als rote Bubble am Ring */
+  const rest = dayNum(`${jahr}-12-31`) - edTag() + 1; /* 10.123, 10.179: ab 29.12. „noch 3 Tage“ als rote Bubble am Ring */
   if (typeof evSetzen === "function") evSetzen("rb", { ord: 0.5, farbe: "#b38cff", sym: SM_ALBUM_SVG, titel: "Bibeljahr", sub: rest > 0 && rest <= 3 ? `noch ${rest} ${rest === 1 ? "Tag" : "Tage"}` : String(jahr), neu: m.rb.p !== jahr && !(rest > 0 && rest <= 3), klick: () => { if (m.rb.p !== jahr) { m.rb.p = jahr; save(); } rbSeite = 0; go("rueckblick"); } }); /* 10.75: direkt in den Rückblick */
   return jahr;
 }
@@ -2113,7 +2114,7 @@ function rbAnkuendigen(jahr, versuch = 0) {
     const name = S.lbName ? esc(S.lbName) : "du";
     const md = modal(`<div class="rbi">
       <div class="rbi-buehne" aria-hidden="true"><span class="rbi-strahlen"></span><span class="rbi-funken"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="rbi-emblem">${SM_ALBUM_SVG}</span></div>
-      <small class="rbi-ober">Ab heute bis 6. Januar</small>
+      <small class="rbi-ober">Bis 31. Dezember</small>
       <h2 class="rbi-titel">Dein Bibeljahr<span>${jahr}</span></h2>
       <p class="rbi-text">Schön, dass du dabei warst, ${name}! Dein ganz persönlicher Rückblick ist fertig.</p>
       <div class="rbi-kacheln">
@@ -2155,7 +2156,7 @@ function rbZumSymbol() {
     if (rbJahr() && m.rb.f !== jahr) rbAnkuendigen(jahr); else rbDankPruefen(rbJahr());
   };
   const altP = VIEWS.profil;
-  if (altP) VIEWS.profil = function (a) { altP(a); const j = rbSichtbar(); if (!j) return; /* 10.3: Album steht im Profil-Reiter „Album“ */ const b = document.createElement("button"); b.className = "btn"; b.style.marginTop = "10px"; b.innerHTML = `${SM_ALBUM_SVG} ${j ? "Dein Bibeljahr " + j : "Sammelalbum"}`; b.onclick = () => { SFX.tap(); rbSeite = 0; go(j ? "rueckblick" : "album"); }; screen.appendChild(b); };
+  if (altP) VIEWS.profil = function (a) { altP(a); const j = rbJahr(); if (!j) return; /* 10.3: Album steht im Profil-Reiter „Album“ */ const b = document.createElement("button"); b.className = "btn"; b.style.marginTop = "10px"; b.innerHTML = `${SM_ALBUM_SVG} ${j ? "Dein Bibeljahr " + j : "Sammelalbum"}`; b.onclick = () => { SFX.tap(); rbSeite = 0; go(j ? "rueckblick" : "album"); }; screen.appendChild(b); };
 })();
 
 /* ---------- 10.12: Preis „Biblionär der Woche“ – Gratiskrug zeigen und feierlich übergeben ---------- */
