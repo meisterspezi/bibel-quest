@@ -534,11 +534,12 @@ function smKarteZeigen(i) {
 }
 
 /* ---------- Tauschen ---------- */
-/* Goldsack öffnen: alle doppelten Goldkarten mit Anzahl, in Album-Reihenfolge */
+/* Goldsack öffnen (10.176, MiDo): ein gemeinsamer Topf. Er zeigt eine neutrale Goldkarte mit der Anzahl, nicht die einzelnen Karten */
+const smGoldTopf = n => n ? `<div class="gs-topf"><span class="gs-karte" role="img" aria-label="${n} ${n === 1 ? "Goldkarte" : "Goldkarten"}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8l7.2 14.8 16.3 2.3-11.8 11.4 2.8 16.2L32 45l-14.5 7.7 2.8-16.2L8.5 25.1l16.3-2.3z"/></svg></span><b>×${n}</b></div>` : "";
 function smGoldsackZeigen() {
-  const gs = smInit().gs, gx = smInit().gx, rest = i => gs[i] - (gx[i] | 0), l = Object.keys(gs).map(Number).filter(i => rest(i) > 0).sort((a, b) => a - b), n = smGoldsack();
+  const n = smGoldsack();
   const wie = smVoll() ? `Jede Goldkarte aus einem Krug kommt hier hinein. ${SM_TAUSCH[2]} Silberkarten aus dem Säckchen tauschst du gegen 1 Goldkarte.` : `Hier landet jede Goldkarte, die du schon hast. Krüge schenken dir zuerst fehlende Karten – richtig voll wird der Sack, wenn dein Album ganz in Gold ist.`;
-  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "doppelte Goldkarte" : "doppelte Goldkarten"}</p>${l.length ? `<div class="sm-raster gs-raster">${l.map(i => `<span class="gs-k">${smKarteHtml(i, SM_MAX)}<b>×${rest(i)}</b></span>`).join("")}</div>` : ""}<p class="small muted">${wie}</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
+  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "doppelte Goldkarte" : "doppelte Goldkarten"}</p>${smGoldTopf(n)}<p class="small muted">${wie}</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
 }
 function smTauschStart(r) {
   if (r === SM_MAX) { SFX.tap(); return smGoldsackZeigen(); }
@@ -546,19 +547,20 @@ function smTauschStart(r) {
   const n = smBeutel(r), N = SM_TAUSCH[r];
   if (n < N) { modal(`<div class="smt-info"><h2>${SM_STUFE[r]}-Säckchen · ${n}/${N}</h2><p>Doppelte ${SM_STUFE[r]}karten landen hier – und deine alte ${SM_STUFE[r]}karte, wenn ein Krug dir dieselbe Karte besser schenkt. Mit <b>${N} doppelten</b> machst du eine deiner ${SM_STUFE[r]}karten zu <b>${SM_STUFE[r + 1]}</b> – welche, wählst du selbst.</p><p>Noch <b>${N - n}</b> bis zum Tausch.</p></div><button class="btn primary" data-close>Verstanden</button>`).dataset.frei = "1"; return; }
   const m = smInit(), inSack = SM_WEITER && r + 1 === SM_MAX && smVoll(); /* Album voll: die neue Goldkarte kommt in den Goldsack */
-  const wahl = m.album.map((s, i) => s === (inSack ? SM_MAX : r) ? i : -1).filter(i => i >= 0);
+  const wahl = m.album.map((s, i) => s === r ? i : -1).filter(i => i >= 0);
+  if (inSack) { m.ba[r] += N; smGoldsackDazu(0); save(); SFX.right(3); toast(`${SM_GOLDSACK}<b>${N} Silber → 1 Gold im Goldsack</b>`); go("album"); return; } /* 10.176: neutraler Topf, keine Karte auswählen */
   if (!wahl.length) { /* keine Karte genau dieser Stufe: in das nächste Säckchen */
     m.ba[r] += N; if (r + 1 < SM_MAX) m.be[r + 1] = (m.be[r + 1] | 0) + 1; else { m.ba[r] -= N; toast("Du hast gerade keine Silberkarte, die Gold werden kann."); save(); return; } save(); toast(`${N} ${SM_STUFE[r]} → 1 ${SM_STUFE[r + 1]} im Säckchen`); go("album"); return;
   }
   smWahl = r;
   screen.querySelectorAll(".smk").forEach(k => k.classList.toggle("waehlbar", wahl.includes(+k.dataset.i)));
-  const h = $("smWahl"); h.hidden = false; h.innerHTML = `${inSack ? `Tippe eine Karte an – du bekommst sie noch einmal in <b>Gold</b> für den Goldsack.` : `Tippe eine <b>${SM_STUFE[r]}karte</b> an – sie wird <b>${SM_STUFE[r + 1]}</b>.`} <button class="sm-abbr" id="smAbbr">Abbrechen</button>`;
+  const h = $("smWahl"); h.hidden = false; h.innerHTML = `Tippe eine <b>${SM_STUFE[r]}karte</b> an – sie wird <b>${SM_STUFE[r + 1]}</b>. <button class="sm-abbr" id="smAbbr">Abbrechen</button>`;
   $("smAbbr").onclick = () => go("album");
   h.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 function smTauschWahl(i) {
-  const m = smInit(), r = smWahl, inSack = SM_WEITER && r + 1 === SM_MAX && smVoll(); if (!r || (!inSack && m.album[i] !== r) || smBeutel(r) < SM_TAUSCH[r]) return;
-  smWahl = 0; m.ba[r] += SM_TAUSCH[r]; if (inSack) smGoldsackDazu(i); else m.album[i] = r + 1; save();
+  const m = smInit(), r = smWahl; if (!r || m.album[i] !== r || smBeutel(r) < SM_TAUSCH[r]) return;
+  smWahl = 0; m.ba[r] += SM_TAUSCH[r]; m.album[i] = r + 1; save();
   const neu = smGruppenPruefen();
   smVerschmelzen(r, i, () => { smNeuBanner(neu); go("album"); });
 }
