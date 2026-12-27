@@ -1,0 +1,15 @@
+{
+  "name": "bibel-quest-ios",
+  "private": true,
+  "version": "1.0.0",
+  "description": "iPhone-Hülle (Capacitor) für Bibelbuch-Quest. Gebaut wird in GitHub Actions (.github/workflows/ios.yml).",
+  "scripts": {
+    "www": "node www-bauen.mjs",
+    "sync": "node www-bauen.mjs && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  }
+}
