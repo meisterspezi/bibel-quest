@@ -2,14 +2,14 @@
    - 10.182 (MiDo): Karte „Zwei Felder“ (links lesen und abhaken, rechts Quiz), Übersicht nach Wochen, diese Woche zuerst.
    - Tageskarte auf der Startseite, Übersicht je Monat zum Abhaken, Kapitel lesen, danach Quiz mit 5 Fragen.
    - Bibeltext (Schlachter 2000): je Kapitel eine Datei bibel/<Nr im Plan, ab 1>.json = [["1", "Verstext"], ["", "Zwischenüberschrift"], …].
-     Solange LP_TEXT = false ist oder eine Datei fehlt, führt ein Link zum Kapitel auf bibleserver.com.
+     Solange LP_TEXT = false ist oder eine Datei fehlt, führt ein Link zum Kapitel auf schlachterbibel.de.
    - Bestanden ist ein Quiz erst, wenn alle 5 Antworten richtig sind. Bei einem Fehler nennt die App nur die Bibelstelle, nicht die Lösung.
    - Sichtbar vom 1.1. bis 31.12.2027 nach Serverzeit, in der Beta schon vorher.
    - Stand S.lp: ein Zeichen je Kapitel in der Reihenfolge des Plans. 0 = offen, ungerade = gelesen, gerade = Haken wieder entfernt, 9 = Quiz bestanden.
      Die Ziffern steigen nur, darum gewinnt beim Abgleich zweier Geräte einfach die größere (lpMischen).
    - Fragen in fragen-leseplan.js (laden erst beim Quiz). LP_FRAGEN_BIS = so viele Kapitel haben schon Fragen.
    Lädt vor spiel.js, damit die Tageskarte beim ersten Zeichnen der Startseite schon ihren Platz hat. */
-const LP_JAHR = 2027, LP_FRAGEN_BIS = 21, LP_N = 5, LP_TEXT = false;
+const LP_JAHR = 2027, LP_FRAGEN_BIS = 41, LP_N = 5, LP_TEXT = false;
 /* Reihenfolge wie im Plan der Gemeinde. „Phil 1“ am 28. Juni ist dort Philemon. */
 const LP_PLAN = "Markus 1-16,Apostelgeschichte 1-28,Hebräer 1-13,Galater 1-6,Jakobus 1-5,Matthäus 1-28,Römer 1-16,Epheser 1-6,Philipper 1-4,Kolosser 1-4,Philemon 1-1,Lukas 1-24,1. Korinther 1-16,2. Korinther 1-13,1. Timotheus 1-6,2. Timotheus 1-4,Titus 1-3,1. Johannes 1-5,2. Johannes 1-1,3. Johannes 1-1,1. Petrus 1-5,Johannes 1-21,1. Thessalonicher 1-5,Offenbarung 1-22,2. Thessalonicher 1-3,2. Petrus 1-3,Judas 1-1"
   .split(",").flatMap(t => { const m = t.match(/^(.*) (\d+)-(\d+)$/), l = []; for (let k = +m[2]; k <= +m[3]; k++) l.push([m[1], k]); return l; });
@@ -32,7 +32,8 @@ function lpMischen(r) {
   if (!r || typeof r.lp !== "string" || !/^\d{1,260}$/.test(r.lp)) return;
   S.lp = Array.from({ length: Math.max(r.lp.length, (S.lp || "").length) }, (_, i) => Math.max(lpWert(i), +r.lp[i] || 0)).join("");
 }
-const lpLink = i => "https://www.bibleserver.com/SLT/" + encodeURIComponent(lpName(i).replace(/ /g, ""));
+/* 10.183: das Kapitel auf schlachterbibel.de, z. B. …/bibel/1_korinther/3/ (MiDo: Quelle ist diese Seite). Einbetten geht nicht, die Seite lädt sich dann über die App. */
+const lpLink = i => "https://www.schlachterbibel.de/de/bibel/" + LP_PLAN[i][0].toLowerCase().replace(/\. /, "_").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue") + `/${LP_PLAN[i][1]}/`;
 const lpHatQuiz = i => i < LP_FRAGEN_BIS;
 const lpRing = z => `<span class="lp-ring" style="--p:${(z / LP_PLAN.length * 100).toFixed(1)}" aria-hidden="true">${svg("book")}</span>`;
 
@@ -121,7 +122,7 @@ function lpAnsichtPlan(arg, dHeute) { /* dHeute = Kapitel im Feld oben, bleibt b
 }
 
 /* ---------- Ein Kapitel ---------- */
-const lpLinkKnopf = i => `<a class="lp-lesen" href="${lpLink(i)}" target="_blank" rel="noopener">${svg("scroll")}<span><b>Kapitel lesen</b><small>Schlachter 2000 auf bibleserver.com</small></span><i aria-hidden="true">›</i></a>`;
+const lpLinkKnopf = i => `<a class="lp-lesen" href="${lpLink(i)}" target="_blank" rel="noopener">${svg("scroll")}<span><b>Kapitel lesen</b><small>Schlachter 2000 auf schlachterbibel.de</small></span><i aria-hidden="true">›</i></a>`;
 async function lpTextZeigen(i, el) {
   try {
     const a = await fetch(`bibel/${i + 1}.json`); if (!a.ok) throw 0; const v = await a.json();
