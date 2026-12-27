@@ -48,7 +48,7 @@ const WEIH_STERN = `<svg class="weih-stern ed-emblem-svg" viewBox="0 0 64 64" ar
 /* ---------- Die Editionen ---------- */
 const ED_REIHE = ["weihnachten", "ostern", "pfingsten", "reformation"];
 const EDITIONEN = {
-  weihnachten: { name: "Weihnachten", adj: "Weihnachts", ges: "w", farbe: "#ff5a6e", sym: ED_WEIH_SYM, fragen: WEIH_FRAGEN, thema: "Advent und Weihnachten", zeit: "1. Advent bis 6. Januar" },
+  weihnachten: { name: "Weihnachten", adj: "Weihnachts", ges: "w", farbe: "#ff5a6e", sym: ED_WEIH_SYM, fragen: WEIH_FRAGEN, thema: "Advent und Weihnachten", zeit: "1. Advent bis 31. Dezember" },
   ostern: { name: "Ostern", adj: "Oster", ges: "o", farbe: "#f2c14e", sym: ED_OSTER_SYM, fragen: OSTER_FRAGEN, thema: "Passah, Kreuz und Auferstehung", zeit: "Karwoche und Osterwoche", runden: 2 },
   pfingsten: { name: "Pfingsten", adj: "Pfingst", ges: "p", farbe: "#ff8a3d", sym: ED_PFINGST_SYM, fragen: PFINGST_FRAGEN, thema: "Pfingsten und den Heiligen Geist", zeit: "1 Woche vor bis 1 Woche nach Pfingsten", runden: 2 },
   reformation: { name: "Reformation", adj: "Reformations", ges: "r", farbe: "#ff6f7d", sym: ED_REFO_SYM, fragen: REFORMATIONS_FRAGEN, thema: "die Reformation", zeit: "1 Woche vor bis 1 Woche nach dem Reformationstag", runden: 2, ab: 2027 }
@@ -72,10 +72,10 @@ function edErsterAdvent(y) {
 }
 /* Zeitraum einer Edition im Jahr y: {von, bis} als Tagesnummern (bis einschließlich) */
 function edZeitraum(id, y) {
-  /* 9.64: Weihnachten vom 1. Advent bis 6. Januar. Ostern: Karwoche + Osterwoche (Palmsonntag bis Samstag nach Ostern, Karfreitag liegt dazwischen).
+  /* 9.64: Weihnachten vom 1. Advent bis 31. Dezember (10.185, MiDo; vorher 6. Januar) – die 5. Runde „Weihnachtswoche“ ist damit die letzte. Ostern: Karwoche + Osterwoche (Palmsonntag bis Samstag nach Ostern, Karfreitag liegt dazwischen).
      Pfingsten und Reformation: je 1 Woche vor und nach Pfingstsonntag bzw. Reformationstag (31. Oktober). Reformation erst ab 2027 (E.ab). */
   const E = EDITIONEN[id]; if (!E || (E.ab && y < E.ab)) return null;
-  if (id === "weihnachten") return { von: edErsterAdvent(y), bis: dayNum(`${y + 1}-1-6`), jahr: y };
+  if (id === "weihnachten") return { von: edErsterAdvent(y), bis: dayNum(`${y}-12-31`), jahr: y };
   if (id === "ostern") { const o = edOstern(y); return { von: o - 7, bis: o + 6, jahr: y }; }
   if (id === "pfingsten") { const p = edOstern(y) + 49; return { von: p - 7, bis: p + 7, jahr: y }; }
   if (id === "reformation") { const r = dayNum(`${y}-10-31`); return { von: r - 7, bis: r + 7, jahr: y }; }
@@ -211,7 +211,7 @@ const ED_ZEILEN = {
 function edKopfZeile(id) {
   const E = EDITIONEN[id], l = ED_ZEILEN[id] || [], n = Math.min(l.length, 5), t = edTag(), tag = l.length ? ((t % l.length) + l.length) % l.length : 0;
   let z = l.length ? Array.from({ length: n }, (_, i) => l[(tag + i) % l.length]) : [];
-  /* 9.83: Frist als erste wechselnde Zeile („Nur bis 6. Januar · noch 38 Tage“) – nur wenn die Ausgabe nach Datum läuft */
+  /* 9.83: Frist als erste wechselnde Zeile („Nur bis 31. Dezember · noch 32 Tage“) – nur wenn die Ausgabe nach Datum läuft */
   try { const L = edLaufend(); if (L && L.id === id) z = [`Nur bis ${edBisText(L.z)} · ${edRestText(L)}`].concat(z.slice(0, 4)); } catch (e) {}
   return `<span class="ed-sub" style="--n:${z.length + 1}"><b>Die ${esc(E.adj)}-Ausgabe</b>${z.map((x, i) => `<em style="animation-delay:${((i + 1) * 4)}s">${esc(x)}</em>`).join("")}</span>`;
 }
@@ -285,6 +285,11 @@ const ED_NACHREICH_TAG = { "w2026-1": ["2026-12-11", 7] };
 const edNachreich = wk => { const x = ED_NACHREICH_TAG[wk]; return x ? dayNum(x[0]) * 24 + x[1] : 0; };
 const edKurz = (id, jahr, r) => EDITIONEN[id].ges + jahr + "-" + r; /* Woche-Schlüssel in der Sammlung biblionaer (höchstens 10 Zeichen) */
 function edRundeEnde(id, z, r) { const wk = edKurz(id, z.jahr, r); return Math.max(Math.min((z.von + 7 * r) * 24 + 20, (z.bis + 1) * 24), edNachreich(wk)); }
+/* 10.185: Endet die letzte Runde mit dem Zeitraum (24 Uhr) statt am Sonntag, steht das auch so da: „Do 31.12. 24 Uhr“ */
+function edEndeText(x, lang) {
+  if (x.ende % 24) return lang ? "Sonntag 20 Uhr" : "So 20 Uhr";
+  const d = datumVon(x.ende / 24 - 1); return `${["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}. 24 Uhr`;
+}
 function edRunde(id) {
   const t = edTag(), z = edFensterBei(id, t);
   if (!z) return edVorschau(id) ? { r: 1, key: "vorschau", start: t, vorschau: true } : null;
@@ -315,7 +320,7 @@ function edWocheStarten(id) {
   if (edWocheGespielt(R)) { go("rank", "bibEd"); return; } /* 10.108: gespielt → Rangliste der Runde */
   const preis = !R.vorschau && typeof bwPreisAn === "function" && bwPreisAn();
   modal(`<div class="label">${esc(E.adj)}-Biblionär der Woche</div><h2 style="margin:0">${esc(edRundeName(id, R.r))}</h2>
-    <p class="muted">15 Fragen rund um ${esc(E.thema)} – für alle in der Gemeinde dieselben. Du hast <b>einen Versuch pro Woche</b>; wer abbricht, bekommt 0 Punkte. Spielbar bis Sonntag 20 Uhr${preis ? " – die besten drei bekommen einen Krug" : ""}. Zusätzlich gibt es ${ED_BIB_TAL} Talente.${R.vorschau ? " <b>(Vorschau: ohne Belohnung)</b>" : ""}</p>
+    <p class="muted">15 Fragen rund um ${esc(E.thema)} – für alle in der Gemeinde dieselben. Du hast <b>einen Versuch pro Woche</b>; wer abbricht, bekommt 0 Punkte. Spielbar bis ${R.ende ? edEndeText(R, true) : "Sonntag 20 Uhr"}${preis ? " – die besten drei bekommen einen Krug" : ""}. Zusätzlich gibt es ${ED_BIB_TAL} Talente.${R.vorschau ? " <b>(Vorschau: ohne Belohnung)</b>" : ""}</p>
     ${preis && typeof bwPreisHtml === "function" ? bwPreisHtml("gross") : ""}
     <button class="btn primary" data-close="los">${svg("biblionaer")} Los geht's</button><button class="btn ghost" data-close>Später</button>`, x => { if (x === "los") edWocheLos(id); });
 }
@@ -407,8 +412,8 @@ function edInfoLeiste() {
   const leiste = (titel, unter, rechts) => `<div class="bi-leiste">${E.sym}<span class="bi-tx"><b>${titel}</b><small>${unter}</small></span>${rechts}</div>`;
   const wert = w => `<b class="bi-wert">${w}</b>`;
   const offen = H < x.ende, nachreich = !!edNachreich(x.wk);
-  const lohn = offen ? (preis ? `Preise ab ${nachreich ? edStundeText(x.ende) : "So 20 Uhr"}` : `Spielbar bis So 20 Uhr`) : (S.edGeprueft || []).includes(x.wk) || !gesp ? "Aufgelöst · Preise für Platz 1–3" : "Aufgelöst · Preise werden geprüft";
-  if (x.laufend && !x.pause && offen && !gesp) return leiste(`${esc(edRundeName(x.id, x.r))}`, `1 Versuch · bis So 20 Uhr`, `<button class="bi-los" id="edLos">${svg("biblionaer")}Spielen</button>`);
+  const lohn = offen ? (preis ? `Preise ab ${nachreich ? edStundeText(x.ende) : edEndeText(x)}` : `Spielbar bis ${edEndeText(x)}`) : (S.edGeprueft || []).includes(x.wk) || !gesp ? "Aufgelöst · Preise für Platz 1–3" : "Aufgelöst · Preise werden geprüft";
+  if (x.laufend && !x.pause && offen && !gesp) return leiste(`${esc(edRundeName(x.id, x.r))}`, `1 Versuch · bis ${edEndeText(x)}`, `<button class="bi-los" id="edLos">${svg("biblionaer")}Spielen</button>`);
   return leiste(gesp ? "Deine Runde" : esc(edRundeName(x.id, x.r)), lohn, gesp ? wert(pkt(p | 0)) : "");
 }
 function edRangVerdrahten(neu) {
