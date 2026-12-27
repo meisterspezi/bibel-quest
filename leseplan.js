@@ -1,7 +1,8 @@
 /* Bibelbuch-Quest – 10.173: Bibelleseplan 2027 der Gemeinde („5×5“: das Neue Testament, Montag bis Freitag je ein Kapitel)
    - 10.182 (MiDo): Karte „Zwei Felder“ (links lesen und abhaken, rechts Quiz), Übersicht nach Wochen, diese Woche zuerst.
    - Tageskarte auf der Startseite, Übersicht je Monat zum Abhaken, Kapitel lesen, danach Quiz mit 5 Fragen.
-   - Bibeltext (Schlachter 2000): je Kapitel eine Datei bibel/<Nr im Plan, ab 1>.json = [["1", "Verstext"], ["", "Zwischenüberschrift"], …].
+   - Bibeltext (Schlachter 2000): je Kapitel eine Datei bibel/<Nr im Plan, ab 1>.json = [["1", "Verstext"], ["", "Zwischenüberschrift"], ["+", "Vers geht nach der Überschrift weiter"], …].
+     Quelle: PDF „Die Bibel – Schlachter Version 2000“, Ausgabe 2002 (von MiDo), in der alten Rechtschreibung des Buches, ohne Fußnoten und Parallelstellen.
      Solange LP_TEXT = false ist oder eine Datei fehlt, führt ein Link zum Kapitel auf schlachterbibel.de.
    - Bestanden ist ein Quiz erst, wenn alle 5 Antworten richtig sind. Bei einem Fehler nennt die App nur die Bibelstelle, nicht die Lösung.
    - Sichtbar vom 1.1. bis 31.12.2027 nach Serverzeit, in der Beta schon vorher.
@@ -9,7 +10,7 @@
      Die Ziffern steigen nur, darum gewinnt beim Abgleich zweier Geräte einfach die größere (lpMischen).
    - Fragen in fragen-leseplan.js (laden erst beim Quiz). LP_FRAGEN_BIS = so viele Kapitel haben schon Fragen.
    Lädt vor spiel.js, damit die Tageskarte beim ersten Zeichnen der Startseite schon ihren Platz hat. */
-const LP_JAHR = 2027, LP_FRAGEN_BIS = 41, LP_N = 5, LP_TEXT = false;
+const LP_JAHR = 2027, LP_FRAGEN_BIS = 41, LP_N = 5, LP_TEXT = true;
 /* Reihenfolge wie im Plan der Gemeinde. „Phil 1“ am 28. Juni ist dort Philemon. */
 const LP_PLAN = "Markus 1-16,Apostelgeschichte 1-28,Hebräer 1-13,Galater 1-6,Jakobus 1-5,Matthäus 1-28,Römer 1-16,Epheser 1-6,Philipper 1-4,Kolosser 1-4,Philemon 1-1,Lukas 1-24,1. Korinther 1-16,2. Korinther 1-13,1. Timotheus 1-6,2. Timotheus 1-4,Titus 1-3,1. Johannes 1-5,2. Johannes 1-1,3. Johannes 1-1,1. Petrus 1-5,Johannes 1-21,1. Thessalonicher 1-5,Offenbarung 1-22,2. Thessalonicher 1-3,2. Petrus 1-3,Judas 1-1"
   .split(",").flatMap(t => { const m = t.match(/^(.*) (\d+)-(\d+)$/), l = []; for (let k = +m[2]; k <= +m[3]; k++) l.push([m[1], k]); return l; });
@@ -126,7 +127,7 @@ const lpLinkKnopf = i => `<a class="lp-lesen" href="${lpLink(i)}" target="_blank
 async function lpTextZeigen(i, el) {
   try {
     const a = await fetch(`bibel/${i + 1}.json`); if (!a.ok) throw 0; const v = await a.json();
-    el.innerHTML = `<article class="lp-text"><h2>${esc(lpName(i))}</h2>${v.map(([nr, t]) => nr ? `<p><sup>${esc(nr)}</sup>${esc(t)}</p>` : `<h3>${esc(t)}</h3>`).join("")}<footer>Bibeltext: Schlachter 2000, © Genfer Bibelgesellschaft.</footer></article>`;
+    el.innerHTML = `<article class="lp-text"><h2>${esc(lpName(i))}</h2>${v.map(([nr, t]) => nr ? `<p>${nr === "+" ? "" : `<sup>${esc(nr)}</sup>`}${esc(t)}</p>` : `<h3>${esc(t)}</h3>`).join("")}<footer>Bibeltext: Schlachter 2000, © Genfer Bibelgesellschaft.</footer></article>`;
   } catch (e) { el.innerHTML = lpLinkKnopf(i); }
 }
 function lpAnsichtTag(arg, text) { /* text = schon geladenes Kapitel beim Abhaken, damit nichts springt */
