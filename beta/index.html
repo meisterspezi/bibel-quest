@@ -4813,6 +4813,20 @@ html.gross .tabbar{height:88px}
 @media (max-width:359px){.tabbar .tb-ic,.tabbar [data-tab] .tb-ic{width:42px;height:42px}.tabbar button{font-size:.62rem;letter-spacing:-.04em}.tabbar .tb-ic svg{width:32px;height:32px}.tabbar [data-tab="home"] .tb-ic svg,.tabbar [data-tab="duelle"] .tb-ic svg{width:41px;height:41px}.tabbar [data-tab="bib"] .tb-ic svg{width:36px;height:36px}}
 @media (max-height:680px){.tabbar{height:68px}.tabbar button{padding-bottom:8px;gap:2px;font-size:.7rem}.tabbar .tb-ic,.tabbar [data-tab] .tb-ic{width:40px;height:40px}.tabbar .tb-ic svg{width:30px;height:30px}.tabbar [data-tab="home"] .tb-ic svg,.tabbar [data-tab="duelle"] .tb-ic svg{width:39px;height:39px}.tabbar [data-tab="bib"] .tb-ic svg{width:34px;height:34px}.tabbar button.an::after{bottom:3px;height:3px}}
 @media (max-width:340px){.start9 .lp-karte{grid-template-columns:minmax(0,1fr)}.lp-felder.mit-bild{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.start9 .lp-vb{display:none}.start9 .lp-bd{font-size:.76rem}.start9 .lp-za{font-size:.7rem;white-space:nowrap}.evk .ev-tx small{font-size:.74rem}.hud .hlvl-t{white-space:nowrap;font-size:.74rem}}
+/* ===== 10.211 Emaille in den Bereichen (MiDo 27.12.2026): Seitenköpfe, Spiele und Lektionen im gleichen Medaillon wie die Fußleiste ===== */
+.bk-med:not(.truhe),.ar-logo,.lp-ring>i,.zv2-buehne:not(.weih):not(.ed) .zv2-in,.arb-in,.lh1-med,.bq4-woche:not(.weih) .bq4-kr,.lek .lek-nr{position:relative;box-sizing:border-box;display:grid;place-items:center;border:3px solid transparent;border-radius:50%;filter:none;
+ background:radial-gradient(circle at 38% 28%,var(--e1),var(--e2)) padding-box,linear-gradient(135deg,#fff3c4,#f2c14e 45%,#9a6a1c) border-box;box-shadow:0 3px 8px #0008}
+.bk-med:not(.truhe)::before,.ar-logo::before,.lp-ring>i::before,.zv2-buehne:not(.weih):not(.ed) .zv2-in::before,.arb-in::before,.lh1-med::before,.bq4-woche:not(.weih) .bq4-kr::before,.lek .lek-nr::before{content:"";position:absolute;left:12%;top:6%;width:52%;height:34%;border-top:2px solid #ffffff78;border-radius:50%;transform:rotate(-24deg);pointer-events:none}
+.bk-med:not(.truhe) svg{position:relative;width:44px;height:44px;filter:none}.bk-med[data-em="bib"] svg{width:51px;height:51px}
+.ar-logo svg{position:relative;width:58px;height:58px;margin:-3px;filter:none}
+.bk-med[data-em="home"]{--e1:#86c4f2;--e2:#1d4a86}.bk-med[data-em="lernen"]{--e1:#79b8ea;--e2:#1d4a86}.bk-med[data-em="spielen"]{--e1:#8f6fe0;--e2:#38217c}.bk-med[data-em="bib"]{--e1:#4c9a3a;--e2:#123a1c}.bk-med[data-em="gemeinde"]{--e1:#3fae92;--e2:#0f4a48}.bk-med[data-em="laden"]{--e1:#55cdbb;--e2:#0f4a52}.ar-logo{--e1:#d5604a;--e2:#5a1430}
+body.ed-an .weih-kopf .bk-med{box-shadow:0 3px 8px #0008,0 0 16px var(--edc)}
+.lp-ring{width:62px;height:62px}.lp-ring>i{width:52px;height:52px;--e1:#79b8ea;--e2:#1d4a86}.lp-ring>i svg{width:36px;height:36px}
+.zv2-in{--e1:color-mix(in srgb,var(--c) 78%,#fff);--e2:color-mix(in srgb,var(--c) 38%,#14183c)}.zv2-buehne:not(.weih):not(.ed) .zv2-in svg{position:relative;filter:drop-shadow(0 1px 1px #0008)}
+.arb-in{--e1:#d5604a;--e2:#5a1430}.arb-in svg{position:relative}
+.lh1-med{--e1:#a57ff0;--e2:#38217c}.lh1-med svg{position:relative}
+.bq4-woche:not(.weih) .bq4-kr{--e1:#5f76dc;--e2:#1b2362;border-width:2.5px}.bq4-kr svg{position:relative}
+.lek .lek-nr{--e1:#79b8ea;--e2:#1d4a86;border-width:2.5px;width:52px;height:52px}.lek .lek-nr svg{position:relative;width:37px;height:37px;filter:drop-shadow(0 1px 1px #0008)}.lek.done .lek-nr{--e1:#56cf8b;--e2:#12613a}
 </style>
 </head>
 <body>

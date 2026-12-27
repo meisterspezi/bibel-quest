@@ -36,7 +36,7 @@ function lpMischen(r) {
 /* 10.183: das Kapitel auf schlachterbibel.de, z. B. …/bibel/1_korinther/3/ (MiDo: Quelle ist diese Seite). Einbetten geht nicht, die Seite lädt sich dann über die App. */
 const lpLink = i => "https://www.schlachterbibel.de/de/bibel/" + LP_PLAN[i][0].toLowerCase().replace(/\. /, "_").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue") + `/${LP_PLAN[i][1]}/`;
 const lpHatQuiz = i => i < LP_FRAGEN_BIS;
-const lpRing = z => `<span class="lp-ring" style="--p:${(z / LP_PLAN.length * 100).toFixed(1)}" aria-hidden="true">${svg("book")}</span>`;
+const lpRing = z => `<span class="lp-ring" style="--p:${(z / LP_PLAN.length * 100).toFixed(1)}" aria-hidden="true"><i>${svg("book")}</i></span>`;
 
 /* ---------- Tageskarte auf der Startseite ---------- */
 /* Was ist dran? Heute lesen → Quiz von heute → älteste Lücke → fertig */
