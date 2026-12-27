@@ -13,9 +13,11 @@ const BAU_ENDE = BAU_PLAN[BAU_PLAN.length - 1][2] + BAU_PLAN[BAU_PLAN.length - 1
 const BAU_STUFEN = ["", "Bronze", "Silber", "Gold", "Vollendet"];
 const BAU_WT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 const bauLokal = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-/* 24.12.2026: MiDo stellt den Start zurück (geplant Juli 2027) – in Live aus, bis BAU_LIVE wieder true ist. Beta/localhost zeigen sie zum Testen. */
-const BAU_LIVE = false;
-function bauFrei() { return (typeof BETA !== "undefined" && BETA) || bauLokal() || (BAU_LIVE && dayNum(today()) >= BAU_AUFTAKT); }
+/* Start 1.7.2027 (MiDo 24.12.2026). In Live aus, bis BAU_LIVE wieder true ist.
+   10.210: auch die Beta zeigt sie erst ab dem Start (MiDo 27.12.2026: „Blende es aus“). Zum Testen: localhost oder im Testlabor ein Testdatum ab 1.7.2027.
+   Vor dem Start BAU_PLAN, BAU_AUFTAKT, BAU_ENDE und die Texte auf den neuen Zeitplan umstellen, hier stehen noch die alten Tage ab Januar. */
+const BAU_LIVE = false, BAU_START = dayNum("2027-7-1");
+function bauFrei() { return bauLokal() || (typeof BETA !== "undefined" && BETA ? bauHeute() >= BAU_START : BAU_LIVE && dayNum(today()) >= BAU_START); }
 const bauHeuteStr = () => typeof edHeute === "function" ? edHeute() : today();
 const bauHeute = () => dayNum(bauHeuteStr());
 const bauTest = () => bauHeuteStr() !== today();
