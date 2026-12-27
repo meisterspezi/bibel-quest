@@ -145,7 +145,7 @@ function saLeisteVerdrahten(k) {
 function saErklaerung(zu) {
   pkInit().ah = 1; smInit().tour = 1; save();
   modal(`<div class="smt-info pers-neu"><div class="label">Neu ab 1. Januar</div><h2>Personen der Bibel</h2><div class="pers-neu-k">${[7, 8, 3].map((i, j) => pkKarteHtml(i, [2, 4, 3][j])).join("")}</div>
-    <p><b>Zwei Alben, ein Krug:</b> In jedem Krug stecken jetzt Bücher und Personen. Fehlende Karten kommen zuerst.</p><p><b>Das ganze Jahr:</b> Alle zwei Wochen startet eine neue Gruppe, bis alle ${PERSONEN.length} Personen da sind.</p><p><b>Regenbogen-Quiz:</b> Ist ein Abschnitt ganz in Gold, bringst du dort einmal am Tag mit 3 Fragen eine Karte zum Leuchten.</p></div><button class="btn primary" data-close="los">${zu ? "Zum Album" : "Los geht’s"}</button>${zu ? `<button class="btn ghost" data-close="">Später</button>` : ""}`, a => { if (zu && a === "los") go("personen"); }).dataset.frei = "1";
+    <p><b>Zwei Alben, ein Krug:</b> In jedem Krug stecken jetzt Bücher und Personen. Fehlende Karten kommen zuerst.</p><p><b>Das ganze Jahr:</b> Alle zwei Wochen startet eine neue Gruppe, bis alle ${PERSONEN.length} Personen da sind.</p><p><b>Regenbogen-Quiz:</b> Ist ein Abschnitt ganz in Gold, bringst du dort für 1 Goldkarte aus dem Goldsack mit 3 Fragen eine Karte zum Leuchten.</p></div><button class="btn primary" data-close="los">${zu ? "Zum Album" : "Los geht’s"}</button>${zu ? `<button class="btn ghost" data-close="">Später</button>` : ""}`, a => { if (zu && a === "los") go("personen"); }).dataset.frei = "1";
 }
 /* Einmaliger Hinweis auf der Startseite, sobald die Personenkarten da sind */
 function saAnkuendigen() {
@@ -210,7 +210,7 @@ function saGoldNehmen() {
 function saGruppenPruefen() { smNeuBanner(smGruppenPruefen()); pkGruppenPruefen(); }
 function saGoldsackZeigen() {
   const n = saGoldsack();
-  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p><b>${n}</b> ${n === 1 ? "Goldkarte" : "Goldkarten"} für das Regenbogen-Quiz</p><div class="rq-hilfe"><span><b>Quiz verloren?</b><small>Noch ein Versuch, 3 neue Fragen</small></span>${rqPreis()}</div>${n ? `<div class="sm-raster gs-raster">${["b", "p"].flatMap(k => saGoldRest(k).sort((a, b) => a[0] - b[0]).map(([i, x]) => `<span class="gs-k">${SA[k].karte(i, SM_MAX)}<b>×${x}</b></span>`)).join("")}</div>` : ""}<p class="small muted">Hier landen deine doppelten Goldkarten.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
+  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p>Für das Regenbogen-Quiz</p><div class="rq-hilfe"><span><b>Quiz starten</b><small>Wiederholen kostet nichts</small></span>${rqPreis()}</div>${smGoldTopf(n)}<p class="small muted">Hier landen deine doppelten Goldkarten. Jede zählt gleich.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
 }
 
 /* ---------- Einsortieren: Die Karten fliegen auf ihre Kachel oder in ihr Säckchen, zuerst die Bücher, dann die Personen ---------- */

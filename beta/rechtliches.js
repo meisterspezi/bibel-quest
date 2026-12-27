@@ -24,7 +24,7 @@ function rechtHtml() {
   <p>${adr}${vertr}${reg}</p>
   <p>Verantwortlich für den Inhalt nach § 18 Abs. 2 Medienstaatsvertrag: ${w((RECHT.vertreten || RECHT.name).replace(/^Vertreten durch:\s*/, ""))}, Anschrift wie oben.</p>
   <p>Bibelbuch-Quest ist ein kostenloses Lernspiel der Freien Baptisten Eichstätt für die Gemeinde und befreundete Gemeinden – ohne Werbung und ohne Verkäufe.</p>
-  <p>Bibelverse: Schlachter 2000 © Genfer Bibelgesellschaft. Das Lied „In des Alten Bundes Schriften“ ist gemeinfrei.</p>
+  <p>Bibeltext: Schlachter 2000, © Genfer Bibelgesellschaft. Das Lied „In des Alten Bundes Schriften“ ist gemeinfrei.</p>
 </section>
 <section class="re-teil" id="datenschutz">
   <h2>Datenschutzerklärung</h2>
