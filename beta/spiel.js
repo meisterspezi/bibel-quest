@@ -726,6 +726,8 @@ function lvJahresringVerdrahten() {
     g.onclick = los; g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); los(); } };
   });
 }
+/* 10.206: eigenes Symbol je Monat 2027 (lernvers-symbole.js), sonst das Buch */
+const lvSymbol = k => /^2027-\d\d$/.test(k) && typeof LV_MONSYM !== "undefined" ? LV_MONSYM[+k.slice(5) - 1] : LV_BUCH;
 function lvKarte(k, ort = "home") {
   const v = lvV(k); if (!v) return "";
   const eigen = istEigenVers(k);
@@ -739,7 +741,6 @@ function lvKarte(k, ort = "home") {
     hinweis = s.b ? "Gemeistert – du kennst diesen Vers auswendig." : `Heute geschafft! Stufe ${s.st + 1} gibt es morgen.`; }
   if (eigen && !s.st && !s.b) hinweis = "Neu angelegt – starte mit Stufe 1.";
   let fuss = knopf + `<button class="lv-btn rund" data-lv="vorlesen" aria-label="Vorlesen">${svg("sound")}</button>`;
-  if (ort === "home") fuss = fuss + `<button class="lv-btn" data-go="lernverse" data-arg="home">${svg("scroll")} Archiv</button>`;
   if (eigen) fuss = fuss + `<button class="lv-btn rund" data-lv="bearbeiten" aria-label="Vers bearbeiten oder löschen">${svg("stift")}</button>`;
   /* 9.48: einheitliche Fortschrittsanzeige für alle Monate – Ring mit Prozent + zwei Textzeilen (kein Siegel, keine Punkte) */
   /* Weg: 5 Stufen + Prüfung = 6 Schritte */
@@ -747,16 +748,18 @@ function lvKarte(k, ort = "home") {
   const fz1 = s.st >= LV_MAX ? `Alle ${LV_MAX} Stufen` : s.st ? `Stufe ${s.st} von ${LV_MAX}` : "Noch offen";
   const fz2 = s.b ? "Gemeistert" : s.st >= LV_MAX ? "Zur Prüfung" : s.st ? LV_STUFEN[s.st - 1] : "Los geht's";
   const stand = `<span class="lv-fort${s.b ? " ok" : ""}" role="img" aria-label="${fz1}, ${fz2}, ${pct} Prozent"><span class="lv-fort-tx">${fz1}<b>${fz2}</b></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="sp" cx="20" cy="20" r="16"/><circle class="fu" cx="20" cy="20" r="16" stroke-dasharray="${(pct / 100 * umf).toFixed(1)} ${umf}" transform="rotate(-90 20 20)"/><text x="20" y="${pct >= 100 ? 23.4 : 24}" text-anchor="middle"${pct >= 100 ? ' class="voll"' : ""}>${pct}%</text></svg></span>`;
+  /* 10.206: Auf der Startseite kompakt – ein goldener Knopf oben rechts startet, was dran ist. Tonsymbol, Kreuz und Fußzeile gibt es nur im Archiv. */
+  const start = pruefung ? ["pruefung", "Prüfung"] : ["start", frei ? `Stufe ${s.st + 1}` : s.st < LV_MAX ? "Festigen" : "Wiederholen"];
+  const kurz = `<button class="lv-los" data-lv="${start[0]}" aria-label="${start[1]} starten, ${fz1}, ${pct} Prozent">${start[1]}<i aria-hidden="true">›</i></button>`;
   const mt = aktuell ? lvMonatsTage(k) : 0;
   const monat = aktuell && !s.b ? `<div class="lv-monat"><span class="lvm-tage ${mt ? "an" : ""}">${svg("fire")}${mt} ${mt === 1 ? "Tag" : "Tage"} geübt</span></div>` : "";
   return `<section class="lv lvd ${ort === "home" ? "kompakt" : ""} ${s.b ? "bewahrt" : ""}${eigen ? " eigen" : ""}" data-lvk="${k}" aria-label="${esc(lvName(k))}">
-    ${LV_SZENE}${LV_KREUZ}
-    <div class="lv-kopf"><span class="lv-ic">${LV_BUCH}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${stand}</div>
-    ${v[2] ? `<div class="lv-thema">${lvThemaHtml(v[2])}</div>` : ""}
+    ${LV_SZENE}${ort === "home" ? "" : LV_KREUZ}
+    <div class="lv-kopf"><span class="lv-ic">${lvSymbol(k)}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${ort === "home" ? kurz : stand}</div>
+    ${v[2] ? `<div class="lv-thema${v[2].length > 24 ? " lg" : ""}">${lvThemaHtml(v[2])}</div>` : ""}
     <div class="lvd-rolle"><div class="lv-text">${esc(v[0])}</div><div class="lv-ref"><i></i><span>${esc(v[1])}${ort === "home" || eigen ? "" : ` · ${VERS_QUELLE}`}</span></div></div>
-    ${v[2] && ort === "home" && lvMotto(k) ? `<div class="lv-motto">${lvMottoHtml(lvMotto(k))} · ${esc(lvMotto(k).zeile)}</div>` : ""}
-    ${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
-    <div class="lv-fuss">${fuss}</div></section>`;
+    ${ort === "home" ? "" : `${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
+    <div class="lv-fuss">${fuss}</div>`}</section>`;
 }
 function lvVerdrahten() {
   screen.querySelectorAll("[data-lvk]").forEach(karte => {
@@ -920,8 +923,8 @@ const SFX = {
 };
 /* 10.145: Ton ruht, solange die App im Hintergrund ist (spart Akku); ac() weckt ihn beim nächsten Klang */
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && AC && AC.state === "running") AC.suspend().catch(() => {}); });
-function renderMute() { $("muteBtn").innerHTML = svg(S.mute ? "mute" : "sound"); }
-$("muteBtn").onclick = () => { S.mute = !S.mute; save(); renderMute(); if (!S.mute) SFX.tap(); else vorlesenStop(); };
+/* 10.206: Der Ton-Schalter steht im Profil statt in der Kopfzeile */
+function tonSetzen(an) { S.mute = !an; save(); if (an) SFX.tap(); else vorlesenStop(); }
 
 /* ---------- Vorlesen (Sprachausgabe) & eigene Aufnahmen ---------- */
 const TTS_OK = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
@@ -1726,41 +1729,60 @@ function hudZahl(n) {
   if (n < 1e6) return Math.floor(n / 1000) + "k";
   return (Math.floor(n / 1e5) / 10).toLocaleString("de-DE") + "M";
 }
-/* 10.37: Briefsymbol oben rechts, solange Post vom Entwickler ungelesen ist */
-const BRIEF_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="brG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbea"/><stop offset="1" stop-color="#f2c14e"/></linearGradient></defs><rect x="2.5" y="5.5" width="19" height="13.5" rx="2.4" fill="url(#brG)" stroke="#1b2a55" stroke-width="1.5"/><path d="M3.6 7.2l8.4 6.3 8.4-6.3" fill="none" stroke="#1b2a55" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 8.2l4 3" stroke="#fff" stroke-width="1" opacity=".7" stroke-linecap="round"/></svg>`;
-/* 10.114: Kopfzeile der Startseite springt nicht mehr. Die Event-Ringe (Advent, Schätzfrage, Biblionär …) kommen erst nach und nach
-   (Module, Datenbank) – bisher stand die Truhe bei jedem Neuzeichnen der Startseite erst breit da und schrumpfte dann wieder, die Ringe
-   sortierten sich neu. Jetzt steht die Leiste sofort im zuletzt bekannten Zustand da (je Spieler gemerkt) und wird an Ort und Stelle aktualisiert. */
-const EV_STAND_KEY = "bq-evstand";
+/* 10.114: Die Events (Advent, Schätzfrage, Biblionär …) kommen erst nach und nach (Module, Datenbank). Damit die Karte nicht springt, steht sie
+   sofort im zuletzt bekannten Zustand da (je Spieler gemerkt) und wird an Ort und Stelle aktualisiert.
+   10.206: eigene Karte „Events“ unter dem Lernvers. Neuer Schlüssel, weil Live noch die alte Form unter „bq-evstand“ merkt. */
+const EV_STAND_KEY = "bq-evkarte";
 let evStand = null;
+const evKarteHtml = () => `<section class="evk ev-erst" id="evKarte" aria-label="Events"><div class="ev-kopf"><span class="lp-md">${typeof EV_WIMPEL !== "undefined" ? EV_WIMPEL : ""}</span><span class="lp-bd">Events</span><span class="ev-offen" id="evOffen"></span></div><div class="ev-reihe"></div></section>`;
 function evVorab() {
-  const k = screen.querySelector(".start-aufg"); if (!k || screen.querySelector(".ev-reihe")) return;
+  const k = $("evKarte"); if (!k) return;
   let st = evStand; if (!st) try { st = evStand = JSON.parse(localStorage.getItem(EV_STAND_KEY) || "null"); } catch (e) {}
-  if (!st || st.pid !== (S.pid || "") || !Array.isArray(st.h) || !st.h.length) { if (!st) k.classList.add("ev-erst"); return; } /* 10.143: beim allerersten Start den Platz schon freihalten */
-  const r = document.createElement("div"); r.className = "ev-reihe"; r.setAttribute("aria-label", "Aktionen");
-  r.innerHTML = st.h.join(""); r.querySelectorAll(".ev-m").forEach(b => { b.dataset.alt = "1"; });
-  k.appendChild(r); k.classList.add("ev-da"); k.dataset.n = Math.min(5, r.children.length);
+  if (!st || st.pid !== (S.pid || "") || !Array.isArray(st.h)) return; /* 10.143: beim allerersten Start hält .ev-erst den Platz frei */
+  const r = k.querySelector(".ev-reihe"); r.innerHTML = st.h.join(""); r.querySelectorAll(".ev-m").forEach(b => { b.dataset.alt = "1"; });
+  evZaehlen(r);
+}
+/* Anzahl und Überschrift der Karte; ohne Events verschwindet sie */
+function evZaehlen(r) {
+  const k = r.closest(".evk"), n = r.children.length, offen = r.querySelectorAll(".ev-m:not(.grau)").length; if (!k) return;
+  k.classList.remove("ev-erst"); k.hidden = !n; r.dataset.n = n; r.classList.toggle("ungerade", n % 2 === 1);
+  $("evOffen").innerHTML = offen ? `<b>${offen}</b> offen` : "alles geschafft";
 }
 function evStandMerken(r) {
   const h = [...r.children].filter(x => x.classList.contains("ev-m")).map(x => { const c = x.cloneNode(true); delete c.dataset.alt; return c.outerHTML; });
   evStand = { pid: S.pid || "", h }; try { localStorage.setItem(EV_STAND_KEY, JSON.stringify(evStand)); } catch (e) {}
 }
+function postNeu() { try { dlgListeLaden(); return dlgNeuSpieler(); } catch (e) { return 0; } } /* 10.114: gemerkte Post sofort */
+/* 10.206: Schatztruhe als Medaillon in der Kopfzeile – der Ring füllt sich mit jeder Tagesaufgabe */
+function aufgabenStand() {
+  const l = (S.dq && S.dq.items) || [], n = l.filter(i => i.done).length;
+  return { n, geoeffnet: !!(S.dq && S.dq.bonus), bereit: !!S.dq && !S.dq.bonus && (!!S.dq.geschafft || l.length > 0 && n === 3) };
+}
+function hudTruhe() {
+  const b = $("hTruBtn"); if (!b) return;
+  let a; try { a = aufgabenStand(); if (typeof truheZu !== "function") return; } catch (e) { return; } /* beim ersten Zeichnen sind die Bilder noch nicht bereit */
+  const st = `${a.n}|${a.geoeffnet}|${a.bereit}`; if (b.dataset.st === st) return; b.dataset.st = st;
+  b.style.setProperty("--p", a.geoeffnet || a.bereit ? 100 : Math.round(a.n / 3 * 100)); b.classList.toggle("bereit", a.bereit);
+  $("hTruBild").innerHTML = a.geoeffnet ? TRUHE_AUF : truheZu(a.bereit ? 3 : a.n, true);
+  $("hTru").textContent = a.geoeffnet ? "✓" : a.bereit ? "Öffnen" : `${a.n}/3`;
+  b.setAttribute("aria-label", a.geoeffnet ? "Tagesaufgaben geschafft, Schatztruhe geöffnet" : a.bereit ? "Schatztruhe öffnen" : `Tagesaufgaben: ${a.n} von 3 geschafft`);
+}
 function renderHud() {
   const n = levelOf(S.xp), lo = cum(n), hi = cum(n + 1);
-  $("hLvl").textContent = n; if ($("hGem")) $("hGem").innerHTML = gemLogoHtml(meineGem() === "gast" ? null : gemInfo(meineGem()), 22); $("hAvatar").innerHTML = avatarHtml({ avatar: S.avatar, frame: S.frame, name: S.lbName || "?" }, 44);
+  $("hAvatar").innerHTML = avatarHtml({ avatar: S.avatar, frame: S.frame, name: S.lbName || "?" }, 44);
   const rang = entwickler ? ENTW_RANG : titleOf(n);
   $("hTitle").textContent = S.lbName || rang; $("hXp").textContent = S.lbName ? rang : "Level " + n; $("hXpZ").textContent = `${S.xp - lo} / ${hi - lo} XP`;
   $("hRing").style.setProperty("--p", Math.max(0, Math.min(100, (S.xp - lo) / (hi - lo) * 100)).toFixed(1));
   const serie = streakNow(); $("hStreak").textContent = serie === 1 ? "1 Tag" : serie + " Tage"; $("hStreak").parentElement.classList.toggle("null", !serie);
   { const hs = $("hShop"); if (hs && !hs.firstChild) hs.innerHTML = svg("shop"); }
   hudTalente(); $("hTalBtn").title = (+S.tal || 0).toLocaleString("de-DE") + " Talente"; $("hTalBtn").setAttribute("aria-label", $("hTalBtn").title + " – zum Laden"); $("hWer").setAttribute("aria-label", `${S.lbName || rang}, Level ${n} – Profil öffnen`); const tbP = $("tbTal"); if (tbP) tbP.hidden = !etwasKaufbar();
-  $("hLvlT").textContent = "Level " + n;
-  { const pz = Math.max(0, Math.min(100, (S.xp - lo) / (hi - lo) * 100)); const lt = $("hLvlT"); lt.style.setProperty("--lp", pz.toFixed(1) + "%"); lt.title = `Level ${n}: ${Math.round(S.xp) - lo} von ${hi - lo} XP (noch ${Math.max(0, hi - Math.round(S.xp))} bis Level ${n + 1})`; }
+  $("hLvlT").textContent = "Stufe " + n; hudTruhe();
+  { const lt = $("hLvlT"); lt.title = `Level ${n}: ${Math.round(S.xp) - lo} von ${hi - lo} XP (noch ${Math.max(0, hi - Math.round(S.xp))} bis Level ${n + 1})`; }
   hudNameAnpassen();
   try { if (typeof smHud === "function") { smHud(0); smHudPlatz(); } } catch (e) {}
-  { const br = $("briefBtn"); if (br) { let n = 0; try { dlgListeLaden(); } catch (e) {} /* 10.114: gemerkte Post sofort – der Brief erscheint nicht erst nach dem Datenbank-Start und schiebt die Symbole */ try { n = typeof dlgNeuSpieler === "function" ? dlgNeuSpieler() : 0; } catch (e) {} br.hidden = !n;
-    br.innerHTML = `${BRIEF_SVG}${n > 1 ? `<span class="pk-zahl">${n > 9 ? "9+" : n}</span>` : ""}`; br.setAttribute("aria-label", n ? `Post vom Entwickler, ${n} neu` : "Post vom Entwickler"); } }
-  const pk = $("pkBtn"); if (pk) { pk.hidden = !entwickler && !pkVorab(); pk.innerHTML = `${svg("post")}${pkOffenPruef ? `<i class="pk-ap" aria-hidden="true"></i>` : ""}${postfachNeu ? `<span class="pk-zahl">${postfachNeu > 99 ? "99+" : postfachNeu}</span>` : ""}`; pk.setAttribute("aria-label", `Postkasten${postfachNeu ? ", " + postfachNeu + " neu" : ""}`); }
+  /* 10.206: Post vom Entwickler und neue Meldungen im Postkasten (Verwalter) stehen als rote Zahl am Bild; ein Tipp öffnet das Profil, dort oben liegt die Post */
+  { const z = $("hPost"), n = postNeu() + (entwickler || pkVorab() ? postfachNeu : 0); z.hidden = !n; z.textContent = n > 99 ? "99+" : n;
+    if (n) $("hWer").setAttribute("aria-label", `${$("hWer").getAttribute("aria-label")}, ${n} neu im Postfach`); }
 }
 /* Was ist im Laden gerade kaufbar? (je Kategorie, Reihenfolge-Regeln wie im Laden) */
 function kaufbarIn(kat) {
@@ -1863,7 +1885,7 @@ function go(name, arg) {
   current = name; document.body.classList.remove("spiel-laeuft");
   if (!frischLaeuft) try { weihDeko(false); } catch (e) {} /* 10.141: beim ruhigen Auffrischen läuft der Schnee weiter */ /* 9.61: Schnee nur dort, wo die Ansicht ihn einschaltet */
   tabbarSetzen(name); spielFarbe(BK_FARBE[document.body.dataset.tab]); (VIEWS[name] || VIEWS.home)(arg); if (!frischLaeuft) seiteRein();
-  try { staemmeErstatten(); appBonusPruefen(); appHinweisZeigen(); nachPruefen(); edNeuPruefen(); edTabSetzen(); edKachelWinter(); } catch (e) {} /* beim allerersten go() sind die Konstanten unten noch nicht bereit */
+  try { staemmeErstatten(); appBonusPruefen(); appHinweisZeigen(); nachPruefen(); edNeuPruefen(); edTabSetzen(); } catch (e) {} /* beim allerersten go() sind die Konstanten unten noch nicht bereit */
   if (typeof duAufloesQ !== "undefined" && duAufloesQ.length) setTimeout(duAufloesVersuch, 400);
   /* 9.54: Duelle beim Öffnen der Duell-Seiten nachladen – neue Herausforderungen und Ergebnisse kommen auch ohne Neustart an */
   if (typeof duAuffrischen === "function") { if (["duelle", "bib", "zusammen"].includes(name)) duAuffrischen(DU_FRISCH_REITER); else if (name === "home") duAuffrischen(DU_FRISCH_START); }
@@ -1913,7 +1935,7 @@ const TAB_VON = { leseplan: "home", lesetag: "home", lesequiz: "home", duell: "d
 /* rote Zahl am Duell-Reiter: wartende Herausforderungen */
 function tbDuSetzen() { let a = 0, b = 0; try { a = duFuerMich().length; b = duFuerBib().length; } catch (e) {} [["tbDu", a], ["tbBib", b]].forEach(([id, n]) => { const t = $(id); if (!t) return; t.hidden = !n; t.textContent = n; }); try { edTabSetzen(); } catch (e) {} }
 /* 9.83: Hinweise auf eine laufende Biblionär-Ausgabe (z. B. Weihnachten vom 1. Advent bis 31. Dezember):
-   einmaliges Begrüßungsfenster, Marke „NEU“ bzw. „Noch n Tage“ auf der Start-Kachel, Stern am Reiter Biblionär bis zum ersten Öffnen,
+   einmaliges Begrüßungsfenster, Stern am Reiter Biblionär bis zum ersten Öffnen,
    „Nur bis …“ im Kopf. Gilt nur nach Datum (nicht für die Entwickler-Vorschau). Gemerkt je Spieler auf diesem Gerät (LS + ":edneu"). */
 const ED_NEU_TAGE = 14, ED_REST_TAGE = 7;
 const ED_STERN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3l-5.9 3.1 1.2-6.5L2.5 9.3l6.6-.9z" fill="#ffe27a" stroke="#1b2a55" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.6 9.6l1.6-.3" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></svg>`;
@@ -1927,21 +1949,6 @@ function edMerkLesen() { try { const o = JSON.parse(localStorage.getItem(LS + ":
 const edGemerkt = (feld, key) => (edMerkLesen()[feld] || []).includes(key);
 function edMerken(feld, key) { try { const o = edMerkLesen(), l = (o[feld] || []).filter(k => k !== key); l.push(key); o[feld] = l.slice(-8); localStorage.setItem(LS + ":edneu", JSON.stringify(o)); } catch (e) {} }
 /* Untertitel der Start-Kachel: in den ersten 14 Tagen „NEU“, in den letzten 7 Tagen der Countdown, dazwischen nur der Name der Ausgabe */
-function edStartSub() {
-  const L = edLaufend(); if (!L) return null;
-  const m = L.rest <= ED_REST_TAGE ? (L.rest <= 1 ? "Letzter Tag" : `Noch ${L.rest} Tage`) : L.seit < ED_NEU_TAGE ? "NEU" : "";
-  const w = L.id === "weihnachten"; /* 10.4: Winterlook – Schneeflocke statt Stern, Weihnachtsrot */
-  return { html: m ? `${w ? `<span class="kt-flocke" aria-hidden="true">❄</span>` : ED_STERN}<em>${m}</em>${m === "NEU" ? ` · ${esc(L.E.name)}` : ""}` : `${esc(L.E.adj)}-Ausgabe`, attr: ` class="kt-ed${m ? " an" : ""}${w ? " winter" : ""}" style="--edc:${L.E.farbe}"` };
-}
-/* 10.4: Startkachel Biblionär während der Weihnachts-Ausgabe – leises Schneegestöber, Schneeflocke am Logo, eisblauer Schein */
-function edKachelWinter() {
-  const k = document.querySelector('.kt[data-go="bib"]'); if (!k || k.classList.contains("kt-winter")) return;
-  const L = edLaufend(); if (!L || L.id !== "weihnachten") return;
-  k.classList.add("kt-winter");
-  let h = ""; for (let i = 0; i < 22; i++) { const d = 2 + (i % 3); h += `<i style="left:${(i * 37) % 100}%;top:${(i * 53) % 100}%;width:${d}px;height:${d}px;animation-duration:${7 + (i * 7) % 6}s;animation-delay:-${(i * 13) % 9}s"></i>`; }
-  k.insertAdjacentHTML("beforeend", `<span class="kt-schnee" aria-hidden="true">${h}</span>`);
-  const lg = k.querySelector(".kt-logo"); if (lg) lg.insertAdjacentHTML("beforeend", `<span class="kt-logo-flocke" aria-hidden="true">❄</span>`);
-}
 /* 10.4: Fußleiste – Funkeln die ganze Ausgabe über, NEU-Fähnchen in den ersten 14 Tagen (ED_NEU_TAGE), wie an der Album-Kapsel */
 function edTabSetzen() { const L = edLaufend(), t = $("tbEd"), n = $("tbEdNeu"); if (t) t.hidden = !L; if (n) n.hidden = !(L && L.seit < ED_NEU_TAGE); }
 function edWartetAufAdvent() { try { return typeof adLaeuft === "function" && adLaeuft() && !adTest() && !adEcht().ank; } catch (e) { return false; } }
@@ -2126,7 +2133,7 @@ function truheOeffnen(von) {
   truheBuchen(0).then(e => {
     truheLaeuft = false;
     if (S.dq.bonus || document.querySelector(".truhe-fx")) return;
-    if (e === "schon") { S.dq.geschafft = true; S.dq.bonus = true; save(); toast(`${TAL_MUENZE}<div><b>Schatztruhe schon geöffnet</b><div class="small muted">Für heute wurde sie bereits abgeholt – morgen gibt es die nächste.</div></div>`); if (current === "home") go("home"); return; }
+    if (e === "schon") { S.dq.geschafft = true; S.dq.bonus = true; save(); toast(`${TAL_MUENZE}<div><b>Schatztruhe schon geöffnet</b><div class="small muted">Für heute wurde sie bereits abgeholt – morgen gibt es die nächste.</div></div>`); hudTruhe(); if (current === "home") go("home"); return; }
     if (e === "netz") { toast(`${TAL_MUENZE}<div><b>Keine Verbindung</b><div class="small muted">Die Truhe öffnet sich, sobald du wieder online bist.</div></div>`); return; }
     if (e === "tag") { toast(`${TAL_MUENZE}<div><b>Datum passt nicht</b><div class="small muted">Bitte Datum und Uhrzeit deines Geräts prüfen (automatisch einstellen).</div></div>`); return; }
     truheAnimation(von);
@@ -2166,7 +2173,7 @@ function truheAnimation(von) {
   });
   t(3600, () => { ov.classList.add("lohn"); SFX.coin(); });
   t(3950, () => SFX.coin());
-  const zu = () => { ov.classList.add("weg"); setTimeout(() => { ov.remove(); if (current === "home") go("home"); }, 350); };
+  const zu = () => { ov.classList.add("weg"); setTimeout(() => { ov.remove(); hudTruhe(); if (current === "home") go("home"); }, 350); };
   ov.querySelector(".tf-ok").onclick = () => { SFX.tap(); zu(); };
 }
 
@@ -2174,20 +2181,9 @@ function truheAnimation(von) {
 const DUELL_LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="dlR" cx=".4" cy=".32" r=".75"><stop offset="0" stop-color="#ff8a6e"/><stop offset=".5" stop-color="#c8344f"/><stop offset="1" stop-color="#5a1430"/></radialGradient><linearGradient id="dlG" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#fff0bf"/><stop offset=".7" stop-color="#f2c14e"/><stop offset="1" stop-color="#b9821f"/></linearGradient><linearGradient id="dlL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#a8741a"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#dlR)" stroke="#ff8a5c" stroke-width="3"/><circle cx="32" cy="32" r="26.5" fill="none" stroke="#ffb3a0" stroke-opacity=".25" stroke-width="1"/><path d="M12 22a22 22 0 0 1 22-14" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/><g fill="url(#dlL)" stroke="#5a3a0c" stroke-width=".45"><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(21.6 54.3) rotate(173) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(21.6 54.3) rotate(237) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(17.9 52.2) rotate(183) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(17.9 52.2) rotate(247) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(14.6 49.4) rotate(193) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(14.6 49.4) rotate(257) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(11.8 46.1) rotate(203) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(11.8 46.1) rotate(267) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(9.7 42.4) rotate(213) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(9.7 42.4) rotate(277) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(8.2 38.4) rotate(223) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(8.2 38.4) rotate(287) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(42.4 54.3) rotate(123) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(42.4 54.3) rotate(187) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(46.1 52.2) rotate(113) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(46.1 52.2) rotate(177) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(49.4 49.4) rotate(103) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(49.4 49.4) rotate(167) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(52.2 46.1) rotate(93) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(52.2 46.1) rotate(157) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(54.3 42.4) rotate(83) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(54.3 42.4) rotate(147) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(55.8 38.4) rotate(73) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(55.8 38.4) rotate(137) translate(0 0) translate(2.4 0)" /></g><ellipse cx="32" cy="49.6" rx="19" ry="1.8" fill="#2a0a18" opacity=".45"/><path d="M12.6 47.5V23.6Q32 14.4 51.4 22.4v6.1l-2.6 1.1v4.6l2.6 1V47.5z" fill="url(#dlG)" stroke="#1b2a55" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.8 31.4h38.4M12.8 38.7h38.4" stroke="#a8741a" stroke-width=".9"/><g fill="#1b2a55" opacity=".88"><path d="M15.3 30V26.4a1.6 1.6 0 0 1 3.2 0V30z"/><path d="M21.2 30V26.4a1.6 1.6 0 0 1 3.2 0V30z"/><path d="M27.1 30V26.4a1.6 1.6 0 0 1 3.2 0V30z"/><path d="M33.0 30V26.4a1.6 1.6 0 0 1 3.2 0V30z"/><path d="M38.9 30V26.4a1.6 1.6 0 0 1 3.2 0V30z"/><path d="M15.3 37.3V33.9a1.6 1.6 0 0 1 3.2 0V37.3z"/><path d="M21.2 37.3V33.9a1.6 1.6 0 0 1 3.2 0V37.3z"/><path d="M27.1 37.3V33.9a1.6 1.6 0 0 1 3.2 0V37.3z"/><path d="M33.0 37.3V33.9a1.6 1.6 0 0 1 3.2 0V37.3z"/><path d="M38.9 37.3V33.9a1.6 1.6 0 0 1 3.2 0V37.3z"/><path d="M44.8 37.3V33.9a1.6 1.6 0 0 1 3.2 0V37.3z"/><path d="M15.3 45.2V41.2a1.6 1.6 0 0 1 3.2 0V45.2z"/><path d="M21.2 45.2V41.2a1.6 1.6 0 0 1 3.2 0V45.2z"/><path d="M27.1 45.2V41.2a1.6 1.6 0 0 1 3.2 0V45.2z"/><path d="M33.0 45.2V41.2a1.6 1.6 0 0 1 3.2 0V45.2z"/><path d="M38.9 45.2V41.2a1.6 1.6 0 0 1 3.2 0V45.2z"/><path d="M44.8 45.2V41.2a1.6 1.6 0 0 1 3.2 0V45.2z"/></g><rect x="10.8" y="45.4" width="42.4" height="3.6" rx="1" fill="url(#dlG)" stroke="#1b2a55" stroke-width="1.1"/><path d="M15.2 23.2Q32 16.4 48.4 22" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/><path d="M50 6.5l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z" fill="#fff3c0"/></svg>`;
 /* Duell-Logo auch als kleines Symbol (Abzeichen, Tagesaufgabe, Rangliste) */
 ICONS.duell = `<g class="du-ic-g" transform="scale(.375)">${DUELL_LOGO.replace(/<\/?svg[^>]*>/g, "").replace(/id="dl/g, 'id="dk').replace(/url\(#dl/g, "url(#dk")}</g>`;
-VIEWS.home = () => {
-  neuerTag(); save();
-  const vKey = VERS_DES_TAGES[dayNum(today()) % VERS_DES_TAGES.length];
-  const geschafft = GROUPS.filter((_, k) => S.stars[k]).length;
-  const ni = naechsteLektion(), duN = duFuerMich().length, bibN = duFuerBib().length;
-  /* Seit 6.43: vier gleich große Felder (2×2) – Lernen, Spielen, Biblionär, Arena */
-  const felder = [
-    { go: "lernen", ar: "lernen", ic: svg("book"), t: "Lektionen", info: `<b>${geschafft}/${GROUPS.length}</b> · ${ni >= 0 ? esc(GROUPS[ni].name) : "Alles geschafft!"}`, ecke: "" },
-    { go: "spielen", ar: "spielen", ic: svg("bolt"), t: "Spielen", info: S.bestBlitz ? `Blitz · Kette · Lücke<br>Rekord <b>${S.bestBlitz}</b>` : "Blitz · Kette · Lücke", ecke: "" },
-    { go: "bib", ar: "bib", ic: svg("biblionaer"), t: "Biblionär", info: S.bibRekord ? `Rekord <b>${pkt(S.bibRekord)}</b>` : "15 Fragen zur Million", ecke: "" },
-    { id: "torDuell", ar: "arena", ic: `<span class="sf-logo">${DUELL_LOGO}</span>`, t: "Arena", info: duN ? `<b>${duN}</b> ${duN === 1 ? "Duell wartet" : "Duelle warten"}` : "Fordere jemanden heraus", ecke: duN ? `<i class="du-punkt">${duN}</i>` : "" }];
-  const weiter = `<div class="sf-grid">${felder.map(f => `<button class="sf" data-ar="${f.ar}" ${f.go ? `data-go="${f.go}"` : `id="${f.id}"`} aria-label="${f.t}${f.ar === "arena" && duN ? ` – ${duN} ${duN === 1 ? "Herausforderung wartet" : "Herausforderungen warten"}` : ""}">
-      <span class="sf-ic">${f.ic}</span><span class="sf-t">${f.t}</span><span class="sf-info">${f.info}</span>${f.ecke ? `<span class="sf-ecke">${f.ecke}</span>` : ""}</button>`).join("")}</div>`;
-  const erledigt = S.dq.items.filter(i => i.done).length;
+/* 10.206: Tagesaufgaben als Fenster – geöffnet über die Schatztruhe in der Kopfzeile. Ist die Truhe bereit, öffnet der Tipp sie direkt. */
+function aufgabenHtml() {
+  const { n: erledigt, bereit } = aufgabenStand();
   /* Tagesaufgaben kompakt: je Aufgabe eine Zeile mit kleinem Ring, rechts die Schatztruhe */
   const AUFG_ART = { runde: ["step", "spielen", "spielen"], xp: ["star", "home", "spielen"], right: ["target", "spielen", "blitz"], blitz: ["bolt", "spielen", "blitz"],
     station: ["book", "lernen", "lernen"], ketteGespielt: ["link", "spielen", "spielen"], lied: ["music", "lernen", "lied"], luecke: ["scroll", "spielen", "gap"], lernvers: ["scroll", "lernen", "verslektion"], duell: ["duell", "spielen", "duelle"] };
@@ -2199,7 +2195,6 @@ VIEWS.home = () => {
       <span class="sb-ic"><svg class="sb-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#ffffff18" stroke-width="3.5"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--f)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pr / a.ziel)}" transform="rotate(-90 18 18)"/></svg>${svg(ic)}</span>
       <span class="sb-tx"><b>${esc(a.text)}</b><span class="sb-bar"><i style="width:${pr / a.ziel * 100}%"></i></span></span>
       <span class="sb-n">${it.done ? "fertig" : `${pr}/${a.ziel}`}</span><span class="sb-halter">${it.done ? SCHLUESSEL : SCHLOSS(false)}</span></button></li>`; }).join("");
-  const bereit = !S.dq.bonus && (S.dq.geschafft || erledigt === 3);
   const tzMan = typeof smTruheManna === "function" ? smTruheManna() : 0;
   const lohnH = `<span class="sb-l"><b>+${AUFGABE_BONUS_XP}</b> XP</span><span class="sb-l"><b>+${AUFGABE_BONUS}</b>${TAL_MUENZE}</span>${tzMan ? `<span class="sb-l"><b>+${tzMan}</b>${SM_GOLD_SVG}</span>` : ""}`;
   const truhe = S.dq.bonus
@@ -2207,49 +2202,35 @@ VIEWS.home = () => {
     : bereit
     ? `<button class="sb-band bereit" id="truheBtn" aria-label="Schatztruhe mit drei Schlüsseln öffnen"><span class="sb-truhe">${truheZu(3, true)}</span><span class="sb-btx"><b>Truhe öffnen!</b><small>${lohnH}</small></span></button>`
     : `<div class="sb-band" aria-label="Schatztruhe – ${erledigt} von 3 Schlüsseln"><span class="sb-truhe">${truheZu(erledigt, true)}</span><span class="sb-btx"><b>Noch ${3 - erledigt} Schlüssel</b><small>${lohnH}</small></span></div>`;
+  return `<section class="heute3 sb ${S.dq.bonus ? "fertig" : ""}" aria-label="Tagesaufgaben, ${erledigt} von 3 erledigt"><ul>${aufg}</ul>${truhe}</section>`;
+}
+function aufgabenFenster() {
+  if (document.body.classList.contains("spiel-laeuft")) { toast(`${svg("star")}<div>Die Tagesaufgaben kannst du nach der Runde öffnen.</div>`); return; }
+  if (document.querySelector(".modal")) return;
+  neuerTag(); hudTruhe();
+  if (aufgabenStand().bereit) { truheOeffnen($("hTruBtn")); return; }
+  const m = modal(`<div class="auf-kopf"><h2>Aufgaben von heute</h2><button class="auf-x" data-close="" aria-label="Schließen">×</button></div>${aufgabenHtml()}`);
+  m.classList.add("aufgaben"); m.dataset.frei = "1";
+  m.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { m.remove(); SFX.tap(); go(b.dataset.go, b.dataset.arg); });
+}
+/* 10.206 Neue Startseite (MiDo 27.12.2026): Bibelleseplan, Lernvers, Events. Die Spielarten stehen nur noch in der Fußleiste,
+   Schatztruhe, Sammelalbum und Laden als Medaillons in der Kopfzeile. Alles passt ohne Scrollen (geprüft bei 390 × 844 und 360 × 740). */
+VIEWS.home = () => {
+  neuerTag(); save();
+  const vKey = VERS_DES_TAGES[dayNum(today()) % VERS_DES_TAGES.length];
   /* 10.55: Hinweis mit × schließen – kommt für dieses Siegel nicht wieder, bis es aufgefrischt wurde (S.siegelZu[id] = letzter Eintrag) */
   const siegelZuKey = t => String(Math.max(...t));
   const siegel = (() => { const zu = S.siegelZu || {}, f = Object.entries(KETTEN).map(([id, k]) => ({ id, k, t: S.meister[id] || [] })).filter(x => x.t.length && siegelRest(x.t) <= 5 && zu[x.id] !== siegelZuKey(x.t)).sort((a, b) => siegelRest(a.t) - siegelRest(b.t))[0];
       return f ? `<div class="erinnerung-w"><button class="er-x" data-siegelzu="${f.id}" data-zukey="${esc(siegelZuKey(f.t))}" aria-label="Hinweis schließen">×</button><button class="erinnerung" data-go="spielen">${siegelHtml(siegelStufe(f.t), siegelFrisch(f.t), true)}<span><b>${siegelFrisch(f.t) ? `Dein Siegel „${esc(f.k.name)}“ verblasst in ${siegelRest(f.t)} Tag(en)` : `Dein Siegel „${esc(f.k.name)}“ ist verblasst`}</b><span class="small muted">Jetzt die Kette wiederholen und auffrischen${siegelFrisch(f.t) ? "" : ` (+${AUFFRISCH_TAL} Talente)`}</span></span></button></div>` : ""; })();
-  /* 9.15: Startseite – vier Kacheln 2×2, Logo ragt oben heraus */
-  const ktKachel = (go, c, logo, titel, sub, n = 0, subAttr = "") => `<button class="kt" data-go="${go}" style="--c:${c}" aria-label="${titel}${n ? ` – ${n} ${n === 1 ? "Duell wartet" : "Duelle warten"}` : ""}"><span class="kt-logo${/^<svg/.test(logo) && !logo.includes('id="dlR"') ? " med" : ""}">${logo}</span><span class="kt-tx"><b>${titel}</b><small${subAttr}>${sub}</small></span>${n ? `<i class="kt-n">${n}</i>` : ""}</button>`;
-  const ezZeile = (go, ar, ic, t, sub, ecke = "") => `<button class="ez" data-ar="${ar}" data-go="${go}"><span class="ez-ic">${ic}</span><span class="ez-tx"><b>${t}</b><small>${sub}</small></span>${ecke}<i class="ez-pf">›</i></button>`;
-  /* 8.2: „Dein Tag“ entfällt – der Kopf IST die Tagesaufgabe (Truhe statt Sonne, Schlüssel rechts), darunter wie gewohnt der Kringel-Bogen.
-     Antippen klappt die drei Aufgaben auf; ist die Truhe bereit, öffnet der Kopf direkt die Truhe. */
-  const keysH = `<span class="ez-keys${S.dq.bonus ? " verbraucht" : ""}" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < erledigt ? "an" : ""}">${SCHLUESSEL}</i>`).join("")}</span>`;
-  const kopfTitel = S.dq.bonus ? `<span class="kt-lang">Geöffnet!</span><span class="kt-kurz"><small class="kt-heute">Truhe</small>fertig</span>` : bereit ? `<span class="kt-lang">Öffnen!</span><span class="kt-kurz"><small class="kt-heute">Truhe</small>öffnen</span>` : `<small class="kt-heute">Heute </small>${erledigt}/3`;  /* 10.60: „Heute“ eigenes Wort (in der schmalen Kopfzeile darüber) */
-  const kopfSub = S.dq.bonus ? "Belohnung abgeholt" : bereit ? "Truhe antippen zum Öffnen" : typeof smTruheManna === "function" && smTruheManna() ? `3 Aufgaben = Truhe + ${smTruheManna()} Manna` : "3 Aufgaben = 1 Schatztruhe";
-  /* 10.78: Truhen-Karte (Michaels Wahl „1“ + Leuchten der „Bühne“) – bei 1–2 Events breiter mit Titel, Schlüssel-Haltern und Belohnung; Lichtstrahlen hinter der Truhe */
-  const ktInfo = `<span class="kt-info${S.dq.bonus ? " erhalten" : bereit ? " bereit" : ""}" aria-hidden="true"><b class="kt-i-t">${S.dq.bonus ? "Truhe geöffnet" : bereit ? "Truhe öffnen!" : "Schatztruhe"}</b>
-    <span class="kt-i-s">${[0, 1, 2].map(i => { const an = S.dq.bonus || i < erledigt; return `<i class="${an ? "an" : ""}">${an ? SCHLUESSEL : SCHLOSS(false)}</i>`; }).join("")}</span>
-</span>`;  /* 10.79: Belohnung (XP/Talente/Manna) neben der Truhe entfällt – Michaels Wunsch */
-  const kopfInnen = `<span class="kt-licht" aria-hidden="true"></span><span class="bk-med truhe${S.dq.bonus ? " offen" : ""}" style="--p:${S.dq.bonus || bereit ? 100 : Math.round(erledigt / 3 * 100)}">${S.dq.bonus ? TRUHE_AUF + `<i class="truhe-haken">✓</i>` : truheZu(bereit ? 3 : erledigt, true)}</span><div class="bk-t"><h1 class="${S.dq.bonus || bereit ? "kt-wort" : "kt-zahl"}">${kopfTitel}</h1><span>${kopfSub}</span></div>${keysH}${ktInfo}`;
-  const kopf = bereit
-    ? `<div class="bkopf start-aufg" style="--bk:#f2c14e"><button class="bk-kopf bk-aufg bereit" id="truheKopf" aria-label="Schatztruhe mit drei Schlüsseln öffnen">${kopfInnen}</button></div>`
-    : `<div class="bkopf start-aufg" style="--bk:#f2c14e"><details class="bk-aufg-d"><summary class="bk-kopf bk-aufg" aria-label="Tagesaufgaben: ${erledigt} von 3 geschafft">${kopfInnen}</summary>
-        <section class="heute3 sb ${S.dq.bonus ? "fertig" : ""}" aria-label="Tagesaufgaben, ${erledigt} von 3 erledigt"><ul>${aufg}</ul>${truhe}</section></details></div>`;
-  screen.innerHTML = `<div class="stack start start2 start8">
-    ${kopf}
-    ${siegel}
+  screen.innerHTML = `<div class="stack start start2 start9">
     ${lpKarteHtml()}
     <div class="start-vers">${MONATSVERSE[monatKey()] ? lvStartHtml(lvMonate().includes(lvAnsicht) ? lvAnsicht : (lvAnsicht = monatKey()), lvMonate()) : `<button class="vers-zeile" id="versZeile" aria-expanded="false">${versHtml(vKey, "tag klein")}<span class="vz-mehr">mehr</span></button>`}</div>
-    <div class="kt-grid">
-      ${ktKachel("lernen", "var(--ar-lernen)", svg("book"), "Lektionen", "66 Bücher")}
-      ${ktKachel("spielen", "var(--ar-spielen)", svg("user"), "Solo", "Blitz · Ketten")}
-      ${(() => { const es = edStartSub(); return ktKachel("bib", "#7be04a", `<img src="icons/biblionaer-logo.webp" alt="">`, "Biblionär", es ? es.html : bibN ? (bibN === 1 ? "1 Duell wartet" : `${bibN} Duelle warten`) : "15 Fragen", bibN, es ? es.attr : ""); })()}
-      ${ktKachel("duelle", "#e0463c", DUELL_LOGO, "Arena", duN ? (duN === 1 ? "1 Duell wartet" : `${duN} Duelle warten`) : "Zum Duell", duN)}
-    </div>
-    ${entwickler && postfachNeu ? `<button class="erinnerung pf-hinweis" data-go="postfach">${svg("chat")}<span><b>${postfachNeu} ${postfachNeu === 1 ? "neue Meldung" : "neue Meldungen"} im Postkasten</b><span class="small muted">Feedback, Status und Datenbank</span></span></button>` : ""}
-    <div class="fb-abstand" aria-hidden="true"></div>
-    ${entwickler && postfachNeu ? "" : /* 10.182: beim Verwalter steht hier schon die Postkasten-Zeile */ `<button class="fb-karte" id="fbLinkStart" aria-label="Feedback an den Entwickler"><span class="fb-bild">${FB_BILD}</span><span class="fb-tx"><b>Feedback an den Entwickler</b><small>Idee, Lob oder Fehler? Schreib mir!</small></span></button>`}
+    ${evKarteHtml()}
+    ${siegel}
   </div>`;
-  evVorab();
+  evVorab(); hudTruhe();
   wireGo(); lpKarteVerdrahten();
-  if ($("fbLinkStart")) $("fbLinkStart").onclick = () => { SFX.tap(); feedbackOeffnen(); };
   screen.querySelectorAll("[data-siegelzu]").forEach(b => b.onclick = ev => { ev.stopPropagation(); SFX.tap(); S.siegelZu = Object.assign({}, S.siegelZu, { [b.dataset.siegelzu]: b.dataset.zukey }); save(); const w = b.closest(".erinnerung-w"); if (w) w.remove(); });
-  const tb = $("truheBtn"); if (tb) tb.onclick = () => truheOeffnen(tb);
-  const tk = $("truheKopf"); if (tk) tk.onclick = () => truheOeffnen(tk);
-  const td = $("torDuell"); if (td) td.onclick = () => { SFX.tap(); go("duelle"); };
   lvVerdrahten(); { const sv = screen.querySelector(".start-vers"); if (sv && sv.querySelector("[data-lvk]")) lvStartVerdrahten(sv); }
   if (S.lbName && !levelNachreichen()) levelNachholen();
   const vz = $("versZeile"); if (vz) { vz.onclick = () => { const auf = vz.getAttribute("aria-expanded") !== "true"; vz.setAttribute("aria-expanded", auf); };
@@ -3274,12 +3255,15 @@ VIEWS.profil = () => {
       <div class="pf2-xp pf3-xp" aria-label="Fortschritt bis Level ${li.n + 1}"><div class="pf2-bar"><i style="width:${li.p.toFixed(1)}%"></i></div><span><b>${pkt(Math.round(S.xp))} XP</b> · noch ${pkt(li.fehlt)} bis Level ${li.n + 1}</span></div>
       ${!S.pid && !S.offlineOnly ? `<div class="small muted pf3-hinw">Erscheint in der Rangliste, sobald Internet da ist.</div>` : ""}
     </section>
+    ${postNeu() ? `<button class="pf2-zeile pf2-k pf3-z pf-post" id="pfBrief"><span class="pf2-ic">${svg("post")}</span><span class="pf2-tx"><b>Post vom Entwickler</b></span><span class="pk-zahl">${postNeu()}</span>${PF_IC.pfeil}</button>` : ""}
+    ${entwickler || pkVorab() ? `<button class="pf2-zeile pf2-k pf3-z pf-post" data-go="postfach"><span class="pf2-ic">${svg("post")}</span><span class="pf2-tx"><b>Postkasten</b></span>${postfachNeu ? `<span class="pk-zahl">${postfachNeu > 99 ? "99+" : postfachNeu}</span>` : pkOffenPruef ? `<small class="pf3-w">zu prüfen</small>` : ""}${PF_IC.pfeil}</button>` : ""}
     ${gemKarteHtml()}
     <section class="pv pv-eigen" id="pvEigen">${pvTeilHtml(true)}</section>
     ${zeile("share", "share", "Mit Freunden teilen", "QR-Code")}
     ${deferredInstall && !S.appBonus ? `<button class="pf2-zeile pf2-k pf3-z" id="pfInstall"><span class="pf2-ic">${svg("down")}</span><span class="pf2-tx"><b>App installieren</b></span><small class="pf3-w">+${APP_BONUS} Talente</small>${PF_IC.pfeil}</button>` : ""}
     ${entwickler ? `<button class="pf2-zeile pf2-k pf3-z" id="edVorschauBtn"><span class="pf2-ic">${svg("biblionaer")}</span><span class="pf2-tx"><b>Sondereditionen</b></span><small class="pf3-w">${ED_REIHE.filter(edVorschau).length ? `${ED_REIHE.filter(edVorschau).length} Vorschau` : "vorab testen"}</small>${PF_IC.pfeil}</button>` : ""}
     ${(BETA || betaDarfLokal()) && online ? `<button class="pf2-zeile pf2-k pf3-z" id="betaSchalter"><span class="pf2-ic">${svg("star")}</span><span class="pf2-tx"><b>Beta-Version</b></span><small class="pf3-w">${BETA ? "an – zurück zu Live" : "aus – Neues testen"}</small>${PF_IC.pfeil}</button>` : ""}
+    <button class="pf2-zeile pf2-k pf3-z gs-schalter" id="tonSchalterP" aria-pressed="${!S.mute}"><span class="pf2-ic">${svg("sound")}</span><span class="pf2-tx"><b>Ton</b></span><small class="pf3-w">${S.mute ? "aus" : "an"}</small><i class="gs-knopf"></i></button>
     <button class="pf2-zeile pf2-k pf3-z gs-schalter" id="dmSchalterP" aria-pressed="${dunkelAn()}"><span class="pf2-ic">${svg("star")}</span><span class="pf2-tx"><b>Dunkelmodus</b></span><small class="pf3-w">${dunkelAn() ? "an" : "aus"}</small><i class="gs-knopf"></i></button>
     <button class="pf2-zeile pf2-k pf3-z gs-schalter pf-gross" id="gsSchalterP" aria-pressed="${grossAn()}"><span class="pf2-ic">${svg("eye")}</span><span class="pf2-tx"><b>Große Schrift</b></span><small class="pf3-w">${grossAn() ? "an" : "aus"}</small><i class="gs-knopf"></i></button>
     ${entwickler && online ? kennungHtml("kennProfil") : ""}
@@ -3294,6 +3278,8 @@ VIEWS.profil = () => {
   if ($("betaSchalter")) $("betaSchalter").onclick = () => { SFX.tap(); kanalFrage(); };
   /* 9.60: Freigabe für die Beta-Version nur hier prüfen (höchstens 1× je Stunde) – erscheint/verschwindet der Schalter, Profil neu zeichnen */
   if (!BETA && online && S.pid) betaPruefen(false).then(neu => { if (neu && current === "profil" && !document.querySelector(".modal")) go("profil"); }).catch(() => {});
+  if ($("pfBrief")) $("pfBrief").onclick = () => { SFX.tap(); dlgFenster(); };
+  $("tonSchalterP").onclick = () => { const b = $("tonSchalterP"); tonSetzen(!!S.mute); b.setAttribute("aria-pressed", !S.mute); b.querySelector("small").textContent = S.mute ? "aus" : "an"; };
   $("dmSchalterP").onclick = () => { SFX.tap(); const b = $("dmSchalterP"); dunkelSetzen(!dunkelAn()); b.setAttribute("aria-pressed", dunkelAn()); b.querySelector("small").textContent = dunkelAn() ? "an" : "aus"; };
   $("gsSchalterP").onclick = () => { SFX.tap(); const b = $("gsSchalterP"); grossSetzen(!grossAn()); b.setAttribute("aria-pressed", grossAn()); b.querySelector("small").textContent = grossAn() ? "an" : "aus"; };
   $("fbLink2").onclick = () => { SFX.tap(); feedbackOeffnen(); };
@@ -4136,7 +4122,7 @@ function dlgMerken() { dlgGezeigt = Date.now(); try { localStorage.setItem("bq-d
 function dlgListeMerken(l) { DLG = l; try { localStorage.setItem("bq-dlgl-" + S.pid, JSON.stringify(l.slice(-30))); } catch (e) {} }
 function dlgListeLaden() { if (DLG || !S.pid) return; try { const l = JSON.parse(localStorage.getItem("bq-dlgl-" + S.pid) || "null"); if (Array.isArray(l)) DLG = l; } catch (e) {} }
 const dlgGelesen = () => { S.dlgGesehen = Math.max(0, S.dlgGesehen || 0, ...(DLG || []).map(m => m.zeit)); save(); renderHud(); };
-/* Neue Nachrichten vom Entwickler als Fenster: Antworten · Als gelesen markieren · Später (Brief bleibt oben rechts) */
+/* Neue Nachrichten vom Entwickler als Fenster: Antworten · Als gelesen markieren · Später (die rote Zahl bleibt) */
 function dlgFenster() {
   const neu = (DLG || []).filter(m => m.von === "dev" && m.zeit > (S.dlgGesehen || 0)); if (!neu.length) { go("dialog"); return; }
   const n = neu.length, zeig = neu.slice(-3);
@@ -4149,7 +4135,7 @@ function dlgFenster() {
 function dlgZeigen() {
   const neu = (DLG || []).filter(m => m.von === "dev" && m.zeit > (S.dlgGesehen || 0)); if (!neu.length || gesperrt) return;
   const z = Math.max(...neu.map(m => m.zeit)); let pop = 0; try { pop = +localStorage.getItem("bq-dlgpop-" + S.pid) || 0; } catch (e) {}
-  if (z <= pop) return; /* dieses Fenster kam schon einmal – danach erinnert nur noch der Brief oben rechts */
+  if (z <= pop) return; /* dieses Fenster kam schon einmal – danach erinnert nur noch die rote Zahl am Bild */
   if (!DLG_RUHIG.includes(current) || document.querySelector(".modal, .sm-ov, .sm-flug, .sm-tour, .truhe-fx, .sb-ov") || document.body.classList.contains("spiel-laeuft")) return;
   try { localStorage.setItem("bq-dlgpop-" + S.pid, String(z)); } catch (e) {}
   dlgFenster(); SFX.coin && SFX.coin();
@@ -7005,9 +6991,10 @@ setTimeout(() => { try { const v = JSON.parse(sessionStorage.getItem("bq-upd") |
 try { const von = new URLSearchParams(location.search).get("von"); if (von && /^[\w-]{4,64}$/.test(von)) { if (!S.lbName && !S.eingeladenVon) S.eingeladenVon = von; history.replaceState(null, "", location.pathname); } } catch (e) {}
 $("hWer").onclick = () => { SFX.tap(); if (!S.lbName) { go("name"); return; } go("profil"); };
 $("hTalBtn").onclick = () => { SFX.tap(); go("ich"); };
+$("hTruBtn").onclick = () => { SFX.tap(); aufgabenFenster(); };
 /* 9.0: Bestehende Spieler gehören zu den Freien Baptisten Eichstätt */
 if (!S.gem) { if (S.lbName || S.xp > 0) { S.gem = GEM_STANDARD; S.gemGesendet = GEM_STANDARD; } else { S.gem = "gast"; S.gemNeu = false; S.nachAb = Date.now(); } } /* 9.7: neue Spieler sind Gast und treten mit dem Passwort bei */
-neuerTag(); applyTheme(); renderMute(); renderHud(); checkBadges(); geraetSpeichern(); go("home");
+neuerTag(); applyTheme(); renderHud(); checkBadges(); geraetSpeichern(); go("home");
 /* 10.114: Start-Bild endet erst, wenn auch sammel.js/advent.js/schaetz.js geladen sind (index.html) – vorher sah man die Kopfleiste
    ohne Album-Kapsel und die Symbole rutschten beim Nachladen zur Seite. */
 /* Mehrere Spieler auf dem Gerät? Dann beim Start fragen, wer spielt */

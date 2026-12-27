@@ -54,13 +54,22 @@ function lpDran() {
    10.187 (MiDo): Hier wird nicht abgehakt. Ein Tipp öffnet das Kapitel, der Haken kommt nach dem Lesen am Ende des Textes.
    d = { k: Zeile oben, i: Kapitel } oder { k, t } an Tagen ohne Kapitel */
 const LP_SCHLOSS = `<svg viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="9" width="16" height="12" rx="3" fill="#cfd6ff"/><path d="M5.5 9V6.500a4.500 4.500 0 0 1 9 0V9" fill="none" stroke="#cfd6ff" stroke-width="2.600"/></svg>`.replace(/(\.\d)00/g, "$1");
-function lpFelder(d) {
+/* 10.206: kleines Bild zum Kapitel (Ausschnitte aus der Bibelreise, lesebilder/<Name>.webp) */
+function lpBild(i) {
+  const [b, k] = LP_PLAN[i || 0], ev = { Matthäus: [26, 27, 28], Markus: [14, 15, 16], Lukas: [22, 23, 24], Johannes: [13, 19, 20] }[b];
+  if (ev) return k >= ev[2] ? "grab" : k === ev[1] ? "kreuz" : k === ev[0] ? "mahl" : { Matthäus: "berg", Markus: "boot", Lukas: "baum", Johannes: "brunnen" }[b];
+  if (b === "Apostelgeschichte") return k < 3 ? "pfingsten" : k < 9 ? "tempel" : k === 9 ? "licht" : k < 27 ? "paulus" : "schiff";
+  if (b === "Offenbarung") return k === 1 ? "patmos" : k < 5 ? "tuer" : k < 21 ? "lamm" : "stadt";
+  return /Hebräer|Jakobus|Petrus|Judas/.test(b) ? "haus" : /\. Johannes/.test(b) ? "tuer" : "paulus";
+}
+function lpFelder(d, bild) {
+  const vb = bild ? `<i class="lp-vb" style="background-image:url(lesebilder/${lpBild(d.i)}.webp)" aria-hidden="true"></i>` : "";
   const kurz = x => x.replace(/&shy;/g, "").length;
   const feld = (kl, attr, klein, gross, rechts) => `<div class="lp-fe ${kl}"><button class="lp-ft" ${attr}><span><small>${klein}</small><b${kurz(gross) > 13 ? ' class="lang"' : kurz(gross) > 10 ? ' class="mit"' : ""}>${gross}</b></span>${rechts}</button></div>`;
-  if (d.t || d.plan && lpHeute() < LP_START) return `<div class="lp-felder">${feld("", 'data-go="leseplan"', d.k, d.t || lpNameH(d.i), "")}${feld("dran", 'data-go="leseplan"', "Ansehen", "Leseplan", '<i class="lp-pf" aria-hidden="true">›</i>')}</div>`;
+  if (d.t || d.plan && lpHeute() < LP_START) return `<div class="lp-felder${bild ? " mit-bild" : ""}">${vb}${feld("", 'data-go="leseplan"', d.k, d.t || lpNameH(d.i), "")}${feld("dran", 'data-go="leseplan"', "Ansehen", "Leseplan", '<i class="lp-pf" aria-hidden="true">›</i>')}</div>`;
   const i = d.i, ok = lpGelesen(i), q = lpBestanden(i), hat = lpHatQuiz(i);
-  return `<div class="lp-felder">${feld(ok ? "" : "dran", `data-go="lesetag" data-arg="${i}"`, ok ? "Gelesen" : d.k, lpNameH(i), ok ? '<span class="lp-c an" aria-hidden="true"><i>✓</i></span>' : '<i class="lp-pf" aria-hidden="true">›</i>')}${
-    feld(ok && hat && !q ? "dran" : ok ? "" : "zu", hat && ok ? `data-go="lesequiz" data-arg="${i}"` : `data-lpzu="${hat ? "" : 1}"`, q ? "Bestanden" : !hat ? "Folgt noch" : ok ? "Jetzt starten" : "5 Fragen", "Quiz", ok && hat && !q ? '<i class="lp-pf" aria-hidden="true">›</i>' : `<span class="lp-c${q ? " an" : ""}" aria-hidden="true"><i>${q ? "✓" : LP_SCHLOSS}</i></span>`)}</div>`;
+  return `<div class="lp-felder${bild ? " mit-bild" : ""}">${vb}${feld(ok ? "" : "dran", `data-go="lesetag" data-arg="${i}"`, ok ? "Gelesen" : d.k, lpNameH(i), ok ? '<span class="lp-c an" aria-hidden="true"><i>✓</i></span>' : '<i class="lp-pf" aria-hidden="true">›</i>')}${
+    feld(ok && hat && !q ? "dran" : ok ? "" : "zu", hat && ok ? `data-go="lesequiz" data-arg="${i}"` : `data-lpzu="${hat ? "" : 1}"`, q ? bild ? "fertig" : "Bestanden" : !hat ? bild ? "folgt" : "Folgt noch" : ok ? "Jetzt starten" : bild ? "danach" : "5 Fragen", "Quiz", ok && hat && !q ? '<i class="lp-pf" aria-hidden="true">›</i>' : `<span class="lp-c${q ? " an" : ""}" aria-hidden="true"><i>${q ? "✓" : LP_SCHLOSS}</i></span>`)}</div>`;
 }
 /* Felder bedienen */
 function lpFelderVerdrahten(el) {
@@ -71,7 +80,7 @@ function lpFelderVerdrahten(el) {
 function lpKarteHtml() {
   if (!lpAn()) return "";
   const z = lpZahl();
-  return `<section class="lp-karte" aria-label="Bibelleseplan"><button class="lp-auf" data-go="leseplan" aria-label="Bibelleseplan öffnen, ${z} von ${LP_PLAN.length} Kapiteln gelesen"><span class="lp-md">${svg("book")}</span><span class="lp-bd">Bibelleseplan ${LP_JAHR}</span><span class="lp-za"><b>${z}</b> von ${LP_PLAN.length} ›</span></button>${lpFelder(lpDran())}</section>`;
+  return `<section class="lp-karte" aria-label="Bibelleseplan"><button class="lp-auf" data-go="leseplan" aria-label="Bibelleseplan öffnen, ${z} von ${LP_PLAN.length} Kapiteln gelesen"><span class="lp-md">${svg("kette-bibel")}</span><span class="lp-bd">Bibelleseplan ${LP_JAHR}</span><span class="lp-za"><b>${z}</b> von ${LP_PLAN.length} ›</span></button>${lpFelder(lpDran(), true)}</section>`;
 }
 const lpKarteVerdrahten = () => lpFelderVerdrahten(screen.querySelector(".lp-karte"));
 
