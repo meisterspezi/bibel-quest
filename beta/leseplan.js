@@ -1,6 +1,6 @@
 /* Bibelbuch-Quest – 10.173: Bibelleseplan 2027 der Gemeinde („5×5“: das Neue Testament, Montag bis Freitag je ein Kapitel)
    - 10.182 (MiDo): Karte „Zwei Felder“ (links lesen und abhaken, rechts Quiz), Übersicht nach Wochen, diese Woche zuerst.
-   - Tageskarte auf der Startseite, Übersicht je Monat zum Abhaken, Kapitel lesen, danach Quiz mit 5 Fragen.
+   - Tageskarte auf der Startseite, Übersicht je Monat zum Abhaken, Kapitel lesen, danach Quiz mit 5 Fragen aus einem Pool von 10.
    - Bibeltext (Schlachter 2000): je Kapitel eine Datei bibel/<Nr im Plan, ab 1>.json = [["1", "Verstext"], ["", "Zwischenüberschrift"], ["+", "Vers geht nach der Überschrift weiter"], …].
      Quelle: nur der Bibeltext aus einer PDF von MiDo (neue Rechtschreibung, Textstand Mai 2003), ohne Fußnoten, Parallelstellen und Erklärungen.
      Solange LP_TEXT = false ist oder eine Datei fehlt, führt ein Link zum Kapitel auf schlachterbibel.de.
@@ -136,13 +136,15 @@ function lpFragenLaden() {
   if (typeof LESEPLAN_FRAGEN !== "undefined") return Promise.resolve();
   return lpLader || (lpLader = new Promise((ok, fehler) => { const s = document.createElement("script"); s.src = "fragen-leseplan.js"; s.onload = ok; s.onerror = () => { lpLader = null; s.remove(); fehler(); }; document.head.appendChild(s); }));
 }
+/* 10 Fragen je Kapitel, bei jedem Versuch werden 5 neu gezogen (MiDo 27.12.) */
+const lpZiehen = pool => shuffle(pool).slice(0, LP_N);
 async function lpAnsichtQuiz(arg) {
   const i = +arg | 0; if (!lpGelesen(i) || !lpHatQuiz(i)) { go("lesetag", i); return; }
   screen.innerHTML = `<div class="stack lp-seite">${lpKopf("Quiz", esc(lpName(i)), "leseplan", lpMonat(LP_TAGE[i]))}<p class="lp-hin">Die Fragen werden geladen …</p></div>`; wireGo();
   const hier = screen.firstElementChild;
   try { await lpFragenLaden(); } catch (e) { if (hier.isConnected) hier.querySelector(".lp-hin").textContent = "Das Quiz lädt gerade nicht. Bitte kurz mit dem Internet verbinden."; return; }
   if (!hier.isConnected) return; /* Seite inzwischen verlassen */
-  const fragen = LESEPLAN_FRAGEN[lpName(i)], r = [];
+  const pool = LESEPLAN_FRAGEN[lpName(i)], r = []; let fragen = lpZiehen(pool);
   const kopf = s => lpKopf("Quiz", `${esc(lpName(i))} · ${s}`, "leseplan", lpMonat(LP_TAGE[i]));
   const frage = () => {
     const x = r.length, f = fragen[x];
@@ -155,18 +157,20 @@ async function lpAnsichtQuiz(arg) {
     kn.forEach(b => b.onclick = () => {
       if (r.length !== x) return; const ok = b.dataset.o === "0"; r.push(ok); kn.forEach(y => { y.disabled = true; }); b.classList.add(ok ? "richtig" : "falsch");
       if (ok) SFX.right(x); else SFX.wrong();
+      if (ok && typeof smQuizRichtig === "function") smQuizRichtig(); /* je 10 richtige Antworten 1 Manna, gemeinsam mit dem Regenbogen-Quiz (sammel.js) */
       screen.querySelector(".lp-ant").innerHTML = ok ? "<b>Richtig!</b>" : `<b>Leider nicht richtig.</b> Lies nach in ${esc(f.ref)}.`;
       w.disabled = false; w.focus({ preventScroll: true });
     });
     w.onclick = () => { SFX.tap(); if (r.length < LP_N) frage(); else ende(); };
   };
   const ende = () => {
-    const n = r.filter(Boolean).length, voll = n === LP_N; if (voll && !lpBestanden(i)) lpSetzen(i, 9);
+    const n = r.filter(Boolean).length, voll = n === LP_N; let manna = 0;
+    if (voll && !lpBestanden(i)) { lpSetzen(i, 9); if (typeof smQuizBestanden === "function") manna = smQuizBestanden() | 0; } /* 5 Manna, je Kapitel nur beim ersten Bestehen */
     screen.innerHTML = `<div class="stack lp-seite">${kopf("Ergebnis")}<section class="lp-ende${voll ? " ok" : ""}"><span class="lp-gr">${n}/${LP_N}</span><h2>${voll ? "Bestanden!" : n >= 3 ? "Fast geschafft" : "Lies noch einmal nach"}</h2>
-      <p>${voll ? "Alle fünf Fragen richtig beantwortet." : `Zum Bestehen müssen alle fünf Antworten richtig sein.<br>Lies nach: ${fragen.filter((_, k) => !r[k]).map(f => esc(f.ref)).join(", ")}`}</p>
-      ${voll ? `<button class="lp-b voll" data-go="leseplan" data-arg="${lpMonat(LP_TAGE[i])}">Zum Leseplan</button>` : `<button class="lp-b voll" id="lpNeu">Noch einmal versuchen</button><a class="lp-sek" href="${lpLink(i)}" target="_blank" rel="noopener">Kapitel noch einmal lesen</a>`}</section></div>`;
+      <p>${voll ? "Alle fünf Fragen richtig beantwortet." + (manna ? `<br><b>+${manna} Manna</b>` : "") : `Zum Bestehen müssen alle fünf Antworten richtig sein.<br>Lies nach: ${fragen.filter((_, k) => !r[k]).map(f => esc(f.ref)).join(", ")}`}</p>
+      ${voll ? `<button class="lp-b voll" data-go="leseplan" data-arg="${lpMonat(LP_TAGE[i])}">Zum Leseplan</button>` : `<button class="lp-b voll" id="lpNeu">Noch einmal versuchen</button><button class="lp-sek" data-go="lesetag" data-arg="${i}">Kapitel noch einmal lesen</button>`}</section></div>`;
     wireGo(); scrollTo(0, 0); if (voll) SFX.win();
-    const neu = $("lpNeu"); if (neu) neu.onclick = () => { SFX.tap(); r.length = 0; frage(); };
+    const neu = $("lpNeu"); if (neu) neu.onclick = () => { SFX.tap(); r.length = 0; fragen = lpZiehen(pool); frage(); };
   };
   frage();
 }
