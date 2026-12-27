@@ -3,6 +3,7 @@
    - 10.174 (MiDo 27.12.2026): Ein Quiz kostet 1 Goldkarte aus dem Goldsack. Wer nicht besteht, wiederholt es für dieselbe Karte beliebig oft ohne weitere Kosten.
      Keine Grenze pro Tag: Solange eine Goldkarte im Sack ist, geht auch das nächste Quiz.
    - 10.178 (MiDo 27.12.2026): Läuft in beiden Bereichen gleich, mit demselben Goldsack. Unter „Bücher“ wird ein Buch ausgelost, unter „Personen“ eine Person.
+   - 10.188: Der Knopf „Quiz“ steht immer neben dem Goldsack und zeigt, was noch fehlt.
    - 3 Fragen mit je 4 Antworten, alle 3 müssen stimmen. Einmal je Quiz hilft der Bibel-Joker: Er nennt die Stelle und führt zum Nachlesen (Schlachter 2000).
    - Je Karte gibt es 6 Fragen (fragen-buecher.js, fragen-personen.js, laden erst beim Quiz). Nach jedem Fehlversuch wechseln sie zu den anderen 3.
    - Der Stand liegt in smInit().rq: n/e = begonnene/beendete Durchgänge, b = Bücher im Regenbogen-Glanz (Personen: Stufe 4 im Album),
@@ -29,18 +30,24 @@ const rqAbschnitte = k => SA[k].gruppen().filter(g => !g.ab && g.idx.every(i => 
 function rqLosen(k) { const z = l => l[Math.floor(Math.random() * l.length)], a = z(rqAbschnitte(k).filter(x => x.frei.length)); return a ? z(a.frei) : ""; }
 const rqName = k => SA[k[0]].titel(+k.slice(1));
 
-/* Knopf im Album, sobald es einen Abschnitt ganz in Gold gibt */
+/* Der offene Abschnitt, dem am wenigsten Goldkarten fehlen: { n: Name, da, von }, oder null */
+function rqNaechster(k) {
+  const l = SA[k].gruppen().filter(g => !g.ab).map(g => ({ n: g.n, da: g.idx.filter(i => saStufe(k, i) >= SM_MAX).length, von: g.idx.length })).filter(x => x.da < x.von);
+  return l.sort((a, b) => (a.von - a.da) - (b.von - b.da) || b.da - a.da)[0] || null;
+}
+/* 10.188 Knopf neben dem Goldsack (MiDo: „Quiz direkt am Goldsack“): immer zu sehen, bunt = bereit, dunkel = er zeigt, was noch fehlt */
 function rqLeiste(k) {
-  const l = rqStand().lauf, gold = rqAbschnitte(k); if (!l && !gold.length) return "";
-  const an = l || (saGoldsack() && gold.some(x => x.frei.length));
-  return `<button class="rq-kn${an ? " an" : ""}" id="rqLeiste" aria-label="Regenbogen-Quiz${l ? " fortsetzen: " + esc(rqName(l.k)) : an ? " starten, kostet 1 Goldkarte" : ", so geht es"}"><span class="rq-ic" aria-hidden="true">?</span>${l ? "<i>!</i>" : ""}</button>`;
+  const l = rqStand().lauf, frei = rqAbschnitte(k).some(x => x.frei.length), an = l || (frei && saGoldsack()), z = !an && !frei && rqNaechster(k);
+  const text = l ? "Weiter" : an ? "" : frei ? "Sack leer" : z ? `${z.da}/${z.von} Gold` : "Geschafft";
+  const sagt = l ? "fortsetzen: " + esc(rqName(l.k)) : an ? "starten, kostet 1 Goldkarte" : frei ? "Goldsack ist leer" : z ? `${z.da} von ${z.von} Goldkarten in „${z.n}“` : "alle Karten leuchten";
+  return `<button class="rq-kn${an ? " an" : ""}" id="rqLeiste" aria-label="Regenbogen-Quiz, ${sagt}"><span class="rq-ic" aria-hidden="true">?</span><span><b>Quiz</b>${text ? `<small>${text}</small>` : ""}</span>${l ? "<i>!</i>" : ""}</button>`;
 }
 const RQ_REGELN = `<p>Eine Goldkarte aus dem <b>Goldsack</b> startet das Quiz. Das Los wählt dafür eine Karte aus einem Abschnitt, der ganz in Gold ist: unter „Bücher“ ein Buch, unter „Personen“ eine Person.</p><p><b>3 Fragen</b>, alle müssen stimmen, dann leuchtet die Karte im Regenbogen-Glanz. Nicht geschafft? Wiederhole es kostenlos, so oft du willst.</p>`;
 function rqTippen(k) {
   if (rqStand().lauf) { rqFortsetzen(); return; }
-  const frei = rqAbschnitte(k).some(x => x.frei.length);
+  const frei = rqAbschnitte(k).some(x => x.frei.length), z = rqNaechster(k);
   if (frei && saGoldsack()) { rqStarten(k); return; }
-  saInfo("Regenbogen-Quiz", RQ_REGELN + (frei ? "<p><b>Dein Goldsack ist noch leer.</b> Dort landen doppelte Goldkarten.</p>" : "<p><b>In deinen goldenen Abschnitten leuchten schon alle Karten.</b></p>"));
+  saInfo("Regenbogen-Quiz", RQ_REGELN + (frei ? "<p><b>Dein Goldsack ist noch leer.</b> Dort landen doppelte Goldkarten.</p>" : z ? `<p><b>${z.von - z.da === 1 ? "Es fehlt noch 1 Goldkarte" : `Es fehlen noch ${z.von - z.da} Goldkarten`} in „${z.n}“.</b></p>` : "<p><b>Hier leuchten schon alle Karten.</b></p>"));
 }
 
 /* ---------- Fragen ---------- */
