@@ -1758,13 +1758,17 @@ function aufgabenStand() {
   const l = (S.dq && S.dq.items) || [], n = l.filter(i => i.done).length;
   return { n, geoeffnet: !!(S.dq && S.dq.bonus), bereit: !!S.dq && !S.dq.bonus && (!!S.dq.geschafft || l.length > 0 && n === 3) };
 }
+/* 10.211 „Schatzlicht“ (MiDo 27.12.2026): Licht hinter der Kiste auf Nachtblau, geschafft = grün mit weißem Haken */
+const TRUHE_STERNE = [[13, 17, 3], [51, 15, 3.4], [9, 34, 2], [55, 33, 2.2]].map(([x, y, r]) => { const k = r * .3; return `<path d="M${x} ${y - r}l${k} ${r - k}l${r - k} ${k}l${k - r} ${k}l${-k} ${r - k}l${-k} ${k - r}l${k - r} ${-k}l${r - k} ${-k}Z"/>`; }).join("");
+const truheGrund = ok => `<svg class="tr-grund" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="trGrund" cx=".5" cy=".45" r=".5">${(ok ? [[0, "#eaffdf"], [.5, "#7fe59a"], [.78, "#27a05c"], [1, "#0c5a33"]] : [[0, "#fff2bd"], [.5, "#f0c877"], [.72, "#7467bd"], [1, "#1b2260"]]).map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</radialGradient></defs><circle cx="32" cy="32" r="32" fill="url(#trGrund)"/><g fill="${ok ? "#fff" : "#ffe9a8"}">${TRUHE_STERNE}</g></svg>`;
+const TRUHE_HAKEN = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.4 3.4L13 4.8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function hudTruhe() {
   const b = $("hTruBtn"); if (!b) return;
   let a; try { a = aufgabenStand(); if (typeof truheZu !== "function") return; } catch (e) { return; } /* beim ersten Zeichnen sind die Bilder noch nicht bereit */
   const st = `${a.n}|${a.geoeffnet}|${a.bereit}`; if (b.dataset.st === st) return; b.dataset.st = st;
-  b.style.setProperty("--p", a.geoeffnet || a.bereit ? 100 : Math.round(a.n / 3 * 100)); b.classList.toggle("bereit", a.bereit);
-  $("hTruBild").innerHTML = a.geoeffnet ? TRUHE_AUF : truheZu(a.bereit ? 3 : a.n, true);
-  $("hTru").textContent = a.geoeffnet ? "✓" : a.bereit ? "Öffnen" : `${a.n}/3`;
+  b.style.setProperty("--p", a.geoeffnet || a.bereit ? 100 : Math.round(a.n / 3 * 100)); b.classList.toggle("bereit", a.bereit); b.classList.toggle("fertig", !!a.geoeffnet);
+  $("hTruBild").innerHTML = truheGrund(a.geoeffnet) + (a.geoeffnet ? TRUHE_AUF : truheZu(a.bereit ? 3 : a.n, true));
+  $("hTru").innerHTML = a.geoeffnet ? TRUHE_HAKEN : a.bereit ? "Öffnen" : `${a.n}/3`;
   b.setAttribute("aria-label", a.geoeffnet ? "Tagesaufgaben geschafft, Schatztruhe geöffnet" : a.bereit ? "Schatztruhe öffnen" : `Tagesaufgaben: ${a.n} von 3 geschafft`);
 }
 function renderHud() {

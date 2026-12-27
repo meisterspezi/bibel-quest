@@ -54,6 +54,14 @@ function lpDran() {
    10.187 (MiDo): Hier wird nicht abgehakt. Ein Tipp öffnet das Kapitel, der Haken kommt nach dem Lesen am Ende des Textes.
    d = { k: Zeile oben, i: Kapitel } oder { k, t } an Tagen ohne Kapitel */
 const LP_SCHLOSS = `<svg viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="9" width="16" height="12" rx="3" fill="#cfd6ff"/><path d="M5.5 9V6.500a4.500 4.500 0 0 1 9 0V9" fill="none" stroke="#cfd6ff" stroke-width="2.600"/></svg>`.replace(/(\.\d)00/g, "$1");
+/* 10.211: eigenes Bild je Kapitel (MiDo 27.12.2026), lesebilder/k<Nr>.webp in der Reihenfolge des Plans. So viele Kapitel haben schon eines, die übrigen
+   zeigen das bisherige Bild. Es liegt auch darunter, falls das neue offline noch fehlt. Das Bild vom nächsten Kapitel wird schon geladen. */
+const LP_BILDER_BIS = 21;
+function lpBildCss(i) {
+  const n = (i || 0) + 1, alt = `url(lesebilder/${lpBild(i)}.webp)`;
+  if (n < LP_BILDER_BIS) new Image().src = `lesebilder/k${n + 1}.webp`;
+  return n <= LP_BILDER_BIS ? `url(lesebilder/k${n}.webp),${alt}` : alt;
+}
 /* 10.206: kleines Bild zum Kapitel (Ausschnitte aus der Bibelreise, lesebilder/<Name>.webp) */
 function lpBild(i) {
   const [b, k] = LP_PLAN[i || 0], ev = { Matthäus: [26, 27, 28], Markus: [14, 15, 16], Lukas: [22, 23, 24], Johannes: [13, 19, 20] }[b];
@@ -63,7 +71,7 @@ function lpBild(i) {
   return /Hebräer|Jakobus|Petrus|Judas/.test(b) ? "haus" : /\. Johannes/.test(b) ? "tuer" : "paulus";
 }
 function lpFelder(d, bild) {
-  const vb = bild ? `<i class="lp-vb" style="background-image:url(lesebilder/${lpBild(d.i)}.webp)" aria-hidden="true"></i>` : "";
+  const vb = bild ? `<i class="lp-vb" style="background-image:${lpBildCss(d.i)}" aria-hidden="true"></i>` : "";
   const kurz = x => x.replace(/&shy;/g, "").length;
   const feld = (kl, attr, klein, gross, rechts) => `<div class="lp-fe ${kl}"><button class="lp-ft" ${attr}><span><small>${klein}</small><b${kurz(gross) > 13 ? ' class="lang"' : kurz(gross) > 10 ? ' class="mit"' : ""}>${gross}</b></span>${rechts}</button></div>`;
   if (d.t || d.plan && lpHeute() < LP_START) return `<div class="lp-felder${bild ? " mit-bild" : ""}">${vb}${feld("", 'data-go="leseplan"', d.k, d.t || lpNameH(d.i), "")}${feld("dran", 'data-go="leseplan"', "Ansehen", bild ? "Plan" : "Leseplan", '<i class="lp-pf" aria-hidden="true">›</i>')}</div>`;
