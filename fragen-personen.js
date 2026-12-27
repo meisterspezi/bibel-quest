@@ -1,4 +1,4 @@
-/* Regenbogen-Quiz: 2202 Fragen zu 309 Personen (Schlachter 2000). a[0] ist die richtige Antwort, die App mischt. */
+/* Regenbogen-Quiz: 2710 Fragen zu 309 Personen (Schlachter 2000). a[0] ist die richtige Antwort, die App mischt. */
 const PERSONEN_FRAGEN = {
   adam: [
     { f: "Woraus bildete Gott der HERR Adam?", a: ["Aus Staub von der Erde","Aus Holz","Aus Wasser","Aus Licht"], ref: "1. Mose 2,7" },
@@ -918,7 +918,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wo versteckte sich Saul, als er König werden sollte?", a: ["Bei den Geräten","In einem Brunnen","In einer Höhle","Auf einem Baum"], ref: "1. Samuel 10,22" },
     { f: "Woran erkannte man Saul unter dem Volk?", a: ["Er war einen Kopf größer als alle","Er hatte rotes Haar","Er trug eine Krone","Er ritt ein weißes Pferd"], ref: "1. Samuel 10,23" },
     { f: "Was sagte Samuel, sei besser als Schlachtopfer?", a: ["Gehorsam","Reichtum","Stärke","Weisheit"], ref: "1. Samuel 15,22" },
-    { f: "Was tat David für Saul, wenn der böse Geist kam?", a: ["Er spielte auf der Harfe","Er kochte ihm Suppe","Er las ihm vor","Er tanzte"], ref: "1. Samuel 16,23" }
+    { f: "Was tat David für Saul, wenn der böse Geist kam?", a: ["Er spielte auf der Harfe","Er kochte ihm Suppe","Er las ihm vor","Er tanzte"], ref: "1. Samuel 16,23" },
+    { f: "Wie hieß Sauls Vater?", a: ["Kis","Isai","Ner","Eli"], ref: "1. Samuel 9,1" },
+    { f: "Was goss Samuel über Sauls Haupt aus?", a: ["Öl","Wasser","Wein","Milch"], ref: "1. Samuel 10,1" },
+    { f: "Bei welcher Stadt schlug Saul die Ammoniter?", a: ["Jabes in Gilead","Jericho","Gaza","Hebron"], ref: "1. Samuel 11,9-11" },
+    { f: "Was warf Saul nach David, als dieser auf der Harfe spielte?", a: ["Den Speer","Einen Stein","Seine Krone","Einen Becher"], ref: "1. Samuel 18,10-11" }
   ],
   isai: [
     { f: "In welcher Stadt wohnte Isai?", a: ["In Bethlehem","In Jerusalem","In Nazareth","In Hebron"], ref: "1. Samuel 16,1" },
@@ -926,7 +930,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie viele Söhne führte Isai an Samuel vorüber, bevor David kam?", a: ["Sieben","Drei","Zwölf","Zwei"], ref: "1. Samuel 16,10" },
     { f: "Wo war sein Jüngster, als Samuel kam?", a: ["Bei den Schafen","Auf dem Markt","Im Krieg","Im Tempel"], ref: "1. Samuel 16,11" },
     { f: "Wer war Isais Vater?", a: ["Obed","Boas","Kis","Eli"], ref: "Ruth 4,22" },
-    { f: "Was sollte David seinen Brüdern ins Heerlager bringen?", a: ["Geröstetes Korn und Brote","Schwerter","Neue Schuhe","Einen Brief"], ref: "1. Samuel 17,17" }
+    { f: "Was sollte David seinen Brüdern ins Heerlager bringen?", a: ["Geröstetes Korn und Brote","Schwerter","Neue Schuhe","Einen Brief"], ref: "1. Samuel 17,17" },
+    { f: "Welches Tier schickte Isai mit David zu Saul?", a: ["Einen Esel","Ein Kamel","Ein Pferd","Einen Hund"], ref: "1. Samuel 16,20" },
+    { f: "Wie viele Söhne hatte Isai?", a: ["Acht","Zwölf","Drei","Sieben"], ref: "1. Samuel 17,12" },
+    { f: "Wie viele Käse sollte David dem Obersten von Isai bringen?", a: ["Zehn","Zwei","Fünf","Dreißig"], ref: "1. Samuel 17,18" },
+    { f: "In welches Land brachte David Isai und seine Frau in Sicherheit?", a: ["Nach Moab","Nach Ägypten","Nach Syrien","Nach Babel"], ref: "1. Samuel 22,3-4" }
   ],
   eliab: [
     { f: "Der wievielte Sohn Isais war Eliab?", a: ["Der erste","Der dritte","Der siebte","Der achte"], ref: "1. Samuel 17,13" },
@@ -934,7 +942,11 @@ const PERSONEN_FRAGEN = {
     { f: "Worauf sollte Samuel bei Eliab nicht schauen?", a: ["Auf Aussehen und hohen Wuchs","Auf seine Kleider","Auf sein Alter","Auf sein Pferd"], ref: "1. Samuel 16,7" },
     { f: "Mit wem zog Eliab in den Krieg?", a: ["Mit Saul","Mit Gideon","Mit Josua","Mit Absalom"], ref: "1. Samuel 17,13" },
     { f: "Wie reagierte er, als David im Heerlager nach Goliath fragte?", a: ["Er wurde zornig","Er freute sich","Er gab ihm sein Schwert","Er weinte"], ref: "1. Samuel 17,28" },
-    { f: "Was warf Eliab David vor?", a: ["Vermessenheit und ein böses Herz","Faulheit","Diebstahl","Feigheit"], ref: "1. Samuel 17,28" }
+    { f: "Was warf Eliab David vor?", a: ["Vermessenheit und ein böses Herz","Faulheit","Diebstahl","Feigheit"], ref: "1. Samuel 17,28" },
+    { f: "Wer war Eliabs Vater?", a: ["Isai","Saul","Samuel","Boas"], ref: "1. Samuel 17,13" },
+    { f: "Wie hießen die beiden Brüder, die mit Eliab im Heer waren?", a: ["Abinadab und Schamma","Joab und Asahel","Hophni und Pinehas","Joel und Abija"], ref: "1. Samuel 17,13" },
+    { f: "Nach wem fragte Eliab David im Heerlager?", a: ["Nach den Schafen in der Wüste","Nach seiner Mutter","Nach dem Propheten Samuel","Nach dem Weg nach Hause"], ref: "1. Samuel 17,28" },
+    { f: "Was sah der HERR nach seinen Worten bei Eliab an?", a: ["Das Herz","Die Größe","Die Kleidung","Das Alter"], ref: "1. Samuel 16,7" }
   ],
   david: [
     { f: "Wie hieß Davids Vater?", a: ["Isai","Obed","Saul","Boas"], ref: "1. Samuel 16,1" },
@@ -942,7 +954,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie viele glatte Steine holte David aus dem Bach?", a: ["Fünf","Einen","Drei","Zwölf"], ref: "1. Samuel 17,40" },
     { f: "Was schnitt David Saul in der Höhle heimlich ab?", a: ["Den Zipfel des Obergewands","Eine Haarlocke","Den Gürtel","Den Schuhriemen"], ref: "1. Samuel 24,5" },
     { f: "Wie lange regierte David insgesamt?", a: ["40 Jahre","7 Jahre","20 Jahre","55 Jahre"], ref: "2. Samuel 5,4" },
-    { f: "Was ließ David nach Jerusalem bringen?", a: ["Die Bundeslade","Den brennenden Dornbusch","Die Arche Noahs","Das goldene Kalb"], ref: "2. Samuel 6,12-17" }
+    { f: "Was ließ David nach Jerusalem bringen?", a: ["Die Bundeslade","Den brennenden Dornbusch","Die Arche Noahs","Das goldene Kalb"], ref: "2. Samuel 6,12-17" },
+    { f: "Wer salbte David mitten unter seinen Brüdern?", a: ["Samuel","Nathan","Eli","Zadok"], ref: "1. Samuel 16,13" },
+    { f: "Wo wurde David zuerst zum König über Juda gesalbt?", a: ["In Hebron","In Jerusalem","In Gilgal","In Bethel"], ref: "2. Samuel 2,1-4" },
+    { f: "Wie alt war David, als er König wurde?", a: ["30 Jahre","17 Jahre","40 Jahre","22 Jahre"], ref: "2. Samuel 5,4" },
+    { f: "Welche Burg nahm David ein und nannte sie Stadt Davids?", a: ["Die Burg Zion","Die Burg Antonia","Die Festung Masada","Den Turm von Sichem"], ref: "2. Samuel 5,7" }
   ],
   goliath: [
     { f: "Aus welcher Stadt kam Goliath?", a: ["Aus Gat","Aus Gaza","Aus Jericho","Aus Ninive"], ref: "1. Samuel 17,4" },
@@ -950,7 +966,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie groß war Goliath?", a: ["Sechs Ellen und eine Spanne","Drei Ellen","Zehn Ellen","Vier Ellen und eine Spanne"], ref: "1. Samuel 17,4" },
     { f: "Wie viele Tage lang trat Goliath morgens und abends vor Israel hin?", a: ["40","3","7","12"], ref: "1. Samuel 17,16" },
     { f: "Womit besiegte David Goliath?", a: ["Mit Schleuder und Stein","Mit Pfeil und Bogen","Mit einem Speer","Mit einer Keule"], ref: "1. Samuel 17,50" },
-    { f: "Wo traf der Stein Goliath?", a: ["An der Stirn","Am Knie","An der Schulter","Am Fuß"], ref: "1. Samuel 17,49" }
+    { f: "Wo traf der Stein Goliath?", a: ["An der Stirn","Am Knie","An der Schulter","Am Fuß"], ref: "1. Samuel 17,49" },
+    { f: "Woraus war Goliaths Helm?", a: ["Aus Erz","Aus Gold","Aus Leder","Aus Holz"], ref: "1. Samuel 17,5" },
+    { f: "Womit wird der Schaft von Goliaths Speer verglichen?", a: ["Mit einem Weberbaum","Mit einer Zeder","Mit einem Hirtenstab","Mit einem Schiffsmast"], ref: "1. Samuel 17,7" },
+    { f: "In welchem Tal lagerte Israel, als Goliath kam?", a: ["Im Terebinthental","Im Tal Achor","Im Tal Hinnom","Im Jordantal"], ref: "1. Samuel 17,2" },
+    { f: "Was rief Goliath David zu?", a: ["Bin ich denn ein Hund?","Wer hat dich geschickt?","Lass uns Frieden schließen!","Wo ist dein König?"], ref: "1. Samuel 17,43" }
   ],
   jonathan: [
     { f: "Wer war Jonathans Vater?", a: ["Saul","David","Samuel","Isai"], ref: "1. Samuel 14,1" },
@@ -958,7 +978,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wer begleitete Jonathan zum Posten der Philister?", a: ["Sein Waffenträger","David","Saul","Der Prophet Samuel"], ref: "1. Samuel 14,1" },
     { f: "Was aß Jonathan im Wald, obwohl sein Vater es verboten hatte?", a: ["Honig","Brot","Trauben","Käse"], ref: "1. Samuel 14,27" },
     { f: "Womit gab Jonathan David ein geheimes Zeichen?", a: ["Mit Pfeilen","Mit einer Posaune","Mit Rauch","Mit einer Lampe"], ref: "1. Samuel 20,20-22" },
-    { f: "Wie sehr liebte Jonathan David?", a: ["Wie seine eigene Seele","Wie einen Vater","Wie einen Lehrer","Wie einen Sohn"], ref: "1. Samuel 18,1" }
+    { f: "Wie sehr liebte Jonathan David?", a: ["Wie seine eigene Seele","Wie einen Vater","Wie einen Lehrer","Wie einen Sohn"], ref: "1. Samuel 18,1" },
+    { f: "Was schloss Jonathan mit David?", a: ["Einen Bund","Einen Kaufvertrag","Eine Wette","Einen Waffenstillstand"], ref: "1. Samuel 18,3" },
+    { f: "Was wurde mit Jonathans Augen, als er den Honig aß?", a: ["Sie wurden munter","Sie tränten","Sie wurden schwach","Sie schlossen sich"], ref: "1. Samuel 14,27" },
+    { f: "Wer rettete Jonathan, als er wegen des Honigs sterben sollte?", a: ["Das Volk","David","Samuel","Sein Waffenträger"], ref: "1. Samuel 14,45" },
+    { f: "Auf welchem Gebirge starb Jonathan im Kampf?", a: ["Gilboa","Karmel","Libanon","Ephraim"], ref: "1. Samuel 31,1-2" }
   ],
   michal: [
     { f: "Wer war Michals Vater?", a: ["Saul","David","Samuel","Isai"], ref: "1. Samuel 18,20" },
@@ -966,7 +990,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie half sie David zu fliehen?", a: ["Sie ließ ihn durchs Fenster hinab","Sie versteckte ihn im Brunnen","Sie gab ihm ein Pferd","Sie öffnete das Stadttor"], ref: "1. Samuel 19,12" },
     { f: "Was legte sie an Davids Stelle ins Bett?", a: ["Einen Hausgötzen mit einem Geflecht aus Ziegenhaar","Einen Sack Stroh","Eine Rüstung","Einen Knecht"], ref: "1. Samuel 19,13" },
     { f: "Wofür verachtete sie David später?", a: ["Weil er vor dem HERRN tanzte","Weil er zu viel aß","Weil er nicht kämpfte","Weil er schlief"], ref: "2. Samuel 6,16" },
-    { f: "Aus welchem Fenster schaute sie, als die Lade kam?", a: ["Aus dem Fenster in Jerusalem, in der Stadt Davids","Aus einem Fenster in Jericho","Aus einem Fenster in Gaza","Aus einem Fenster in Silo"], ref: "2. Samuel 6,16" }
+    { f: "Aus welchem Fenster schaute sie, als die Lade kam?", a: ["Aus dem Fenster in Jerusalem, in der Stadt Davids","Aus einem Fenster in Jericho","Aus einem Fenster in Gaza","Aus einem Fenster in Silo"], ref: "2. Samuel 6,16" },
+    { f: "Was ließ Michal den Boten Sauls über David sagen?", a: ["Er ist krank","Er ist verreist","Er schläft","Er ist im Tempel"], ref: "1. Samuel 19,14" },
+    { f: "Wie hieß Michals ältere Schwester?", a: ["Merab","Tamar","Peninna","Zeruja"], ref: "1. Samuel 14,49" },
+    { f: "Welche Bedingung stellte David an Abner, bevor er ihn empfing?", a: ["Michal mitzubringen","Seine Waffen abzugeben","Allein zu kommen","Gold zu bringen"], ref: "2. Samuel 3,13" },
+    { f: "Wer war traurig, als Michal zu David zurückgebracht wurde?", a: ["Ihr Mann Paltiel","Ihr Bruder Jonathan","Ihre Mutter","Ihr Knecht Ziba"], ref: "2. Samuel 3,15-16" }
   ],
   ahimelech: [
     { f: "Was war Ahimelech?", a: ["Priester in Nob","König von Gat","Feldherr Sauls","Prophet in Rama"], ref: "1. Samuel 21,2" },
@@ -974,7 +1002,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welche Waffe gab er David?", a: ["Das Schwert Goliaths","Den Speer Sauls","Den Bogen Jonathans","Eine Schleuder"], ref: "1. Samuel 21,10" },
     { f: "Wer verriet ihn an Saul?", a: ["Doeg, der Edomiter","Abner","Michal","Nabal"], ref: "1. Samuel 22,9" },
     { f: "Welcher seiner Söhne entkam zu David?", a: ["Abjatar","Zadok","Pinehas","Hophni"], ref: "1. Samuel 22,20" },
-    { f: "Wer erinnerte später an dieses Brot?", a: ["Jesus","Mose","Paulus","Gideon"], ref: "Matthäus 12,3-4" }
+    { f: "Wer erinnerte später an dieses Brot?", a: ["Jesus","Mose","Paulus","Gideon"], ref: "Matthäus 12,3-4" },
+    { f: "Was fragte Ahimelech David erschrocken?", a: ["Warum kommst du allein?","Wo ist Goliath?","Wer hat dich gesalbt?","Wann kommt der König?"], ref: "1. Samuel 21,2" },
+    { f: "Worin war das Schwert Goliaths bei Ahimelech eingewickelt?", a: ["In ein Tuch","In ein Fell","In Stroh","In Leder"], ref: "1. Samuel 21,10" },
+    { f: "Hinter welchem Gegenstand lag das Schwert Goliaths bei Ahimelech?", a: ["Hinter dem Ephod","Hinter dem Altar","Hinter der Tür","Hinter einem Krug"], ref: "1. Samuel 21,10" },
+    { f: "Wen lobte Ahimelech vor Saul als besonders treu?", a: ["David","Doeg","Abner","Jonathan"], ref: "1. Samuel 22,14" }
   ],
   doeg: [
     { f: "Aus welchem Volk kam Doeg?", a: ["Aus Edom","Aus Moab","Aus Ägypten","Aus Philistäa"], ref: "1. Samuel 21,8" },
@@ -982,7 +1014,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wo sah Doeg David?", a: ["In Nob bei Ahimelech","In Jericho","In Gat","In Bethlehem"], ref: "1. Samuel 22,9" },
     { f: "Wem erzählte er davon?", a: ["Saul","Samuel","Jonathan","Goliath"], ref: "1. Samuel 22,9" },
     { f: "Wer weigerte sich vorher, die Priester zu töten?", a: ["Die Leibwächter Sauls","Die Philister","Die Söhne Isais","Die Ältesten von Nob"], ref: "1. Samuel 22,17" },
-    { f: "In welchem Psalm klagt David über Doeg?", a: ["In Psalm 52","In Psalm 23","In Psalm 1","In Psalm 150"], ref: "Psalm 52,1-2" }
+    { f: "In welchem Psalm klagt David über Doeg?", a: ["In Psalm 52","In Psalm 23","In Psalm 1","In Psalm 150"], ref: "Psalm 52,1-2" },
+    { f: "Was hatte David schon geahnt, als er Doeg in Nob sah?", a: ["Dass er es Saul verraten würde","Dass er ihm folgen würde","Dass er Brot stehlen würde","Dass er krank war"], ref: "1. Samuel 22,22" },
+    { f: "Wo hielt sich Doeg auf, als David zu Ahimelech kam?", a: ["Im Heiligtum vor dem HERRN","Auf dem Feld","In einer Höhle","Am Stadttor von Gat"], ref: "1. Samuel 21,8" },
+    { f: "Was gab Ahimelech David nach Doegs Bericht außer Nahrung?", a: ["Das Schwert Goliaths","Ein Pferd","Einen Mantel","Silber"], ref: "1. Samuel 22,10" },
+    { f: "Womit vergleicht Psalm 52 die Zunge des Verleumders?", a: ["Mit einem scharfen Schermesser","Mit einem Feuer","Mit einer Schlange","Mit einem Pfeil"], ref: "Psalm 52,4" }
   ],
   abjathar: [
     { f: "Wer war Abjatars Vater?", a: ["Ahimelech","Eli","Zadok","Samuel"], ref: "1. Samuel 22,20" },
@@ -990,7 +1026,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was brachte er mit zu David?", a: ["Das Ephod","Die Bundeslade","Das Schwert Goliaths","Eine Krone"], ref: "1. Samuel 23,6" },
     { f: "Was versprach David ihm?", a: ["Bei mir bist du sicher bewahrt","Du wirst König","Du bekommst ein Schiff","Du darfst heimgehen"], ref: "1. Samuel 22,23" },
     { f: "Wem half er, als David alt war?", a: ["Adonija","Salomo","Absalom","Rehabeam"], ref: "1. Könige 1,7" },
-    { f: "Wohin schickte Salomo ihn?", a: ["Nach Anatot auf sein Feld","Nach Ägypten","Nach Tyrus","Nach Babel"], ref: "1. Könige 2,26" }
+    { f: "Wohin schickte Salomo ihn?", a: ["Nach Anatot auf sein Feld","Nach Ägypten","Nach Tyrus","Nach Babel"], ref: "1. Könige 2,26" },
+    { f: "Was berichtete Abjatar David, als er zu ihm floh?", a: ["Saul hat die Priester des HERRN getötet","Goliath ist zurück","Samuel ist gestorben","Die Philister sind besiegt"], ref: "1. Samuel 22,21" },
+    { f: "Was sollte Abjatar David in Ziklag bringen?", a: ["Das Ephod","Einen Krug Öl","Sein Schwert","Eine Harfe"], ref: "1. Samuel 30,7" },
+    { f: "Mit welchem anderen Priester trug er die Lade zurück nach Jerusalem?", a: ["Mit Zadok","Mit Eli","Mit Pinehas","Mit Aaron"], ref: "2. Samuel 15,29" },
+    { f: "Aus wessen Haus stammte Abjatar?", a: ["Aus dem Haus Elis","Aus dem Haus Sauls","Aus dem Haus Isais","Aus dem Haus Kalebs"], ref: "1. Könige 2,27" }
   ],
   achis: [
     { f: "Von welcher Stadt war Achis König?", a: ["Von Gat","Von Gaza","Von Jericho","Von Tyrus"], ref: "1. Samuel 21,11" },
@@ -998,7 +1038,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was sagte Achis dazu?", a: ["Fehlt es mir etwa an Verrückten?","Bringt ihm eine Harfe","Er soll mein Sohn sein","Holt einen Arzt"], ref: "1. Samuel 21,16" },
     { f: "Welche Stadt gab er David später?", a: ["Ziklag","Hebron","Askalon","Bethel"], ref: "1. Samuel 27,6" },
     { f: "Welchem Volk gehörte Achis an?", a: ["Den Philistern","Den Moabitern","Den Ägyptern","Den Persern"], ref: "1. Samuel 27,1-2" },
-    { f: "Wer wollte nicht, dass David mit in den Kampf zieht?", a: ["Die Fürsten der Philister","Die Söhne von Achis","Die Priester","Die Ältesten Israels"], ref: "1. Samuel 29,3-4" }
+    { f: "Wer wollte nicht, dass David mit in den Kampf zieht?", a: ["Die Fürsten der Philister","Die Söhne von Achis","Die Priester","Die Ältesten Israels"], ref: "1. Samuel 29,3-4" },
+    { f: "Was ließ David vor Achis in seinen Bart fließen?", a: ["Seinen Speichel","Wein","Öl","Tränen"], ref: "1. Samuel 21,14" },
+    { f: "Wie lange wohnte David im Land der Philister bei Achis?", a: ["Ein Jahr und vier Monate","Sieben Jahre","Vierzig Tage","Zehn Jahre"], ref: "1. Samuel 27,7" },
+    { f: "Wozu wollte Achis David für immer machen?", a: ["Zum Hüter seines Hauptes","Zum König von Gat","Zum Hirten seiner Herden","Zu seinem Sänger"], ref: "1. Samuel 28,2" },
+    { f: "Womit verglich Achis David, als er ihn lobte?", a: ["Mit einem Engel Gottes","Mit einem Löwen","Mit einem Bruder","Mit einer Zeder"], ref: "1. Samuel 29,9" }
   ],
   nabal: [
     { f: "Wie hieß Nabals Frau?", a: ["Abigail","Michal","Bathseba","Rizpa"], ref: "1. Samuel 25,3" },
@@ -1006,7 +1050,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was machte Nabal gerade, als Davids Männer kamen?", a: ["Er ließ seine Schafe scheren","Er baute ein Haus","Er fischte","Er ritt in den Krieg"], ref: "1. Samuel 25,4" },
     { f: "Was sagte Nabal zu Davids Boten?", a: ["Wer ist David?","Nehmt alles, was ihr wollt","Ich komme mit","Wartet bis morgen"], ref: "1. Samuel 25,10" },
     { f: "Was bedeutet sein Name?", a: ["Narr","Löwe","König","Frieden"], ref: "1. Samuel 25,25" },
-    { f: "Was geschah, als Abigail ihm alles erzählte?", a: ["Sein Herz erstarb in ihm","Er lachte laut","Er dankte ihr","Er rief sein Heer"], ref: "1. Samuel 25,37" }
+    { f: "Was geschah, als Abigail ihm alles erzählte?", a: ["Sein Herz erstarb in ihm","Er lachte laut","Er dankte ihr","Er rief sein Heer"], ref: "1. Samuel 25,37" },
+    { f: "Wo hatte Nabal seine Herden?", a: ["In Karmel","In Gilead","In Silo","In Gosen"], ref: "1. Samuel 25,2" },
+    { f: "Wie viele junge Männer schickte David zu Nabal?", a: ["Zehn","Zwei","Vierhundert","Fünf"], ref: "1. Samuel 25,5" },
+    { f: "Was waren Davids Männer nach den Worten eines Knechtes für Nabals Hirten?", a: ["Wie eine Mauer Tag und Nacht","Wie ein Schwarm Heuschrecken","Wie Diebe","Wie Fremde"], ref: "1. Samuel 25,16" },
+    { f: "Was hielt Nabal in seinem Haus, als Abigail zurückkam?", a: ["Ein Gastmahl wie ein König","Eine Ratsversammlung","Einen Gottesdienst","Eine Hochzeit"], ref: "1. Samuel 25,36" }
   ],
   abigail: [
     { f: "Wie hieß Abigails erster Mann?", a: ["Nabal","Uria","Boas","Elkana"], ref: "1. Samuel 25,3" },
@@ -1014,7 +1062,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie viele Brote nahm Abigail für David mit?", a: ["200","5","12","50"], ref: "1. Samuel 25,18" },
     { f: "Was tat Abigail, als sie David sah?", a: ["Sie fiel vor ihm nieder","Sie lief weg","Sie rief die Wächter","Sie sang ein Lied"], ref: "1. Samuel 25,23" },
     { f: "Wovon hielt Abigail David ab?", a: ["Blut zu vergießen","Nach Ägypten zu gehen","König zu werden","Saul zu besuchen"], ref: "1. Samuel 25,33" },
-    { f: "Was geschah mit Abigail nach dem Tod ihres Mannes?", a: ["Sie wurde Davids Frau","Sie zog nach Moab","Sie wurde Prophetin","Sie diente im Tempel"], ref: "1. Samuel 25,39-42" }
+    { f: "Was geschah mit Abigail nach dem Tod ihres Mannes?", a: ["Sie wurde Davids Frau","Sie zog nach Moab","Sie wurde Prophetin","Sie diente im Tempel"], ref: "1. Samuel 25,39-42" },
+    { f: "Wie wird Abigail beschrieben?", a: ["Klug und schön","Reich und stolz","Alt und weise","Still und ängstlich"], ref: "1. Samuel 25,3" },
+    { f: "Wie viele Schläuche Wein nahm Abigail für David mit?", a: ["Zwei","Zehn","Fünf","Zwanzig"], ref: "1. Samuel 25,18" },
+    { f: "Wem sagte Abigail nichts von ihrer Reise zu David?", a: ["Ihrem Mann","Ihren Knechten","Ihrer Mutter","Den Hirten"], ref: "1. Samuel 25,19" },
+    { f: "Wen lobte David, als Abigail ihm entgegenkam?", a: ["Den HERRN, der sie gesandt hatte","Ihren Mann","Ihren Vater","Den Propheten Samuel"], ref: "1. Samuel 25,32" }
   ],
   endor: [
     { f: "Welcher König kam in der Nacht zu ihr?", a: ["Saul","David","Ahab","Salomo"], ref: "1. Samuel 28,8" },
@@ -1022,7 +1074,11 @@ const PERSONEN_FRAGEN = {
     { f: "Warum hatte die Frau Angst?", a: ["Weil Saul die Totenbeschwörer ausgerottet hatte","Weil ein Löwe kam","Weil sie kein Brot hatte","Weil es donnerte"], ref: "1. Samuel 28,9" },
     { f: "Nach wem verlangte Saul?", a: ["Nach Samuel","Nach Jonathan","Nach Mose","Nach Goliath"], ref: "1. Samuel 28,11" },
     { f: "Vor welchem Heer fürchtete sich Saul?", a: ["Vor dem der Philister","Vor dem der Assyrer","Vor dem der Ägypter","Vor dem der Moabiter"], ref: "1. Samuel 28,5" },
-    { f: "Was gab sie Saul am Ende?", a: ["Kalbfleisch und ungesäuertes Brot","Eine Rüstung","Einen neuen Namen","Ein Pferd"], ref: "1. Samuel 28,24-25" }
+    { f: "Was gab sie Saul am Ende?", a: ["Kalbfleisch und ungesäuertes Brot","Eine Rüstung","Einen neuen Namen","Ein Pferd"], ref: "1. Samuel 28,24-25" },
+    { f: "Wie viele Männer nahm Saul zu der Frau mit?", a: ["Zwei","Zehn","Keinen","Dreihundert"], ref: "1. Samuel 28,8" },
+    { f: "Wodurch hatte Saul vorher keine Antwort vom HERRN bekommen?", a: ["Durch Träume, Urim und Propheten","Durch Briefe","Durch das Los und die Sterne","Durch Engel und Boten"], ref: "1. Samuel 28,6" },
+    { f: "Womit war der alte Mann bekleidet, den die Frau sah?", a: ["Mit einem Obergewand","Mit einer Rüstung","Mit Kamelhaar","Mit einem Sack"], ref: "1. Samuel 28,14" },
+    { f: "Warum hatte Saul bei der Frau keine Kraft mehr?", a: ["Er hatte den ganzen Tag und die Nacht nichts gegessen","Er war verwundet","Er war krank geworden","Er war drei Tage gelaufen"], ref: "1. Samuel 28,20" }
   ],
   abner: [
     { f: "Wessen Heerführer war Abner?", a: ["Sauls","Davids","Salomos","Ahabs"], ref: "1. Samuel 14,50" },
@@ -1030,7 +1086,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wen machte Abner nach Sauls Tod zum König?", a: ["Ischboseth","Absalom","Mephiboseth","Adonija"], ref: "2. Samuel 2,8-9" },
     { f: "Mit wem wollte Abner später einen Bund schließen?", a: ["Mit David","Mit Goliath","Mit Achis","Mit Hiram"], ref: "2. Samuel 3,12" },
     { f: "Wer ermordete Abner?", a: ["Joab","David","Simei","Doeg"], ref: "2. Samuel 3,27" },
-    { f: "Was tat David beim Begräbnis Abners?", a: ["Er ging hinter der Bahre her und weinte","Er feierte ein Fest","Er blieb zu Hause","Er ritt in den Krieg"], ref: "2. Samuel 3,31-32" }
+    { f: "Was tat David beim Begräbnis Abners?", a: ["Er ging hinter der Bahre her und weinte","Er feierte ein Fest","Er blieb zu Hause","Er ritt in den Krieg"], ref: "2. Samuel 3,31-32" },
+    { f: "Wie hieß Abners Vater?", a: ["Ner","Kis","Isai","Joab"], ref: "1. Samuel 14,50" },
+    { f: "Wie nannte David Abner nach dessen Tod?", a: ["Einen Fürsten und Großen in Israel","Einen Verräter","Einen Träumer","Einen Riesen"], ref: "2. Samuel 3,38" },
+    { f: "Was sagte Abner zu Asahel, der ihn verfolgte?", a: ["Weiche von mir!","Komm mit mir!","Wo ist David?","Gib mir dein Schwert!"], ref: "2. Samuel 2,22" },
+    { f: "Wie viele Männer kamen mit Abner zu David nach Hebron?", a: ["Zwanzig","Zwei","Vierhundert","Sieben"], ref: "2. Samuel 3,20" }
   ],
   isboseth: [
     { f: "Wessen Sohn war Ischboseth?", a: ["Sauls","Davids","Jonathans","Samuels"], ref: "2. Samuel 2,8" },
@@ -1038,7 +1098,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie alt war er, als er König wurde?", a: ["Vierzig Jahre","Sieben Jahre","Zwanzig Jahre","Siebzig Jahre"], ref: "2. Samuel 2,10" },
     { f: "Welcher Stamm folgte nicht ihm, sondern David?", a: ["Juda","Benjamin","Ephraim","Dan"], ref: "2. Samuel 2,10" },
     { f: "Was tat er, wenn Abner zornig redete?", a: ["Er konnte nichts antworten, denn er fürchtete ihn","Er lachte ihn aus","Er schlug ihn","Er lief zu David"], ref: "2. Samuel 3,11" },
-    { f: "Wo wurde er ermordet?", a: ["In seinem Haus während der Mittagsruhe","Auf dem Schlachtfeld","Im Tempel","Auf einem Schiff"], ref: "2. Samuel 4,5-7" }
+    { f: "Wo wurde er ermordet?", a: ["In seinem Haus während der Mittagsruhe","Auf dem Schlachtfeld","Im Tempel","Auf einem Schiff"], ref: "2. Samuel 4,5-7" },
+    { f: "Wo machte Abner Ischboseth zum König?", a: ["In Mahanajim","In Jerusalem","In Hebron","In Bethlehem"], ref: "2. Samuel 2,8-9" },
+    { f: "Wie lange regierte Ischboseth?", a: ["Zwei Jahre","Vierzig Jahre","Sieben Tage","Zwölf Jahre"], ref: "2. Samuel 2,10" },
+    { f: "Wen ließ Ischboseth auf Davids Wunsch zurückholen?", a: ["Michal","Abigail","Bathseba","Rizpa"], ref: "2. Samuel 3,14-15" },
+    { f: "Was ließ David mit den Mördern Ischboseths tun?", a: ["Er ließ sie hinrichten","Er belohnte sie","Er machte sie zu Hauptleuten","Er schickte sie nach Moab"], ref: "2. Samuel 4,11-12" }
   ],
   joab: [
     { f: "Welches Amt hatte Joab bei David?", a: ["Er führte das Heer","Er war Priester","Er war Schatzmeister","Er war Sänger"], ref: "2. Samuel 8,16" },
@@ -1046,7 +1110,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wodurch wurde Joab Oberster bei der Eroberung Jerusalems?", a: ["Er stieg als Erster hinauf","Er war der Älteste","Er hatte das beste Pferd","Er baute die Brücke"], ref: "1. Chronik 11,6" },
     { f: "Welchen Bruder verlor Joab durch Abner?", a: ["Asahel","Abisai","Amasa","Husai"], ref: "2. Samuel 2,23" },
     { f: "Wen tötete er gegen Davids Willen in der Eiche?", a: ["Absalom","Adonija","Uria","Nabal"], ref: "2. Samuel 18,14" },
-    { f: "Woran hielt sich Joab am Ende seines Lebens fest?", a: ["An den Hörnern des Altars","An Davids Mantel","Am Stadttor","An seinem Speer"], ref: "1. Könige 2,28" }
+    { f: "Woran hielt sich Joab am Ende seines Lebens fest?", a: ["An den Hörnern des Altars","An Davids Mantel","Am Stadttor","An seinem Speer"], ref: "1. Könige 2,28" },
+    { f: "Wie hießen Joabs Brüder?", a: ["Abisai und Asahel","Eliab und Schamma","Hophni und Pinehas","Amnon und Absalom"], ref: "2. Samuel 2,18" },
+    { f: "Wohin schickte Joab, um eine kluge Frau zu holen?", a: ["Nach Tekoa","Nach Ninive","Nach Gat","Nach Tyrus"], ref: "2. Samuel 14,2" },
+    { f: "Welchen Auftrag Davids fand Joab falsch?", a: ["Die Zählung des Volkes","Den Bau der Mauer","Das Fest für die Lade","Den Frieden mit Hiram"], ref: "2. Samuel 24,2-3" },
+    { f: "Was steckten Absaloms Knechte an, damit Joab zu ihm kam?", a: ["Joabs Gerstenfeld","Joabs Haus","Joabs Weinberg","Joabs Wagen"], ref: "2. Samuel 14,30" }
   ],
   ussaf: [
     { f: "Was wurde auf Ussas Wagen gebracht?", a: ["Die Lade Gottes","Der goldene Leuchter","Das Zelt Davids","Die Krone Sauls"], ref: "2. Samuel 6,3" },
@@ -1054,7 +1122,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welche Tiere zogen den Wagen?", a: ["Rinder","Pferde","Esel","Kamele"], ref: "2. Samuel 6,6" },
     { f: "Warum griff Ussa nach der Lade?", a: ["Weil die Rinder ausgeglitten waren","Weil er sie stehlen wollte","Weil David es befahl","Weil es regnete"], ref: "2. Samuel 6,6" },
     { f: "Wo geschah das?", a: ["Bei der Tenne Nachons","Am Jordan","Auf dem Ölberg","In Hebron"], ref: "2. Samuel 6,6" },
-    { f: "Wohin ließ David die Lade danach zuerst bringen?", a: ["In das Haus Obed-Edoms","Zurück nach Ägypten","Nach Bethlehem","In eine Höhle"], ref: "2. Samuel 6,10" }
+    { f: "Wohin ließ David die Lade danach zuerst bringen?", a: ["In das Haus Obed-Edoms","Zurück nach Ägypten","Nach Bethlehem","In eine Höhle"], ref: "2. Samuel 6,10" },
+    { f: "Was für ein Wagen trug die Lade, die Ussa begleitete?", a: ["Ein neuer Wagen","Ein goldener Wagen","Ein alter Erntewagen","Ein Streitwagen"], ref: "2. Samuel 6,3" },
+    { f: "Wie hieß der Bruder Ussas, der vor der Lade herging?", a: ["Achjo","Abisai","Asahel","Achan"], ref: "2. Samuel 6,3-4" },
+    { f: "Wo hatte die Lade bis dahin gestanden?", a: ["Im Haus Abinadabs auf dem Hügel","Im Palast Sauls","In einer Höhle","Am Jordan"], ref: "2. Samuel 6,3" },
+    { f: "Wie lange blieb die Lade nach Ussas Tod im Haus Obed-Edoms?", a: ["Drei Monate","Vierzig Tage","Ein Jahr","Sieben Jahre"], ref: "2. Samuel 6,11" }
   ],
   nathan: [
     { f: "Welchem König diente Nathan als Prophet?", a: ["David","Hiskia","Ahab","Josia"], ref: "2. Samuel 7,2-3" },
@@ -1062,7 +1134,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was sagte Nathan zu David nach dem Gleichnis?", a: ["Du bist der Mann!","Du bist gerecht!","Du bist zu jung!","Du musst fliehen!"], ref: "2. Samuel 12,7" },
     { f: "Was antwortete David auf Nathans Worte?", a: ["Ich habe gegen den HERRN gesündigt!","Ich weiß von nichts!","Wer hat dich geschickt?","Geh weg von mir!"], ref: "2. Samuel 12,13" },
     { f: "Welchen Namen gab Nathan Salomo?", a: ["Jedidjah","Israel","Immanuel","Absalom"], ref: "2. Samuel 12,25" },
-    { f: "Wen salbte Nathan zusammen mit dem Priester Zadok zum König?", a: ["Salomo","Absalom","Adonija","Saul"], ref: "1. Könige 1,34" }
+    { f: "Wen salbte Nathan zusammen mit dem Priester Zadok zum König?", a: ["Salomo","Absalom","Adonija","Saul"], ref: "1. Könige 1,34" },
+    { f: "Was wollte David bauen, als er mit Nathan sprach?", a: ["Ein Haus für die Lade Gottes","Eine Stadtmauer","Eine Schiffsflotte","Ein Grabmal für Saul"], ref: "2. Samuel 7,2" },
+    { f: "Wann kam das Wort des HERRN zu Nathan wegen des Hauses?", a: ["In derselben Nacht","Nach sieben Jahren","Am nächsten Sabbat","Beim Passahfest"], ref: "2. Samuel 7,4" },
+    { f: "Wer sollte nach Gottes Wort an Nathan das Haus bauen?", a: ["Ein Nachkomme Davids","Nathan selbst","Der König von Tyrus","Joab"], ref: "2. Samuel 7,12-13" },
+    { f: "Zu wem ging Nathan, als Adonija König werden wollte?", a: ["Zu Bathseba","Zu Joab","Zu Hiram","Zu Abjatar"], ref: "1. Könige 1,11" }
   ],
   mephiboseth: [
     { f: "Wer war der Vater von Mephiboseth?", a: ["Jonathan","David","Absalom","Abner"], ref: "2. Samuel 4,4" },
@@ -1070,7 +1146,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie alt war Mephiboseth, als seine Amme mit ihm floh?", a: ["Fünf Jahre","Ein Jahr","Zwölf Jahre","Zwanzig Jahre"], ref: "2. Samuel 4,4" },
     { f: "Was gab David Mephiboseth zurück?", a: ["Alle Felder Sauls","Die Krone Sauls","Das Schwert Goliaths","Den Tempelschatz"], ref: "2. Samuel 9,7" },
     { f: "Wie hieß der Knecht, der für Mephiboseth das Land bebauen sollte?", a: ["Ziba","Joab","Gehasi","Uria"], ref: "2. Samuel 9,9-10" },
-    { f: "Um wessentwillen erwies David Mephiboseth Gnade?", a: ["Um Jonathans willen","Um Samuels willen","Um Salomos willen","Um Nathans willen"], ref: "2. Samuel 9,7" }
+    { f: "Um wessentwillen erwies David Mephiboseth Gnade?", a: ["Um Jonathans willen","Um Samuels willen","Um Salomos willen","Um Nathans willen"], ref: "2. Samuel 9,7" },
+    { f: "Wo durfte Mephiboseth sein Leben lang essen?", a: ["Am Tisch des Königs","Im Tempel","Bei den Hirten","Im Haus Joabs"], ref: "2. Samuel 9,13" },
+    { f: "In wessen Haus wohnte Mephiboseth, bevor David ihn holen ließ?", a: ["Im Haus Machirs in Lodebar","Im Haus Barsillais","Im Haus Obed-Edoms","Im Haus Nabals"], ref: "2. Samuel 9,4" },
+    { f: "Womit verglich sich Mephiboseth vor David?", a: ["Mit einem toten Hund","Mit einem Wurm","Mit einem verlorenen Schaf","Mit einem Vogel"], ref: "2. Samuel 9,8" },
+    { f: "Wie hieß der kleine Sohn Mephiboseths?", a: ["Micha","Jonathan","Obed","Absalom"], ref: "2. Samuel 9,12" }
   ],
   ziba: [
     { f: "Wem hatte Ziba früher gedient?", a: ["Dem Haus Sauls","Dem Haus Goliaths","Dem Pharao","Dem König von Tyrus"], ref: "2. Samuel 9,2" },
@@ -1078,7 +1158,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was sollte Ziba für Mephiboseth tun?", a: ["Sein Land bebauen","Ihn das Kämpfen lehren","Ihm Lieder vorsingen","Ein Schiff bauen"], ref: "2. Samuel 9,10" },
     { f: "Wie viele Söhne hatte Ziba?", a: ["Fünfzehn","Zwei","Sieben","Vier"], ref: "2. Samuel 9,10" },
     { f: "Was brachte er David auf der Flucht?", a: ["Zwei Esel mit Brot, Früchten und Wein","Ein Heer","Eine Krone","Ein Zelt aus Purpur"], ref: "2. Samuel 16,1" },
-    { f: "Was warf Mephiboseth ihm später vor?", a: ["Er habe ihn betrogen und verleumdet","Er habe zu viel gegessen","Er habe geschlafen","Er habe sein Schwert gestohlen"], ref: "2. Samuel 19,27-28" }
+    { f: "Was warf Mephiboseth ihm später vor?", a: ["Er habe ihn betrogen und verleumdet","Er habe zu viel gegessen","Er habe geschlafen","Er habe sein Schwert gestohlen"], ref: "2. Samuel 19,27-28" },
+    { f: "Wie viele Knechte hatte Ziba?", a: ["Zwanzig","Zwei","Hundert","Zwölf"], ref: "2. Samuel 9,10" },
+    { f: "Wo sollte Mephiboseth nach Zibas Worten während Davids Flucht geblieben sein?", a: ["In Jerusalem","In Gat","In Mahanajim","In Bethlehem"], ref: "2. Samuel 16,3" },
+    { f: "Für wen waren die Esel, die Ziba David brachte?", a: ["Für die Familie des Königs zum Reiten","Für die Priester","Für Absalom","Zum Verkauf"], ref: "2. Samuel 16,2" },
+    { f: "Was sollten Ziba und Mephiboseth nach Davids Entscheidung mit den Feldern tun?", a: ["Sie teilen","Sie verkaufen","Sie den Armen geben","Sie brach liegen lassen"], ref: "2. Samuel 19,30" }
   ],
   uria: [
     { f: "Mit wem war Uria verheiratet?", a: ["Mit Bathseba","Mit Abigail","Mit Michal","Mit Rizpa"], ref: "2. Samuel 11,3" },
@@ -1086,7 +1170,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wo schlief Uria, als David ihn nach Hause schickte?", a: ["Am Eingang des Königshauses","In seinem Haus","Im Heerlager","Auf einem Feld"], ref: "2. Samuel 11,9" },
     { f: "Warum ging er nicht in sein Haus?", a: ["Weil die Lade und das Heer in Zelten lagen","Weil es abgebrannt war","Weil er krank war","Weil er den Weg nicht kannte"], ref: "2. Samuel 11,11" },
     { f: "Was trug er selbst zu Joab, ohne es zu wissen?", a: ["Den Brief mit seinem Todesurteil","Einen Beutel Gold","Davids Krone","Eine Landkarte"], ref: "2. Samuel 11,14-15" },
-    { f: "Zu welcher Gruppe gehörte Uria?", a: ["Zu den Helden Davids","Zu den Leviten","Zu den Propheten","Zu den Söhnen Sauls"], ref: "2. Samuel 23,39" }
+    { f: "Zu welcher Gruppe gehörte Uria?", a: ["Zu den Helden Davids","Zu den Leviten","Zu den Propheten","Zu den Söhnen Sauls"], ref: "2. Samuel 23,39" },
+    { f: "Welcher Heerführer sollte Uria zu David schicken?", a: ["Joab","Abner","Benaja","Husai"], ref: "2. Samuel 11,6" },
+    { f: "Gegen welche Stadt kämpfte das Heer, in dem Uria diente?", a: ["Rabba","Jericho","Gaza","Babel"], ref: "2. Samuel 11,1" },
+    { f: "Wonach fragte David Uria zuerst?", a: ["Ob es Joab und dem Volk gut gehe","Ob er hungrig sei","Wie alt er sei","Wo sein Schwert sei"], ref: "2. Samuel 11,7" },
+    { f: "Wohin sollte Joab Uria in der Schlacht stellen?", a: ["An die vorderste Front","Zu den Wächtern","Zu den Köchen","Hinter die Mauer"], ref: "2. Samuel 11,15" }
   ],
   bathseba: [
     { f: "Welcher Sohn Bathsebas wurde König?", a: ["Salomo","Absalom","Adonija","Rehabeam"], ref: "2. Samuel 12,24" },
@@ -1094,7 +1182,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welcher Prophet half ihr, als Adonija König werden wollte?", a: ["Nathan","Elia","Samuel","Gad"], ref: "1. Könige 1,11" },
     { f: "Woran erinnerte sie den alten David?", a: ["An seinen Schwur, dass Salomo König wird","An seinen Kampf gegen Goliath","An sein Haus in Bethlehem","An seine Harfe"], ref: "1. Könige 1,17" },
     { f: "Wo durfte sie bei König Salomo sitzen?", a: ["Zu seiner Rechten","Am Tor","Hinter dem Vorhang","Bei den Sängern"], ref: "1. Könige 2,19" },
-    { f: "In welchem Buch steht sie im Stammbaum Jesu, als „die Frau des Uria“?", a: ["Matthäus","Markus","Johannes","Apostelgeschichte"], ref: "Matthäus 1,6" }
+    { f: "In welchem Buch steht sie im Stammbaum Jesu, als „die Frau des Uria“?", a: ["Matthäus","Markus","Johannes","Apostelgeschichte"], ref: "Matthäus 1,6" },
+    { f: "Wie hieß Bathsebas Vater?", a: ["Eliam","Isai","Ahitophel","Kis"], ref: "2. Samuel 11,3" },
+    { f: "Von wo sah David Bathseba zum ersten Mal?", a: ["Vom Dach des Königshauses","Vom Ölberg","Vom Stadttor","Vom Fenster des Tempels"], ref: "2. Samuel 11,2" },
+    { f: "Was tat Bathseba, als sie vom Tod Urias hörte?", a: ["Sie hielt Totenklage um ihn","Sie floh nach Hebron","Sie schrieb David einen Brief","Sie ging in den Tempel"], ref: "2. Samuel 11,26" },
+    { f: "Was tat Salomo, als seine Mutter Bathseba zu ihm kam?", a: ["Er stand auf und verneigte sich vor ihr","Er ließ sie warten","Er schenkte ihr einen Ring","Er schickte sie weg"], ref: "1. Könige 2,19" }
   ],
   tekoa: [
     { f: "Wer schickte die Frau zu David?", a: ["Joab","Nathan","Absalom","Abner"], ref: "2. Samuel 14,2-3" },
@@ -1102,7 +1194,11 @@ const PERSONEN_FRAGEN = {
     { f: "Von wie vielen Söhnen erzählte sie?", a: ["Von zwei","Von sieben","Von drei","Von zwölf"], ref: "2. Samuel 14,6" },
     { f: "Wen sollte David nach ihrer Geschichte zurückholen?", a: ["Absalom","Uria","Mephiboseth","Jonathan"], ref: "2. Samuel 14,13.21" },
     { f: "Womit verglich sie unser Leben?", a: ["Mit Wasser, das auf die Erde gegossen wird","Mit einem Fels im Meer","Mit einem Stern","Mit einem Wagen"], ref: "2. Samuel 14,14" },
-    { f: "Woran erkannte David, was dahintersteckte?", a: ["Er fragte, ob Joabs Hand im Spiel sei","Er sah ihren Ring","Er kannte ihre Stimme","Ein Brief verriet es"], ref: "2. Samuel 14,19" }
+    { f: "Woran erkannte David, was dahintersteckte?", a: ["Er fragte, ob Joabs Hand im Spiel sei","Er sah ihren Ring","Er kannte ihre Stimme","Ein Brief verriet es"], ref: "2. Samuel 14,19" },
+    { f: "Was sollte die Frau nach Joabs Rat nicht tun?", a: ["Sich mit Öl salben","Laut sprechen","Vor dem König niederfallen","Ihren Namen nennen"], ref: "2. Samuel 14,2" },
+    { f: "Was rief die Frau, als sie vor dem König niederfiel?", a: ["Hilf, o König!","Lang lebe der König!","Fürchte dich nicht!","Du bist der Mann!"], ref: "2. Samuel 14,4" },
+    { f: "Was sagte sie über sich selbst?", a: ["Ich bin eine Witwe","Ich bin eine Prophetin","Ich bin eine Königstochter","Ich bin eine Sklavin"], ref: "2. Samuel 14,5" },
+    { f: "Womit verglich die Frau den König?", a: ["Mit einem Engel Gottes","Mit einem Löwen","Mit einem Hirten","Mit einem Felsen"], ref: "2. Samuel 14,17" }
   ],
   absalom: [
     { f: "Wer war Absaloms Vater?", a: ["David","Saul","Salomo","Joab"], ref: "2. Samuel 3,3" },
@@ -1110,7 +1206,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was tat er am Stadttor?", a: ["Er stahl das Herz der Männer Israels","Er verkaufte Schafe","Er lehrte das Gesetz","Er baute eine Mauer"], ref: "2. Samuel 15,2-6" },
     { f: "Wo ließ er sich zum König ausrufen?", a: ["In Hebron","In Jericho","In Samaria","In Bethlehem"], ref: "2. Samuel 15,10" },
     { f: "Worauf ritt er, als er in der Eiche hängen blieb?", a: ["Auf einem Maultier","Auf einem Kamel","Auf einem Schimmel","Auf einem Ochsen"], ref: "2. Samuel 18,9" },
-    { f: "Was rief David, als er von seinem Tod hörte?", a: ["Wäre ich doch an deiner Stelle gestorben!","Endlich ist Frieden!","Bringt mir seine Krone!","Holt das Heer zurück!"], ref: "2. Samuel 19,1" }
+    { f: "Was rief David, als er von seinem Tod hörte?", a: ["Wäre ich doch an deiner Stelle gestorben!","Endlich ist Frieden!","Bringt mir seine Krone!","Holt das Heer zurück!"], ref: "2. Samuel 19,1" },
+    { f: "Wie hieß Absaloms Schwester?", a: ["Tamar","Michal","Merab","Abigail"], ref: "2. Samuel 13,1" },
+    { f: "Wohin floh Absalom drei Jahre lang?", a: ["Nach Geschur","Nach Ägypten","Nach Tyrus","Nach Moab"], ref: "2. Samuel 13,38" },
+    { f: "Wie lange wohnte Absalom in Jerusalem, ohne den König zu sehen?", a: ["Zwei Jahre","Sieben Tage","Vierzig Jahre","Drei Monate"], ref: "2. Samuel 14,28" },
+    { f: "Wie viele Männer liefen vor Absaloms Wagen her?", a: ["Fünfzig","Zwölf","Tausend","Drei"], ref: "2. Samuel 15,1" }
   ],
   ahitophel: [
     { f: "Wessen Ratgeber war Ahitophel zuerst?", a: ["Davids","Sauls","Salomos","Ahabs"], ref: "2. Samuel 15,12" },
@@ -1118,7 +1218,11 @@ const PERSONEN_FRAGEN = {
     { f: "Worum betete David wegen Ahitophel?", a: ["Dass Gott seinen Rat zur Torheit macht","Dass er krank wird","Dass er zurückkommt","Dass er schläft"], ref: "2. Samuel 15,31" },
     { f: "Wie galt sein Rat in jenen Tagen?", a: ["Als hätte man das Wort Gottes befragt","Als wertlos","Als ein Scherz","Als ein Rätsel"], ref: "2. Samuel 16,23" },
     { f: "Wessen Rat wurde seinem vorgezogen?", a: ["Der Rat Husais","Der Rat Nathans","Der Rat Joabs","Der Rat Simeis"], ref: "2. Samuel 17,14" },
-    { f: "Aus welcher Stadt kam Ahitophel?", a: ["Aus Gilo","Aus Gat","Aus Tekoa","Aus Rama"], ref: "2. Samuel 15,12" }
+    { f: "Aus welcher Stadt kam Ahitophel?", a: ["Aus Gilo","Aus Gat","Aus Tekoa","Aus Rama"], ref: "2. Samuel 15,12" },
+    { f: "Wie viele Männer wollte Ahitophel auswählen, um David zu verfolgen?", a: ["Zwölftausend","Dreihundert","Fünfzig","Vierhundert"], ref: "2. Samuel 17,1" },
+    { f: "Wann wollte Ahitophel David nachjagen?", a: ["Noch in derselben Nacht","Nach der Ernte","Nach drei Tagen","Am Sabbat"], ref: "2. Samuel 17,1" },
+    { f: "Wohin ging Ahitophel, als sein Rat nicht befolgt wurde?", a: ["Nach Hause in seine Stadt","Zu David","Nach Ägypten","In den Tempel"], ref: "2. Samuel 17,23" },
+    { f: "Was tat Ahitophel dort, bevor er starb?", a: ["Er bestellte sein Haus","Er schrieb einen Psalm","Er verkaufte seine Felder","Er baute einen Altar"], ref: "2. Samuel 17,23" }
   ],
   husai: [
     { f: "Wie wird Husai genannt?", a: ["Davids Freund","Davids Bruder","Davids Schreiber","Davids Lehrer"], ref: "2. Samuel 15,37" },
@@ -1126,7 +1230,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was schickte David ihn zu tun?", a: ["In die Stadt zurückzugehen und Ahitophels Rat zu vereiteln","Brot zu holen","Ein Schiff zu bauen","Den Tempel zu bewachen"], ref: "2. Samuel 15,34" },
     { f: "Womit verglich er David und seine Männer?", a: ["Mit einer Bärin, der man die Jungen geraubt hat","Mit müden Schafen","Mit Vögeln","Mit Ameisen"], ref: "2. Samuel 17,8" },
     { f: "Wem erzählte er von Absaloms Plänen?", a: ["Den Priestern Zadok und Abjatar","Den Philistern","Simei","Ziba"], ref: "2. Samuel 17,15" },
-    { f: "Wie wurde sein Rat aufgenommen?", a: ["Besser als der Rat Ahitophels","Alle lachten darüber","Niemand hörte zu","Er wurde aufgeschrieben"], ref: "2. Samuel 17,14" }
+    { f: "Wie wurde sein Rat aufgenommen?", a: ["Besser als der Rat Ahitophels","Alle lachten darüber","Niemand hörte zu","Er wurde aufgeschrieben"], ref: "2. Samuel 17,14" },
+    { f: "Wie sah Husai aus, als er David entgegenkam?", a: ["Mit zerrissenem Rock und Erde auf dem Haupt","Mit Krone und Mantel","In voller Rüstung","In weißen Kleidern"], ref: "2. Samuel 15,32" },
+    { f: "Womit begrüßte Husai Absalom?", a: ["Es lebe der König!","Friede sei mit dir!","Wo ist David?","Fürchte dich nicht!"], ref: "2. Samuel 16,16" },
+    { f: "Aus welchem Volk oder Geschlecht war Husai?", a: ["Er war Arkiter","Er war Hetiter","Er war Philister","Er war Ägypter"], ref: "2. Samuel 15,32" },
+    { f: "Wen sollte Absalom nach Husais Rat versammeln?", a: ["Ganz Israel von Dan bis Beerscheba","Nur die Stadt Jerusalem","Dreihundert Mann","Nur den Stamm Juda"], ref: "2. Samuel 17,11" }
   ],
   barsillai: [
     { f: "Wie alt war Barsillai?", a: ["Achtzig Jahre","Vierzig Jahre","Hundertzwanzig Jahre","Dreißig Jahre"], ref: "2. Samuel 19,33" },
@@ -1134,7 +1242,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was brachte er unter anderem?", a: ["Betten, Becken und Weizen","Schwerter und Schilde","Gold und Weihrauch","Pferde und Wagen"], ref: "2. Samuel 17,27-29" },
     { f: "Was bot David ihm an?", a: ["Mit nach Jerusalem zu kommen","König von Gilead zu werden","Ein Schiff","Eine Reise nach Ägypten"], ref: "2. Samuel 19,34" },
     { f: "Warum lehnte er ab?", a: ["Weil er schon so alt war","Weil er David nicht mochte","Weil er Angst vor Joab hatte","Weil er kein Pferd hatte"], ref: "2. Samuel 19,35-37" },
-    { f: "Wen schickte er an seiner Stelle mit?", a: ["Kimham","Ziba","Simei","Husai"], ref: "2. Samuel 19,38" }
+    { f: "Wen schickte er an seiner Stelle mit?", a: ["Kimham","Ziba","Simei","Husai"], ref: "2. Samuel 19,38" },
+    { f: "Aus welcher Gegend kam Barsillai?", a: ["Aus Gilead","Aus Galiläa","Aus Ägypten","Aus Judäa"], ref: "2. Samuel 17,27" },
+    { f: "Über welchen Fluss begleitete er den König?", a: ["Über den Jordan","Über den Nil","Über den Euphrat","Über den Kidron"], ref: "2. Samuel 19,32" },
+    { f: "Was konnte Barsillai nach seinen Worten nicht mehr genießen?", a: ["Speise, Trank und den Gesang der Sänger","Den Blick auf die Berge","Lange Reisen zu Pferd","Den Schlaf in der Nacht"], ref: "2. Samuel 19,36" },
+    { f: "Was sollten Barsillais Söhne unter Salomo dürfen?", a: ["Am Tisch des Königs essen","Im Tempel dienen","Das Heer führen","Steuern einnehmen"], ref: "1. Könige 2,7" }
   ],
   simei: [
     { f: "Womit bewarf Simei David?", a: ["Mit Steinen","Mit Blumen","Mit Feigen","Mit Pfeilen"], ref: "2. Samuel 16,6" },
@@ -1142,7 +1254,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wer wollte ihn dafür töten?", a: ["Abisai","Nathan","Salomo","Mephiboseth"], ref: "2. Samuel 16,9" },
     { f: "Was sagte David über den fluchenden Simei?", a: ["Lasst ihn fluchen, denn der HERR hat es ihm geboten","Nehmt ihn gefangen","Werft Steine zurück","Bringt ihn zu Absalom"], ref: "2. Samuel 16,11" },
     { f: "Was tat Simei, als David zurückkam?", a: ["Er fiel vor ihm nieder und bat um Vergebung","Er warf wieder Steine","Er versteckte sich","Er lief nach Ägypten"], ref: "2. Samuel 19,19-21" },
-    { f: "Was durfte er unter Salomo nicht verlassen?", a: ["Jerusalem","Sein Zelt","Den Tempel","Ägypten"], ref: "1. Könige 2,36" }
+    { f: "Was durfte er unter Salomo nicht verlassen?", a: ["Jerusalem","Sein Zelt","Den Tempel","Ägypten"], ref: "1. Könige 2,36" },
+    { f: "Wie hieß Simeis Vater?", a: ["Gera","Kis","Ner","Isai"], ref: "2. Samuel 16,5" },
+    { f: "Aus welchem Stamm war Simei?", a: ["Aus Benjamin","Aus Juda","Aus Levi","Aus Dan"], ref: "2. Samuel 19,17" },
+    { f: "Wie nannte Simei David, als er ihn verfluchte?", a: ["Du Blutmensch!","Du Träumer!","Du Hirtenjunge!","Du Philister!"], ref: "2. Samuel 16,7" },
+    { f: "Warum verließ Simei nach drei Jahren doch Jerusalem?", a: ["Ihm waren zwei Knechte entlaufen","Er wollte seine Mutter besuchen","Er suchte Arbeit","Er floh vor einer Seuche"], ref: "1. Könige 2,39-40" }
   ],
   rizpa: [
     { f: "Wessen Nebenfrau war Rizpa gewesen?", a: ["Sauls","Davids","Salomos","Nabals"], ref: "2. Samuel 3,7" },
@@ -1150,7 +1266,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was hielt sie Tag und Nacht von den Toten fern?", a: ["Vögel und wilde Tiere","Räuber","Regen und Wind","Neugierige Kinder"], ref: "2. Samuel 21,10" },
     { f: "Wie viele Söhne verlor sie?", a: ["Zwei","Einen","Fünf","Sieben"], ref: "2. Samuel 21,8" },
     { f: "Wann hatte ihre Wache begonnen?", a: ["Am Anfang der Ernte","Mitten im Winter","Am Passahfest","Beim Neumond"], ref: "2. Samuel 21,10" },
-    { f: "Was tat David, als er davon hörte?", a: ["Er ließ die Gebeine Sauls und Jonathans begraben","Er baute ihr ein Haus","Er schickte sie fort","Er schrieb ein Lied"], ref: "2. Samuel 21,11-14" }
+    { f: "Was tat David, als er davon hörte?", a: ["Er ließ die Gebeine Sauls und Jonathans begraben","Er baute ihr ein Haus","Er schickte sie fort","Er schrieb ein Lied"], ref: "2. Samuel 21,11-14" },
+    { f: "Wie hieß Rizpas Vater?", a: ["Aja","Kis","Saul","Gera"], ref: "2. Samuel 3,7" },
+    { f: "Wegen welcher Not waren ihre Söhne ausgeliefert worden?", a: ["Wegen einer Hungersnot von drei Jahren","Wegen eines Erdbebens","Wegen einer Heuschreckenplage","Wegen eines Seesturms"], ref: "2. Samuel 21,1" },
+    { f: "Welchem Volk hatte Saul Unrecht getan?", a: ["Den Gibeonitern","Den Ägyptern","Den Moabitern","Den Syrern"], ref: "2. Samuel 21,1" },
+    { f: "Bis wann blieb Rizpa bei den Toten?", a: ["Bis Regen vom Himmel fiel","Bis zum nächsten Morgen","Bis David selbst kam","Bis zum Passahfest"], ref: "2. Samuel 21,10" }
   ],
   gad: [
     { f: "Was war Gad?", a: ["Ein Prophet und Seher Davids","Ein König der Philister","Ein Waffenschmied","Ein Baumeister"], ref: "2. Samuel 24,11" },
@@ -1158,7 +1278,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was hatte David getan, als Gad zu ihm kam?", a: ["Das Volk gezählt","Den Tempel gebaut","Goliath besiegt","Ein Fest gefeiert"], ref: "2. Samuel 24,10-11" },
     { f: "Wie viele Strafen legte Gad David zur Wahl vor?", a: ["Drei","Zwei","Sieben","Zehn"], ref: "2. Samuel 24,12" },
     { f: "In wessen Hand wollte David lieber fallen?", a: ["In die Hand des HERRN","In die Hand der Philister","In die Hand Joabs","In die Hand Sauls"], ref: "2. Samuel 24,14" },
-    { f: "Was sollte David auf Gads Wort errichten?", a: ["Einen Altar auf der Tenne Arawnas","Einen Turm in Hebron","Eine Mauer um Gat","Ein Grab für Saul"], ref: "2. Samuel 24,18" }
+    { f: "Was sollte David auf Gads Wort errichten?", a: ["Einen Altar auf der Tenne Arawnas","Einen Turm in Hebron","Eine Mauer um Gat","Ein Grab für Saul"], ref: "2. Samuel 24,18" },
+    { f: "Wo sollte David nach Gads Rat nicht bleiben?", a: ["Auf der Bergfeste","In Jerusalem","In Ägypten","Am Jordan"], ref: "1. Samuel 22,5" },
+    { f: "Wann kam das Wort des HERRN zu Gad?", a: ["Als David am Morgen aufstand","In der Mitternacht","Während der Ernte","Am Abend des Sabbats"], ref: "2. Samuel 24,11" },
+    { f: "Wie viele Tage Pest standen David unter anderem zur Wahl?", a: ["Drei","Sieben","Vierzig","Zehn"], ref: "2. Samuel 24,13" },
+    { f: "Was hat Gad nach der Chronik mit Samuel und Nathan gemeinsam?", a: ["In seiner Geschichte steht Davids Leben beschrieben","Er war Priester in Silo","Er salbte einen König","Er wurde über hundert Jahre alt"], ref: "1. Chronik 29,29" }
   ],
   arauna: [
     { f: "Aus welchem Volk kam Arawna?", a: ["Er war ein Jebusiter","Er war ein Philister","Er war ein Moabiter","Er war ein Perser"], ref: "2. Samuel 24,16" },
@@ -1166,7 +1290,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was bot Arawna David umsonst an?", a: ["Rinder und Brennholz","Ein Schwert","Seinen Sohn als Diener","Goldene Krüge"], ref: "2. Samuel 24,22-23" },
     { f: "Was antwortete David?", a: ["Ich will dem HERRN nichts opfern, was mich nichts kostet","Ich nehme dein Geschenk gern","Ich komme morgen wieder","Ich brauche nur das Holz"], ref: "2. Samuel 24,24" },
     { f: "Wie viel bezahlte David für Tenne und Rinder?", a: ["Fünfzig Schekel Silber","Dreißig Schekel Gold","Nichts","Tausend Schekel"], ref: "2. Samuel 24,24" },
-    { f: "Was baute Salomo später an dieser Stelle?", a: ["Den Tempel","Seinen Palast","Einen Markt","Einen Hafen"], ref: "2. Chronik 3,1" }
+    { f: "Was baute Salomo später an dieser Stelle?", a: ["Den Tempel","Seinen Palast","Einen Markt","Einen Hafen"], ref: "2. Chronik 3,1" },
+    { f: "Wer stand bei Arawnas Tenne, als David ihn sah?", a: ["Der Engel des HERRN","Der Prophet Samuel","Joab mit dem Heer","Eine Schar Philister"], ref: "2. Samuel 24,16-17" },
+    { f: "Was tat Arawna, als der König zu ihm kam?", a: ["Er verneigte sich bis zur Erde","Er schloss das Tor","Er lief davon","Er rief seine Söhne zum Kampf"], ref: "2. Samuel 24,20" },
+    { f: "Was baute David auf Arawnas Tenne?", a: ["Einen Altar","Einen Wachturm","Einen Palast","Eine Scheune"], ref: "2. Samuel 24,25" },
+    { f: "Was hörte auf, nachdem David dort geopfert hatte?", a: ["Die Plage in Israel","Der Regen","Der Krieg mit Moab","Die Ernte"], ref: "2. Samuel 24,25" }
   ],
   benaja: [
     { f: "Wo erschlug Benaja einen Löwen?", a: ["In einer Zisterne an einem Schneetag","Im Tempel","Auf einem Schiff","Im Wald von Ephraim"], ref: "2. Samuel 23,20" },
@@ -1174,7 +1302,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welche Aufgabe gab David ihm?", a: ["Er stand über der Leibwache","Er hütete die Schafe","Er führte den Chor","Er baute Schiffe"], ref: "2. Samuel 23,23" },
     { f: "Zu wem hielt er, als Adonija König werden wollte?", a: ["Zu Salomo","Zu Adonija","Zu Absalom","Zu Simei"], ref: "1. Könige 1,8" },
     { f: "Über was setzte Salomo ihn?", a: ["Über das Heer an Joabs Stelle","Über den Hafen","Über die Küche","Über die Schulen"], ref: "1. Könige 2,35" },
-    { f: "Wer war sein Vater?", a: ["Jojada","Isai","Zadok","Husai"], ref: "2. Samuel 23,20" }
+    { f: "Wer war sein Vater?", a: ["Jojada","Isai","Zadok","Husai"], ref: "2. Samuel 23,20" },
+    { f: "Aus welchem Ort kam Benaja?", a: ["Aus Kabzeel","Aus Bethlehem","Aus Tekoa","Aus Gat"], ref: "2. Samuel 23,20" },
+    { f: "Womit besiegte Benaja den Ägypter am Ende?", a: ["Mit dessen eigenem Speer","Mit einer Schleuder","Mit bloßen Händen","Mit einem Bogen"], ref: "2. Samuel 23,21" },
+    { f: "Mit welchen beiden Männern führte Benaja Salomo zur Quelle Gihon?", a: ["Mit Zadok und Nathan","Mit Joab und Abjatar","Mit Husai und Ahitophel","Mit Abner und Amasa"], ref: "1. Könige 1,38" },
+    { f: "Was antwortete Benaja auf Davids Befehl, Salomo zum König zu machen?", a: ["Amen!","Niemals!","Warum gerade er?","Morgen!"], ref: "1. Könige 1,36" }
   ],
   zadok: [
     { f: "Welches Amt hatte Zadok?", a: ["Priester","Feldherr","Mundschenk","Schreiber"], ref: "2. Samuel 8,17" },
@@ -1182,7 +1314,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was sagte David ihm damals?", a: ["Bring die Lade Gottes in die Stadt zurück","Wirf sie in den Jordan","Bring sie nach Ägypten","Verstecke sie in einer Höhle"], ref: "2. Samuel 15,25" },
     { f: "Wen salbte er an der Quelle Gihon?", a: ["Salomo","Absalom","Adonija","Rehabeam"], ref: "1. Könige 1,38-39" },
     { f: "Woraus nahm er das Öl?", a: ["Aus einem Horn","Aus einem goldenen Becher","Aus einem Eimer","Aus einer Muschel"], ref: "1. Könige 1,39" },
-    { f: "An wessen Stelle setzte Salomo ihn als Priester ein?", a: ["An die Stelle Abjatars","An die Stelle Elis","An die Stelle Nathans","An die Stelle Joabs"], ref: "1. Könige 2,35" }
+    { f: "An wessen Stelle setzte Salomo ihn als Priester ein?", a: ["An die Stelle Abjatars","An die Stelle Elis","An die Stelle Nathans","An die Stelle Joabs"], ref: "1. Könige 2,35" },
+    { f: "Wie hieß Zadoks Sohn, der Nachrichten zu David brachte?", a: ["Ahimaaz","Abjatar","Pinehas","Hophni"], ref: "2. Samuel 15,27" },
+    { f: "Zu wem hielt Zadok, als Adonija König werden wollte?", a: ["Zu Salomo und David","Zu Adonija","Zu Absalom","Zu Joab"], ref: "1. Könige 1,8" },
+    { f: "Was rief das Volk, als Zadok Salomo gesalbt hatte?", a: ["Es lebe der König Salomo!","Kreuzige ihn!","Hosianna!","Groß ist die Diana!"], ref: "1. Könige 1,39" },
+    { f: "Was fragte David Zadok auf der Flucht?", a: ["Bist du nicht der Seher?","Wo ist dein Schwert?","Wie viel Brot hast du?","Wer hat dich gerufen?"], ref: "2. Samuel 15,27" }
   ],
   adonija: [
     { f: "Wer war Adonijas Vater?", a: ["David","Saul","Salomo","Joab"], ref: "1. Könige 1,5-6" },
@@ -1190,7 +1326,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wer unterstützte ihn?", a: ["Joab und Abjatar","Nathan und Zadok","Benaja und Simei","Hiram und Gad"], ref: "1. Könige 1,7" },
     { f: "Wer wurde stattdessen König?", a: ["Salomo","Absalom","Rehabeam","Mephiboseth"], ref: "1. Könige 1,39" },
     { f: "Woran hielt er sich aus Furcht vor Salomo fest?", a: ["An den Hörnern des Altars","An der Bundeslade","Am Thron","Am Stadttor"], ref: "1. Könige 1,50" },
-    { f: "Wen wollte er später zur Frau haben?", a: ["Abischag, die Schunamitin","Die Königin von Saba","Michal","Rizpa"], ref: "1. Könige 2,17" }
+    { f: "Wen wollte er später zur Frau haben?", a: ["Abischag, die Schunamitin","Die Königin von Saba","Michal","Rizpa"], ref: "1. Könige 2,17" },
+    { f: "Wie hieß Adonijas Mutter?", a: ["Haggit","Bathseba","Michal","Abigail"], ref: "1. Könige 1,5" },
+    { f: "Wie viele Männer ließ Adonija vor sich herlaufen?", a: ["Fünfzig","Zehn","Dreihundert","Zwei"], ref: "1. Könige 1,5" },
+    { f: "Wen lud Adonija nicht zu seinem Fest ein?", a: ["Seinen Bruder Salomo","Joab","Die Söhne des Königs","Abjatar"], ref: "1. Könige 1,9-10" },
+    { f: "Wen bat Adonija, für ihn bei Salomo zu sprechen?", a: ["Bathseba","Nathan","Zadok","Benaja"], ref: "1. Könige 2,13-17" }
   ],
   salomo: [
     { f: "Worum bat Salomo Gott im Traum?", a: ["Um ein verständiges Herz","Um ein langes Leben","Um Reichtum","Um den Tod seiner Feinde"], ref: "1. Könige 3,9" },
@@ -1198,7 +1338,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie lange baute Salomo am Tempel?", a: ["Sieben Jahre","Ein Jahr","Vierzig Jahre","Drei Jahre"], ref: "1. Könige 6,38" },
     { f: "Von wo ließ sich Salomo Zedernholz liefern?", a: ["Vom Libanon","Vom Sinai","Aus Ägypten","Vom Karmel"], ref: "1. Könige 5,20" },
     { f: "Wer war Salomos Mutter?", a: ["Bathseba","Abigail","Michal","Hanna"], ref: "2. Samuel 12,24" },
-    { f: "Zu welchem Tier soll der Faule nach den Sprüchen Salomos gehen?", a: ["Zur Ameise","Zur Biene","Zum Löwen","Zum Adler"], ref: "Sprüche 6,6; Sprüche 1,1" }
+    { f: "Zu welchem Tier soll der Faule nach den Sprüchen Salomos gehen?", a: ["Zur Ameise","Zur Biene","Zum Löwen","Zum Adler"], ref: "Sprüche 6,6; Sprüche 1,1" },
+    { f: "Wo erschien der HERR Salomo im Traum?", a: ["In Gibeon","In Bethel","In Silo","In Hebron"], ref: "1. Könige 3,5" },
+    { f: "Worauf ritt Salomo zu seiner Salbung?", a: ["Auf dem Maultier Davids","Auf einem Kamel","Auf einem weißen Pferd","Auf einem Elefanten"], ref: "1. Könige 1,38" },
+    { f: "Woraus war Salomos großer Thron?", a: ["Aus Elfenbein, mit Gold überzogen","Aus Zedernholz","Aus Marmor","Aus Silber und Eisen"], ref: "1. Könige 10,18" },
+    { f: "Wie lange regierte Salomo in Jerusalem?", a: ["Vierzig Jahre","Zwanzig Jahre","Sieben Jahre","Fünfundfünfzig Jahre"], ref: "1. Könige 11,42" }
   ],
   zweimuetter: [
     { f: "Worüber stritten die beiden Frauen vor Salomo?", a: ["Wem das lebende Kind gehört","Wem ein Haus gehört","Wer älter ist","Wer Brot gestohlen hat"], ref: "1. Könige 3,22" },
@@ -1206,7 +1350,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was ließ Salomo holen?", a: ["Ein Schwert","Einen Arzt","Einen Brief","Eine Waage"], ref: "1. Könige 3,24" },
     { f: "Was sagte die richtige Mutter?", a: ["Gebt ihr das lebende Kind, tötet es nur nicht!","Teilt es ruhig!","Ich will lieber Gold!","Fragt den Priester!"], ref: "1. Könige 3,26" },
     { f: "Wer war bei ihnen im Haus, als es geschah?", a: ["Niemand sonst","Ihre Männer","Zwei Knechte","Ein Priester"], ref: "1. Könige 3,18" },
-    { f: "Was sah ganz Israel nach diesem Urteil?", a: ["Dass Gottes Weisheit in Salomo war","Dass Salomo reich war","Dass der Tempel fertig war","Dass Krieg kommen würde"], ref: "1. Könige 3,28" }
+    { f: "Was sah ganz Israel nach diesem Urteil?", a: ["Dass Gottes Weisheit in Salomo war","Dass Salomo reich war","Dass der Tempel fertig war","Dass Krieg kommen würde"], ref: "1. Könige 3,28" },
+    { f: "Wie viele Tage lagen zwischen den Geburten der beiden Kinder?", a: ["Drei","Sieben","Zehn","Vierzig"], ref: "1. Könige 3,18" },
+    { f: "Wann war das eine Kind gestorben?", a: ["In der Nacht","Am Mittag","Am Morgen","Auf der Reise"], ref: "1. Könige 3,19" },
+    { f: "Wann sah die Mutter genau, dass es nicht ihr Sohn war?", a: ["Am Morgen","Um Mitternacht","Nach einer Woche","Vor dem König"], ref: "1. Könige 3,21" },
+    { f: "Was sollte nach Salomos Befehl mit dem lebenden Kind geschehen?", a: ["Es sollte in zwei Teile geteilt werden","Es sollte in den Tempel gebracht werden","Es sollte bei Hofe aufwachsen","Es sollte selbst wählen"], ref: "1. Könige 3,25" }
   ],
   hiram: [
     { f: "Von welcher Stadt war Hiram König?", a: ["Von Tyrus","Von Gat","Von Ninive","Von Damaskus"], ref: "1. Könige 5,15" },
@@ -1214,7 +1362,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welches Holz lieferte er Salomo?", a: ["Zedern und Zypressen","Eichen und Buchen","Palmen und Feigen","Birken und Tannen"], ref: "1. Könige 5,22" },
     { f: "Wie kam das Holz zu Salomo?", a: ["In Flößen über das Meer","Auf Kamelen","Auf dem Rücken von Eseln","In Wagen aus Eisen"], ref: "1. Könige 5,23" },
     { f: "Was gab Salomo ihm dafür?", a: ["Weizen und Öl","Schwerter","Pferde aus Ägypten","Edelsteine"], ref: "1. Könige 5,25" },
-    { f: "Was gefiel Hiram an zwanzig Städten nicht, die Salomo ihm gab?", a: ["Die Städte selbst, er nannte sie Kabul","Ihre Mauern waren rot","Sie lagen im Meer","Sie waren voller Löwen"], ref: "1. Könige 9,11-13" }
+    { f: "Was gefiel Hiram an zwanzig Städten nicht, die Salomo ihm gab?", a: ["Die Städte selbst, er nannte sie Kabul","Ihre Mauern waren rot","Sie lagen im Meer","Sie waren voller Löwen"], ref: "1. Könige 9,11-13" },
+    { f: "Was sagte Hiram, als er Salomos Worte hörte?", a: ["Gelobt sei heute der HERR","Das ist mir zu teuer","Komm selbst nach Tyrus","Ich brauche Bedenkzeit"], ref: "1. Könige 5,21" },
+    { f: "Was schlossen Hiram und Salomo miteinander?", a: ["Einen Bund","Eine Wette","Einen Kaufvertrag über Pferde","Nichts"], ref: "1. Könige 5,26" },
+    { f: "Was schickte Hiram einst David, damit er ein Haus bauen konnte?", a: ["Zedernholz, Zimmerleute und Steinmetze","Gold aus Ophir","Schafe und Rinder","Wagen und Reiter"], ref: "2. Samuel 5,11" },
+    { f: "Welche Leute gab Hiram Salomo für seine Schiffe?", a: ["Seeleute, die das Meer kannten","Hirten","Schreiber","Sänger"], ref: "1. Könige 9,27" }
   ],
   saba: [
     { f: "Womit wollte die Königin von Saba Salomo prüfen?", a: ["Mit Rätseln","Mit einem Kampf","Mit einem Rennen","Mit Musik"], ref: "1. Könige 10,1" },
@@ -1222,7 +1374,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie viele ihrer Fragen konnte Salomo beantworten?", a: ["Alle","Keine","Drei","Die Hälfte"], ref: "1. Könige 10,3" },
     { f: "Was sagte die Königin von Saba über Salomos Weisheit?", a: ["Nicht die Hälfte sei ihr berichtet worden","Sie habe mehr erwartet","Ihre eigene sei größer","Sie sei nur ein Gerücht"], ref: "1. Könige 10,7" },
     { f: "Wie viel Gold gab die Königin von Saba Salomo?", a: ["120 Talente","7 Talente","30 Silberlinge","12 Talente"], ref: "1. Könige 10,10" },
-    { f: "Wen lobte die Königin von Saba für Salomos Königtum?", a: ["Den HERRN, seinen Gott","Den Pharao","Die Sonne","Salomos Vater"], ref: "1. Könige 10,9" }
+    { f: "Wen lobte die Königin von Saba für Salomos Königtum?", a: ["Den HERRN, seinen Gott","Den Pharao","Die Sonne","Salomos Vater"], ref: "1. Könige 10,9" },
+    { f: "Wovon hatte die Königin von Saba gehört?", a: ["Vom Ruhm Salomos","Von einer Hungersnot","Von Davids Tod","Von einem Krieg"], ref: "1. Könige 10,1" },
+    { f: "Was brachte die Königin von Saba außer Gold mit?", a: ["Balsam und Edelsteine","Pfauen und Affen","Zedernholz","Pferde aus Ägypten"], ref: "1. Könige 10,2" },
+    { f: "Wen pries die Königin von Saba glücklich?", a: ["Salomos Männer und Knechte","Die Kinder Jerusalems","Die Hirten auf dem Feld","Die Kaufleute"], ref: "1. Könige 10,8" },
+    { f: "Wie nennt Jesus die Königin von Saba?", a: ["Königin des Südens","Königin des Nordens","Königin der Inseln","Tochter Zions"], ref: "Matthäus 12,42" }
   ],
   ahija: [
     { f: "Was tat Ahija mit seinem neuen Mantel?", a: ["Er zerriss ihn in zwölf Stücke","Er schenkte ihn dem König","Er verbrannte ihn","Er verkaufte ihn"], ref: "1. Könige 11,30" },
@@ -1230,7 +1386,11 @@ const PERSONEN_FRAGEN = {
     { f: "Aus welchem Ort kam er?", a: ["Aus Silo","Aus Bethel","Aus Hebron","Aus Tekoa"], ref: "1. Könige 11,29" },
     { f: "Was konnte er im Alter nicht mehr?", a: ["Sehen","Gehen","Hören","Sprechen"], ref: "1. Könige 14,4" },
     { f: "Wer kam verkleidet zu ihm?", a: ["Die Frau Jerobeams","König Saul","Die Königin von Saba","Isebel"], ref: "1. Könige 14,2-6" },
-    { f: "Woran merkte er, wer kam?", a: ["Der HERR hatte es ihm gesagt","Er erkannte ihre Kleider","Ein Knecht verriet es","Er kannte ihr Pferd"], ref: "1. Könige 14,5" }
+    { f: "Woran merkte er, wer kam?", a: ["Der HERR hatte es ihm gesagt","Er erkannte ihre Kleider","Ein Knecht verriet es","Er kannte ihr Pferd"], ref: "1. Könige 14,5" },
+    { f: "Wem begegnete Ahija draußen auf dem Weg?", a: ["Jerobeam","Salomo","Rehabeam","Asa"], ref: "1. Könige 11,29" },
+    { f: "Wie viele Stämme sollte Salomos Sohn nach Ahijas Worten behalten?", a: ["Einen","Zehn","Sechs","Drei"], ref: "1. Könige 11,32" },
+    { f: "Nach wessen Schicksal wurde Ahija später gefragt?", a: ["Nach dem eines kranken Kindes","Nach dem eines verlorenen Schiffes","Nach dem eines Propheten","Nach dem des Tempels"], ref: "1. Könige 14,3-5" },
+    { f: "Was rief Ahija der verkleideten Frau zu?", a: ["Warum stellst du dich fremd?","Wer hat dir geöffnet?","Bring mir Wasser!","Kehre sofort um!"], ref: "1. Könige 14,6" }
   ],
   rehabeam: [
     { f: "Wer war Rehabeams Vater?", a: ["Salomo","David","Jerobeam","Asa"], ref: "1. Könige 11,43" },
@@ -1238,7 +1398,11 @@ const PERSONEN_FRAGEN = {
     { f: "Auf wessen Rat hörte er?", a: ["Auf den der jungen Männer","Auf den der Ältesten","Auf den des Propheten Ahija","Auf den seiner Mutter"], ref: "1. Könige 12,8" },
     { f: "Wie lange sollte das Volk auf seine Antwort warten?", a: ["Drei Tage","Einen Monat","Sieben Jahre","Eine Stunde"], ref: "1. Könige 12,5" },
     { f: "Wie viele Stämme fielen von ihm ab?", a: ["Zehn","Zwei","Fünf","Sieben"], ref: "1. Könige 11,31" },
-    { f: "Was nahm der König von Ägypten aus Jerusalem mit?", a: ["Die goldenen Schilde Salomos","Die Bundeslade","Den Ölberg","Die Tore"], ref: "1. Könige 14,25-26" }
+    { f: "Was nahm der König von Ägypten aus Jerusalem mit?", a: ["Die goldenen Schilde Salomos","Die Bundeslade","Den Ölberg","Die Tore"], ref: "1. Könige 14,25-26" },
+    { f: "Wohin ging Rehabeam, damit ihn Israel zum König machte?", a: ["Nach Sichem","Nach Hebron","Nach Bethel","Nach Gilgal"], ref: "1. Könige 12,1" },
+    { f: "Wen fragte Rehabeam zuerst um Rat?", a: ["Die Alten, die Salomo gedient hatten","Die jungen Männer","Den Propheten Elia","Seine Mutter"], ref: "1. Könige 12,6" },
+    { f: "Was sollte nach seiner Antwort dicker sein als die Lenden seines Vaters?", a: ["Sein kleiner Finger","Sein Arm","Sein Stab","Sein Bart"], ref: "1. Könige 12,10" },
+    { f: "Was ließ Rehabeam statt der goldenen Schilde machen?", a: ["Eherne Schilde","Hölzerne Schilde","Silberne Schilde","Lederne Schilde"], ref: "1. Könige 14,27" }
   ],
   jerobeam: [
     { f: "Über welches Reich wurde Jerobeam König?", a: ["Über das Nordreich Israel","Über Juda","Über Edom","Über Tyrus"], ref: "1. Könige 12,20" },
@@ -1246,7 +1410,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wo stellte er sie auf?", a: ["In Bethel und Dan","In Hebron und Gaza","In Jericho und Ai","In Silo und Rama"], ref: "1. Könige 12,29" },
     { f: "Was verdorrte, als er den Mann Gottes ergreifen lassen wollte?", a: ["Seine Hand","Sein Feld","Sein Weinstock","Sein Zepter"], ref: "1. Könige 13,4" },
     { f: "Wer sagte ihm vorher, dass er König wird?", a: ["Der Prophet Ahija","Der Prophet Elia","Die Königin von Saba","Der Priester Zadok"], ref: "1. Könige 11,29-31" },
-    { f: "Wohin floh er vor Salomo?", a: ["Nach Ägypten","Nach Babel","Nach Tyrus","Nach Moab"], ref: "1. Könige 11,40" }
+    { f: "Wohin floh er vor Salomo?", a: ["Nach Ägypten","Nach Babel","Nach Tyrus","Nach Moab"], ref: "1. Könige 11,40" },
+    { f: "Wie hieß Jerobeams Vater?", a: ["Nebat","Salomo","Ahija","Omri"], ref: "1. Könige 11,26" },
+    { f: "Worüber hatte Salomo Jerobeam gesetzt?", a: ["Über die Lastarbeit des Hauses Joseph","Über die Schiffe","Über die Sänger","Über die Schatzkammer"], ref: "1. Könige 11,28" },
+    { f: "Welche Männer machte Jerobeam zu Priestern?", a: ["Leute aus dem ganzen Volk, die keine Leviten waren","Nur Leviten","Nur seine Söhne","Männer aus Ägypten"], ref: "1. Könige 12,31" },
+    { f: "Was sagte Jerobeam über die goldenen Kälber?", a: ["Siehe, das sind deine Götter, Israel","Seht, wie viel sie wert sind","Niemand darf sie sehen","Das ist nur ein Schmuck"], ref: "1. Könige 12,28" }
   ],
   manngottes: [
     { f: "Wogegen rief der Mann Gottes in Bethel?", a: ["Gegen den Altar","Gegen die Stadtmauer","Gegen den Fluss","Gegen die Hirten"], ref: "1. Könige 13,2" },
@@ -1254,7 +1422,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was geschah mit dem Altar?", a: ["Er riss auseinander","Er wurde zu Gold","Er schwebte","Er blühte"], ref: "1. Könige 13,5" },
     { f: "Was hatte Gott ihm in Bethel verboten?", a: ["Zu essen und zu trinken","Zu sprechen","Zu schlafen","Zu beten"], ref: "1. Könige 13,9" },
     { f: "Wer überredete ihn mit einer Lüge umzukehren?", a: ["Ein alter Prophet","Ein junger Soldat","Jerobeams Frau","Ein Händler"], ref: "1. Könige 13,11-18" },
-    { f: "Welches Tier begegnete ihm auf dem Heimweg?", a: ["Ein Löwe","Ein Bär","Eine Schlange","Ein Wolf"], ref: "1. Könige 13,24" }
+    { f: "Welches Tier begegnete ihm auf dem Heimweg?", a: ["Ein Löwe","Ein Bär","Eine Schlange","Ein Wolf"], ref: "1. Könige 13,24" },
+    { f: "Woher kam der Mann Gottes?", a: ["Aus Juda","Aus Ägypten","Aus Galiläa","Aus Syrien"], ref: "1. Könige 13,1" },
+    { f: "Welcher König stand gerade am Altar?", a: ["Jerobeam","Rehabeam","Ahab","Josia"], ref: "1. Könige 13,1" },
+    { f: "Was tat der Mann Gottes für die verdorrte Hand des Königs?", a: ["Er betete zum HERRN","Er verband sie","Er salbte sie mit Öl","Er tauchte sie in Wasser"], ref: "1. Könige 13,6" },
+    { f: "Worauf ritt der alte Prophet dem Mann Gottes nach?", a: ["Auf einem Esel","Auf einem Kamel","Auf einem Pferd","Auf einem Ochsen"], ref: "1. Könige 13,13" }
   ],
   asa: [
     { f: "Über welches Reich war Asa König?", a: ["Über Juda","Über das Nordreich","Über Syrien","Über Edom"], ref: "1. Könige 15,9" },
@@ -1262,7 +1434,11 @@ const PERSONEN_FRAGEN = {
     { f: "Gegen wen kämpfte er mit Gottes Hilfe?", a: ["Gegen Serach, den Kuschiter","Gegen Goliath","Gegen Nebukadnezar","Gegen Sisera"], ref: "2. Chronik 14,8-11" },
     { f: "Was betete Asa vor der Schlacht?", a: ["Hilf uns, HERR, unser Gott, denn wir verlassen uns auf dich!","Gib uns mehr Pferde!","Lass es regnen!","Lass uns fliehen!"], ref: "2. Chronik 14,10" },
     { f: "Wen setzte er ab, weil sie ein Götzenbild gemacht hatte?", a: ["Maacha","Isebel","Athalja","Michal"], ref: "1. Könige 15,13" },
-    { f: "Woran litt er im Alter?", a: ["An kranken Füßen","An Blindheit","An Fieber","An einer lahmen Hand"], ref: "2. Chronik 16,12" }
+    { f: "Woran litt er im Alter?", a: ["An kranken Füßen","An Blindheit","An Fieber","An einer lahmen Hand"], ref: "2. Chronik 16,12" },
+    { f: "Wie lange regierte Asa in Jerusalem?", a: ["41 Jahre","12 Jahre","55 Jahre","3 Monate"], ref: "1. Könige 15,10" },
+    { f: "Welcher Prophet machte Asa Mut?", a: ["Asarja, der Sohn Odeds","Jesaja","Jona","Nathan"], ref: "2. Chronik 15,1-2" },
+    { f: "Wo wurde das Götzenbild verbrannt, das Asa umhauen ließ?", a: ["Am Bach Kidron","Auf dem Ölberg","Am Jordan","In Bethel"], ref: "1. Könige 15,13" },
+    { f: "Wen suchte Asa in seiner Krankheit statt des HERRN?", a: ["Die Ärzte","Die Zauberer","Die Philister","Seine Söhne"], ref: "2. Chronik 16,12" }
   ],
   elia: [
     { f: "Welche Vögel brachten Elia Brot und Fleisch?", a: ["Raben","Tauben","Adler","Sperlinge"], ref: "1. Könige 17,6" },
@@ -1270,7 +1446,11 @@ const PERSONEN_FRAGEN = {
     { f: "Auf welchem Berg trat Elia gegen die Propheten Baals an?", a: ["Karmel","Sinai","Tabor","Ararat"], ref: "1. Könige 18,19-20" },
     { f: "Unter welchem Strauch wünschte sich Elia den Tod?", a: ["Unter einem Ginsterstrauch","Unter einem Rosenstrauch","Unter einem Weinstock","Unter einem Feigenbaum"], ref: "1. Könige 19,4" },
     { f: "Worin redete Gott am Berg Horeb mit Elia?", a: ["In einem sanften Säuseln","Im Erdbeben","Im Sturm","Im Feuer"], ref: "1. Könige 19,11-12" },
-    { f: "Wie kam Elia in den Himmel?", a: ["Im Sturmwind","Auf einer Leiter","Auf einer Wolke mit zwei Engeln","Auf einem Adler"], ref: "2. Könige 2,11" }
+    { f: "Wie kam Elia in den Himmel?", a: ["Im Sturmwind","Auf einer Leiter","Auf einer Wolke mit zwei Engeln","Auf einem Adler"], ref: "2. Könige 2,11" },
+    { f: "Aus welcher Gegend kam Elia?", a: ["Aus Gilead","Aus Galiläa","Aus Ägypten","Aus Edom"], ref: "1. Könige 17,1" },
+    { f: "Wer weckte Elia unter dem Ginsterstrauch?", a: ["Ein Engel","Ein Rabe","Sein Diener","König Ahab"], ref: "1. Könige 19,5" },
+    { f: "Aus wie vielen Steinen baute Elia den Altar auf dem Karmel?", a: ["Aus zwölf","Aus sieben","Aus drei","Aus vierzig"], ref: "1. Könige 18,31-32" },
+    { f: "Was warf Elia auf Elisa, als er an ihm vorüberging?", a: ["Seinen Mantel","Einen Stein","Einen Strick","Seinen Stab"], ref: "1. Könige 19,19" }
   ],
   zarpat: [
     { f: "Welcher Prophet kam zur Witwe von Zarpat?", a: ["Elia","Elisa","Jona","Samuel"], ref: "1. Könige 17,8-10" },
@@ -1278,7 +1458,11 @@ const PERSONEN_FRAGEN = {
     { f: "Worum bat der Prophet die Witwe zuerst?", a: ["Um etwas Wasser","Um ein Bett","Um Geld","Um einen Esel"], ref: "1. Könige 17,10" },
     { f: "Was hatte die Witwe noch in ihrem Krug?", a: ["Ein wenig Öl","Ein wenig Wein","Ein wenig Honig","Ein wenig Milch"], ref: "1. Könige 17,12" },
     { f: "Was geschah später mit dem Sohn der Witwe?", a: ["Er starb und wurde wieder lebendig","Er wurde König","Er ging verloren","Er wurde Prophet"], ref: "1. Könige 17,17-22" },
-    { f: "Zu welchem Gebiet gehörte Zarpat?", a: ["Zu Zidon","Zu Juda","Zu Moab","Zu Ägypten"], ref: "1. Könige 17,9" }
+    { f: "Zu welchem Gebiet gehörte Zarpat?", a: ["Zu Zidon","Zu Juda","Zu Moab","Zu Ägypten"], ref: "1. Könige 17,9" },
+    { f: "Was hatte die Witwe außer dem Öl noch im Topf?", a: ["Eine Handvoll Mehl","Ein Stück Fleisch","Drei Feigen","Etwas Honig"], ref: "1. Könige 17,12" },
+    { f: "Was sollte die Witwe zuerst für Elia machen?", a: ["Einen kleinen Kuchen","Ein neues Gewand","Ein Bett","Eine Lampe"], ref: "1. Könige 17,13" },
+    { f: "Bis wann sollten Mehl und Öl nicht ausgehen?", a: ["Bis der HERR regnen lässt","Bis zum nächsten Sabbat","Bis der König stirbt","Bis ihr Sohn erwachsen ist"], ref: "1. Könige 17,14" },
+    { f: "Wer erinnerte später in Nazareth an die Witwe von Zarpat?", a: ["Jesus","Petrus","Johannes der Täufer","Paulus"], ref: "Lukas 4,25-26" }
   ],
   ahab: [
     { f: "Wie hieß Ahabs Frau?", a: ["Isebel","Bathseba","Hulda","Athalja"], ref: "1. Könige 16,31" },
@@ -1286,7 +1470,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was wollte Ahab aus Nabots Weinberg machen?", a: ["Einen Gemüsegarten","Einen Palast","Einen Friedhof","Einen Teich"], ref: "1. Könige 21,2" },
     { f: "Warum gab Nabot Ahab den Weinberg nicht?", a: ["Er war das Erbe seiner Väter","Er war schon verkauft","Er war zu klein","Er gehörte dem Tempel"], ref: "1. Könige 21,3" },
     { f: "Welcher Prophet stellte Ahab zur Rede?", a: ["Elia","Nathan","Jona","Haggai"], ref: "1. Könige 21,17-20" },
-    { f: "Was tat Ahab, als er Gottes Urteil hörte?", a: ["Er zerriss seine Kleider und fastete","Er lachte laut","Er floh nach Ägypten","Er baute einen Turm"], ref: "1. Könige 21,27" }
+    { f: "Was tat Ahab, als er Gottes Urteil hörte?", a: ["Er zerriss seine Kleider und fastete","Er lachte laut","Er floh nach Ägypten","Er baute einen Turm"], ref: "1. Könige 21,27" },
+    { f: "Wer war Ahabs Vater?", a: ["Omri","David","Jerobeam","Jehu"], ref: "1. Könige 16,29" },
+    { f: "In welcher Stadt regierte Ahab?", a: ["In Samaria","In Jerusalem","In Hebron","In Damaskus"], ref: "1. Könige 16,29" },
+    { f: "Wie begrüßte Ahab Elia?", a: ["Bist du es, der Israel ins Unglück bringt?","Friede sei mit dir, mein Freund!","Woher kommst du so spät?","Gib uns endlich Regen!"], ref: "1. Könige 18,17" },
+    { f: "Was bot Ahab Nabot außer Geld für seinen Weinberg an?", a: ["Einen besseren Weinberg","Ein Amt am Hof","Eine Herde Schafe","Ein Haus in Samaria"], ref: "1. Könige 21,2" }
   ],
   isebel: [
     { f: "Mit wem war Isebel verheiratet?", a: ["Mit Ahab","Mit Asa","Mit Jehu","Mit Omri"], ref: "1. Könige 16,31" },
@@ -1294,7 +1482,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wen wollte sie nach dem Tag am Karmel umbringen lassen?", a: ["Elia","Elisa","Obadja","Micha"], ref: "1. Könige 19,2" },
     { f: "Wessen Weinberg verschaffte sie ihrem Mann durch eine Lüge?", a: ["Den Weinberg Nabots","Den Weinberg Noahs","Den Weinberg Salomos","Den Weinberg Obadjas"], ref: "1. Könige 21,7-15" },
     { f: "Womit versiegelte sie ihre falschen Briefe?", a: ["Mit dem Siegel Ahabs","Mit Wachs und Blut","Mit einem Goldring aus Tyrus","Mit gar nichts"], ref: "1. Könige 21,8" },
-    { f: "Wer von ihren Verfolgten versteckte sich in Höhlen?", a: ["Hundert Propheten des HERRN","Zehn Könige","Ihre Söhne","Vier Händler"], ref: "1. Könige 18,4" }
+    { f: "Wer von ihren Verfolgten versteckte sich in Höhlen?", a: ["Hundert Propheten des HERRN","Zehn Könige","Ihre Söhne","Vier Händler"], ref: "1. Könige 18,4" },
+    { f: "Wie hieß Isebels Vater?", a: ["Etbaal","Omri","Hiram","Ben-Hadad"], ref: "1. Könige 16,31" },
+    { f: "Wie viele Propheten Baals waren am Karmel?", a: ["450","12","70","1000"], ref: "1. Könige 18,22" },
+    { f: "Was ließ Isebel in ihren falschen Briefen ausrufen?", a: ["Ein Fasten","Ein Freudenfest","Einen Krieg","Eine Volkszählung"], ref: "1. Könige 21,9" },
+    { f: "Was tat Isebel, bevor sie aus dem Fenster auf Jehu herabsah?", a: ["Sie schminkte ihre Augen und schmückte ihr Haupt","Sie betete","Sie packte ihre Schätze","Sie schrieb einen Brief"], ref: "2. Könige 9,30" }
   ],
   obadjah: [
     { f: "Über was war Obadja gesetzt?", a: ["Über das Haus Ahabs","Über den Tempel","Über das Heer Judas","Über den Hafen"], ref: "1. Könige 18,3" },
@@ -1302,7 +1494,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wo versteckte er sie?", a: ["In zwei Höhlen","In einem Schiff","Im Palastkeller","Unter dem Altar"], ref: "1. Könige 18,4" },
     { f: "Womit versorgte er sie?", a: ["Mit Brot und Wasser","Mit Fleisch und Wein","Mit Honig und Milch","Mit Fisch und Öl"], ref: "1. Könige 18,4" },
     { f: "Was suchte er mit Ahab im Land?", a: ["Gras für Pferde und Maultiere","Gold","Entlaufene Schafe","Neue Soldaten"], ref: "1. Könige 18,5" },
-    { f: "Wen traf er unterwegs?", a: ["Elia","Elisa","Jona","Naeman"], ref: "1. Könige 18,7" }
+    { f: "Wen traf er unterwegs?", a: ["Elia","Elisa","Jona","Naeman"], ref: "1. Könige 18,7" },
+    { f: "Wen fürchtete Obadja von Jugend auf?", a: ["Den HERRN","Isebel","Baal","Die Assyrer"], ref: "1. Könige 18,12" },
+    { f: "Wie viele Propheten waren in jeder der Höhlen?", a: ["Fünfzig","Zehn","Hundert","Sieben"], ref: "1. Könige 18,4" },
+    { f: "Was sollte Obadja Ahab ausrichten?", a: ["Elia ist hier","Der Regen kommt","Isebel ist geflohen","Der Krieg ist vorbei"], ref: "1. Könige 18,8" },
+    { f: "Was fürchtete Obadja, falls Elia wieder verschwand?", a: ["Dass Ahab ihn töten würde","Dass es nie mehr regnen würde","Dass die Pferde sterben würden","Dass Isebel zornig würde"], ref: "1. Könige 18,12" }
   ],
   naboth: [
     { f: "Was besaß Nabot?", a: ["Einen Weinberg","Ein Schiff","Eine Mühle","Eine Herde Kamele"], ref: "1. Könige 21,1" },
@@ -1310,7 +1506,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was wollte Ahab daraus machen?", a: ["Einen Gemüsegarten","Einen Tempel","Einen Pferdestall","Einen Teich"], ref: "1. Könige 21,2" },
     { f: "Warum verkaufte Nabot nicht?", a: ["Es war das Erbe seiner Väter","Der Preis war zu niedrig","Er wollte ihn verschenken","Er hatte Angst vor Regen"], ref: "1. Könige 21,3" },
     { f: "Was tat Ahab nach Nabots Antwort?", a: ["Er legte sich aufs Bett und aß nichts","Er feierte ein Fest","Er ging auf die Jagd","Er weihte einen Altar"], ref: "1. Könige 21,4" },
-    { f: "Wer sagte Ahab Gottes Gericht wegen Nabot an?", a: ["Elia","Jesaja","Samuel","Nathan"], ref: "1. Könige 21,17-19" }
+    { f: "Wer sagte Ahab Gottes Gericht wegen Nabot an?", a: ["Elia","Jesaja","Samuel","Nathan"], ref: "1. Könige 21,17-19" },
+    { f: "Neben welchem Gebäude lag Nabots Weinberg?", a: ["Neben dem Palast Ahabs","Neben dem Tempel","Neben dem Stadttor","Neben einer Mühle"], ref: "1. Könige 21,1" },
+    { f: "Wer schrieb die Briefe gegen Nabot?", a: ["Isebel","Ahab","Jehu","Obadja"], ref: "1. Könige 21,8" },
+    { f: "Wie viele falsche Zeugen traten gegen Nabot auf?", a: ["Zwei","Sieben","Zehn","Einer"], ref: "1. Könige 21,13" },
+    { f: "Was warfen die falschen Zeugen Nabot vor?", a: ["Er habe Gott und den König gelästert","Er habe Trauben gestohlen","Er habe keine Steuern bezahlt","Er habe den Sabbat gebrochen"], ref: "1. Könige 21,13" }
   ],
   michajimla: [
     { f: "Wie viele Propheten sagten Ahab, was er hören wollte?", a: ["Etwa vierhundert","Vier","Zwölf","Siebzig"], ref: "1. Könige 22,6" },
@@ -1318,7 +1518,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was sagte Micha, als er sich anpassen sollte?", a: ["Was der HERR mir sagt, das will ich reden","Ich sage lieber nichts","Ich frage erst den König","Ich habe es vergessen"], ref: "1. Könige 22,14" },
     { f: "Wie sah Micha das Volk Israel?", a: ["Wie Schafe, die keinen Hirten haben","Wie Löwen auf der Jagd","Wie Sterne am Himmel","Wie Bäume am Wasser"], ref: "1. Könige 22,17" },
     { f: "Was tat Zedekia mit Micha?", a: ["Er schlug ihn auf den Backen","Er schenkte ihm Gold","Er umarmte ihn","Er befreite ihn"], ref: "1. Könige 22,24" },
-    { f: "Wohin ließ Ahab ihn bringen?", a: ["Ins Gefängnis bei Brot und Wasser","In den Tempel","Nach Ägypten","Auf ein Schiff"], ref: "1. Könige 22,27" }
+    { f: "Wohin ließ Ahab ihn bringen?", a: ["Ins Gefängnis bei Brot und Wasser","In den Tempel","Nach Ägypten","Auf ein Schiff"], ref: "1. Könige 22,27" },
+    { f: "Welcher König von Juda wollte noch einen Propheten des HERRN hören?", a: ["Josaphat","Asa","Hiskia","Rehabeam"], ref: "1. Könige 22,7" },
+    { f: "Wen sah Micha auf dem Thron sitzen?", a: ["Den HERRN","König David","Einen Engel","Ahabs Sohn"], ref: "1. Könige 22,19" },
+    { f: "Was hatte sich Zedekia aus Eisen gemacht?", a: ["Hörner","Einen Helm","Ketten","Eine Krone"], ref: "1. Könige 22,11" },
+    { f: "Um welche Stadt ging es in dem Krieg, zu dem Micha gefragt wurde?", a: ["Ramot in Gilead","Jericho","Damaskus","Samaria"], ref: "1. Könige 22,15" }
   ],
   josaphat: [
     { f: "Über welches Reich herrschte Josaphat?", a: ["Juda","Moab","Ägypten","Aram"], ref: "2. Chronik 17,1-2; 2. Chronik 20,3" },
@@ -1326,7 +1530,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was betete Josaphat, als er nicht weiterwusste?", a: ["Unsere Augen sind auf dich gerichtet","Gib uns mehr Streitwagen","Mach uns unsichtbar","Schick uns nach Hause"], ref: "2. Chronik 20,12" },
     { f: "Wen stellte Josaphat vor die gerüsteten Männer?", a: ["Sänger","Reiter","Bogenschützen","Kinder"], ref: "2. Chronik 20,21" },
     { f: "Wie lange plünderte Josaphats Volk die Beute?", a: ["Drei Tage","Einen Tag","Sieben Tage","Einen Monat"], ref: "2. Chronik 20,25" },
-    { f: "Wie nannte man das Tal, in dem Josaphats Volk Gott lobte?", a: ["Lobetal","Totental","Tränental","Eichental"], ref: "2. Chronik 20,26" }
+    { f: "Wie nannte man das Tal, in dem Josaphats Volk Gott lobte?", a: ["Lobetal","Totental","Tränental","Eichental"], ref: "2. Chronik 20,26" },
+    { f: "Wer war Josaphats Vater?", a: ["Asa","Ahab","David","Joram"], ref: "1. Könige 22,41" },
+    { f: "Was ließ Josaphat durch Fürsten und Leviten in den Städten Judas lehren?", a: ["Das Gesetz des HERRN","Das Schmieden","Die Sprache der Aramäer","Das Kriegshandwerk"], ref: "2. Chronik 17,7-9" },
+    { f: "Durch welchen Leviten sprach der Geist des HERRN zu Josaphats Volk?", a: ["Jehasiel","Asaph","Korah","Zadok"], ref: "2. Chronik 20,14" },
+    { f: "Wessen Krieg war es nach Gottes Wort an Josaphat?", a: ["Gottes Krieg","Der Krieg des Königs","Der Krieg der Könige Moabs","Der Krieg der Söldner"], ref: "2. Chronik 20,15" }
   ],
   elisa: [
     { f: "Was tat Elisa, als Elia ihn fand?", a: ["Er pflügte mit Rindern","Er fischte","Er hütete Schafe","Er schrieb ein Buch"], ref: "1. Könige 19,19" },
@@ -1334,7 +1542,11 @@ const PERSONEN_FRAGEN = {
     { f: "Womit bezahlte eine Witwe durch Elisas Hilfe ihre Schulden?", a: ["Mit Öl","Mit Mehl","Mit Wein","Mit Wolle"], ref: "2. Könige 4,2-7" },
     { f: "Was ließ Elisa im Jordan schwimmen?", a: ["Ein Eisen","Einen Stein","Ein Schwert","Einen goldenen Ring"], ref: "2. Könige 6,6" },
     { f: "Was sah der Diener Elisas auf dem Berg, als Gott ihm die Augen öffnete?", a: ["Feurige Rosse und Streitwagen","Eine goldene Stadt","Zwölf Löwen","Einen Regenbogen"], ref: "2. Könige 6,17" },
-    { f: "Wie hieß der Diener Elisas?", a: ["Gehasi","Baruch","Ziba","Obadja"], ref: "2. Könige 4,12" }
+    { f: "Wie hieß der Diener Elisas?", a: ["Gehasi","Baruch","Ziba","Obadja"], ref: "2. Könige 4,12" },
+    { f: "Wie hieß Elisas Vater?", a: ["Saphat","Amoz","Nebat","Jojada"], ref: "1. Könige 19,16" },
+    { f: "Mit wie vielen Joch Rindern wurde gepflügt, als Elia Elisa fand?", a: ["Mit zwölf","Mit einem","Mit fünf","Mit hundert"], ref: "1. Könige 19,19" },
+    { f: "Was hob Elisa auf, als Elia fort war?", a: ["Elias Mantel","Elias Stab","Eine Schriftrolle","Einen Krug Öl"], ref: "2. Könige 2,13" },
+    { f: "Was warf Elisa in das schlechte Wasser von Jericho?", a: ["Salz","Mehl","Asche","Öl"], ref: "2. Könige 2,20-21" }
   ],
   witweoel: [
     { f: "Bei wem suchte die Witwe Hilfe?", a: ["Bei Elisa","Bei Elia","Bei Ahab","Bei Jesaja"], ref: "2. Könige 4,1" },
@@ -1342,7 +1554,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was hatte sie noch im Haus?", a: ["Einen Krug Öl","Einen Sack Mehl","Eine Schale Gold","Zwei Fische"], ref: "2. Könige 4,2" },
     { f: "Was sollte sie sich von den Nachbarn ausleihen?", a: ["Leere Gefäße","Decken","Geld","Eine Leiter"], ref: "2. Könige 4,3" },
     { f: "Wann hörte das Öl auf zu fließen?", a: ["Als kein Gefäß mehr da war","Als es Abend wurde","Als der Gläubiger kam","Nach einer Stunde"], ref: "2. Könige 4,6" },
-    { f: "Was sollte sie mit dem Öl tun?", a: ["Es verkaufen und die Schuld bezahlen","Es ins Meer gießen","Es Elisa schenken","Es dem König bringen"], ref: "2. Könige 4,7" }
+    { f: "Was sollte sie mit dem Öl tun?", a: ["Es verkaufen und die Schuld bezahlen","Es ins Meer gießen","Es Elisa schenken","Es dem König bringen"], ref: "2. Könige 4,7" },
+    { f: "Zu welcher Gruppe hatte der Mann der Witwe gehört?", a: ["Zu den Prophetenjüngern","Zu den Fischern","Zu den Soldaten","Zu den Zöllnern"], ref: "2. Könige 4,1" },
+    { f: "Was sagte sie über ihren verstorbenen Mann?", a: ["Er habe den HERRN gefürchtet","Er habe viel gereist","Er sei reich gewesen","Er sei ein Prophet Baals gewesen"], ref: "2. Könige 4,1" },
+    { f: "Was sollte sie hinter sich und ihren Söhnen zuschließen?", a: ["Die Tür","Die Truhe","Das Fenster","Das Stadttor"], ref: "2. Könige 4,4" },
+    { f: "Wovon sollte sie mit ihren Söhnen nach dem Bezahlen leben?", a: ["Vom übrigen Öl","Von der Ernte","Von Elisas Geld","Von Gaben der Nachbarn"], ref: "2. Könige 4,7" }
   ],
   sunem: [
     { f: "Welcher Prophet kehrte oft bei der Schunamitin ein?", a: ["Elisa","Elia","Jesaja","Nathan"], ref: "2. Könige 4,8" },
@@ -1350,7 +1566,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was stellten sie dem Propheten außer Bett, Tisch und Stuhl hinein?", a: ["Einen Leuchter","Einen Spiegel","Eine Harfe","Eine Truhe"], ref: "2. Könige 4,10" },
     { f: "Was verhieß der Prophet der Schunamitin?", a: ["Einen Sohn","Viel Gold","Ein neues Haus","Einen Sieg"], ref: "2. Könige 4,16" },
     { f: "Worüber klagte ihr Sohn auf dem Feld?", a: ["Über seinen Kopf","Über seinen Fuß","Über seine Hand","Über seine Augen"], ref: "2. Könige 4,19" },
-    { f: "Wie oft nieste der Junge, bevor er die Augen öffnete?", a: ["Siebenmal","Einmal","Dreimal","Zwölfmal"], ref: "2. Könige 4,35" }
+    { f: "Wie oft nieste der Junge, bevor er die Augen öffnete?", a: ["Siebenmal","Einmal","Dreimal","Zwölfmal"], ref: "2. Könige 4,35" },
+    { f: "Was sagte die Schunamitin, als sie von ihrem kranken Haus zu Elisa ritt?", a: ["Es geht gut!","Hilf mir schnell!","Ich gebe auf!","Wo bist du gewesen?"], ref: "2. Könige 4,26" },
+    { f: "Auf welchem Berg fand sie den Propheten?", a: ["Karmel","Sinai","Tabor","Zion"], ref: "2. Könige 4,25" },
+    { f: "Was tat sie, als sie zu ihm auf den Berg kam?", a: ["Sie umfasste seine Füße","Sie gab ihm Brot","Sie sang ein Lied","Sie warf Staub in die Luft"], ref: "2. Könige 4,27" },
+    { f: "Was bekam die Schunamitin nach sieben Jahren Hungersnot zurück?", a: ["Ihr Haus und ihre Felder","Ihren Schmuck","Ihre Schafe","Ihre Knechte"], ref: "2. Könige 8,3-6" }
   ],
   maedchen: [
     { f: "Wer hatte das Mädchen aus Israel weggeführt?", a: ["Streifscharen der Aramäer","Kaufleute aus Ägypten","Soldaten aus Babel","Hirten aus Midian"], ref: "2. Könige 5,2" },
@@ -1358,7 +1578,11 @@ const PERSONEN_FRAGEN = {
     { f: "Zu wem sollte Naeman nach dem Wunsch des Mädchens gehen?", a: ["Zu dem Propheten in Samaria","Zum König von Ägypten","Zu den Ärzten in Babel","Zum Priester in Silo"], ref: "2. Könige 5,3" },
     { f: "Wovon sollte Naeman nach dem Wunsch des Mädchens frei werden?", a: ["Von seinem Aussatz","Von seiner Blindheit","Von seinem Fieber","Von seinen Schulden"], ref: "2. Könige 5,3" },
     { f: "Wem erzählte Naeman, was das Mädchen gesagt hatte?", a: ["Seinem Herrn, dem König","Seinem Koch","Seinem Bruder","Dem Propheten Jona"], ref: "2. Könige 5,4" },
-    { f: "Welche Stellung hatte der Mann, in dessen Haus das Mädchen diente?", a: ["Er war Heerführer","Er war König","Er war Mundschenk","Er war Priester"], ref: "2. Könige 5,1" }
+    { f: "Welche Stellung hatte der Mann, in dessen Haus das Mädchen diente?", a: ["Er war Heerführer","Er war König","Er war Mundschenk","Er war Priester"], ref: "2. Könige 5,1" },
+    { f: "An wen schrieb Naemans Herr, nachdem er von den Worten des Mädchens gehört hatte?", a: ["An den König von Israel","An Elisa","An den Pharao","An den König von Juda"], ref: "2. Könige 5,5" },
+    { f: "Welcher Prophet war in Samaria, von dem das Mädchen sprach?", a: ["Elisa","Jona","Jesaja","Samuel"], ref: "2. Könige 5,8-9" },
+    { f: "Zu wem sagte das Mädchen seinen Wunsch?", a: ["Zu seiner Herrin","Zum König","Zu einem Soldaten","Zu Gehasi"], ref: "2. Könige 5,3" },
+    { f: "Womit wird Naemans Haut nach der Heilung verglichen?", a: ["Mit der eines jungen Knaben","Mit Schnee","Mit Elfenbein","Mit weicher Wolle"], ref: "2. Könige 5,14" }
   ],
   naeman: [
     { f: "Welche Stellung hatte Naeman?", a: ["Heerführer des Königs von Aram","König von Moab","Mundschenk des Pharao","Priester in Silo"], ref: "2. Könige 5,1" },
@@ -1366,7 +1590,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wer richtete Naeman Elisas Anweisung aus?", a: ["Ein Bote","Ein Engel","Der König","Ein Kind"], ref: "2. Könige 5,10" },
     { f: "Wie reagierte Naeman zuerst auf Elisas Anweisung?", a: ["Er wurde zornig","Er lachte","Er tanzte","Er weinte"], ref: "2. Könige 5,11" },
     { f: "Wer überredete Naeman, doch in den Fluss zu steigen?", a: ["Seine Knechte","Seine Frau","Der König","Elisas Mutter"], ref: "2. Könige 5,13" },
-    { f: "Was wollte Naeman aus Israel mitnehmen?", a: ["Erde","Wasser","Wein","Steine"], ref: "2. Könige 5,17" }
+    { f: "Was wollte Naeman aus Israel mitnehmen?", a: ["Erde","Wasser","Wein","Steine"], ref: "2. Könige 5,17" },
+    { f: "In welchem Fluss sollte sich Naeman waschen?", a: ["Im Jordan","Im Nil","Im Euphrat","Im Kison"], ref: "2. Könige 5,10" },
+    { f: "Wie oft sollte Naeman untertauchen?", a: ["Siebenmal","Dreimal","Einmal","Zehnmal"], ref: "2. Könige 5,10" },
+    { f: "Welche Flüsse hielt Naeman für besser?", a: ["Abana und Parpar","Euphrat und Tigris","Pison und Gihon","Kison und Krit"], ref: "2. Könige 5,12" },
+    { f: "Was bekannte Naeman nach seiner Heilung?", a: ["Nur in Israel gibt es einen Gott","Elisa ist ein großer Arzt","Der Jordan heilt alle Krankheiten","Mein König ist mächtig"], ref: "2. Könige 5,15" }
   ],
   gehasi: [
     { f: "Wessen Diener war Gehasi?", a: ["Elisas","Elias","Naemans","Hiskias"], ref: "2. Könige 4,12" },
@@ -1374,7 +1602,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wem lief er heimlich nach, um Geschenke zu bekommen?", a: ["Naeman","Ahab","Jehu","Obadja"], ref: "2. Könige 5,20-21" },
     { f: "Was ließ er sich geben?", a: ["Zwei Talente Silber und zwei Festgewänder","Zehn Pferde","Eine Krone","Sieben Kamele"], ref: "2. Könige 5,22-23" },
     { f: "Was sagte er, als Elisa ihn fragte, woher er kommt?", a: ["Dein Knecht ist weder hierhin noch dorthin gegangen","Ich war bei Naeman","Ich war am Jordan","Ich war beten"], ref: "2. Könige 5,25" },
-    { f: "Was bekam er zur Strafe?", a: ["Den Aussatz Naemans","Eine lahme Hand","Hausarrest","Blinde Augen"], ref: "2. Könige 5,27" }
+    { f: "Was bekam er zur Strafe?", a: ["Den Aussatz Naemans","Eine lahme Hand","Hausarrest","Blinde Augen"], ref: "2. Könige 5,27" },
+    { f: "Wie viele junge Männer waren nach Gehasis Lüge zu Elisa gekommen?", a: ["Zwei","Sieben","Zehn","Fünfzig"], ref: "2. Könige 5,22" },
+    { f: "Was erzählte Gehasi dem König von Israel gerade, als die Schunamitin kam?", a: ["Wie Elisa den Toten lebendig gemacht hatte","Wie Elia zum Himmel fuhr","Wie das Eisen schwamm","Wie Jericho fiel"], ref: "2. Könige 8,5" },
+    { f: "Was fiel Gehasi ein, als Elisa fragte, was man für die Schunamitin tun könne?", a: ["Sie hat keinen Sohn","Sie hat kein Haus","Sie hat keine Knechte","Sie ist sehr arm"], ref: "2. Könige 4,14" },
+    { f: "Welche Farbe hatte Gehasis Haut, als er von Elisa wegging?", a: ["Weiß wie Schnee","Rot wie Blut","Schwarz wie Kohle","Gelb wie Weizen"], ref: "2. Könige 5,27" }
   ],
   aussaetzige: [
     { f: "Wo saßen die vier Männer?", a: ["Vor dem Stadttor","Im Tempel","Auf einem Berg","Am Meer"], ref: "2. Könige 7,3" },
@@ -1382,7 +1614,11 @@ const PERSONEN_FRAGEN = {
     { f: "In wessen Lager gingen sie?", a: ["In das der Aramäer","In das der Philister","In das der Ägypter","In das der Assyrer"], ref: "2. Könige 7,4-5" },
     { f: "Warum war das Lager leer?", a: ["Der HERR hatte das Heer ein Getöse hören lassen","Alle waren krank","Es war Sabbat","Ein Feuer hatte es zerstört"], ref: "2. Könige 7,6-7" },
     { f: "Was sagten sie zueinander, nachdem sie gegessen hatten?", a: ["Das ist ein Tag guter Botschaft, wir dürfen nicht schweigen","Wir erzählen es niemandem","Wir bleiben für immer hier","Wir gehen nach Ägypten"], ref: "2. Könige 7,9" },
-    { f: "Wem brachten sie die Nachricht?", a: ["Den Torhütern der Stadt","Dem König von Aram","Naeman","Den Priestern in Bethel"], ref: "2. Könige 7,10" }
+    { f: "Wem brachten sie die Nachricht?", a: ["Den Torhütern der Stadt","Dem König von Aram","Naeman","Den Priestern in Bethel"], ref: "2. Könige 7,10" },
+    { f: "Was sagten die vier Männer zueinander?", a: ["Warum bleiben wir hier, bis wir sterben?","Wer bringt uns Brot?","Lasst uns nach Ägypten gehen!","Wann wird es Tag?"], ref: "2. Könige 7,3" },
+    { f: "Zu welcher Zeit machten sie sich auf ins Lager?", a: ["In der Dämmerung","Am Mittag","Um Mitternacht","Bei Sonnenaufgang"], ref: "2. Könige 7,5" },
+    { f: "Was trugen sie aus den Zelten fort und versteckten es?", a: ["Silber, Gold und Kleider","Waffen und Schilde","Bücher und Rollen","Holz und Steine"], ref: "2. Könige 7,8" },
+    { f: "Wer hatte den billigen Verkauf von Mehl für den nächsten Tag angekündigt?", a: ["Elisa","Elia","Der König","Jona"], ref: "2. Könige 7,1" }
   ],
   jehu: [
     { f: "Was tat ein Prophetenjünger mit Jehu?", a: ["Er salbte ihn zum König","Er heilte ihn","Er taufte ihn","Er weckte ihn"], ref: "2. Könige 9,6" },
@@ -1390,7 +1626,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was legten seine Männer für ihn auf die Stufen?", a: ["Ihre Kleider","Blumen","Einen Teppich aus Purpur","Palmzweige"], ref: "2. Könige 9,13" },
     { f: "Wessen Haus sollte er richten?", a: ["Das Haus Ahabs","Das Haus Davids","Das Haus Elis","Das Haus Labans"], ref: "2. Könige 9,7" },
     { f: "Wessen Verehrung rottete er in Israel aus?", a: ["Die des Baal","Die der Sonne","Die der goldenen Kälber","Die der Schlange"], ref: "2. Könige 10,28" },
-    { f: "Wovon ließ er trotzdem nicht ab?", a: ["Von den goldenen Kälbern in Bethel und Dan","Vom Krieg gegen Ägypten","Vom Bau eines Turmes","Vom Weintrinken"], ref: "2. Könige 10,29" }
+    { f: "Wovon ließ er trotzdem nicht ab?", a: ["Von den goldenen Kälbern in Bethel und Dan","Vom Krieg gegen Ägypten","Vom Bau eines Turmes","Vom Weintrinken"], ref: "2. Könige 10,29" },
+    { f: "Wie hieß Jehus Vater?", a: ["Josaphat","Ahab","Omri","Jonadab"], ref: "2. Könige 9,2" },
+    { f: "Was taten Jehus Männer, als sie ihn zum König ausriefen?", a: ["Sie bliesen die Posaune","Sie zündeten ein Feuer an","Sie läuteten Glocken","Sie warfen Lose"], ref: "2. Könige 9,13" },
+    { f: "Was antwortete Jehu auf die Frage: Bedeutet es Frieden?", a: ["Was geht dich der Friede an?","Ja, kommt heraus!","Erst morgen!","Fragt Elisa!"], ref: "2. Könige 9,18" },
+    { f: "Wie lange regierte Jehu über Israel?", a: ["28 Jahre","7 Jahre","40 Jahre","2 Jahre"], ref: "2. Könige 10,36" }
   ],
   jonadab: [
     { f: "Was gebot Jonadab seinen Nachkommen?", a: ["Niemals Wein zu trinken","Niemals zu singen","Niemals Fleisch zu essen","Niemals zu reiten"], ref: "Jeremia 35,6" },
@@ -1398,7 +1638,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wer stellte ihnen Krüge voll Wein vor?", a: ["Jeremia","Jesaja","Jehu","Daniel"], ref: "Jeremia 35,5" },
     { f: "Was antworteten sie?", a: ["Wir trinken keinen Wein","Nur ein wenig","Morgen vielleicht","Zuerst das Brot"], ref: "Jeremia 35,6" },
     { f: "Zu wem stieg Jonadab einst auf den Wagen?", a: ["Zu Jehu","Zu Ahab","Zu Naeman","Zu Elia"], ref: "2. Könige 10,15-16" },
-    { f: "Wofür stellte Gott die Rechabiter als Vorbild hin?", a: ["Dass sie dem Gebot ihres Vaters gehorchten","Dass sie reich waren","Dass sie Häuser bauten","Dass sie gut kämpften"], ref: "Jeremia 35,14-16" }
+    { f: "Wofür stellte Gott die Rechabiter als Vorbild hin?", a: ["Dass sie dem Gebot ihres Vaters gehorchten","Dass sie reich waren","Dass sie Häuser bauten","Dass sie gut kämpften"], ref: "Jeremia 35,14-16" },
+    { f: "Wie hieß Jonadabs Vater?", a: ["Rechab","Jehu","Schaphan","Nabot"], ref: "Jeremia 35,6" },
+    { f: "Was sollten seine Nachkommen außer dem Weintrinken lassen?", a: ["Häuser bauen und Weinberge pflanzen","Schafe hüten","Fleisch essen","Reisen"], ref: "Jeremia 35,7" },
+    { f: "Was fragte Jehu Jonadab, bevor er ihm die Hand gab?", a: ["Ist dein Herz aufrichtig gegen mich?","Wie alt bist du?","Hast du Hunger?","Wo ist dein Schwert?"], ref: "2. Könige 10,15" },
+    { f: "Was versprach Gott den Nachkommen Jonadabs?", a: ["Es soll nie an einem Mann fehlen, der vor ihm steht","Sie sollen Könige werden","Sie sollen große Städte besitzen","Sie sollen nie krank werden"], ref: "Jeremia 35,19" }
   ],
   athalja: [
     { f: "Wessen Mutter war Athalja?", a: ["Ahasjas","Josias","Salomos","Hiskias"], ref: "2. Könige 11,1" },
@@ -1406,7 +1650,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wer entging ihr?", a: ["Joas","Josia","Asa","Manasse"], ref: "2. Könige 11,2" },
     { f: "Wie lange herrschte sie, bevor Joas gekrönt wurde?", a: ["Sechs Jahre","Vierzig Jahre","Drei Monate","Zwölf Jahre"], ref: "2. Könige 11,3-4" },
     { f: "Was rief sie, als sie den neuen König sah?", a: ["Verrat! Verrat!","Es lebe der König!","Friede sei mit euch!","Helft mir auf!"], ref: "2. Könige 11,14" },
-    { f: "Wo stand der junge König, als sie ihn sah?", a: ["An der Säule im Tempel","Am Stadttor","Auf der Mauer","Im Palastgarten"], ref: "2. Könige 11,14" }
+    { f: "Wo stand der junge König, als sie ihn sah?", a: ["An der Säule im Tempel","Am Stadttor","Auf der Mauer","Im Palastgarten"], ref: "2. Könige 11,14" },
+    { f: "Über welches Land herrschte Athalja?", a: ["Über Juda","Über Ägypten","Über Moab","Über Assyrien"], ref: "2. Könige 11,3" },
+    { f: "Was hörte Athalja, bevor sie in das Haus des HERRN kam?", a: ["Das Geschrei des Volkes","Ein Erdbeben","Den Donner","Das Weinen eines Kindes"], ref: "2. Könige 11,13" },
+    { f: "Was tat Athalja mit ihren Kleidern, als sie den neuen König sah?", a: ["Sie zerriss sie","Sie verschenkte sie","Sie wechselte sie","Sie verbrannte sie"], ref: "2. Könige 11,14" },
+    { f: "Welcher König von Israel war ein Vorfahre Athaljas?", a: ["Omri","Jehu","Jerobeam","Saul"], ref: "2. Könige 8,26" }
   ],
   joscheba: [
     { f: "Wen rettete Joscheba vor dem Tod?", a: ["Den kleinen Joas","Den kleinen David","Den kleinen Mose","Den kleinen Josia"], ref: "2. Könige 11,2" },
@@ -1414,7 +1662,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie war Joscheba mit König Ahasja verwandt?", a: ["Sie war seine Schwester","Sie war seine Mutter","Sie war seine Tochter","Sie war seine Frau"], ref: "2. Könige 11,2" },
     { f: "Wen versteckte Joscheba zusammen mit dem Kind?", a: ["Seine Amme","Seinen Bruder","Seinen Lehrer","Seinen Hund"], ref: "2. Könige 11,2" },
     { f: "Wie lange blieb das Kind versteckt?", a: ["Sechs Jahre","Sechs Tage","Drei Monate","Zwanzig Jahre"], ref: "2. Könige 11,3" },
-    { f: "Mit wem war Joscheba verheiratet?", a: ["Mit dem Priester Jojada","Mit dem Propheten Elisa","Mit König Ahab","Mit dem Schreiber Schaphan"], ref: "2. Chronik 22,11" }
+    { f: "Mit wem war Joscheba verheiratet?", a: ["Mit dem Priester Jojada","Mit dem Propheten Elisa","Mit König Ahab","Mit dem Schreiber Schaphan"], ref: "2. Chronik 22,11" },
+    { f: "Wessen Tochter war Joscheba?", a: ["Die Tochter Jorams","Die Tochter Davids","Die Tochter Jehus","Die Tochter Elis"], ref: "2. Könige 11,2" },
+    { f: "In welchem Raum versteckte Joscheba das Kind zuerst?", a: ["In der Bettenkammer","In der Küche","Auf dem Dach","Im Stall"], ref: "2. Könige 11,2" },
+    { f: "In welchem Gebäude blieb das Kind danach verborgen?", a: ["Im Haus des HERRN","Im Haus Ahabs","Im Stadttor","In einer Herberge"], ref: "2. Könige 11,3" },
+    { f: "Wie heißt Joscheba in der Chronik?", a: ["Joschabat","Jedida","Hulda","Atara"], ref: "2. Chronik 22,11" }
   ],
   jojada: [
     { f: "Wen setzte Jojada zum König ein?", a: ["Joas","David","Hiskia","Rehabeam"], ref: "2. Könige 11,12" },
@@ -1422,7 +1674,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was setzte er dem Jungen auf?", a: ["Die Krone","Einen Helm","Einen Turban","Einen Kranz aus Blumen"], ref: "2. Könige 11,12" },
     { f: "Was stellte er für das Geld zum Tempelbau auf?", a: ["Eine Lade mit einem Loch im Deckel","Einen goldenen Krug","Einen Wagen","Einen Tisch"], ref: "2. Könige 12,10" },
     { f: "Mit wem war er verheiratet?", a: ["Mit Joscheba","Mit Athalja","Mit Hulda","Mit Isebel"], ref: "2. Chronik 22,11" },
-    { f: "Wo wurde er begraben?", a: ["Bei den Königen in der Stadt Davids","In Ägypten","In Bethel","Auf dem Berg Karmel"], ref: "2. Chronik 24,16" }
+    { f: "Wo wurde er begraben?", a: ["Bei den Königen in der Stadt Davids","In Ägypten","In Bethel","Auf dem Berg Karmel"], ref: "2. Chronik 24,16" },
+    { f: "Wessen Speere und Schilde gab Jojada den Hauptleuten?", a: ["Die des Königs David","Die der Philister","Die Goliaths","Die Ahabs"], ref: "2. Könige 11,10" },
+    { f: "Was gab Jojada dem jungen König außer der Krone?", a: ["Das Zeugnis","Ein Schwert","Einen Ring","Einen Becher"], ref: "2. Könige 11,12" },
+    { f: "Was machte Jojada zwischen dem HERRN, dem König und dem Volk?", a: ["Einen Bund","Eine Mauer","Einen Tausch","Eine Wette"], ref: "2. Könige 11,17" },
+    { f: "Wie alt wurde Jojada?", a: ["130 Jahre","70 Jahre","98 Jahre","110 Jahre"], ref: "2. Chronik 24,15" }
   ],
   joas: [
     { f: "Wie alt war Joas, als er König wurde?", a: ["Sieben Jahre","Zwölf Jahre","Dreißig Jahre","Zwei Jahre"], ref: "2. Könige 12,1" },
@@ -1430,7 +1686,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welcher Priester machte Joas zum König?", a: ["Jojada","Eli","Aaron","Zacharias"], ref: "2. Könige 11,9-12" },
     { f: "Was rief das Volk, als Joas gekrönt wurde?", a: ["Es lebe der König!","Fort mit ihm!","Wo ist Athalja?","Friede sei mit uns!"], ref: "2. Könige 11,12" },
     { f: "Was ließ Joas ausbessern?", a: ["Das Haus des HERRN","Die Stadtmauer von Jericho","Die Streitwagen","Den Königsthron"], ref: "2. Könige 12,5-6" },
-    { f: "Worin sammelte man unter Joas das Geld für die Arbeiten?", a: ["In einer Lade mit Loch im Deckel","In großen Krügen","In Säcken am Tor","In einem Brunnen"], ref: "2. Könige 12,10" }
+    { f: "Worin sammelte man unter Joas das Geld für die Arbeiten?", a: ["In einer Lade mit Loch im Deckel","In großen Krügen","In Säcken am Tor","In einem Brunnen"], ref: "2. Könige 12,10" },
+    { f: "Wie lange regierte Joas in Jerusalem?", a: ["40 Jahre","7 Jahre","16 Jahre","55 Jahre"], ref: "2. Könige 12,2" },
+    { f: "Wie hieß die Mutter von Joas?", a: ["Zibja","Jedida","Athalja","Maacha"], ref: "2. Könige 12,2" },
+    { f: "Wie lange tat Joas, was recht war?", a: ["Solange Jojada ihn unterwies","Nur ein Jahr","Bis er heiratete","Bis zum Bau der Mauer"], ref: "2. Könige 12,3" },
+    { f: "Welchem König gab Joas die Schätze des Tempels, damit er abzog?", a: ["Hasael von Aram","Sanherib von Assyrien","Nebukadnezar","Dem Pharao"], ref: "2. Könige 12,18-19" }
   ],
   sacharjaj: [
     { f: "Wer war Sacharjas Vater?", a: ["Jojada, der Priester","Joas, der König","Amos, der Hirte","Iddo, der Seher"], ref: "2. Chronik 24,20" },
@@ -1438,7 +1698,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was warf er dem Volk vor?", a: ["Dass sie die Gebote des HERRN übertreten","Dass sie zu wenig arbeiten","Dass sie zu laut singen","Dass sie Ägypten lieben"], ref: "2. Chronik 24,20" },
     { f: "Welcher König ließ ihn töten?", a: ["Joas","David","Hiskia","Josia"], ref: "2. Chronik 24,21-22" },
     { f: "Wo geschah das?", a: ["Im Vorhof am Haus des HERRN","Am Jordan","Auf dem Ölberg","In Samaria"], ref: "2. Chronik 24,21" },
-    { f: "Was hatte der König vergessen?", a: ["Die Güte, die Jojada ihm erwiesen hatte","Seinen eigenen Namen","Den Weg nach Jerusalem","Das Passahfest"], ref: "2. Chronik 24,22" }
+    { f: "Was hatte der König vergessen?", a: ["Die Güte, die Jojada ihm erwiesen hatte","Seinen eigenen Namen","Den Weg nach Jerusalem","Das Passahfest"], ref: "2. Chronik 24,22" },
+    { f: "Wo stand Sacharja, als er zum Volk sprach?", a: ["Über dem Volk","Mitten im Fluss","Hinter dem Vorhang","Vor dem Stadttor"], ref: "2. Chronik 24,20" },
+    { f: "Was würde der HERR nach Sacharjas Worten tun, weil sie ihn verlassen hatten?", a: ["Er wird auch sie verlassen","Er wird Regen senden","Er wird den König krönen","Er wird den Tempel vergrößern"], ref: "2. Chronik 24,20" },
+    { f: "Womit wurde Sacharja getötet?", a: ["Mit Steinen","Mit einem Speer","Mit Feuer","Mit Wasser"], ref: "2. Chronik 24,21" },
+    { f: "Was sagte Sacharja, als er starb?", a: ["Der HERR wird es sehen und richten","Lasst mich gehen","Wo ist mein Vater?","Es lebe der König!"], ref: "2. Chronik 24,22" }
   ],
   amazja: [
     { f: "Über welches Reich war Amazja König?", a: ["Über Juda","Über das Nordreich","Über Tyrus","Über Aram"], ref: "2. Könige 14,1" },
@@ -1446,7 +1710,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was brachte er nach dem Sieg mit und betete es an?", a: ["Die Götter der Söhne Seirs","Ein goldenes Kalb","Einen heiligen Baum","Einen schwarzen Stein"], ref: "2. Chronik 25,14" },
     { f: "Mit wem verglich Joas von Israel ihn?", a: ["Mit einem Dornstrauch","Mit einem Löwen","Mit einer Zeder","Mit einem Adler"], ref: "2. Könige 14,9" },
     { f: "Wen schickte er auf Rat eines Mannes Gottes wieder heim?", a: ["Die Kriegsleute aus Israel","Die Priester","Die Sänger","Die Baumeister"], ref: "2. Chronik 25,7-10" },
-    { f: "Was sagte der Mann Gottes wegen des verlorenen Silbers?", a: ["Der HERR kann dir viel mehr geben als dies","Grabe danach","Verkaufe deine Krone","Nimm es den Priestern"], ref: "2. Chronik 25,9" }
+    { f: "Was sagte der Mann Gottes wegen des verlorenen Silbers?", a: ["Der HERR kann dir viel mehr geben als dies","Grabe danach","Verkaufe deine Krone","Nimm es den Priestern"], ref: "2. Chronik 25,9" },
+    { f: "Wer war Amazjas Vater?", a: ["Joas","Ussija","Hiskia","Ahas"], ref: "2. Könige 14,1" },
+    { f: "Wie alt war Amazja, als er König wurde?", a: ["25 Jahre","7 Jahre","12 Jahre","40 Jahre"], ref: "2. Chronik 25,1" },
+    { f: "Wie viele Talente Silber hatte Amazja für fremde Kriegsleute bezahlt?", a: ["Hundert","Zehn","Dreißig","Tausend"], ref: "2. Chronik 25,6" },
+    { f: "Mit welchem Baum verglich sich König Joas von Israel in seiner Antwort?", a: ["Mit der Zeder auf dem Libanon","Mit einem Feigenbaum","Mit einer Palme","Mit einem Ölbaum"], ref: "2. Chronik 25,18" }
   ],
   ussija: [
     { f: "Wie alt war Ussija, als er König wurde?", a: ["Sechzehn","Acht","Vierzig","Sieben"], ref: "2. Chronik 26,3" },
@@ -1454,7 +1722,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was liebte Ussija?", a: ["Den Ackerbau","Die Seefahrt","Das Schmieden","Die Musik"], ref: "2. Chronik 26,10" },
     { f: "Was ließ er auf Türmen und Mauerecken aufstellen?", a: ["Maschinen für Pfeile und große Steine","Goldene Löwen","Feuerkörbe","Glocken"], ref: "2. Chronik 26,15" },
     { f: "Was wollte er im Tempel tun, obwohl es nur Priester durften?", a: ["Räucherwerk anzünden","Das Volk zählen","Schlafen","Brot backen"], ref: "2. Chronik 26,16-18" },
-    { f: "Was brach daraufhin an seiner Stirn aus?", a: ["Aussatz","Schweiß","Ein Mal aus Gold","Eine Wunde vom Schwert"], ref: "2. Chronik 26,19" }
+    { f: "Was brach daraufhin an seiner Stirn aus?", a: ["Aussatz","Schweiß","Ein Mal aus Gold","Eine Wunde vom Schwert"], ref: "2. Chronik 26,19" },
+    { f: "Wer war Ussijas Vater?", a: ["Amazja","Ahas","Joas","Hiskia"], ref: "2. Chronik 26,1" },
+    { f: "Wie viele Priester traten Ussija mit Asarja im Tempel entgegen?", a: ["Achtzig","Zwei","Zwölf","Vierhundert"], ref: "2. Chronik 26,17" },
+    { f: "Wie lange ging es Ussija gut?", a: ["Solange er den HERRN suchte","Solange Frieden mit Ägypten war","Solange er jung war","Solange er reich war"], ref: "2. Chronik 26,5" },
+    { f: "Welcher Prophet sah im Todesjahr Ussijas den Herrn auf dem Thron?", a: ["Jesaja","Jeremia","Hesekiel","Elia"], ref: "Jesaja 6,1" }
   ],
   ahas: [
     { f: "Wer war der Sohn von König Ahas?", a: ["Hiskia","Josia","Asa","Ussija"], ref: "2. Könige 18,1" },
@@ -1462,7 +1734,11 @@ const PERSONEN_FRAGEN = {
     { f: "Womit wird das Zittern seines Herzens verglichen?", a: ["Mit Bäumen, die im Wind beben","Mit einer Trommel","Mit Wellen im Sturm","Mit einem Blatt im Feuer"], ref: "Jesaja 7,2" },
     { f: "Was sollte er sich vom HERRN erbitten?", a: ["Ein Zeichen","Ein Heer","Reichtum","Regen"], ref: "Jesaja 7,11" },
     { f: "Welchen Namen nannte Jesaja ihm für den verheißenen Sohn?", a: ["Immanuel","Salomo","Samuel","Johannes"], ref: "Jesaja 7,14" },
-    { f: "Wen rief er lieber zu Hilfe als Gott?", a: ["Den König von Assyrien","Den König von Ägypten","Die Königin von Saba","Den König von Tyrus"], ref: "2. Könige 16,7" }
+    { f: "Wen rief er lieber zu Hilfe als Gott?", a: ["Den König von Assyrien","Den König von Ägypten","Die Königin von Saba","Den König von Tyrus"], ref: "2. Könige 16,7" },
+    { f: "Wie alt war Ahas, als er König wurde?", a: ["20 Jahre","8 Jahre","40 Jahre","55 Jahre"], ref: "2. Könige 16,2" },
+    { f: "Wo traf Jesaja den König Ahas?", a: ["An der Wasserleitung des oberen Teiches","Im Tempel","Auf dem Ölberg","Am Jordan"], ref: "Jesaja 7,3" },
+    { f: "In welcher Stadt sah Ahas einen Altar, den er nachbauen ließ?", a: ["In Damaskus","In Babel","In Ninive","In Tyrus"], ref: "2. Könige 16,10" },
+    { f: "Was antwortete Ahas, als er um ein Zeichen bitten sollte?", a: ["Ich will nichts erbitten","Gib mir zwei Zeichen","Lass es regnen","Frage meinen Sohn"], ref: "Jesaja 7,12" }
   ],
   hiskia: [
     { f: "Welcher König bedrohte Hiskia und Jerusalem?", a: ["Sanherib","Nebukadnezar","Kyrus","Herodes"], ref: "2. Könige 18,13" },
@@ -1470,7 +1746,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welcher Prophet half Hiskia mit Gottes Wort?", a: ["Jesaja","Elia","Daniel","Amos"], ref: "2. Könige 19,20" },
     { f: "Wie viele Jahre schenkte Gott Hiskia nach seiner Krankheit noch?", a: ["15","3","40","7"], ref: "2. Könige 20,6" },
     { f: "Welches Zeichen gab Gott Hiskia?", a: ["Der Schatten ging zehn Stufen zurück","Der Fluss stand still","Ein Stern fiel vom Himmel","Der Stab grünte"], ref: "2. Könige 20,11" },
-    { f: "Was baute Hiskia, um Wasser in die Stadt zu leiten?", a: ["Den Teich und die Wasserleitung","Einen Staudamm am Jordan","Eine Brücke","Einen Hafen"], ref: "2. Könige 20,20" }
+    { f: "Was baute Hiskia, um Wasser in die Stadt zu leiten?", a: ["Den Teich und die Wasserleitung","Einen Staudamm am Jordan","Eine Brücke","Einen Hafen"], ref: "2. Könige 20,20" },
+    { f: "Welches Alter hatte Hiskia, als er König wurde?", a: ["25 Jahre","12 Jahre","16 Jahre","8 Jahre"], ref: "2. Könige 18,2" },
+    { f: "Was zerschlug Hiskia, weil das Volk ihm räucherte?", a: ["Die eherne Schlange Moses","Die Bundeslade","Den goldenen Leuchter","Die Tafeln Salomos"], ref: "2. Könige 18,4" },
+    { f: "Was sollte man Hiskia auf das Geschwür legen?", a: ["Einen Feigenkuchen","Öl und Wein","Ein feuchtes Tuch","Honig"], ref: "2. Könige 20,7" },
+    { f: "Wohin drehte Hiskia sein Gesicht, als er krank betete?", a: ["Zur Wand","Zum Fenster","Zum Tempel","Zum Himmel"], ref: "2. Könige 20,2" }
   ],
   sanherib: [
     { f: "Von welchem Reich war Sanherib König?", a: ["Von Assyrien","Von Ägypten","Von Persien","Von Rom"], ref: "2. Könige 18,13" },
@@ -1478,7 +1758,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was breitete Hiskia im Tempel vor dem HERRN aus?", a: ["Den Brief der Boten Sanheribs","Eine Landkarte","Sein Schwert","Eine Decke"], ref: "2. Könige 19,14" },
     { f: "Wer schlug das Heer Sanheribs in einer Nacht?", a: ["Der Engel des HERRN","Das Heer Ägyptens","Ein Löwe","Ein Unwetter"], ref: "2. Könige 19,35" },
     { f: "Wohin kehrte er zurück?", a: ["Nach Ninive","Nach Babel","Nach Susa","Nach Damaskus"], ref: "2. Könige 19,36" },
-    { f: "Wie viele fielen in seinem Lager?", a: ["185000","300","7000","12"], ref: "2. Könige 19,35" }
+    { f: "Wie viele fielen in seinem Lager?", a: ["185000","300","7000","12"], ref: "2. Könige 19,35" },
+    { f: "Welche Städte nahm Sanherib zuerst ein?", a: ["Alle festen Städte Judas","Tyrus und Zidon","Sodom und Gomorra","Die Städte der Philister"], ref: "2. Könige 18,13" },
+    { f: "Vor welcher Stadt lag Sanherib, als Hiskia ihm Tribut schickte?", a: ["Vor Lachis","Vor Jericho","Vor Bethel","Vor Gaza"], ref: "2. Könige 18,14" },
+    { f: "Was sollte Sanherib nach Gottes Wort nicht in die Stadt schießen?", a: ["Keinen Pfeil","Kein Feuer","Keinen Stein","Keinen Speer"], ref: "2. Könige 19,32" },
+    { f: "In wessen Tempel wurde Sanherib von seinen Söhnen getötet?", a: ["Im Tempel Nisrochs","Im Tempel Dagons","Im Tempel Baals","Im Tempel der Diana"], ref: "2. Könige 19,37" }
   ],
   rabschake: [
     { f: "Wessen Bote war der Rabschake?", a: ["Der des Königs von Assyrien","Der des Königs von Ägypten","Der des Propheten Jesaja","Der der Königin von Saba"], ref: "2. Könige 18,17" },
@@ -1486,7 +1770,11 @@ const PERSONEN_FRAGEN = {
     { f: "Womit verglich er Ägypten?", a: ["Mit einem geknickten Rohrstab","Mit einem starken Löwen","Mit einer Mauer","Mit einem alten Schiff"], ref: "2. Könige 18,21" },
     { f: "In welcher Sprache redete er laut zum Volk?", a: ["Auf Judäisch","Auf Griechisch","Auf Ägyptisch","Auf Lateinisch"], ref: "2. Könige 18,28" },
     { f: "Wie viele Pferde wollte er Hiskia spöttisch geben?", a: ["Zweitausend","Zwei","Hundert","Siebzig"], ref: "2. Könige 18,23" },
-    { f: "Was antwortete ihm das Volk?", a: ["Es schwieg still","Es warf Steine","Es sang ein Lied","Es öffnete das Tor"], ref: "2. Könige 18,36" }
+    { f: "Was antwortete ihm das Volk?", a: ["Es schwieg still","Es warf Steine","Es sang ein Lied","Es öffnete das Tor"], ref: "2. Könige 18,36" },
+    { f: "Wen sollte das Volk nach seinen Worten nicht auf sich einreden lassen?", a: ["Hiskia","Jesaja","Den Pharao","Sanherib"], ref: "2. Könige 18,29" },
+    { f: "Welche Sprache sollte er nach dem Wunsch der Hofbeamten sprechen?", a: ["Aramäisch","Ägyptisch","Griechisch","Persisch"], ref: "2. Könige 18,26" },
+    { f: "Wo saß das Volk, das ihm zuhörte?", a: ["Auf der Mauer","Auf dem Feld","Im Tempel","Auf dem Ölberg"], ref: "2. Könige 18,26" },
+    { f: "Warum schwieg das Volk?", a: ["Der König hatte es geboten","Es verstand ihn nicht","Es hatte ihn nicht gehört","Es war Sabbat"], ref: "2. Könige 18,36" }
   ],
   manasse: [
     { f: "Wie alt war Manasse, als er König wurde?", a: ["Zwölf Jahre","Sieben Jahre","Vierzig Jahre","Zwanzig Jahre"], ref: "2. Chronik 33,1" },
@@ -1494,7 +1782,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wohin brachten die Assyrer Manasse in Ketten?", a: ["Nach Babel","Nach Ägypten","Nach Damaskus","Nach Tyrus"], ref: "2. Chronik 33,11" },
     { f: "Was tat Manasse in seiner Not?", a: ["Er demütigte sich vor Gott","Er schrieb dem Pharao","Er baute einen Götzen","Er floh in die Wüste"], ref: "2. Chronik 33,12" },
     { f: "Was tat Manasse nach seiner Rückkehr mit den Götzen?", a: ["Er schaffte sie weg","Er stellte neue auf","Er verkaufte sie","Er vergrub sie im Garten"], ref: "2. Chronik 33,15" },
-    { f: "Wie lange regierte Manasse?", a: ["55 Jahre","2 Jahre","12 Jahre","31 Jahre"], ref: "2. Chronik 33,1" }
+    { f: "Wie lange regierte Manasse?", a: ["55 Jahre","2 Jahre","12 Jahre","31 Jahre"], ref: "2. Chronik 33,1" },
+    { f: "Wie hieß Manasses Mutter?", a: ["Hephzi-Bah","Jedida","Zibja","Athalja"], ref: "2. Könige 21,1" },
+    { f: "Was baute Manasse wieder auf, das sein Vater zerstört hatte?", a: ["Die Höhen","Die Mauern Jerichos","Die Schiffe","Das Haus Ahabs"], ref: "2. Könige 21,3" },
+    { f: "Was hatte Manasse in das Haus Gottes gestellt?", a: ["Ein Götzenbild","Einen neuen Thron","Einen Weinstock","Eine Schatztruhe"], ref: "2. Chronik 33,7" },
+    { f: "Was baute Manasse nach seiner Heimkehr an der Stadt Davids?", a: ["Eine äußere Mauer","Einen Hafen","Einen Palast aus Elfenbein","Eine Brücke"], ref: "2. Chronik 33,14" }
   ],
   josia: [
     { f: "Welches Buch wurde zur Zeit Josias im Tempel gefunden?", a: ["Das Buch des Gesetzes","Das Buch Hiob","Das Buch der Könige von Ägypten","Das Buch Esther"], ref: "2. Könige 22,8" },
@@ -1502,7 +1794,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welcher Schreiber las Josia das Buch vor?", a: ["Schaphan","Baruch","Esra","Tertius"], ref: "2. Könige 22,10" },
     { f: "Welches Fest ließ Josia halten?", a: ["Das Passah","Das Purimfest","Das Laubhüttenfest","Das Neujahrsfest"], ref: "2. Könige 23,21" },
     { f: "Wie hieß Josias Mutter?", a: ["Jedida","Bathseba","Hephzi-Bah","Athalja"], ref: "2. Könige 22,1" },
-    { f: "Wie lange regierte Josia?", a: ["31 Jahre","8 Jahre","55 Jahre","3 Monate"], ref: "2. Könige 22,1" }
+    { f: "Wie lange regierte Josia?", a: ["31 Jahre","8 Jahre","55 Jahre","3 Monate"], ref: "2. Könige 22,1" },
+    { f: "Wie alt war Josia, als er König wurde?", a: ["Acht Jahre","Achtzehn Jahre","Zwölf Jahre","Dreißig Jahre"], ref: "2. Könige 22,1" },
+    { f: "Wer war Josias Vater?", a: ["Amon","Manasse","Hiskia","Jojakim"], ref: "2. Könige 21,25-26" },
+    { f: "Auf wessen Wegen wandelte Josia?", a: ["Auf den Wegen Davids","Auf den Wegen Ahabs","Auf den Wegen Jerobeams","Auf den Wegen Sauls"], ref: "2. Könige 22,2" },
+    { f: "Gegen welchen König zog Josia bei Megiddo?", a: ["Gegen den Pharao Necho","Gegen Sanherib","Gegen Kyrus","Gegen Hiram"], ref: "2. Könige 23,29" }
   ],
   hulda: [
     { f: "In welcher Stadt wohnte Hulda?", a: ["Jerusalem","Samaria","Bethel","Jericho"], ref: "2. Könige 22,14" },
@@ -1510,7 +1806,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welche Aufgabe hatte ein Vorfahre von Huldas Mann?", a: ["Hüter der Kleider","Hüter der Schafe","Mundschenk","Bäcker des Königs"], ref: "2. Könige 22,14" },
     { f: "Welcher Priester kam mit anderen zu Hulda?", a: ["Hilkija","Eli","Zadok","Kajaphas"], ref: "2. Könige 22,14" },
     { f: "Welcher König ließ durch Hulda den HERRN befragen?", a: ["Josia","Saul","Ahab","Manasse"], ref: "2. Könige 22,12-14; 2. Könige 21,24" },
-    { f: "Was sagte Gott durch Hulda über das Herz des Königs?", a: ["Es sei weich geworden","Es sei hart wie Stein","Es sei voller Angst","Es sei stolz geworden"], ref: "2. Könige 22,19" }
+    { f: "Was sagte Gott durch Hulda über das Herz des Königs?", a: ["Es sei weich geworden","Es sei hart wie Stein","Es sei voller Angst","Es sei stolz geworden"], ref: "2. Könige 22,19" },
+    { f: "Welches Amt hatte Hulda?", a: ["Prophetin","Königin","Priesterin","Richterin"], ref: "2. Könige 22,14" },
+    { f: "Was sollte König Josia nach Huldas Worten nicht mehr sehen?", a: ["Das Unglück über diesen Ort","Den Tempel","Seine Söhne","Das Buch des Gesetzes"], ref: "2. Könige 22,20" },
+    { f: "Was hatte der König getan, was Gott nach Huldas Worten sah?", a: ["Er hatte vor ihm geweint","Er hatte ihm ein Haus gebaut","Er hatte vierzig Tage gefastet","Er hatte ein Lied geschrieben"], ref: "2. Könige 22,19" },
+    { f: "Was taten die Männer mit Huldas Antwort?", a: ["Sie brachten sie dem König","Sie verbrannten sie","Sie vergaßen sie","Sie versteckten sie"], ref: "2. Könige 22,20" }
   ],
   schaphan: [
     { f: "Welchen Beruf hatte Schaphan?", a: ["Schreiber","Soldat","Hirte","Töpfer"], ref: "2. Könige 22,3" },
@@ -1518,7 +1818,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wer gab ihm das gefundene Buch?", a: ["Der Hohepriester Hilkija","Der Prophet Jesaja","Ein Zimmermann","Die Prophetin Hulda"], ref: "2. Könige 22,8" },
     { f: "Was für ein Buch war es?", a: ["Das Buch des Gesetzes","Ein Buch der Lieder","Ein Buch über Schiffe","Ein Buch der Könige Ägyptens"], ref: "2. Könige 22,8" },
     { f: "Was tat Josia, als Schaphan ihm vorlas?", a: ["Er zerriss seine Kleider","Er schlief ein","Er warf es ins Feuer","Er lachte"], ref: "2. Könige 22,11" },
-    { f: "Zu wem ging er danach mit anderen Männern?", a: ["Zur Prophetin Hulda","Zum Pharao","Zu Jeremia ins Gefängnis","Zu Naeman"], ref: "2. Könige 22,14" }
+    { f: "Zu wem ging er danach mit anderen Männern?", a: ["Zur Prophetin Hulda","Zum Pharao","Zu Jeremia ins Gefängnis","Zu Naeman"], ref: "2. Könige 22,14" },
+    { f: "Wie hieß Schaphans Vater?", a: ["Azalja","Hilkija","Amon","Baruch"], ref: "2. Könige 22,3" },
+    { f: "Wohin schickte Josia Schaphan?", a: ["In das Haus des HERRN","Nach Babel","Nach Bethel","Zum Pharao"], ref: "2. Könige 22,3" },
+    { f: "Was sollte der Hohepriester nach Schaphans Auftrag zählen?", a: ["Das Geld im Haus des HERRN","Die Priester","Die Tore","Die Opfertiere"], ref: "2. Könige 22,4" },
+    { f: "Wo hatte man das Buch gefunden?", a: ["Im Haus des HERRN","In einer Höhle","Unter einem Baum","Im Haus Schaphans"], ref: "2. Könige 22,8" }
   ],
   jojakim: [
     { f: "Wer war Jojakims Vater?", a: ["Josia","Hiskia","Ahas","Zedekia"], ref: "Jeremia 36,1" },
@@ -1526,7 +1830,11 @@ const PERSONEN_FRAGEN = {
     { f: "Womit zerschnitt er die Rolle?", a: ["Mit einem Schreibermesser","Mit einem Schwert","Mit einer Schere","Mit den Zähnen"], ref: "Jeremia 36,23" },
     { f: "Wo saß er, als die Rolle vorgelesen wurde?", a: ["Im Winterhaus vor einem Kohlenbecken","Auf der Stadtmauer","Im Tempel","Am Jordan"], ref: "Jeremia 36,22" },
     { f: "Wer las ihm vor?", a: ["Jehudi","Baruch","Jeremia","Schaphan"], ref: "Jeremia 36,21" },
-    { f: "Was tat Jeremia, nachdem die Rolle verbrannt war?", a: ["Er ließ alles noch einmal schreiben","Er gab auf","Er floh nach Ninive","Er verklagte den König"], ref: "Jeremia 36,32" }
+    { f: "Was tat Jeremia, nachdem die Rolle verbrannt war?", a: ["Er ließ alles noch einmal schreiben","Er gab auf","Er floh nach Ninive","Er verklagte den König"], ref: "Jeremia 36,32" },
+    { f: "Wer machte Jojakim zum König?", a: ["Der Pharao Necho","Nebukadnezar","Das Volk","Jeremia"], ref: "2. Könige 23,34" },
+    { f: "Wie hieß Jojakim vorher?", a: ["Eljakim","Mattanja","Schallum","Asarja"], ref: "2. Könige 23,34" },
+    { f: "Was tat Jojakim mit den Stücken der Buchrolle?", a: ["Er warf sie ins Feuer","Er vergrub sie","Er schenkte sie Jehudi","Er warf sie in den Bach"], ref: "Jeremia 36,23" },
+    { f: "Wie lange diente Jojakim dem König von Babel, bevor er abfiel?", a: ["Drei Jahre","Zehn Jahre","Ein Jahr","Sieben Jahre"], ref: "2. Könige 24,1" }
   ],
   baruch: [
     { f: "Was tat Baruch für Jeremia?", a: ["Er schrieb seine Worte auf","Er kochte für ihn","Er baute ihm ein Haus","Er führte seine Schafe"], ref: "Jeremia 36,4" },
@@ -1534,7 +1842,11 @@ const PERSONEN_FRAGEN = {
     { f: "Womit schrieb er nach eigenen Worten?", a: ["Mit Tinte","Mit einem Meißel","Mit Kohle","Mit Blut"], ref: "Jeremia 36,18" },
     { f: "Wo las er die Worte dem Volk vor?", a: ["Im Haus des HERRN","Auf dem Markt in Babel","Am Meer","Im Palast des Pharao"], ref: "Jeremia 36,10" },
     { f: "Was sollte er in ein Tongefäß legen?", a: ["Kaufbriefe über einen Acker","Goldmünzen","Weizenkörner","Heiliges Öl"], ref: "Jeremia 32,13-14" },
-    { f: "Was versprach Gott ihm?", a: ["Sein Leben als Beute","Großen Reichtum","Den Thron","Einen neuen Tempel"], ref: "Jeremia 45,5" }
+    { f: "Was versprach Gott ihm?", a: ["Sein Leben als Beute","Großen Reichtum","Den Thron","Einen neuen Tempel"], ref: "Jeremia 45,5" },
+    { f: "Wie hieß Baruchs Vater?", a: ["Nerija","Hilkija","Schaphan","Amoz"], ref: "Jeremia 36,4" },
+    { f: "An welchem Tag las Baruch dem Volk vor?", a: ["An einem Fastentag","Am Tag der Krönung","Am Neujahrstag","Am Tag der Ernte"], ref: "Jeremia 36,6" },
+    { f: "Warum schickte Jeremia Baruch, statt selbst in den Tempel zu gehen?", a: ["Er war verhindert","Er war zu alt","Er konnte nicht lesen","Er war in Ägypten"], ref: "Jeremia 36,5" },
+    { f: "Was sollte Baruch für sich nicht suchen?", a: ["Große Dinge","Einen Freund","Den Frieden","Ein Haus"], ref: "Jeremia 45,5" }
   ],
   jojachin: [
     { f: "Wie lange regierte Jojachin in Jerusalem?", a: ["Drei Monate","Zehn Jahre","Vierzig Jahre","Sieben Tage"], ref: "2. Könige 24,8" },
@@ -1542,7 +1854,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wohin wurde er weggeführt?", a: ["Nach Babel","Nach Ägypten","Nach Rom","Nach Tyrus"], ref: "2. Könige 24,15" },
     { f: "Nach wie vielen Jahren wurde er begnadigt?", a: ["Nach 37 Jahren","Nach 3 Jahren","Nach 70 Jahren","Nach 12 Jahren"], ref: "2. Könige 25,27" },
     { f: "Wo durfte er danach essen?", a: ["Beim König von Babel","Im Tempel","Bei den Soldaten","Allein im Gefängnis"], ref: "2. Könige 25,29" },
-    { f: "Was legte er ab?", a: ["Seine Gefängniskleider","Seine Krone","Sein Schwert","Seinen Bart"], ref: "2. Könige 25,29" }
+    { f: "Was legte er ab?", a: ["Seine Gefängniskleider","Seine Krone","Sein Schwert","Seinen Bart"], ref: "2. Könige 25,29" },
+    { f: "Wer war Jojachins Vater?", a: ["Jojakim","Zedekia","Josia","Manasse"], ref: "2. Könige 24,6" },
+    { f: "Wer ging mit Jojachin zum König von Babel hinaus?", a: ["Seine Mutter und seine Fürsten","Nur sein Diener","Der Prophet Jeremia","Die Priester mit der Lade"], ref: "2. Könige 24,12" },
+    { f: "Welcher König von Babel begnadigte Jojachin?", a: ["Ewil-Merodach","Belsazar","Darius","Kyrus"], ref: "2. Könige 25,27" },
+    { f: "Was bekam Jojachin von da an jeden Tag?", a: ["Seinen Unterhalt vom König","Eine Goldmünze","Einen Brief aus Jerusalem","Besuch seiner Familie"], ref: "2. Könige 25,30" }
   ],
   hananja: [
     { f: "Was war Hananja?", a: ["Ein falscher Prophet","Ein treuer Priester","Ein König","Ein Baumeister"], ref: "Jeremia 28,1.15" },
@@ -1550,7 +1866,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was tat er damit?", a: ["Er zerbrach es","Er verkaufte es","Er vergrub es","Er trug es selbst"], ref: "Jeremia 28,10" },
     { f: "Nach wie vielen Jahren sollte nach seinen Worten alles zurückkommen?", a: ["Nach zwei Jahren","Nach siebzig Jahren","Nach zehn Jahren","Nach sieben Jahren"], ref: "Jeremia 28,3" },
     { f: "Was für ein Joch sollte nun an die Stelle des hölzernen kommen?", a: ["Ein eisernes","Ein goldenes","Ein steinernes","Gar keines"], ref: "Jeremia 28,13" },
-    { f: "Was sagte Jeremia zu ihm?", a: ["Der HERR hat dich nicht gesandt","Du hast recht","Komm mit mir nach Babel","Du wirst Priester"], ref: "Jeremia 28,15" }
+    { f: "Was sagte Jeremia zu ihm?", a: ["Der HERR hat dich nicht gesandt","Du hast recht","Komm mit mir nach Babel","Du wirst Priester"], ref: "Jeremia 28,15" },
+    { f: "Aus welcher Stadt kam Hananja?", a: ["Aus Gibeon","Aus Bethlehem","Aus Anatot","Aus Samaria"], ref: "Jeremia 28,1" },
+    { f: "Was antwortete Jeremia zuerst auf Hananjas gute Botschaft?", a: ["Amen, der HERR tue es!","Du bist entlassen!","Schweig still!","Woher weißt du das?"], ref: "Jeremia 28,6" },
+    { f: "Welche Gegenstände sollten nach Hananjas Worten zurückkommen?", a: ["Die Geräte des Hauses des HERRN","Die Waffen Davids","Die Steine der Mauer","Die Wagen Ägyptens"], ref: "Jeremia 28,3" },
+    { f: "Woran erkennt man nach Jeremia einen Propheten, der Frieden weissagt?", a: ["Daran, dass sein Wort eintrifft","An seinem Mantel","An seiner lauten Stimme","An seinem Alter"], ref: "Jeremia 28,9" }
   ],
   zedekia: [
     { f: "Wer machte Zedekia zum König?", a: ["Nebukadnezar","Der Pharao","Jeremia","Kyrus"], ref: "2. Könige 24,17" },
@@ -1558,7 +1878,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wen befragte er heimlich im Palast?", a: ["Jeremia","Jesaja","Daniel","Hulda"], ref: "Jeremia 37,17" },
     { f: "Was riet Jeremia ihm?", a: ["Sich dem König von Babel zu ergeben","Nach Ägypten zu fliehen","Die Mauer höher zu bauen","Ein Fest zu feiern"], ref: "Jeremia 38,17" },
     { f: "Vor wem hatte er Angst?", a: ["Vor den Juden, die schon übergelaufen waren","Vor den Löwen","Vor dem Pharao","Vor seinen Söhnen"], ref: "Jeremia 38,19" },
-    { f: "Wo holte das Heer Babels ihn ein?", a: ["In den Ebenen von Jericho","Auf dem Meer","In Ägypten","In Bethlehem"], ref: "2. Könige 25,5" }
+    { f: "Wo holte das Heer Babels ihn ein?", a: ["In den Ebenen von Jericho","Auf dem Meer","In Ägypten","In Bethlehem"], ref: "2. Könige 25,5" },
+    { f: "Wie alt war Zedekia, als er König wurde?", a: ["21 Jahre","8 Jahre","18 Jahre","55 Jahre"], ref: "2. Könige 24,18" },
+    { f: "Wie lange regierte Zedekia?", a: ["Elf Jahre","Drei Monate","Vierzig Jahre","Zwei Jahre"], ref: "2. Könige 24,18" },
+    { f: "Auf welchem Weg floh Zedekia aus der Stadt?", a: ["Durch das Tor beim Garten des Königs","Durch einen Tunnel","Über den Ölberg mit einem Wagen","Auf einem Schiff"], ref: "2. Könige 25,4" },
+    { f: "Was ließ Zedekia Jeremia jeden Tag im Wachthof geben?", a: ["Einen Laib Brot","Einen Krug Wein","Ein Stück Fleisch","Frische Feigen"], ref: "Jeremia 37,21" }
   ],
   ebedmelech: [
     { f: "Woher stammte Ebed-Melech?", a: ["Er war ein Kuschit","Er war ein Assyrer","Er war ein Philister","Er war ein Grieche"], ref: "Jeremia 38,7" },
@@ -1566,7 +1890,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wen bat er um Hilfe für Jeremia?", a: ["König Zedekia","König Josia","Nebukadnezar","Den Pharao"], ref: "Jeremia 38,7-9" },
     { f: "Wie viele Männer durfte er mitnehmen?", a: ["Dreißig","Drei","Zwölf","Hundert"], ref: "Jeremia 38,10" },
     { f: "Was gab er Jeremia für unter die Achseln?", a: ["Alte Lappen und Lumpen","Weiche Felle","Heu","Blätter"], ref: "Jeremia 38,12" },
-    { f: "Warum wollte Gott ihn retten?", a: ["Weil er auf den HERRN vertraut hatte","Weil er reich war","Weil er König wurde","Weil er schnell lief"], ref: "Jeremia 39,18" }
+    { f: "Warum wollte Gott ihn retten?", a: ["Weil er auf den HERRN vertraut hatte","Weil er reich war","Weil er König wurde","Weil er schnell lief"], ref: "Jeremia 39,18" },
+    { f: "Wo diente Ebed-Melech?", a: ["Im Haus des Königs","Im Tempel","Auf einem Schiff","Im Heer Babels"], ref: "Jeremia 38,7" },
+    { f: "Woran wurde Jeremia herausgezogen?", a: ["An Stricken","An einer Leiter","An einem Ast","An seinem Mantel"], ref: "Jeremia 38,13" },
+    { f: "Was fürchtete Ebed-Melech für Jeremia in der Zisterne?", a: ["Dass er vor Hunger sterben würde","Dass er erfrieren würde","Dass Schlangen kämen","Dass das Wasser stiege"], ref: "Jeremia 38,9" },
+    { f: "Wo saß König Zedekia, als Ebed-Melech zu ihm ging?", a: ["Im Tor Benjamin","Im Palast","Auf dem Ölberg","Im Tempel"], ref: "Jeremia 38,7" }
   ],
   gedalja: [
     { f: "Wer setzte Gedalja ein?", a: ["Der König von Babel","Der Pharao","Zedekia","Kyrus"], ref: "Jeremia 40,5" },
@@ -1574,7 +1902,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welcher Prophet kam zu ihm?", a: ["Jeremia","Daniel","Jona","Hesekiel"], ref: "Jeremia 40,6" },
     { f: "Was riet er den Leuten?", a: ["Bleibt im Land und dient dem König von Babel","Flieht nach Ägypten","Baut den Tempel auf","Greift Babel an"], ref: "Jeremia 40,9" },
     { f: "Wer warnte ihn vor einem Anschlag?", a: ["Johanan","Baruch","Ebed-Melech","Pinehas"], ref: "Jeremia 40,13-14" },
-    { f: "Wer ermordete ihn beim Essen?", a: ["Ismael, der Sohn Netanjas","Nebusaradan","Hananja","Haman"], ref: "Jeremia 41,1-2" }
+    { f: "Wer ermordete ihn beim Essen?", a: ["Ismael, der Sohn Netanjas","Nebusaradan","Hananja","Haman"], ref: "Jeremia 41,1-2" },
+    { f: "Wie hieß Gedaljas Vater?", a: ["Ahikam","Netanja","Baruch","Josia"], ref: "2. Könige 25,22" },
+    { f: "Über wen wurde Gedalja gesetzt?", a: ["Über das Volk, das im Land blieb","Über die Gefangenen in Babel","Über das Heer der Chaldäer","Über die Priester"], ref: "2. Könige 25,22" },
+    { f: "Was sollten die Leute nach Gedaljas Worten einsammeln?", a: ["Wein, Obst und Öl","Steine und Holz","Gold und Silber","Waffen"], ref: "Jeremia 40,10" },
+    { f: "Wie reagierte Gedalja auf die Warnung vor dem Anschlag?", a: ["Er glaubte sie nicht","Er floh nach Ägypten","Er rief sein Heer","Er schloss die Tore"], ref: "Jeremia 40,14" }
   ],
   nebukadnezar: [
     { f: "Von welcher Stadt war Nebukadnezar König?", a: ["Von Babel","Von Ninive","Von Susa","Von Rom"], ref: "Daniel 1,1" },
@@ -1582,7 +1914,11 @@ const PERSONEN_FRAGEN = {
     { f: "Woraus waren die Füße des Bildes?", a: ["Aus Eisen und Ton","Aus Silber","Aus Holz","Aus Erz und Gold"], ref: "Daniel 2,33" },
     { f: "Was fraß er, als er von den Menschen verstoßen war?", a: ["Gras wie die Rinder","Nur Honig","Fische","Brot aus Asche"], ref: "Daniel 4,30" },
     { f: "Wovon träumte er noch?", a: ["Von einem hohen Baum, der umgehauen wird","Von sieben Kühen","Von einer Leiter","Von einem Brunnen"], ref: "Daniel 4,7-11" },
-    { f: "Was tat er am Ende dieser Zeit?", a: ["Er lobte den Höchsten","Er floh nach Persien","Er baute eine Arche","Er zerstörte Babel"], ref: "Daniel 4,31" }
+    { f: "Was tat er am Ende dieser Zeit?", a: ["Er lobte den Höchsten","Er floh nach Persien","Er baute eine Arche","Er zerstörte Babel"], ref: "Daniel 4,31" },
+    { f: "Was sagte Nebukadnezar stolz auf dem Dach seines Palastes?", a: ["Ist das nicht das große Babel, das ich erbaut habe?","Wo ist der Gott Israels?","Bringt mir Daniel!","Wer ist mein Feind?"], ref: "Daniel 4,27" },
+    { f: "Was zerschlug das große Standbild im Traum?", a: ["Ein Stein ohne Zutun von Menschenhand","Ein Blitz","Ein eiserner Hammer","Eine Flut"], ref: "Daniel 2,34" },
+    { f: "Was mussten die Weisen dem König außer der Deutung sagen?", a: ["Den Traum selbst","Seinen Geburtstag","Den Namen Gottes","Das Wetter"], ref: "Daniel 2,5" },
+    { f: "Wovon wurde Nebukadnezars Leib in jener Zeit nass?", a: ["Vom Tau des Himmels","Vom Wasser des Euphrat","Vom Schweiß","Von Tränen"], ref: "Daniel 4,30" }
   ],
   freunde: [
     { f: "Welche babylonischen Namen bekamen Daniels Freunde?", a: ["Sadrach, Mesach und Abednego","Sem, Ham und Japhet","Hophni, Pinehas und Eli","Bildad, Zophar und Eliphas"], ref: "Daniel 1,7" },
@@ -1590,7 +1926,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welcher König ließ Daniels Freunde ins Feuer werfen?", a: ["Nebukadnezar","Darius","Kyrus","Sanherib"], ref: "Daniel 3,19-20" },
     { f: "Wie viel heißer als sonst wurde der Ofen gemacht?", a: ["Siebenmal","Zweimal","Dreimal","Zwölfmal"], ref: "Daniel 3,19" },
     { f: "Wie viele Männer sah der König im Feuerofen?", a: ["Vier","Drei","Zwei","Sieben"], ref: "Daniel 3,25" },
-    { f: "Was roch man an den Freunden, als sie herauskamen?", a: ["Keinen Brandgeruch","Rauch","Weihrauch","Schwefel"], ref: "Daniel 3,27" }
+    { f: "Was roch man an den Freunden, als sie herauskamen?", a: ["Keinen Brandgeruch","Rauch","Weihrauch","Schwefel"], ref: "Daniel 3,27" },
+    { f: "Was wollten Daniels Freunde statt der Speise des Königs essen?", a: ["Gemüse","Fisch","Honig","Brot vom Tempel"], ref: "Daniel 1,12" },
+    { f: "Wie lange dauerte die Probe mit der Speise?", a: ["Zehn Tage","Drei Tage","Vierzig Tage","Ein Jahr"], ref: "Daniel 1,14" },
+    { f: "Was sollte erklingen, wenn alle niederfallen sollten?", a: ["Hörner, Flöten und andere Instrumente","Eine Glocke","Der Ruf eines Wächters","Ein Lied der Priester"], ref: "Daniel 3,5" },
+    { f: "Wem glich der vierte Mann im Feuerofen?", a: ["Einem Sohn der Götter","Dem König","Daniel","Einem Hirten"], ref: "Daniel 3,25" }
   ],
   belsazar: [
     { f: "Was feierte Belsazar?", a: ["Ein großes Festmahl für tausend Gewaltige","Das Passah","Seine Hochzeit","Den Bau eines Tempels"], ref: "Daniel 5,1" },
@@ -1598,7 +1938,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was erschien an der Wand?", a: ["Finger einer Menschenhand, die schrieben","Ein Löwe","Ein helles Kreuz","Ein Riss"], ref: "Daniel 5,5" },
     { f: "Wer konnte die Schrift deuten?", a: ["Daniel","Die Sterndeuter","Jeremia","Die Königin"], ref: "Daniel 5,17" },
     { f: "Welche Worte standen dort?", a: ["Mene, mene, tekel, upharsin","Kyrie eleison","Eli, Eli","Maranatha"], ref: "Daniel 5,25" },
-    { f: "Was bedeutete „Tekel“?", a: ["Gewogen und zu leicht befunden","Gesegnet und reich","Geboren und berufen","Gewonnen und gekrönt"], ref: "Daniel 5,27" }
+    { f: "Was bedeutete „Tekel“?", a: ["Gewogen und zu leicht befunden","Gesegnet und reich","Geboren und berufen","Gewonnen und gekrönt"], ref: "Daniel 5,27" },
+    { f: "Was geschah mit den Knien Belsazars, als er die Hand sah?", a: ["Sie schlugen aneinander","Sie wurden steif","Sie bluteten","Sie wurden lahm"], ref: "Daniel 5,6" },
+    { f: "Welche Farbe hatte das Gewand, das dem Deuter versprochen war?", a: ["Purpur","Weiß","Grün","Schwarz"], ref: "Daniel 5,7" },
+    { f: "Wer riet Belsazar, Daniel rufen zu lassen?", a: ["Die Königin","Ein Wächter","Der Oberkoch","Ein Prophet"], ref: "Daniel 5,10-12" },
+    { f: "Welches Volk bekam nach Daniels Deutung das Reich?", a: ["Die Meder und Perser","Die Ägypter","Die Griechen","Die Philister"], ref: "Daniel 5,28" }
   ],
   darius: [
     { f: "Welcher Mann diente Darius besonders treu?", a: ["Daniel","Haman","Nehemia","Joseph"], ref: "Daniel 6,4" },
@@ -1606,7 +1950,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wohin musste er Daniel deshalb werfen lassen?", a: ["In die Löwengrube","In den Feuerofen","In eine Zisterne","Ins Meer"], ref: "Daniel 6,17" },
     { f: "Wie verbrachte er die Nacht?", a: ["Fastend und ohne Schlaf","Mit einem Festmahl","Auf der Jagd","Auf Reisen"], ref: "Daniel 6,19" },
     { f: "Was rief er am Morgen an der Grube?", a: ["Daniel, hat dein Gott dich retten können?","Holt die Löwen heraus!","Wer hat gewonnen?","Schließt die Grube!"], ref: "Daniel 6,21" },
-    { f: "Was ließ er danach allen Völkern schreiben?", a: ["Dass man den Gott Daniels fürchten soll","Dass Löwen verboten sind","Dass alle nach Babel ziehen sollen","Dass die Steuern steigen"], ref: "Daniel 6,26-27" }
+    { f: "Was ließ er danach allen Völkern schreiben?", a: ["Dass man den Gott Daniels fürchten soll","Dass Löwen verboten sind","Dass alle nach Babel ziehen sollen","Dass die Steuern steigen"], ref: "Daniel 6,26-27" },
+    { f: "Wie viele Statthalter setzte Darius ein?", a: ["120","12","70","300"], ref: "Daniel 6,2" },
+    { f: "Wie lange durfte man nach dem Verbot nur Darius bitten?", a: ["Dreißig Tage","Sieben Tage","Ein Jahr","Drei Tage"], ref: "Daniel 6,8" },
+    { f: "Womit versiegelte Darius den Stein auf der Grube?", a: ["Mit seinem Siegelring","Mit einem Schloss","Mit Lehm","Mit einem Strick"], ref: "Daniel 6,18" },
+    { f: "Was sagte Darius zu Daniel, bevor die Grube verschlossen wurde?", a: ["Dein Gott, dem du dienst, möge dich retten","Bitte mich um Gnade","Das hast du verdient","Morgen bist du frei"], ref: "Daniel 6,17" }
   ],
   kyrus: [
     { f: "Über welches Reich herrschte Kyrus?", a: ["Persien","Ägypten","Assyrien","Moab"], ref: "Esra 1,1" },
@@ -1614,7 +1962,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welcher Prophet hatte vorhergesagt, was sich unter Kyrus erfüllte?", a: ["Jeremia","Elia","Samuel","Nathan"], ref: "Esra 1,1" },
     { f: "Was gab Kyrus dem Volk zurück?", a: ["Die Geräte des Hauses des HERRN","Die Bundeslade","Die Streitwagen Salomos","Die Krone Davids"], ref: "Esra 1,7" },
     { f: "Wer hatte die Tempelgeräte weggenommen, die Kyrus zurückgab?", a: ["Nebukadnezar","Sanherib","Der Pharao","Goliath"], ref: "Esra 1,7" },
-    { f: "Wie nennt Gott Kyrus beim Propheten Jesaja?", a: ["Mein Hirte","Mein Feind","Mein Priester","Mein Erstgeborener"], ref: "Jesaja 44,28" }
+    { f: "Wie nennt Gott Kyrus beim Propheten Jesaja?", a: ["Mein Hirte","Mein Feind","Mein Priester","Mein Erstgeborener"], ref: "Jesaja 44,28" },
+    { f: "In welchem Jahr seiner Herrschaft gab Kyrus den Befehl zur Heimkehr?", a: ["Im ersten","Im siebten","Im zehnten","Im letzten"], ref: "Esra 1,1" },
+    { f: "Wer hatte Kyrus nach seinen Worten alle Königreiche der Erde gegeben?", a: ["Der HERR, der Gott des Himmels","Sein Vater","Das Heer der Meder","Nebukadnezar"], ref: "Esra 1,2" },
+    { f: "Wer erweckte den Geist des Kyrus?", a: ["Der HERR","Daniel","Esther","Seine Ratgeber"], ref: "Esra 1,1" },
+    { f: "Was ergriff Gott nach Jesaja bei Kyrus?", a: ["Seine rechte Hand","Seinen Mantel","Seinen Thron","Sein Schwert"], ref: "Jesaja 45,1" }
   ],
   serubbabel: [
     { f: "Aus welchem Land kehrte Serubbabel nach Jerusalem zurück?", a: ["Aus Babel","Aus Ägypten","Aus Moab","Aus Griechenland"], ref: "Esra 2,1-2" },
@@ -1622,7 +1974,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was taten viele Alte, als unter Serubbabel der Tempelgrund gelegt wurde?", a: ["Sie weinten laut","Sie schliefen ein","Sie liefen davon","Sie schwiegen"], ref: "Esra 3,12" },
     { f: "Wodurch soll es Serubbabel nach Gottes Wort gelingen?", a: ["Durch meinen Geist","Durch Heeresmacht","Durch Gold","Durch Klugheit"], ref: "Sacharja 4,6" },
     { f: "Welches Amt hatte Serubbabel in Juda?", a: ["Statthalter","Mundschenk","Hoherpriester","Schreiber"], ref: "Haggai 1,1" },
-    { f: "Womit vergleicht Gott Serubbabel beim Propheten Haggai?", a: ["Mit einem Siegelring","Mit einem Löwen","Mit einer Säule","Mit einem Schwert"], ref: "Haggai 2,23" }
+    { f: "Womit vergleicht Gott Serubbabel beim Propheten Haggai?", a: ["Mit einem Siegelring","Mit einem Löwen","Mit einer Säule","Mit einem Schwert"], ref: "Haggai 2,23" },
+    { f: "Wie hieß Serubbabels Vater?", a: ["Schealtiel","Jozadak","Hilkija","Nerija"], ref: "Esra 3,2" },
+    { f: "Was soll vor Serubbabel zur Ebene werden?", a: ["Der große Berg","Das tiefe Meer","Die Mauer Babels","Der dichte Wald"], ref: "Sacharja 4,7" },
+    { f: "Was wird Serubbabel nach Sacharja vollenden, weil er es begonnen hat?", a: ["Den Tempel","Die Stadtmauer","Die Straße","Das Gesetzbuch"], ref: "Sacharja 4,9" },
+    { f: "Was antwortete Serubbabel den Gegnern, die mitbauen wollten?", a: ["Wir allein wollen dem HERRN bauen","Kommt und helft uns","Bringt zuerst Gold","Fragt den König von Ägypten"], ref: "Esra 4,3" }
   ],
   jeschua: [
     { f: "Welches Amt hatte Jeschua?", a: ["Hoherpriester","Statthalter","Mundschenk","Feldherr"], ref: "Haggai 1,1" },
@@ -1630,7 +1986,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie waren seine Kleider in Sacharjas Vision?", a: ["Unrein","Aus Gold","Zerrissen","Purpurrot"], ref: "Sacharja 3,3" },
     { f: "Was bekam er stattdessen?", a: ["Festgewänder","Eine Rüstung","Ein Fell","Einen Sack"], ref: "Sacharja 3,4" },
     { f: "Wer stand da, um ihn anzuklagen?", a: ["Der Satan","Der König von Persien","Sanballat","Ein falscher Prophet"], ref: "Sacharja 3,1" },
-    { f: "Was sollte man auf sein Haupt setzen?", a: ["Kronen aus Silber und Gold","Einen Helm","Einen Kranz aus Ölzweigen","Einen Korb"], ref: "Sacharja 6,11" }
+    { f: "Was sollte man auf sein Haupt setzen?", a: ["Kronen aus Silber und Gold","Einen Helm","Einen Kranz aus Ölzweigen","Einen Korb"], ref: "Sacharja 6,11" },
+    { f: "Wie hieß Jeschuas Vater?", a: ["Jozadak","Schealtiel","Aaron","Esra"], ref: "Esra 3,2" },
+    { f: "Woraus war Jeschua nach Gottes Worten gerettet wie ein Holzscheit?", a: ["Aus dem Feuer","Aus dem Wasser","Aus dem Schlamm","Aus dem Wald"], ref: "Sacharja 3,2" },
+    { f: "Was setzte man Jeschua in der Vision auf das Haupt?", a: ["Einen reinen Kopfbund","Einen Helm","Einen Kranz aus Dornen","Einen Hut aus Stroh"], ref: "Sacharja 3,5" },
+    { f: "Wessen Kommen kündigte Gott Jeschua an?", a: ["Das Kommen seines Knechtes, des Sprosses","Das Kommen des Kyrus","Das Kommen eines Heeres","Das Kommen der Königin"], ref: "Sacharja 3,8" }
   ],
   ahasveros: [
     { f: "Über wie viele Provinzen regierte Ahasveros?", a: ["127","12","66","300"], ref: "Esther 1,1" },
@@ -1638,7 +1998,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie lange dauerte sein großes Gastmahl zuerst?", a: ["180 Tage","7 Stunden","3 Tage","40 Tage"], ref: "Esther 1,4" },
     { f: "Was ließ er sich in einer schlaflosen Nacht vorlesen?", a: ["Das Buch der Denkwürdigkeiten","Die Psalmen","Das Gesetz des Mose","Ein Rätselbuch"], ref: "Esther 6,1" },
     { f: "Was streckte er Esther entgegen?", a: ["Das goldene Zepter","Seine Krone","Einen Becher","Ein Schwert"], ref: "Esther 5,2" },
-    { f: "Bis zu welchem Teil des Königreichs wollte er ihr jede Bitte erfüllen?", a: ["Bis zur Hälfte","Bis zu einem Zehntel","Bis zu einem Dorf","Bis zum ganzen Reich"], ref: "Esther 5,3" }
+    { f: "Bis zu welchem Teil des Königreichs wollte er ihr jede Bitte erfüllen?", a: ["Bis zur Hälfte","Bis zu einem Zehntel","Bis zu einem Dorf","Bis zum ganzen Reich"], ref: "Esther 5,3" },
+    { f: "Von wo bis wohin reichte das Reich des Ahasveros?", a: ["Von Indien bis Kusch","Von Dan bis Beerscheba","Von Rom bis Spanien","Vom Nil bis zum Jordan"], ref: "Esther 1,1" },
+    { f: "Woraus waren die Trinkgefäße bei seinem Gastmahl?", a: ["Aus Gold","Aus Glas","Aus Holz","Aus Ton"], ref: "Esther 1,7" },
+    { f: "Was konnte man mit einem Befehl im Namen des Königs nicht mehr tun?", a: ["Ihn widerrufen","Ihn vorlesen","Ihn übersetzen","Ihn verschicken"], ref: "Esther 8,8" },
+    { f: "In welchem Jahr seiner Regierung wurde Esther seine Königin?", a: ["Im siebten","Im ersten","Im dritten","Im zwölften"], ref: "Esther 2,16-17" }
   ],
   vasti: [
     { f: "Mit wem war Vasti verheiratet?", a: ["Mit Ahasveros","Mit Nebukadnezar","Mit Haman","Mit Kyrus"], ref: "Esther 1,9" },
@@ -1646,7 +2010,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was sollte sie dem Volk und den Fürsten zeigen?", a: ["Ihre Schönheit","Ihre Klugheit","Ihr Gold","Ihren Tanz"], ref: "Esther 1,11" },
     { f: "Was tat sie, als der König sie rief?", a: ["Sie weigerte sich zu kommen","Sie kam sofort","Sie floh aus der Stadt","Sie schickte Esther"], ref: "Esther 1,12" },
     { f: "Was sollte Vasti danach verlieren?", a: ["Ihre königliche Würde","Ihr Haar","Ihren Schmuck","Ihre Freiheit"], ref: "Esther 1,19" },
-    { f: "Wer wurde an ihrer Stelle Königin?", a: ["Esther","Isebel","Athalja","Bathseba"], ref: "Esther 2,17" }
+    { f: "Wer wurde an ihrer Stelle Königin?", a: ["Esther","Isebel","Athalja","Bathseba"], ref: "Esther 2,17" },
+    { f: "Am wievielten Tag des Festes ließ der König Vasti rufen?", a: ["Am siebten","Am ersten","Am dritten","Am vierzigsten"], ref: "Esther 1,10" },
+    { f: "Womit auf dem Kopf sollte Vasti vor den König kommen?", a: ["Mit der königlichen Krone","Mit einem Schleier","Mit einem Blumenkranz","Mit einem Tuch aus Purpur"], ref: "Esther 1,11" },
+    { f: "Wer brachte Vasti den Befehl des Königs?", a: ["Die Kämmerer","Haman","Mordechai","Die Frauen der Fürsten"], ref: "Esther 1,10-12" },
+    { f: "Wie reagierte der König auf Vastis Weigerung?", a: ["Er wurde sehr zornig","Er lachte","Er wurde traurig","Er ging selbst zu ihr"], ref: "Esther 1,12" }
   ],
   mordechai: [
     { f: "Wie war Mordechai mit Esther verwandt?", a: ["Sie war die Tochter seines Onkels","Sie war seine Schwester","Sie war seine Tochter","Sie war seine Mutter"], ref: "Esther 2,7" },
@@ -1654,7 +2022,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was deckte Mordechai am Tor des Königs auf?", a: ["Einen Anschlag auf den König","Einen Diebstahl","Einen Brand","Einen Streit um Land"], ref: "Esther 2,21-22" },
     { f: "Was zog Mordechai an, als er vom Befehl gegen die Juden hörte?", a: ["Sack und Asche","Eine Rüstung","Königliche Kleider","Ein weißes Leinenkleid"], ref: "Esther 4,1" },
     { f: "Wie ehrte der König Mordechai?", a: ["Er ließ ihn auf dem Pferd des Königs durch die Stadt führen","Er gab ihm ein Schiff","Er baute ihm einen Tempel","Er schenkte ihm zehn Kamele"], ref: "Esther 6,10-11" },
-    { f: "Was gab der König Mordechai nach Hamans Tod?", a: ["Seinen Siegelring","Sein Schwert","Seinen Thron","Seine Tochter"], ref: "Esther 8,2" }
+    { f: "Was gab der König Mordechai nach Hamans Tod?", a: ["Seinen Siegelring","Sein Schwert","Seinen Thron","Seine Tochter"], ref: "Esther 8,2" },
+    { f: "Aus welchem Stamm war Mordechai?", a: ["Aus Benjamin","Aus Juda","Aus Levi","Aus Ephraim"], ref: "Esther 2,5" },
+    { f: "Wo saß Mordechai oft?", a: ["Im Tor des Königs","Am Brunnen","Im Tempel","Am Schatzhaus"], ref: "Esther 2,19" },
+    { f: "Was hatte Mordechai Esther zu verschweigen geboten?", a: ["Ihr Volk und ihre Herkunft","Ihren Namen","Ihr Alter","Ihren Wohnort"], ref: "Esther 2,10" },
+    { f: "Welchen Rang bekam Mordechai am Ende?", a: ["Er war der Zweite nach dem König","Er wurde König","Er wurde Hoherpriester","Er wurde Mundschenk"], ref: "Esther 10,3" }
   ],
   esther: [
     { f: "Wie hieß Esther noch?", a: ["Hadassa","Vasti","Mara","Seresch"], ref: "Esther 2,7" },
@@ -1662,7 +2034,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie lange ließ Esther für sich fasten?", a: ["Drei Tage","Einen Tag","Sieben Tage","Vierzig Tage"], ref: "Esther 4,16" },
     { f: "Was streckte der König Esther entgegen?", a: ["Das goldene Zepter","Einen Ring","Einen Becher","Ein Schwert"], ref: "Esther 5,2" },
     { f: "Wozu lud Esther den König und Haman ein?", a: ["Zu einem Mahl","Zu einer Jagd","Zu einem Ausritt","Zu einem Konzert"], ref: "Esther 5,4" },
-    { f: "Welches Fest erinnert an die Rettung zur Zeit Esthers?", a: ["Purim","Passah","Pfingsten","Laubhüttenfest"], ref: "Esther 9,26-28" }
+    { f: "Welches Fest erinnert an die Rettung zur Zeit Esthers?", a: ["Purim","Passah","Pfingsten","Laubhüttenfest"], ref: "Esther 9,26-28" },
+    { f: "Wie hieß Esthers Vater?", a: ["Abichail","Mordechai","Haman","Kis"], ref: "Esther 2,15" },
+    { f: "Was sagte Esther, bevor sie ungerufen zum König ging?", a: ["Komme ich um, so komme ich um!","Ich habe keine Angst!","Der König liebt mich!","Haman soll mitkommen!"], ref: "Esther 4,16" },
+    { f: "Was bat Esther den König beim zweiten Mahl?", a: ["Ihr Leben und das ihres Volkes zu schenken","Um einen neuen Palast","Um die Hälfte des Reiches","Um eine Reise nach Jerusalem"], ref: "Esther 7,3" },
+    { f: "Was setzte der König Esther auf das Haupt?", a: ["Die königliche Krone","Einen Kranz","Einen Schleier","Einen Helm"], ref: "Esther 2,17" }
   ],
   haman: [
     { f: "Vor wem ärgerte sich Haman, weil er sich nicht verneigte?", a: ["Vor Mordechai","Vor Daniel","Vor Nehemia","Vor Esra"], ref: "Esther 3,5" },
@@ -1670,7 +2046,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was hatte der König ihm gegeben?", a: ["Seinen Siegelring","Seine Krone","Sein Pferd","Seinen Garten"], ref: "Esther 3,10" },
     { f: "Wo führte er Mordechai auf dem Pferd herum?", a: ["Auf den Straßen der Stadt","Im Garten des Palastes","Am Ufer des Flusses","Auf der Stadtmauer"], ref: "Esther 6,11" },
     { f: "Wer lud ihn zweimal zum Mahl ein?", a: ["Königin Esther","Vasti","Mordechai","Seine Söhne"], ref: "Esther 5,8" },
-    { f: "Welches Fest erinnert an die Rettung vor Haman?", a: ["Das Purimfest","Das Passah","Das Laubhüttenfest","Pfingsten"], ref: "Esther 9,26" }
+    { f: "Welches Fest erinnert an die Rettung vor Haman?", a: ["Das Purimfest","Das Passah","Das Laubhüttenfest","Pfingsten"], ref: "Esther 9,26" },
+    { f: "Wie hieß Hamans Frau?", a: ["Seresch","Vasti","Hadassa","Haggit"], ref: "Esther 5,10" },
+    { f: "Wie viel Silber bot Haman dem König?", a: ["Zehntausend Talente","Dreißig Silberlinge","Hundert Schekel","Tausend Talente"], ref: "Esther 3,9" },
+    { f: "Wie viele Söhne hatte Haman?", a: ["Zehn","Zwei","Sieben","Zwölf"], ref: "Esther 9,10" },
+    { f: "Für wen hielt sich Haman, als der König fragte, wie man einen Mann ehren soll?", a: ["Für den Mann, der geehrt werden sollte","Für den König","Für den Reiter","Für den Boten"], ref: "Esther 6,6" }
   ],
   esra: [
     { f: "Welchen Beruf hatte Esra außer Priester?", a: ["Schriftgelehrter","Mundschenk","Zimmermann","Heerführer"], ref: "Esra 7,11-12" },
@@ -1678,7 +2058,11 @@ const PERSONEN_FRAGEN = {
     { f: "Worauf hatte Esra sein Herz gerichtet?", a: ["Das Gesetz des HERRN zu erforschen und zu tun","Reich zu werden","König zu werden","Eine Mauer zu bauen"], ref: "Esra 7,10" },
     { f: "Worauf stand Esra, als er dem Volk vorlas?", a: ["Auf einer hölzernen Kanzel","Auf der Stadtmauer","Auf einem Wagen","Auf einem Stein"], ref: "Nehemia 8,4" },
     { f: "Wie lange las Esra aus dem Gesetz vor?", a: ["Vom Morgen bis zum Mittag","Eine Stunde","Die ganze Nacht","Vierzig Tage"], ref: "Nehemia 8,3" },
-    { f: "Was tat das Volk, als Esra das Buch öffnete?", a: ["Es stand auf","Es setzte sich","Es lief weg","Es fing an zu tanzen"], ref: "Nehemia 8,5" }
+    { f: "Was tat das Volk, als Esra das Buch öffnete?", a: ["Es stand auf","Es setzte sich","Es lief weg","Es fing an zu tanzen"], ref: "Nehemia 8,5" },
+    { f: "Von wem stammte Esra ab?", a: ["Von Aaron","Von David","Von Saul","Von Joseph"], ref: "Esra 7,1-5" },
+    { f: "Welcher König ließ Esra nach Jerusalem ziehen?", a: ["Artasasta","Kyrus","Nebukadnezar","Darius"], ref: "Esra 7,11-13" },
+    { f: "Was wollte Esra vom König nicht erbitten, weil er sich schämte?", a: ["Soldaten und Reiter","Gold und Silber","Briefe","Wein und Öl"], ref: "Esra 8,22" },
+    { f: "An welchem Fluss rief Esra ein Fasten aus?", a: ["Am Fluss Ahawa","Am Jordan","Am Nil","Am Kebar"], ref: "Esra 8,21" }
   ],
   nehemia: [
     { f: "Welche Aufgabe hatte Nehemia am Königshof?", a: ["Mundschenk","Schreiber","Koch","Torwächter"], ref: "Nehemia 1,11" },
@@ -1686,7 +2070,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wann besichtigte Nehemia heimlich die zerstörten Mauern?", a: ["In der Nacht","Am Mittag","Am Sabbat","Beim Passahfest"], ref: "Nehemia 2,12-13" },
     { f: "Wer verspottete Nehemia beim Mauerbau?", a: ["Sanballat und Tobija","Hophni und Pinehas","Haman und Seresch","Hiram und Joab"], ref: "Nehemia 3,33-35" },
     { f: "Wie arbeiteten Nehemias Bauleute wegen der Feinde?", a: ["Mit einer Hand am Werk, mit der anderen an der Waffe","Nur bei Nebel","Hinter einem Vorhang","Mit verbundenen Augen"], ref: "Nehemia 4,11" },
-    { f: "In wie vielen Tagen wurde die Mauer unter Nehemia fertig?", a: ["52","7","40","120"], ref: "Nehemia 6,15" }
+    { f: "In wie vielen Tagen wurde die Mauer unter Nehemia fertig?", a: ["52","7","40","120"], ref: "Nehemia 6,15" },
+    { f: "Wie hieß Nehemias Vater?", a: ["Hachalja","Esra","Nerija","Schealtiel"], ref: "Nehemia 1,1" },
+    { f: "Was tat Nehemia, als er von der zerstörten Mauer hörte?", a: ["Er weinte, fastete und betete","Er wurde zornig auf die Boten","Er schrieb sofort einen Brief","Er ritt noch in der Nacht los"], ref: "Nehemia 1,4" },
+    { f: "Was fragte der König Nehemia?", a: ["Warum siehst du so traurig aus?","Wo ist mein Becher?","Wer hat dich gerufen?","Wie alt bist du?"], ref: "Nehemia 2,2" },
+    { f: "Was ist nach Nehemias Worten eure Stärke?", a: ["Die Freude am HERRN","Die neue Mauer","Das Schwert","Der König von Persien"], ref: "Nehemia 8,10" }
   ],
   sanballat: [
     { f: "Wen wollten Sanballat und Tobija aufhalten?", a: ["Nehemia","Daniel","Esther","Salomo"], ref: "Nehemia 2,19" },
@@ -1694,7 +2082,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was spottete Tobija über die Mauer?", a: ["Wenn ein Fuchs hinaufspringt, reißt er sie ein","Sie sei zu hoch","Sie sei aus Stroh","Sie sehe aus wie ein Schiff"], ref: "Nehemia 3,35" },
     { f: "Was antwortete Nehemia auf Sanballats Einladungen?", a: ["Ich habe ein großes Werk zu tun und kann nicht kommen","Ich komme morgen","Bring Geschenke mit","Ich habe Angst"], ref: "Nehemia 6,3" },
     { f: "Wie oft schickten sie ihm dieselbe Botschaft?", a: ["Viermal","Einmal","Siebenmal","Zehnmal"], ref: "Nehemia 6,4" },
-    { f: "Was ließ Nehemia aus Tobijas Kammer im Tempel werfen?", a: ["Alle seine Geräte","Seine Schafe","Seine Bücher","Sein Gold"], ref: "Nehemia 13,8" }
+    { f: "Was ließ Nehemia aus Tobijas Kammer im Tempel werfen?", a: ["Alle seine Geräte","Seine Schafe","Seine Bücher","Sein Gold"], ref: "Nehemia 13,8" },
+    { f: "Zu welchem Volk gehörte Tobija?", a: ["Zu den Ammonitern","Zu den Philistern","Zu den Ägyptern","Zu den Griechen"], ref: "Nehemia 2,10" },
+    { f: "Was tat Sanballat, als er vom Bau hörte?", a: ["Er wurde zornig und spottete","Er schickte Holz","Er zog nach Babel","Er bat um Frieden"], ref: "Nehemia 3,33" },
+    { f: "In welcher Ebene wollte sich Sanballat mit Nehemia treffen?", a: ["In der Ebene Ono","In der Ebene Jesreel","In der Ebene von Jericho","In der Ebene Schinar"], ref: "Nehemia 6,2" },
+    { f: "Wie war der fünfte Brief, den Sanballat schickte?", a: ["Offen","Versiegelt","Leer","Zerrissen"], ref: "Nehemia 6,5" }
   ],
   hiob: [
     { f: "In welchem Land lebte Hiob?", a: ["Uz","Nod","Gosen","Midian"], ref: "Hiob 1,1" },
@@ -1702,7 +2094,11 @@ const PERSONEN_FRAGEN = {
     { f: "Womit schabte sich Hiob, als er krank war?", a: ["Mit einer Tonscherbe","Mit einem Messer","Mit einem Stein","Mit einer Muschel"], ref: "Hiob 2,8" },
     { f: "Wie viele Freunde kamen, um Hiob zu trösten?", a: ["Drei","Zwei","Sieben","Zehn"], ref: "Hiob 2,11" },
     { f: "Was sagte Hiob über seinen Erlöser?", a: ["Ich weiß, dass mein Erlöser lebt","Ich habe keinen Erlöser","Mein Erlöser schläft","Ich suche meinen Erlöser"], ref: "Hiob 19,25" },
-    { f: "Wie viel gab Gott Hiob am Ende zurück?", a: ["Doppelt so viel, wie er gehabt hatte","Die Hälfte","Genauso viel","Nichts"], ref: "Hiob 42,10" }
+    { f: "Wie viel gab Gott Hiob am Ende zurück?", a: ["Doppelt so viel, wie er gehabt hatte","Die Hälfte","Genauso viel","Nichts"], ref: "Hiob 42,10" },
+    { f: "Wie wird Hiob beschrieben?", a: ["Untadelig und gottesfürchtig","Reich und hart","Jung und stark","Arm und einsam"], ref: "Hiob 1,1" },
+    { f: "Wie viele Schafe hatte Hiob am Anfang?", a: ["7000","500","100","14 000"], ref: "Hiob 1,3" },
+    { f: "Was sagte Hiob nach dem großen Verlust?", a: ["Der HERR hat gegeben, der HERR hat genommen","Ich habe genug gelitten","Wer hat das getan?","Ich baue alles wieder auf"], ref: "Hiob 1,21" },
+    { f: "Woraus antwortete der HERR Hiob?", a: ["Aus dem Sturm","Aus dem Feuer","Aus dem Dornbusch","Aus dem Tempel"], ref: "Hiob 38,1" }
   ],
   hiobsfreunde: [
     { f: "Wie hießen die drei Freunde?", a: ["Eliphas, Bildad und Zophar","Sem, Ham und Japhet","Sadrach, Mesach und Abednego","Petrus, Jakobus und Johannes"], ref: "Hiob 2,11" },
@@ -1710,7 +2106,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie lange saßen sie schweigend bei ihm?", a: ["Sieben Tage und sieben Nächte","Eine Stunde","Vierzig Tage","Drei Wochen"], ref: "Hiob 2,13" },
     { f: "Was sprengten sie auf ihre Häupter?", a: ["Staub","Öl","Wasser","Salz"], ref: "Hiob 2,12" },
     { f: "Was sagte Gott am Ende über ihre Reden?", a: ["Sie haben nicht recht von mir geredet","Sie haben alles richtig gesagt","Sie haben zu wenig geredet","Sie reden wie Kinder"], ref: "Hiob 42,7" },
-    { f: "Wer betete danach für sie?", a: ["Hiob","Elihu","Hiobs Frau","Mose"], ref: "Hiob 42,8-10" }
+    { f: "Wer betete danach für sie?", a: ["Hiob","Elihu","Hiobs Frau","Mose"], ref: "Hiob 42,8-10" },
+    { f: "Was taten die Freunde, als sie Hiob von ferne sahen?", a: ["Sie weinten laut und zerrissen ihre Kleider","Sie kehrten um","Sie lachten","Sie holten einen Arzt"], ref: "Hiob 2,12" },
+    { f: "Welcher der Freunde redete zuerst zu Hiob?", a: ["Eliphas","Bildad","Zophar","Elihu"], ref: "Hiob 4,1" },
+    { f: "Wie nannte Hiob seine Freunde?", a: ["Leidige Tröster","Treue Brüder","Weise Männer","Blinde Führer"], ref: "Hiob 16,2" },
+    { f: "Was sollten die Freunde als Brandopfer darbringen?", a: ["Sieben Stiere und sieben Widder","Zwei Tauben","Ein Lamm","Zehn Ziegen"], ref: "Hiob 42,8" }
   ],
   elihu: [
     { f: "Warum hatte Elihu so lange gewartet?", a: ["Weil die anderen älter waren","Weil er schlief","Weil er stumm war","Weil er unterwegs war"], ref: "Hiob 32,4" },
@@ -1718,7 +2118,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wer war sein Vater?", a: ["Baracheel, der Busiter","Eliphas","Hiob","Abraham"], ref: "Hiob 32,2" },
     { f: "Womit verglich er seinen Bauch voller Worte?", a: ["Mit Wein, der keine Öffnung hat","Mit einem leeren Fass","Mit einem Vulkan","Mit einem Brunnen"], ref: "Hiob 32,19" },
     { f: "Was macht nach Elihu den Menschen verständig?", a: ["Der Odem des Allmächtigen","Das hohe Alter","Viele Bücher","Weite Reisen"], ref: "Hiob 32,8" },
-    { f: "Worüber sprach er bei Gottes Größe?", a: ["Über Wolken, Donner und Schnee","Über Schiffe","Über Könige von Ägypten","Über den Tempel"], ref: "Hiob 37,1-6" }
+    { f: "Worüber sprach er bei Gottes Größe?", a: ["Über Wolken, Donner und Schnee","Über Schiffe","Über Könige von Ägypten","Über den Tempel"], ref: "Hiob 37,1-6" },
+    { f: "Warum wurde Elihu auch über die drei Freunde zornig?", a: ["Weil sie keine Antwort fanden","Weil sie eingeschlafen waren","Weil sie Hiob beschenkten","Weil sie gehen wollten"], ref: "Hiob 32,3" },
+    { f: "Wen hat nach Elihu der Geist Gottes gemacht?", a: ["Ihn selbst","Nur die Engel","Nur die Könige","Hiobs Freunde"], ref: "Hiob 33,4" },
+    { f: "Woraus ist auch Elihu nach seinen Worten geformt?", a: ["Aus Ton","Aus Gold","Aus Licht","Aus Holz"], ref: "Hiob 33,6" },
+    { f: "Wie redet Gott nach Elihu unter anderem zu den Menschen?", a: ["Im Traum, im Gesicht in der Nacht","Nur durch Könige","Durch die Sterne","Durch das Los"], ref: "Hiob 33,15" }
   ],
   jesaja: [
     { f: "Wie hieß Jesajas Vater?", a: ["Amoz","Hilkija","Beeri","Buzi"], ref: "Jesaja 1,1" },
@@ -1726,7 +2130,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie viele Flügel hatten die Seraphim, die Jesaja sah?", a: ["Sechs","Zwei","Vier","Zwölf"], ref: "Jesaja 6,2" },
     { f: "Womit berührte ein Seraph Jesajas Mund?", a: ["Mit einer glühenden Kohle","Mit einem Ölzweig","Mit Wasser","Mit einer Feder"], ref: "Jesaja 6,6-7" },
     { f: "Welchen Namen kündigte Jesaja für den Sohn der Jungfrau an?", a: ["Immanuel","Samuel","Salomo","Johannes"], ref: "Jesaja 7,14" },
-    { f: "Was riefen die Seraphim, die Jesaja hörte?", a: ["Heilig, heilig, heilig","Hosianna, Hosianna","Friede auf Erden","Fürchtet euch nicht"], ref: "Jesaja 6,3" }
+    { f: "Was riefen die Seraphim, die Jesaja hörte?", a: ["Heilig, heilig, heilig","Hosianna, Hosianna","Friede auf Erden","Fürchtet euch nicht"], ref: "Jesaja 6,3" },
+    { f: "Was antwortete Jesaja auf die Frage: Wen soll ich senden?", a: ["Hier bin ich, sende mich!","Ich bin zu jung!","Sende einen anderen!","Wohin soll ich gehen?"], ref: "Jesaja 6,8" },
+    { f: "Mit wem verglich Jesaja den leidenden Knecht, der zur Schlachtbank geführt wird?", a: ["Mit einem Lamm","Mit einem Löwen","Mit einem Adler","Mit einem Fisch"], ref: "Jesaja 53,7" },
+    { f: "Wer bekommt nach Jesaja Flügel wie Adler?", a: ["Die auf den HERRN harren","Die schnell laufen","Die Könige der Erde","Die viel arbeiten"], ref: "Jesaja 40,31" },
+    { f: "Was bleibt nach Jesaja ewig, wenn Gras und Blume vergehen?", a: ["Das Wort unseres Gottes","Der Berg Zion","Die Sterne","Der Tempel"], ref: "Jesaja 40,8" }
   ],
   jeremia: [
     { f: "Was wandte Jeremia ein, als Gott ihn berief?", a: ["Ich bin noch zu jung","Ich bin zu alt","Ich bin krank","Ich habe Familie"], ref: "Jeremia 1,6" },
@@ -1734,7 +2142,11 @@ const PERSONEN_FRAGEN = {
     { f: "Bei welchem Handwerker sollte Jeremia zusehen?", a: ["Beim Töpfer","Beim Schmied","Beim Zimmermann","Beim Weber"], ref: "Jeremia 18,2-3" },
     { f: "Wer schrieb Jeremias Worte auf eine Buchrolle?", a: ["Baruch","Schaphan","Esra","Lukas"], ref: "Jeremia 36,4" },
     { f: "Wohin warf man Jeremia?", a: ["In eine Zisterne","In eine Löwengrube","In einen Feuerofen","Ins Meer"], ref: "Jeremia 38,6" },
-    { f: "Womit zog Ebed-Melech Jeremia wieder heraus?", a: ["Mit Stricken und alten Lumpen","Mit einer goldenen Kette","Mit einer Leiter","Mit einem Netz"], ref: "Jeremia 38,11-13" }
+    { f: "Womit zog Ebed-Melech Jeremia wieder heraus?", a: ["Mit Stricken und alten Lumpen","Mit einer goldenen Kette","Mit einer Leiter","Mit einem Netz"], ref: "Jeremia 38,11-13" },
+    { f: "Aus welchem Ort kam Jeremia?", a: ["Aus Anatot","Aus Tekoa","Aus Bethlehem","Aus Nazareth"], ref: "Jeremia 1,1" },
+    { f: "Wie hieß Jeremias Vater?", a: ["Hilkija","Amoz","Nerija","Busi"], ref: "Jeremia 1,1" },
+    { f: "Was berührte der HERR bei Jeremias Berufung mit seiner Hand?", a: ["Seinen Mund","Seine Augen","Sein Herz","Seine Füße"], ref: "Jeremia 1,9" },
+    { f: "Was für Körbe sah Jeremia vor dem Tempel?", a: ["Zwei Körbe mit Feigen","Zwölf Körbe mit Brot","Einen Korb mit Fischen","Drei Körbe mit Trauben"], ref: "Jeremia 24,1" }
   ],
   hesekiel: [
     { f: "An welchem Fluss lebte Hesekiel bei den Weggeführten?", a: ["Am Fluss Kebar","Am Jordan","Am Nil","Am Kison"], ref: "Hesekiel 1,1" },
@@ -1742,7 +2154,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was sollte Hesekiel in einem Gesicht essen?", a: ["Eine Buchrolle","Einen Honigkuchen","Einen Fisch","Bittere Kräuter"], ref: "Hesekiel 3,1-3" },
     { f: "Wie schmeckte Hesekiel, was er essen sollte?", a: ["Süß wie Honig","Bitter wie Galle","Salzig wie das Meer","Sauer wie Essig"], ref: "Hesekiel 3,3" },
     { f: "Wozu setzte Gott Hesekiel für das Haus Israel ein?", a: ["Zum Wächter","Zum König","Zum Richter","Zum Baumeister"], ref: "Hesekiel 3,17" },
-    { f: "Was will Gott nach Hesekiels Worten statt des steinernen Herzens geben?", a: ["Ein fleischernes Herz","Ein goldenes Herz","Ein eisernes Herz","Ein gläsernes Herz"], ref: "Hesekiel 36,26" }
+    { f: "Was will Gott nach Hesekiels Worten statt des steinernen Herzens geben?", a: ["Ein fleischernes Herz","Ein goldenes Herz","Ein eisernes Herz","Ein gläsernes Herz"], ref: "Hesekiel 36,26" },
+    { f: "Wie hieß Hesekiels Vater?", a: ["Busi","Beeri","Amoz","Hilkija"], ref: "Hesekiel 1,3" },
+    { f: "Was sah Hesekiel in einer weiten Ebene liegen?", a: ["Totengebeine","Goldstücke","Schlafende Hirten","Zerbrochene Krüge"], ref: "Hesekiel 37,1-2" },
+    { f: "Wie redet Gott Hesekiel immer wieder an?", a: ["Menschensohn","Mein Freund","Du Seher","Knecht Mose"], ref: "Hesekiel 2,1" },
+    { f: "Wer will nach Hesekiels Worten selbst seine Schafe weiden?", a: ["Gott, der Herr","Der König von Babel","Die Priester","Die Engel"], ref: "Hesekiel 34,15" }
   ],
   daniel: [
     { f: "Welchen babylonischen Namen bekam Daniel?", a: ["Beltsazar","Sadrach","Mesach","Abednego"], ref: "Daniel 1,7" },
@@ -1750,7 +2166,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie oft am Tag kniete Daniel zum Gebet nieder?", a: ["Dreimal","Einmal","Siebenmal","Zwölfmal"], ref: "Daniel 6,11" },
     { f: "Welcher König ließ Daniel in die Löwengrube werfen?", a: ["Darius","Nebukadnezar","Ahab","Saul"], ref: "Daniel 6,1-17" },
     { f: "Wer verschloss den Löwen den Rachen?", a: ["Gottes Engel","Der König","Die Wächter","Daniels Freunde"], ref: "Daniel 6,23" },
-    { f: "Wo erschien die Schrift, die Daniel deutete?", a: ["An der Wand","Am Himmel","Auf einem Stein","Im Sand"], ref: "Daniel 5,5" }
+    { f: "Wo erschien die Schrift, die Daniel deutete?", a: ["An der Wand","Am Himmel","Auf einem Stein","Im Sand"], ref: "Daniel 5,5" },
+    { f: "Welcher König ließ Daniel nach Babel bringen?", a: ["Nebukadnezar","Kyrus","Sanherib","Artasasta"], ref: "Daniel 1,1-6" },
+    { f: "In welche Richtung waren die Fenster offen, an denen Daniel betete?", a: ["Nach Jerusalem","Nach Ägypten","Nach Norden","Nach Bethel"], ref: "Daniel 6,11" },
+    { f: "Wie viele große Tiere sah Daniel in seinem Traum aus dem Meer steigen?", a: ["Vier","Zwei","Sieben","Zehn"], ref: "Daniel 7,3" },
+    { f: "Welcher Engel erklärte Daniel ein Gesicht?", a: ["Gabriel","Raphael","Uriel","Luzifer"], ref: "Daniel 8,16" }
   ],
   hosea: [
     { f: "Wie hieß Hoseas Vater?", a: ["Beeri","Amoz","Buzi","Hilkija"], ref: "Hosea 1,1" },
@@ -1758,7 +2178,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie hieß Hoseas erster Sohn?", a: ["Jesreel","Joel","Samuel","Immanuel"], ref: "Hosea 1,4" },
     { f: "Was bedeutet der Name von Hoseas Sohn Lo-Ammi?", a: ["Nicht mein Volk","Gott mit uns","Mein Freund","Der Starke"], ref: "Hosea 1,9" },
     { f: "Woran hat Gott laut Hosea Wohlgefallen und nicht am Opfer?", a: ["An Liebe","An Gold","An Stärke","An Liedern"], ref: "Hosea 6,6" },
-    { f: "Wie teuer erwarb Hosea seine Frau zurück?", a: ["Für 15 Silberlinge und Gerste","Für 30 Silberlinge und Wein","Für 100 Goldstücke","Für zehn Kamele"], ref: "Hosea 3,2" }
+    { f: "Wie teuer erwarb Hosea seine Frau zurück?", a: ["Für 15 Silberlinge und Gerste","Für 30 Silberlinge und Wein","Für 100 Goldstücke","Für zehn Kamele"], ref: "Hosea 3,2" },
+    { f: "Welche Namen hatten Hoseas jüngere Kinder?", a: ["Lo-Ruhama und Lo-Ammi","Machlon und Kiljon","Joel und Abija","Jakob und Esau"], ref: "Hosea 1,6-9" },
+    { f: "Womit zog Gott nach Hosea sein Volk?", a: ["Mit Seilen der Liebe","Mit eisernen Ketten","Mit lauten Worten","Mit einem goldenen Zügel"], ref: "Hosea 11,4" },
+    { f: "Was ernten nach Hosea die, welche Wind säen?", a: ["Sturm","Weizen","Regen","Dornen"], ref: "Hosea 8,7" },
+    { f: "Womit vergleicht Hosea die Güte des Volkes, die schnell vergeht?", a: ["Mit einer Morgenwolke","Mit einem Felsen","Mit altem Wein","Mit einem tiefen Brunnen"], ref: "Hosea 6,4" }
   ],
   joel: [
     { f: "Wie hieß Joels Vater?", a: ["Petuel","Beeri","Amittai","Kusi"], ref: "Joel 1,1" },
@@ -1766,7 +2190,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was soll das Volk laut Joel statt der Kleider zerreißen?", a: ["Das Herz","Die Zelte","Die Schriftrollen","Die Netze"], ref: "Joel 2,13" },
     { f: "Über wen will Gott laut Joel seinen Geist ausgießen?", a: ["Über alles Fleisch","Nur über Könige","Nur über Priester","Nur über Propheten"], ref: "Joel 3,1" },
     { f: "Was werden die Ältesten laut Joel haben?", a: ["Träume","Angst","Reichtümer","Schwerter"], ref: "Joel 3,1" },
-    { f: "Welcher Apostel zitierte Joel an Pfingsten?", a: ["Petrus","Thomas","Andreas","Philippus"], ref: "Apostelgeschichte 2,14-16" }
+    { f: "Welcher Apostel zitierte Joel an Pfingsten?", a: ["Petrus","Thomas","Andreas","Philippus"], ref: "Apostelgeschichte 2,14-16" },
+    { f: "Was will Gott nach Joel dem Volk erstatten?", a: ["Die Jahre, die die Heuschrecken fraßen","Das Geld für die Opfer","Den Lohn der Soldaten","Die Steine der Mauer"], ref: "Joel 2,25" },
+    { f: "Was sollte man nach Joel in Zion blasen?", a: ["Das Schopharhorn","Die Flöte","Die Pfeife","Die Orgel"], ref: "Joel 2,1" },
+    { f: "Was werden nach Joel die jungen Männer sehen?", a: ["Gesichte","Schlachten","Engel mit Schwertern","Fremde Länder"], ref: "Joel 3,1" },
+    { f: "Wer wird nach Joel gerettet werden?", a: ["Jeder, der den Namen des HERRN anruft","Jeder, der reich ist","Nur die Priester","Nur die Kinder"], ref: "Joel 3,5" }
   ],
   amos: [
     { f: "Aus welchem Ort kam Amos?", a: ["Tekoa","Bethlehem","Nazareth","Moreschet"], ref: "Amos 1,1" },
@@ -1774,7 +2202,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welches Werkzeug sah Amos in der Hand des Herrn?", a: ["Ein Senkblei","Einen Hammer","Eine Säge","Eine Schaufel"], ref: "Amos 7,7" },
     { f: "Was für einen Korb sah Amos?", a: ["Einen Korb mit reifem Obst","Einen Korb mit Fischen","Einen Korb mit Brot","Einen leeren Korb"], ref: "Amos 8,1" },
     { f: "Welcher Priester wollte Amos aus Bethel wegschicken?", a: ["Amazja","Eli","Hilkija","Jojada"], ref: "Amos 7,10-13" },
-    { f: "Was soll laut Amos wie Wasser einherfluten?", a: ["Das Recht","Der Reichtum","Der Wein","Der Zorn"], ref: "Amos 5,24" }
+    { f: "Was soll laut Amos wie Wasser einherfluten?", a: ["Das Recht","Der Reichtum","Der Wein","Der Zorn"], ref: "Amos 5,24" },
+    { f: "Was war Amos von Beruf neben dem Züchten von Feigen?", a: ["Rinderhirte","Zeltmacher","Fischer","Schreiber"], ref: "Amos 7,14" },
+    { f: "Wie viele Jahre vor dem Erdbeben sah Amos seine Worte?", a: ["Zwei Jahre","Zehn Jahre","Sieben Jahre","Vierzig Jahre"], ref: "Amos 1,1" },
+    { f: "Was für einen Hunger kündigte Amos an?", a: ["Nach den Worten des HERRN","Nach Brot aus Ägypten","Nach Fleisch","Nach Gold"], ref: "Amos 8,11" },
+    { f: "Wessen Hütte will Gott nach Amos wieder aufrichten?", a: ["Die zerfallene Hütte Davids","Die Hütte Moses","Die Hütte Jakobs","Die Hütte Hiobs"], ref: "Amos 9,11" }
   ],
   obadja: [
     { f: "Was für ein Buch hat Obadja im Alten Testament geschrieben?", a: ["Das kürzeste mit nur einem Kapitel","Das längste mit 150 Kapiteln","Eines mit 66 Kapiteln","Eines mit 12 Kapiteln"], ref: "Obadja 1,1" },
@@ -1782,7 +2214,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wo wohnte Edom laut Obadja?", a: ["An Felshängen","Auf Schiffen","In Zelten am Nil","In einem Wald"], ref: "Obadja 1,3" },
     { f: "Mit welchem Vogel vergleicht Obadja das stolze Edom?", a: ["Mit einem Adler","Mit einem Raben","Mit einer Taube","Mit einem Storch"], ref: "Obadja 1,4" },
     { f: "Was hat Edom laut Obadja verführt?", a: ["Der Hochmut seines Herzens","Ein falscher Prophet","Eine Landkarte","Ein Händler"], ref: "Obadja 1,3" },
-    { f: "Wem wird laut Obadja am Ende das Königreich gehören?", a: ["Dem HERRN","Edom","Babel","Ägypten"], ref: "Obadja 1,21" }
+    { f: "Wem wird laut Obadja am Ende das Königreich gehören?", a: ["Dem HERRN","Edom","Babel","Ägypten"], ref: "Obadja 1,21" },
+    { f: "Über welches Volk redet Obadja?", a: ["Über Edom","Über Ägypten","Über Persien","Über Moab"], ref: "Obadja 1,1" },
+    { f: "Wo hat der stolze Adler nach Obadja sein Nest?", a: ["Zwischen den Sternen","Auf einer Zeder","Am Meer","In der Wüste"], ref: "Obadja 1,4" },
+    { f: "Was tat Edom, als Fremde in Jerusalem eindrangen?", a: ["Es stand abseits","Es half Jakob","Es schickte Brot","Es schloss Frieden"], ref: "Obadja 1,11" },
+    { f: "Welcher Berg wird nach Obadja Rettung bringen?", a: ["Der Berg Zion","Der Berg Seir","Der Berg Karmel","Der Berg Sinai"], ref: "Obadja 1,17" }
   ],
   jona: [
     { f: "In welche Stadt sollte Jona gehen?", a: ["Ninive","Babel","Jerusalem","Damaskus"], ref: "Jona 1,2" },
@@ -1790,7 +2226,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was tat Jona im Schiff, während der Sturm tobte?", a: ["Er schlief","Er ruderte","Er sang","Er fischte"], ref: "Jona 1,5" },
     { f: "Was tat die Stadt, als Jona dort predigte?", a: ["Sie glaubte Gott und fastete","Sie jagte ihn fort","Sie lachte ihn aus","Sie machte ihn zum König"], ref: "Jona 3,5" },
     { f: "Was gab Jona Schatten?", a: ["Eine Rizinusstaude","Ein Segel","Ein Feigenbaum","Eine Wolke"], ref: "Jona 4,6" },
-    { f: "Was ließ Gott kommen, das Jonas Schattenspender stach?", a: ["Einen Wurm","Eine Schlange","Einen Skorpion","Eine Biene"], ref: "Jona 4,7" }
+    { f: "Was ließ Gott kommen, das Jonas Schattenspender stach?", a: ["Einen Wurm","Eine Schlange","Einen Skorpion","Eine Biene"], ref: "Jona 4,7" },
+    { f: "Wie hieß Jonas Vater?", a: ["Amittai","Petuel","Beeri","Kuschi"], ref: "Jona 1,1" },
+    { f: "In welcher Stadt bestieg Jona das Schiff?", a: ["In Joppe","In Tyrus","In Cäsarea","In Zidon"], ref: "Jona 1,3" },
+    { f: "Wie lange war Jona im Bauch des Fisches?", a: ["Drei Tage und drei Nächte","Einen Tag","Sieben Tage","Vierzig Tage"], ref: "Jona 2,1" },
+    { f: "Wie viele Tage blieben Ninive nach Jonas Predigt noch?", a: ["Vierzig","Drei","Sieben","Hundert"], ref: "Jona 3,4" }
   ],
   micha: [
     { f: "Aus welchem Ort kam Micha?", a: ["Aus Moreschet","Aus Tekoa","Aus Anatot","Aus Elkosch"], ref: "Micha 1,1" },
@@ -1798,7 +2238,11 @@ const PERSONEN_FRAGEN = {
     { f: "Worunter wird laut Micha jeder ohne Schrecken sitzen?", a: ["Unter seinem Weinstock und Feigenbaum","Unter einer Palme am Nil","Unter dem Stadttor","Unter einem Zeltdach"], ref: "Micha 4,4" },
     { f: "Was fordert der HERR laut Micha vom Menschen?", a: ["Recht tun, Liebe üben und demütig wandeln","Viel Gold opfern","Einen Turm bauen","Jeden Tag fasten"], ref: "Micha 6,8" },
     { f: "Wie beschreibt Micha den Ort, aus dem der Herrscher kommt?", a: ["Als klein unter den Hauptorten von Juda","Als größte Stadt der Welt","Als Stadt am Meer","Als Festung auf einem Berg"], ref: "Micha 5,1" },
-    { f: "Wohin wirft Gott laut Micha die Sünden?", a: ["In die Tiefe des Meeres","In die Wüste","Ins Feuer","In einen Brunnen"], ref: "Micha 7,19" }
+    { f: "Wohin wirft Gott laut Micha die Sünden?", a: ["In die Tiefe des Meeres","In die Wüste","Ins Feuer","In einen Brunnen"], ref: "Micha 7,19" },
+    { f: "Aus welchem Ort soll nach Micha der Herrscher Israels kommen?", a: ["Aus Bethlehem","Aus Nazareth","Aus Jerusalem","Aus Hebron"], ref: "Micha 5,1" },
+    { f: "Welche Werkzeuge entstehen nach Micha aus den Speeren?", a: ["Rebmesser","Hämmer","Angeln","Schaufeln"], ref: "Micha 4,3" },
+    { f: "Was sagt Micha: Wenn ich im Finstern sitze, …?", a: ["… so ist doch der HERR mein Licht","… so zünde ich eine Lampe an","… so rufe ich meine Freunde","… so warte ich auf den Morgen"], ref: "Micha 7,8" },
+    { f: "Woran hat Gott nach Micha Gefallen?", a: ["An Gnade","An tausend Widdern","An Strömen von Öl","An langen Reden"], ref: "Micha 7,18" }
   ],
   nahum: [
     { f: "Woher kam Nahum?", a: ["Aus Elkosch","Aus Tekoa","Aus Nazareth","Aus Babel"], ref: "Nahum 1,1" },
@@ -1806,7 +2250,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was ist der HERR laut Nahum am Tag der Not?", a: ["Eine Zuflucht","Ein Fremder","Ein Schläfer","Ein Wanderer"], ref: "Nahum 1,7" },
     { f: "Wie beschreibt Nahum den HERRN in seinem Zorn?", a: ["Er ist langsam zum Zorn und von großer Kraft","Er ist schnell zornig","Er ist nie zornig","Er vergisst alles"], ref: "Nahum 1,3" },
     { f: "Was sind laut Nahum die Wolken?", a: ["Der Staub seiner Füße","Die Schafe des Himmels","Der Rauch der Berge","Die Segel der Schiffe"], ref: "Nahum 1,3" },
-    { f: "Wessen Füße sieht Nahum auf den Bergen?", a: ["Die eines Freudenboten, der Frieden verkündet","Die eines Königs auf der Flucht","Die eines Löwen","Die eines Hirten"], ref: "Nahum 2,1" }
+    { f: "Wessen Füße sieht Nahum auf den Bergen?", a: ["Die eines Freudenboten, der Frieden verkündet","Die eines Königs auf der Flucht","Die eines Löwen","Die eines Hirten"], ref: "Nahum 2,1" },
+    { f: "Was heißt nach Nahum mit Recht „Blutstadt“?", a: ["Ninive","Jerusalem","Damaskus","Gaza"], ref: "Nahum 3,1" },
+    { f: "Wen kennt der HERR nach Nahum?", a: ["Die auf ihn vertrauen","Die Reichen","Die Könige von Assur","Die Schnellen"], ref: "Nahum 1,7" },
+    { f: "Was geschieht nach Nahum mit den Bergen vor dem HERRN?", a: ["Sie erbeben","Sie wachsen","Sie blühen","Sie schweigen"], ref: "Nahum 1,5" },
+    { f: "Was soll Juda nach der guten Botschaft feiern?", a: ["Seine Feste","Einen neuen König","Die Ernte Assurs","Eine Hochzeit"], ref: "Nahum 2,1" }
   ],
   habakuk: [
     { f: "Womit beginnt Habakuk sein Gespräch mit Gott?", a: ["Mit der Frage: Wie lange?","Mit einem Danklied","Mit einem Traum","Mit einer Bitte um Regen"], ref: "Habakuk 1,2" },
@@ -1814,7 +2262,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wohin stellte sich Habakuk, um Gottes Antwort zu erwarten?", a: ["Auf seine Warte","Ans Ufer des Meeres","In den Tempelhof","Unter einen Baum"], ref: "Habakuk 2,1" },
     { f: "Worauf sollte Habakuk die Offenbarung schreiben?", a: ["Auf Tafeln","Auf Leder","In den Sand","An die Stadtmauer"], ref: "Habakuk 2,2" },
     { f: "Wodurch wird der Gerechte laut Habakuk leben?", a: ["Durch seinen Glauben","Durch sein Geld","Durch seine Kraft","Durch sein Schwert"], ref: "Habakuk 2,4" },
-    { f: "Mit welchem Tier vergleicht Habakuk seine Füße?", a: ["Mit den Hirschen","Mit den Löwen","Mit den Pferden","Mit den Ziegen"], ref: "Habakuk 3,19" }
+    { f: "Mit welchem Tier vergleicht Habakuk seine Füße?", a: ["Mit den Hirschen","Mit den Löwen","Mit den Pferden","Mit den Ziegen"], ref: "Habakuk 3,19" },
+    { f: "Was soll nach Habakuk vor dem HERRN schweigen?", a: ["Die ganze Erde","Nur das Meer","Nur die Priester","Der Wind"], ref: "Habakuk 2,20" },
+    { f: "Worüber will sich Habakuk freuen, auch wenn der Feigenbaum nicht grünt?", a: ["Über den HERRN","Über den Regen","Über neue Felder","Über den Sieg"], ref: "Habakuk 3,18" },
+    { f: "Wovon wird die Erde nach Habakuk voll wie das Meer von Wasser?", a: ["Von der Erkenntnis der Herrlichkeit des HERRN","Von Gold und Silber","Von starken Reitern","Von Städten"], ref: "Habakuk 2,14" },
+    { f: "Was sollte man bei der Offenbarung tun, wenn sie sich verzögert?", a: ["Auf sie warten","Sie vergessen","Sie neu schreiben","Einen anderen fragen"], ref: "Habakuk 2,3" }
   ],
   zephanja: [
     { f: "Unter welchem König wirkte Zephanja?", a: ["Josia","Saul","Salomo","Ahab"], ref: "Zephanja 1,1" },
@@ -1822,7 +2274,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was ist laut Zephanja nahe?", a: ["Der große Tag des HERRN","Das Ende des Winters","Die Hochzeit des Königs","Der Bau der Mauer"], ref: "Zephanja 1,14" },
     { f: "Was sollen die Demütigen laut Zephanja suchen?", a: ["Den HERRN","Gold","Eine neue Stadt","Den König"], ref: "Zephanja 2,3" },
     { f: "Was ist der HERR laut Zephanja in der Mitte Jerusalems?", a: ["Ein Held, der rettet","Ein Gast auf der Reise","Ein Fremder","Ein Wächter, der schläft"], ref: "Zephanja 3,17" },
-    { f: "Wozu ruft Zephanja die Tochter Zion auf?", a: ["Zum Jubeln","Zum Schweigen","Zum Fliehen","Zum Kämpfen"], ref: "Zephanja 3,14" }
+    { f: "Wozu ruft Zephanja die Tochter Zion auf?", a: ["Zum Jubeln","Zum Schweigen","Zum Fliehen","Zum Kämpfen"], ref: "Zephanja 3,14" },
+    { f: "Von welchem König war Zephanja wohl ein Nachkomme?", a: ["Hiskia","Saul","Omri","Jerobeam"], ref: "Zephanja 1,1" },
+    { f: "Womit will Gott nach Zephanja Jerusalem durchsuchen?", a: ["Mit Leuchten","Mit Hunden","Mit Reitern","Mit Netzen"], ref: "Zephanja 1,12" },
+    { f: "Was für ein Volk will Gott übrig lassen?", a: ["Ein demütiges und geringes Volk","Ein stolzes und reiches Volk","Ein Volk von Kriegern","Ein Volk von Sängern"], ref: "Zephanja 3,12" },
+    { f: "Was werden nach Zephanja weder Silber noch Gold können?", a: ["Am Tag des Zorns retten","Glänzen","Brot kaufen","Gewogen werden"], ref: "Zephanja 1,18" }
   ],
   haggai: [
     { f: "Unter welchem Perserkönig redete Haggai?", a: ["Darius","Nebukadnezar","Sanherib","Herodes"], ref: "Haggai 1,1" },
@@ -1830,7 +2286,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wohin legte der Lohnarbeiter laut Haggai seinen Lohn?", a: ["In einen löchrigen Beutel","In eine Truhe aus Gold","In die Erde","In den Fluss"], ref: "Haggai 1,6" },
     { f: "Was sollte das Volk vom Bergland holen?", a: ["Holz","Schafe","Wasser","Gold"], ref: "Haggai 1,8" },
     { f: "Zu welchem Statthalter sprach Haggai?", a: ["Zu Serubbabel","Zu Pilatus","Zu Nehemia","Zu Joseph"], ref: "Haggai 1,1" },
-    { f: "Was sagte Gott dem Volk durch Haggai zu?", a: ["Ich bin mit euch","Ich vergesse euch","Ich gebe euch einen König","Ich schicke euch nach Babel"], ref: "Haggai 1,13" }
+    { f: "Was sagte Gott dem Volk durch Haggai zu?", a: ["Ich bin mit euch","Ich vergesse euch","Ich gebe euch einen König","Ich schicke euch nach Babel"], ref: "Haggai 1,13" },
+    { f: "Welcher Hohepriester hörte Haggais Worte mit Serubbabel?", a: ["Jeschua","Kajaphas","Eli","Hilkija"], ref: "Haggai 1,1" },
+    { f: "Worauf sollte das Volk achten?", a: ["Auf seine Wege","Auf die Sterne","Auf die Könige","Auf das Wetter"], ref: "Haggai 1,5" },
+    { f: "Wem gehören nach Haggai Silber und Gold?", a: ["Dem HERRN der Heerscharen","Dem König Darius","Den Priestern","Dem Volk"], ref: "Haggai 2,8" },
+    { f: "Welche Herrlichkeit des Hauses wird nach Haggai größer sein?", a: ["Die künftige","Die frühere","Die in Babel","Die in Ägypten"], ref: "Haggai 2,9" }
   ],
   sacharja: [
     { f: "Wie hieß Sacharjas Vater?", a: ["Berechja","Amoz","Beeri","Petuel"], ref: "Sacharja 1,1" },
@@ -1838,7 +2298,11 @@ const PERSONEN_FRAGEN = {
     { f: "Was für einen Leuchter sah Sacharja?", a: ["Einen ganz aus Gold","Einen aus Holz","Einen aus Ton","Einen zerbrochenen"], ref: "Sacharja 4,2" },
     { f: "Welche Bäume standen neben dem Leuchter, den Sacharja sah?", a: ["Zwei Ölbäume","Zwei Palmen","Zwei Zedern","Zwei Feigenbäume"], ref: "Sacharja 4,3" },
     { f: "Wie beschreibt Sacharja die Schriftrolle, die er sah?", a: ["Sie flog","Sie brannte","Sie war versiegelt","Sie schwamm"], ref: "Sacharja 5,1-2" },
-    { f: "Wie viele Silberlinge nennt Sacharja als Lohn?", a: ["30","20","12","100"], ref: "Sacharja 11,12" }
+    { f: "Wie viele Silberlinge nennt Sacharja als Lohn?", a: ["30","20","12","100"], ref: "Sacharja 11,12" },
+    { f: "Was soll nach Sacharja nicht durch Macht und Kraft geschehen, sondern durch …?", a: ["… Gottes Geist","… viel Geld","… ein großes Heer","… lange Arbeit"], ref: "Sacharja 4,6" },
+    { f: "Welche Reiter und Pferde sah Sacharja zuerst?", a: ["Einen Mann auf einem roten Pferd","Einen Mann auf einem weißen Esel","Einen Mann auf einem Kamel","Einen Mann auf einem Wagen"], ref: "Sacharja 1,8" },
+    { f: "Was hatte ein Mann in der Hand, der Jerusalem ausmessen wollte?", a: ["Eine Messschnur","Ein Schwert","Eine Waage","Einen Stab aus Gold"], ref: "Sacharja 2,5-6" },
+    { f: "Was rührt nach Sacharja der an, der Gottes Volk antastet?", a: ["Gottes Augapfel","Gottes Thron","Gottes Fuß","Gottes Mantel"], ref: "Sacharja 2,12" }
   ],
   maleachi: [
     { f: "Wo steht das Buch Maleachi im Alten Testament?", a: ["Ganz am Ende","Ganz am Anfang","In der Mitte","Direkt nach den Psalmen"], ref: "Maleachi 1,1" },
@@ -1846,7 +2310,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wen will Gott laut Maleachi vor dem großen Tag senden?", a: ["Den Propheten Elia","Den König Saul","Den Richter Gideon","Den Hohenpriester Eli"], ref: "Maleachi 3,23" },
     { f: "Was sollte das Volk laut Maleachi ganz in das Vorratshaus bringen?", a: ["Den Zehnten","Die Waffen","Die Schriftrollen","Den Wein"], ref: "Maleachi 3,10" },
     { f: "Was will Gott laut Maleachi öffnen, um Segen auszuschütten?", a: ["Die Fenster des Himmels","Die Tore der Stadt","Die Türen des Tempels","Die Brunnen der Tiefe"], ref: "Maleachi 3,10" },
-    { f: "Womit vergleicht Maleachi den Boten, der reinigt?", a: ["Mit dem Feuer des Schmelzers","Mit einem Sommerregen","Mit einem Besen","Mit einem Hirten"], ref: "Maleachi 3,2" }
+    { f: "Womit vergleicht Maleachi den Boten, der reinigt?", a: ["Mit dem Feuer des Schmelzers","Mit einem Sommerregen","Mit einem Besen","Mit einem Hirten"], ref: "Maleachi 3,2" },
+    { f: "Was sagt der HERR durch Maleachi über sich?", a: ["Ich, der HERR, verändere mich nicht","Ich schweige für immer","Ich bin müde geworden","Ich wohne nur in Jerusalem"], ref: "Maleachi 3,6" },
+    { f: "Was geht nach Maleachi für die auf, die Gottes Namen fürchten?", a: ["Die Sonne der Gerechtigkeit","Der Mond des Friedens","Ein Tor aus Gold","Ein neuer Stern"], ref: "Maleachi 3,20" },
+    { f: "Was für Tiere brachte das Volk nach Maleachi zum Opfer?", a: ["Blinde, lahme und kranke","Nur junge Stiere","Gar keine","Fremde und wilde"], ref: "Maleachi 1,8" },
+    { f: "Wessen Herz soll Elia nach Maleachi zu den Kindern wenden?", a: ["Das Herz der Väter","Das Herz der Könige","Das Herz der Priester","Das Herz der Fremden"], ref: "Maleachi 3,24" }
   ],
   zacharias: [
     { f: "Wo erschien Zacharias der Engel?", a: ["Am Räucheraltar im Tempel","Auf dem Feld","In seinem Haus","Am Jordan"], ref: "Lukas 1,9-11" },
@@ -1854,7 +2322,11 @@ const PERSONEN_FRAGEN = {
     { f: "Warum wurde Zacharias stumm?", a: ["Er glaubte den Worten des Engels nicht","Er hatte gelogen","Er war krank","Er hatte ein Gelübde abgelegt"], ref: "Lukas 1,20" },
     { f: "Worauf schrieb Zacharias den Namen seines Sohnes?", a: ["Auf ein Täfelchen","In den Sand","Auf eine Schriftrolle","An die Wand"], ref: "Lukas 1,63" },
     { f: "Welchen Namen schrieb Zacharias auf?", a: ["Johannes","Zacharias","Jakobus","Simon"], ref: "Lukas 1,63" },
-    { f: "Was tat Zacharias als Erstes, als er wieder reden konnte?", a: ["Er lobte Gott","Er rief nach seiner Frau","Er beschwerte sich","Er bat um Wein"], ref: "Lukas 1,64" }
+    { f: "Was tat Zacharias als Erstes, als er wieder reden konnte?", a: ["Er lobte Gott","Er rief nach seiner Frau","Er beschwerte sich","Er bat um Wein"], ref: "Lukas 1,64" },
+    { f: "Welchen Beruf hatte Zacharias?", a: ["Priester","Zöllner","Hirte","Zimmermann"], ref: "Lukas 1,5" },
+    { f: "Wer war zu dieser Zeit König von Judäa?", a: ["Herodes","David","Agrippa","Hiskia"], ref: "Lukas 1,5" },
+    { f: "Wie wurde Zacharias zum Räuchern im Tempel bestimmt?", a: ["Durch das Los","Durch den Kaiser","Durch einen Traum","Durch Wahl der Ältesten"], ref: "Lukas 1,9" },
+    { f: "Was tat das Volk draußen, während Zacharias räucherte?", a: ["Es betete","Es sang","Es schlief","Es stritt"], ref: "Lukas 1,10" }
   ],
   elisabeth: [
     { f: "Wie hieß Elisabeths Mann?", a: ["Zacharias","Joseph","Simeon","Kleopas"], ref: "Lukas 1,5" },
@@ -1862,7 +2334,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie hieß Elisabeths Sohn?", a: ["Johannes","Jesus","Jakobus","Judas"], ref: "Lukas 1,57-60" },
     { f: "Was geschah, als Elisabeth Marias Gruß hörte?", a: ["Das Kind hüpfte in ihrem Leib","Ein Stern erschien","Die Erde bebte","Sie wurde stumm"], ref: "Lukas 1,41" },
     { f: "Wie nannte Elisabeth Maria?", a: ["Gesegnet unter den Frauen","Königin von Saba","Tochter Aarons","Mutter in Israel"], ref: "Lukas 1,42" },
-    { f: "Wie lange blieb Maria etwa bei Elisabeth?", a: ["Drei Monate","Drei Tage","Ein Jahr","Sieben Wochen"], ref: "Lukas 1,56" }
+    { f: "Wie lange blieb Maria etwa bei Elisabeth?", a: ["Drei Monate","Drei Tage","Ein Jahr","Sieben Wochen"], ref: "Lukas 1,56" },
+    { f: "Was fehlte Elisabeth und ihrem Mann bis ins Alter?", a: ["Ein Kind","Ein Haus","Geld","Freunde"], ref: "Lukas 1,7" },
+    { f: "Wie wird Elisabeth beschrieben?", a: ["Gerecht vor Gott","Reich und vornehm","Jung und mutig","Fremd im Land"], ref: "Lukas 1,6" },
+    { f: "Wie wollten die Nachbarn Elisabeths Sohn nennen?", a: ["Zacharias","Johannes","Jesus","Aaron"], ref: "Lukas 1,59" },
+    { f: "Womit wurde Elisabeth erfüllt, als Maria sie grüßte?", a: ["Mit Heiligem Geist","Mit großer Furcht","Mit Traurigkeit","Mit Zorn"], ref: "Lukas 1,41" }
   ],
   maria: [
     { f: "In welcher Stadt wohnte Maria, als der Engel kam?", a: ["In Nazareth","In Bethlehem","In Jerusalem","In Kapernaum"], ref: "Lukas 1,26-27" },
@@ -1870,7 +2346,11 @@ const PERSONEN_FRAGEN = {
     { f: "Zu wem ging Maria danach ins Bergland?", a: ["Zu Elisabeth","Zu Hanna","Zu Martha","Zu Priscilla"], ref: "Lukas 1,39-40" },
     { f: "Wo legte Maria ihr neugeborenes Kind hin?", a: ["In eine Krippe","In ein Kästchen","In eine Wiege aus Gold","In ein Boot"], ref: "Lukas 2,7" },
     { f: "Was tat Maria mit den Worten der Hirten?", a: ["Sie behielt sie und bewegte sie in ihrem Herzen","Sie schrieb sie auf","Sie erzählte sie Herodes","Sie glaubte sie nicht"], ref: "Lukas 2,19" },
-    { f: "Wo stand Maria, als Jesus starb?", a: ["Beim Kreuz","Am Stadttor","Im Tempel","Am Jordan"], ref: "Johannes 19,25" }
+    { f: "Wo stand Maria, als Jesus starb?", a: ["Beim Kreuz","Am Stadttor","Im Tempel","Am Jordan"], ref: "Johannes 19,25" },
+    { f: "Was sagte der Engel zu Maria, als er eintrat?", a: ["Sei gegrüßt, du Begnadigte!","Steh auf und iss!","Wo ist Joseph?","Zieh deine Schuhe aus!"], ref: "Lukas 1,28" },
+    { f: "Wessen Thron sollte Marias Sohn nach den Worten des Engels bekommen?", a: ["Den Thron Davids","Den Thron des Kaisers","Den Thron Salomos in Tyrus","Den Thron des Herodes"], ref: "Lukas 1,32" },
+    { f: "Was sagte Maria auf der Hochzeit zu den Dienern?", a: ["Was er euch sagt, das tut!","Holt neuen Wein!","Schließt die Türen!","Wartet bis morgen!"], ref: "Johannes 2,5" },
+    { f: "Wer nahm Maria nach den Worten Jesu am Kreuz zu sich?", a: ["Der Jünger, den Jesus lieb hatte","Joseph von Arimathia","Zachäus","Pilatus"], ref: "Johannes 19,27" }
   ],
   josephm: [
     { f: "Welchen Beruf hatte Joseph, der Mann Marias?", a: ["Zimmermann","Fischer","Zöllner","Hirte"], ref: "Matthäus 13,55" },
@@ -1878,7 +2358,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie nannte Joseph den Sohn Marias?", a: ["Jesus","Johannes","David","Jakob"], ref: "Matthäus 1,25" },
     { f: "Wohin floh Joseph mit Maria und dem Kind?", a: ["Nach Ägypten","Nach Rom","Nach Babel","Nach Syrien"], ref: "Matthäus 2,14" },
     { f: "Vor wem floh Joseph mit der Familie?", a: ["Vor Herodes","Vor Pilatus","Vor dem Pharao","Vor dem Kaiser Augustus"], ref: "Matthäus 2,13" },
-    { f: "In welcher Stadt wohnte Joseph nach der Rückkehr?", a: ["In Nazareth","In Jerusalem","In Jericho","In Damaskus"], ref: "Matthäus 2,23" }
+    { f: "In welcher Stadt wohnte Joseph nach der Rückkehr?", a: ["In Nazareth","In Jerusalem","In Jericho","In Damaskus"], ref: "Matthäus 2,23" },
+    { f: "Aus wessen Haus und Geschlecht war Joseph?", a: ["Aus dem Haus Davids","Aus dem Haus Sauls","Aus dem Haus Aarons","Aus dem Haus des Herodes"], ref: "Lukas 2,4" },
+    { f: "Wie wird Joseph beschrieben, als er Maria nicht öffentlich anklagen wollte?", a: ["Als gerecht","Als reich","Als streng","Als ängstlich"], ref: "Matthäus 1,19" },
+    { f: "Warum zog Joseph mit Maria nach Bethlehem?", a: ["Um sich erfassen zu lassen","Um Arbeit zu suchen","Um ein Fest zu feiern","Um Verwandte zu besuchen"], ref: "Lukas 2,4-5" },
+    { f: "Wann floh Joseph mit dem Kind und seiner Mutter?", a: ["Bei Nacht","Am Mittag","Am Sabbat","Nach einem Jahr"], ref: "Matthäus 2,14" }
   ],
   hirten: [
     { f: "Was taten die Hirten in der Nacht auf dem Feld?", a: ["Sie bewachten ihre Herde","Sie feierten ein Fest","Sie bauten einen Zaun","Sie suchten ein Schaf"], ref: "Lukas 2,8" },
@@ -1886,7 +2370,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welches Zeichen nannte der Engel den Hirten?", a: ["Ein Kind in Windeln in einer Krippe","Einen Regenbogen über dem Stall","Ein Lamm am Stadttor","Einen brennenden Busch"], ref: "Lukas 2,12" },
     { f: "Was lobte Gott plötzlich zusammen mit dem Engel?", a: ["Die Menge der himmlischen Heerscharen","Ein Chor aus Jerusalem","Die Weisen","Die Priester im Tempel"], ref: "Lukas 2,13" },
     { f: "Wie gingen die Hirten nach Bethlehem?", a: ["Eilends","Heimlich","Zögernd","Erst nach einer Woche"], ref: "Lukas 2,15-16" },
-    { f: "Was taten die Hirten, nachdem sie das Kind gesehen hatten?", a: ["Sie machten das Wort überall bekannt","Sie schwiegen darüber","Sie zogen nach Ägypten","Sie gingen zu Herodes"], ref: "Lukas 2,17" }
+    { f: "Was taten die Hirten, nachdem sie das Kind gesehen hatten?", a: ["Sie machten das Wort überall bekannt","Sie schwiegen darüber","Sie zogen nach Ägypten","Sie gingen zu Herodes"], ref: "Lukas 2,17" },
+    { f: "Wer trat zu den Hirten?", a: ["Ein Engel des Herrn","Ein Bote des Königs","Ein Prophet","Joseph"], ref: "Lukas 2,9" },
+    { f: "Wo sollte nach dem Engel der Retter geboren sein?", a: ["In der Stadt Davids","In Nazareth","In Rom","In Jericho"], ref: "Lukas 2,11" },
+    { f: "Was umleuchtete die Hirten?", a: ["Die Herrlichkeit des Herrn","Ein großer Stern","Das Feuer der Wache","Der volle Mond"], ref: "Lukas 2,9" },
+    { f: "Wen fanden die Hirten bei dem Kind in der Krippe?", a: ["Maria und Joseph","Die Weisen","Simeon und Hanna","Niemanden"], ref: "Lukas 2,16" }
   ],
   simeon: [
     { f: "In welcher Stadt lebte Simeon?", a: ["In Jerusalem","In Nazareth","In Jericho","In Bethlehem"], ref: "Lukas 2,25" },
@@ -1894,7 +2382,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wo traf Simeon Jesus und seine Eltern?", a: ["Im Tempel","Auf dem Feld","Am Brunnen","In der Herberge"], ref: "Lukas 2,27" },
     { f: "Was tat Simeon mit dem Kind?", a: ["Er nahm es auf die Arme","Er taufte es","Er schenkte ihm Gold","Er gab ihm einen Namen"], ref: "Lukas 2,28" },
     { f: "Wofür ist Jesus nach Simeons Worten ein Licht?", a: ["Zur Offenbarung für die Heiden","Für die Schiffe auf dem Meer","Nur für die Priester","Für den König Herodes"], ref: "Lukas 2,32" },
-    { f: "Was wird nach Simeons Worten durch Marias Seele dringen?", a: ["Ein Schwert","Ein Lied","Ein Pfeil","Ein Dorn"], ref: "Lukas 2,35" }
+    { f: "Was wird nach Simeons Worten durch Marias Seele dringen?", a: ["Ein Schwert","Ein Lied","Ein Pfeil","Ein Dorn"], ref: "Lukas 2,35" },
+    { f: "Wie wird Simeon beschrieben?", a: ["Gerecht und gottesfürchtig","Reich und mächtig","Blind und arm","Jung und klug"], ref: "Lukas 2,25" },
+    { f: "Worauf wartete Simeon?", a: ["Auf den Trost Israels","Auf seinen Sohn","Auf den Kaiser","Auf eine Reise"], ref: "Lukas 2,25" },
+    { f: "Wie wollte Simeon nun gehen, nachdem er das Kind gesehen hatte?", a: ["In Frieden","In Eile","In Trauer","Im Dunkeln"], ref: "Lukas 2,29" },
+    { f: "Wozu ist Jesus nach Simeon für viele in Israel gesetzt?", a: ["Zum Fall und zum Auferstehen","Zum Richter über Rom","Zum Bauherrn des Tempels","Zum Wächter der Stadt"], ref: "Lukas 2,34" }
   ],
   hannap: [
     { f: "Wie hieß Hannas Vater?", a: ["Phanuel","Elkana","Simeon","Zacharias"], ref: "Lukas 2,36" },
@@ -1902,7 +2394,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wie viele Jahre hatte Hanna mit ihrem Mann gelebt?", a: ["Sieben","Zwei","Zwanzig","Vierzig"], ref: "Lukas 2,36" },
     { f: "Welche Zahl nennt die Bibel bei Hannas Witwenjahren?", a: ["84","40","60","100"], ref: "Lukas 2,37" },
     { f: "Womit diente Hanna Gott Tag und Nacht?", a: ["Mit Fasten und Beten","Mit Weben und Nähen","Mit Kochen und Backen","Mit Harfe und Flöte"], ref: "Lukas 2,37" },
-    { f: "Zu wem redete Hanna über das Kind?", a: ["Zu allen, die auf die Erlösung warteten","Nur zu Herodes","Nur zu ihrer Familie","Zu niemandem"], ref: "Lukas 2,38" }
+    { f: "Zu wem redete Hanna über das Kind?", a: ["Zu allen, die auf die Erlösung warteten","Nur zu Herodes","Nur zu ihrer Familie","Zu niemandem"], ref: "Lukas 2,38" },
+    { f: "Was war Hanna, die im Tempel lebte?", a: ["Eine Prophetin","Eine Königin","Eine Händlerin","Eine Richterin"], ref: "Lukas 2,36" },
+    { f: "Wie alt war Hanna, als sie Jesus sah?", a: ["Hochbetagt","Noch ein Kind","Zwanzig Jahre","Eben erst verheiratet"], ref: "Lukas 2,36" },
+    { f: "Von wo wich Hanna nicht?", a: ["Vom Tempel","Vom Stadttor","Von ihrem Feld","Vom Brunnen"], ref: "Lukas 2,37" },
+    { f: "Was tat Hanna, als sie zu dem Kind hinzutrat?", a: ["Sie pries den Herrn","Sie weinte bitterlich","Sie brachte Geschenke","Sie rief die Wache"], ref: "Lukas 2,38" }
   ],
   weise: [
     { f: "Woher kamen die Weisen?", a: ["Aus dem Morgenland","Aus Rom","Aus Ägypten","Aus Galiläa"], ref: "Matthäus 2,1" },
@@ -1910,7 +2406,11 @@ const PERSONEN_FRAGEN = {
     { f: "Welche Geschenke brachten die Weisen?", a: ["Gold, Weihrauch und Myrrhe","Silber, Öl und Wein","Brot, Milch und Honig","Perlen, Seide und Salz"], ref: "Matthäus 2,11" },
     { f: "Was taten die Weisen, als sie das Kind sahen?", a: ["Sie fielen nieder und beteten es an","Sie sangen ein Lied","Sie schrieben alles auf","Sie nahmen es mit"], ref: "Matthäus 2,11" },
     { f: "Wer schickte die Weisen nach Bethlehem?", a: ["Herodes","Pilatus","Johannes der Täufer","Zacharias"], ref: "Matthäus 2,8" },
-    { f: "Warum kehrten die Weisen auf einem anderen Weg heim?", a: ["Sie wurden im Traum gewarnt","Der Weg war überflutet","Sie hatten sich verirrt","Ihre Kamele waren müde"], ref: "Matthäus 2,12" }
+    { f: "Warum kehrten die Weisen auf einem anderen Weg heim?", a: ["Sie wurden im Traum gewarnt","Der Weg war überflutet","Sie hatten sich verirrt","Ihre Kamele waren müde"], ref: "Matthäus 2,12" },
+    { f: "Was hatten die Weisen im Morgenland gesehen?", a: ["Seinen Stern","Einen Engel","Eine Feuersäule","Einen Regenbogen"], ref: "Matthäus 2,2" },
+    { f: "Wo blieb der Stern stehen?", a: ["Über dem Ort, wo das Kind war","Über dem Tempel","Über dem Palast des Herodes","Über dem Jordan"], ref: "Matthäus 2,9" },
+    { f: "Was empfanden die Weisen, als sie den Stern wieder sahen?", a: ["Sehr große Freude","Große Angst","Müdigkeit","Zorn"], ref: "Matthäus 2,10" },
+    { f: "Was öffneten die Weisen vor dem Kind?", a: ["Ihre Schatzkästchen","Ihre Bücher","Ihre Zelte","Eine Schriftrolle"], ref: "Matthäus 2,11" }
   ],
   herodesgross: [
     { f: "Wer kam zu Herodes und fragte nach dem König der Juden?", a: ["Weise aus dem Morgenland","Hirten vom Feld","Römische Soldaten","Priester aus Ägypten"], ref: "Matthäus 2,1-2" },
@@ -1918,7 +2418,11 @@ const PERSONEN_FRAGEN = {
     { f: "Wen fragte er, wo der Christus geboren werden soll?", a: ["Die obersten Priester und Schriftgelehrten","Seine Söhne","Den Kaiser","Die Hirten"], ref: "Matthäus 2,4" },
     { f: "Was behauptete er, tun zu wollen?", a: ["Das Kind anbeten","Dem Kind Gold bringen","Das Kind segnen","Dem Kind einen Palast bauen"], ref: "Matthäus 2,8" },
     { f: "In welches Land floh Joseph mit Maria und dem Kind vor ihm?", a: ["Nach Ägypten","Nach Syrien","Nach Rom","Nach Persien"], ref: "Matthäus 2,13-14" },
-    { f: "Wann konnte die Familie zurückkehren?", a: ["Als Herodes gestorben war","Nach dem Passahfest","Als Herodes sie einlud","Nach drei Tagen"], ref: "Matthäus 2,19-20" }
+    { f: "Wann konnte die Familie zurückkehren?", a: ["Als Herodes gestorben war","Nach dem Passahfest","Als Herodes sie einlud","Nach drei Tagen"], ref: "Matthäus 2,19-20" },
+    { f: "Wen rief Herodes heimlich zu sich?", a: ["Die Weisen","Die Hirten","Den Hohenpriester","Joseph"], ref: "Matthäus 2,7" },
+    { f: "Was erforschte Herodes genau?", a: ["Wann der Stern erschienen war","Wie viele Hirten es gab","Wie alt Maria war","Wo der Tempel stand"], ref: "Matthäus 2,7" },
+    { f: "Wer erschrak zusammen mit Herodes?", a: ["Ganz Jerusalem","Nur seine Frau","Die Hirten","Der Kaiser"], ref: "Matthäus 2,3" },
+    { f: "Wer regierte nach Herodes in Judäa?", a: ["Archelaus","Pilatus","Agrippa","Felix"], ref: "Matthäus 2,22" }
   ],
   taeufer: [
     { f: "Woraus war das Gewand von Johannes dem Täufer?", a: ["Aus Kamelhaaren","Aus Seide","Aus Schaffell","Aus Purpur"], ref: "Matthäus 3,4" },
@@ -1926,7 +2430,11 @@ const PERSONEN_FRAGEN = {
     { f: "In welchem Fluss taufte Johannes?", a: ["Im Jordan","Im Nil","Im Euphrat","Im Kison"], ref: "Matthäus 3,6" },
     { f: "Wie sah der Geist Gottes aus, als Johannes Jesus taufte?", a: ["Wie eine Taube","Wie ein Adler","Wie eine Wolke","Wie ein Stern"], ref: "Matthäus 3,16" },
     { f: "Wie nannte Johannes der Täufer Jesus?", a: ["Das Lamm Gottes","Der Löwe von Edom","Der Prophet Elia","Der Sohn des Zebedäus"], ref: "Johannes 1,29" },
-    { f: "Wer ließ Johannes den Täufer ins Gefängnis werfen?", a: ["Herodes","Pilatus","Kajaphas","Saulus"], ref: "Matthäus 14,3" }
+    { f: "Wer ließ Johannes den Täufer ins Gefängnis werfen?", a: ["Herodes","Pilatus","Kajaphas","Saulus"], ref: "Matthäus 14,3" },
+    { f: "Was predigte Johannes der Täufer?", a: ["Tut Buße!","Baut den Tempel!","Zieht nach Rom!","Feiert ein Fest!"], ref: "Matthäus 3,1-2" },
+    { f: "Welchen Gürtel trug Johannes der Täufer?", a: ["Einen ledernen","Einen goldenen","Einen aus Leinen","Einen purpurnen"], ref: "Matthäus 3,4" },
+    { f: "Wofür hielt sich Johannes nicht für würdig?", a: ["Jesus die Schuhe zu tragen","Im Jordan zu taufen","In der Wüste zu leben","Mit Königen zu reden"], ref: "Matthäus 3,11" },
+    { f: "Was sagte Johannes über Jesus und sich selbst?", a: ["Er muss wachsen, ich aber muss abnehmen","Wir sind beide gleich","Ich werde ihm nachfolgen in Rom","Er soll auf mich warten"], ref: "Johannes 3,30" }
   ],
   petrus: [
     { f: "Welchen Beruf hatte Petrus?", a: ["Fischer","Zöllner","Zeltmacher","Arzt"], ref: "Matthäus 4,18" },
