@@ -1911,7 +1911,7 @@ const TAB_VON = { duell: "duelle", zusammen: "duelle", verslektion: "lernen", le
   bib: "bib", gemverwaltung: "", betatester: "", rblink: "", lesezaehler: "", gegner: "duelle", duelle: "duelle", rank: "rank", shop: "rank", ich: "", profil: "", stat: "", errung: "", badges: "", wer: "", postfach: "", neuigkeiten: "", nachrichten: "" };
 /* rote Zahl am Duell-Reiter: wartende Herausforderungen */
 function tbDuSetzen() { let a = 0, b = 0; try { a = duFuerMich().length; b = duFuerBib().length; } catch (e) {} [["tbDu", a], ["tbBib", b]].forEach(([id, n]) => { const t = $(id); if (!t) return; t.hidden = !n; t.textContent = n; }); try { edTabSetzen(); } catch (e) {} }
-/* 9.83: Hinweise auf eine laufende Biblionär-Ausgabe (z. B. Weihnachten vom 1. Advent bis 6. Januar):
+/* 9.83: Hinweise auf eine laufende Biblionär-Ausgabe (z. B. Weihnachten vom 1. Advent bis 31. Dezember):
    einmaliges Begrüßungsfenster, Marke „NEU“ bzw. „Noch n Tage“ auf der Start-Kachel, Stern am Reiter Biblionär bis zum ersten Öffnen,
    „Nur bis …“ im Kopf. Gilt nur nach Datum (nicht für die Entwickler-Vorschau). Gemerkt je Spieler auf diesem Gerät (LS + ":edneu"). */
 const ED_NEU_TAGE = 14, ED_REST_TAGE = 7;
