@@ -1,4 +1,5 @@
 /* Bibelbuch-Quest – 10.173: Bibelleseplan 2027 der Gemeinde („5×5“: das Neue Testament, Montag bis Freitag je ein Kapitel)
+   - 10.182 (MiDo): Karte „Zwei Felder“ (links lesen und abhaken, rechts Quiz), Übersicht nach Wochen, diese Woche zuerst.
    - Tageskarte auf der Startseite, Übersicht je Monat zum Abhaken, Kapitel lesen, danach Quiz mit 5 Fragen.
    - Bibeltext (Schlachter 2000): je Kapitel eine Datei bibel/<Nr im Plan, ab 1>.json = [["1", "Verstext"], ["", "Zwischenüberschrift"], …].
      Solange LP_TEXT = false ist oder eine Datei fehlt, führt ein Link zum Kapitel auf bibleserver.com.
@@ -47,46 +48,76 @@ function lpDran() {
   if (t === LP_ENDE) return { k: "Geschafft", t: "Freu dich!", kn: "Ansehen", plan: true };
   return h >= 0 ? { k: "Für heute geschafft", i: h, kn: "Plan", plan: true } : { k: "Wochenende", t: "Reflektieren", kn: "Plan", plan: true };
 }
-function lpKarteHtml() {
+/* 10.182: „Zwei Felder“ (MiDo 27.12.): links lesen und abhaken, rechts das Quiz. Was dran ist, leuchtet golden.
+   d = { k: Zeile oben, i: Kapitel } oder { k, t } an Tagen ohne Kapitel */
+const LP_SCHLOSS = `<svg viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="9" width="16" height="12" rx="3" fill="#cfd6ff"/><path d="M5.5 9V6.500a4.500 4.500 0 0 1 9 0V9" fill="none" stroke="#cfd6ff" stroke-width="2.600"/></svg>`.replace(/(\.\d)00/g, "$1");
+function lpFelder(d) {
+  const kurz = x => x.replace(/&shy;/g, "").length;
+  const feld = (kl, attr, klein, gross, rechts) => `<div class="lp-fe ${kl}"><button class="lp-ft" ${attr}><span><small>${klein}</small><b${kurz(gross) > 13 ? ' class="lang"' : kurz(gross) > 10 ? ' class="mit"' : ""}>${gross}</b></span></button>${rechts}</div>`;
+  if (d.t || d.plan && lpHeute() < LP_START) return `<div class="lp-felder">${feld("", 'data-go="leseplan"', d.k, d.t || lpNameH(d.i), "")}${feld("dran", 'data-go="leseplan"', "Ansehen", "Leseplan", '<i class="lp-pf" aria-hidden="true">›</i>')}</div>`;
+  const i = d.i, ok = lpGelesen(i), q = lpBestanden(i), hat = lpHatQuiz(i), n = esc(lpName(i));
+  return `<div class="lp-felder">${feld(ok ? "" : "dran", `data-go="lesetag" data-arg="${i}"`, ok ? "Gelesen" : d.k, lpNameH(i), `<button class="lp-c" data-lph="${i}" role="checkbox" aria-checked="${ok}" aria-label="${n} gelesen"><i>✓</i></button>`)}${
+    feld(ok && hat && !q ? "dran" : ok ? "" : "zu", hat && ok ? `data-go="lesequiz" data-arg="${i}"` : `data-lpzu="${hat ? "" : 1}"`, q ? "Bestanden" : !hat ? "Folgt noch" : ok ? "Jetzt starten" : "5 Fragen", "Quiz", `<span class="lp-c${q ? " an" : ""}" aria-hidden="true"><i>${q || ok && hat ? "✓" : LP_SCHLOSS}</i></span>`)}</div>`;
+}
+/* Felder bedienen. Nach dem Abhaken bleibt dasselbe Kapitel stehen, damit das Quiz gleich angeboten wird. */
+function lpFelderVerdrahten(el, d, danach) {
+  if (!el) return;
+  el.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.go, b.dataset.arg); });
+  el.querySelectorAll("[data-lpzu]").forEach(b => b.onclick = () => { SFX.tap(); toast(b.dataset.lpzu ? "Das Quiz zu diesem Kapitel folgt." : "Erst das Kapitel lesen und abhaken, dann kommt das Quiz."); });
+  const c = el.querySelector("button.lp-c");
+  if (c) c.onclick = () => {
+    const i = +c.dataset.lph; SFX.tap();
+    if (lpBestanden(i)) { toast("Das Quiz ist bestanden, das Kapitel bleibt abgehakt."); return; }
+    lpHaken(i); danach({ k: d.k0 || d.k, k0: d.k0 || d.k, i });
+  };
+}
+/* Tage ohne Haken-Zeile heißen nach dem Entfernen des Hakens wieder „Heute lesen“ */
+const lpDranK = () => { const d = lpDran(); if (d.i !== undefined && !d.t && !d.plan) d.k0 = d.i === LP_TAGE.indexOf(lpHeute()) ? "Heute lesen" : "Nachholen"; else if (d.i !== undefined && !d.t) d.k0 = "Heute lesen"; return d; };
+function lpKarteHtml(d = lpDranK()) {
   if (!lpAn()) return "";
-  const d = lpDran(), t = Math.max(LP_START, lpHeute()), mo = t - (lpWt(t) + 6) % 7, titel = d.t || lpName(d.i);
-  const woche = [0, 1, 2, 3, 4].map(x => { const n = mo + x, i = LP_TAGE.indexOf(n), ok = i >= 0 && lpGelesen(i);
-    return `<span class="${ok ? "ok" : ""}${n === lpHeute() ? " h" : ""}${i < 0 ? " leer" : ""}">${["Mo", "Di", "Mi", "Do", "Fr"][x]}${ok ? " ✓" : ""}</span>`; }).join("");
-  return `<section class="lp-karte" aria-label="Bibelleseplan"><button class="lp-auf" data-go="leseplan" aria-label="Bibelleseplan öffnen. ${d.k}: ${esc(titel)}">${lpRing(lpZahl())}<span class="lp-tx"><small>${d.k}</small><b>${d.t ? esc(d.t) : lpNameH(d.i)}</b></span></button>
-    <button class="lp-b" data-go="${d.plan ? "leseplan" : d.quiz ? "lesequiz" : "lesetag"}"${d.plan ? "" : ` data-arg="${d.i}"`}>${d.kn}</button>
-    <div class="lp-woche" aria-hidden="true">${woche}</div></section>`;
+  const z = lpZahl();
+  return `<section class="lp-karte" aria-label="Bibelleseplan"><button class="lp-auf" data-go="leseplan" aria-label="Bibelleseplan öffnen, ${z} von ${LP_PLAN.length} Kapiteln gelesen"><span class="lp-md">${svg("book")}</span><span class="lp-bd">Bibelleseplan ${LP_JAHR}</span><span class="lp-za"><b>${z}</b> von ${LP_PLAN.length} ›</span></button>${lpFelder(d)}</section>`;
+}
+function lpKarteVerdrahten(d = lpDranK()) {
+  const el = screen.querySelector(".lp-karte");
+  lpFelderVerdrahten(el, d, neu => { el.outerHTML = lpKarteHtml(neu); lpKarteVerdrahten(neu); const c = screen.querySelector(".lp-karte button.lp-c"); if (c) c.focus({ preventScroll: true }); });
 }
 
 /* ---------- Übersicht je Monat ---------- */
 const lpMonat = n => +datumVon(n).getUTCMonth();
 const lpKopf = (t, s, zu, arg) => `<button class="back" data-go="${zu}"${arg === undefined ? "" : ` data-arg="${arg}"`}>${svg("back")}<span>${zu === "home" ? "Start" : "Leseplan"}</span></button><header class="lp-kopf">${lpRing(lpZahl())}<div><h1>${t}</h1><small>${s}</small></div></header>`;
-function lpAnsichtPlan(arg) {
-  const t = lpHeute(), gewaehlt = arg !== undefined && arg !== "", m = gewaehlt ? Math.max(0, Math.min(11, +arg | 0)) : t < LP_START ? 0 : t > LP_ENDE ? 11 : lpMonat(t);
-  const von = lpNr(`${LP_JAHR}-${m + 1}-1`), bis = m === 11 ? LP_ENDE : lpNr(`${LP_JAHR}-${m + 2}-1`) - 1;
-  let h = "";
-  for (let n = von; n <= bis; n++) {
+function lpAnsichtPlan(arg, dHeute) { /* dHeute = Kapitel im Feld oben, bleibt beim Abhaken stehen */
+  const t = lpHeute(), gewaehlt = arg !== undefined && arg !== "", jetzt = t < LP_START ? 0 : t > LP_ENDE ? 11 : lpMonat(t), m = gewaehlt ? Math.max(0, Math.min(11, +arg | 0)) : jetzt;
+  const von = lpNr(`${LP_JAHR}-${m + 1}-1`), bis = m === 11 ? LP_ENDE : lpNr(`${LP_JAHR}-${m + 2}-1`) - 1, mo = n => n - (lpWt(n) + 6) % 7;
+  const zeile = n => {
     const i = LP_TAGE.indexOf(n), tag = datumVon(n).getUTCDate(), w = lpWt(n);
-    if (i < 0) {
-      if (n === LP_ENDE) h += `<div class="lp-z ruhe"><span class="lp-d">Fr<b>31</b></span><span class="lp-n">Freu dich!</span></div>`;
-      else if (w === 6 || n === von) h += `<div class="lp-z ruhe"><span class="lp-d">${w === 6 ? n < bis ? "Sa/So" : "Sa" : "So"}</span><span class="lp-n">Reflektieren</span></div>`;
-      continue;
-    }
+    if (i < 0) return n === LP_ENDE ? `<div class="lp-z ruhe"><span class="lp-d">Fr<b>31</b></span><span class="lp-n">Freu dich!</span></div>`
+      : w === 6 || n === von ? `<div class="lp-z ruhe"><span class="lp-d">${w === 6 ? n < bis ? "Sa/So" : "Sa" : "So"}</span><span class="lp-n">Reflektieren</span></div>` : "";
     const ok = lpGelesen(i), q = lpBestanden(i);
-    h += `<div class="lp-z${n === t ? " lp-hz" : ""}"><button class="lp-zl" data-go="lesetag" data-arg="${i}"><span class="lp-d">${["", "Mo", "Di", "Mi", "Do", "Fr"][w]}<b>${tag}</b></span><span class="lp-n">${lpNameH(i)}${n === t ? "<small>Heute</small>" : ""}</span></button>${ok && lpHatQuiz(i) ? `<button class="lp-q${q ? " ok" : ""}" data-go="lesequiz" data-arg="${i}" aria-label="Quiz zu ${esc(lpName(i))}${q ? ", bestanden" : ""}">Quiz ${q ? "✓" : "›"}</button>` : ""}<button class="lp-c" data-lph="${i}" role="checkbox" aria-checked="${ok}" aria-label="${esc(lpName(i))} gelesen"><i>✓</i></button></div>`;
-  }
-  const z = lpZahl();
+    return `<div class="lp-z${n === t ? " lp-hz" : ""}"><button class="lp-zl" data-go="lesetag" data-arg="${i}"><span class="lp-d">${["", "Mo", "Di", "Mi", "Do", "Fr"][w]}<b>${tag}</b></span><span class="lp-n">${lpNameH(i)}</span></button>${ok && lpHatQuiz(i) ? `<button class="lp-q${q ? " ok" : ""}" data-go="lesequiz" data-arg="${i}" aria-label="Quiz zu ${esc(lpName(i))}${q ? ", bestanden" : ""}"><span>Quiz ${q ? "✓" : "›"}</span></button>` : ""}<button class="lp-c" data-lph="${i}" role="checkbox" aria-checked="${ok}" aria-label="${esc(lpName(i))} gelesen"><i>✓</i></button></div>`;
+  };
+  const wochen = []; for (let n = von; n <= bis; n++) { const w = wochen[wochen.length - 1]; if (w && w.mo === mo(n)) w.tage.push(n); else wochen.push({ mo: mo(n), tage: [n] }); }
+  const block = w => {
+    const kap = w.tage.map(n => LP_TAGE.indexOf(n)).filter(i => i >= 0), z = kap.filter(lpGelesen).length, a = w.tage.filter(n => LP_TAGE.includes(n)), l = a.length ? a : w.tage, e = l[l.length - 1];
+    const name = w.mo === mo(t) ? "Diese Woche" : (l[0] === e ? "" : `${datumVon(l[0]).getUTCDate()}. bis `) + lpDatum(e, { day: "numeric", month: "long" });
+    return `<section class="lp-w"><header><b>${name}</b>${kap.length ? `<span${z === kap.length ? ' class="ok"' : ""}>${z} von ${kap.length}${z === kap.length ? " ✓" : ""}</span>` : ""}</header><div class="lp-liste">${w.tage.map(zeile).join("")}</div></section>`;
+  };
+  /* Im laufenden Monat steht diese Woche oben, dann die vergangenen zum Nachholen, dann die kommenden */
+  const da = m === jetzt && t >= LP_START && t <= LP_ENDE, k = mo(t), teil = (titel, l) => l.length ? (titel ? `<h2 class="lp-zw">${titel}</h2>` : "") + l.map(block).join("") : "";
+  const h = da ? teil("", wochen.filter(w => w.mo === k)) + teil("Frühere Wochen", wochen.filter(w => w.mo < k).reverse()) + teil("Kommende Wochen", wochen.filter(w => w.mo > k)) : teil("", wochen);
+  const z = lpZahl(), d = dHeute || lpDranK();
   screen.innerHTML = `<div class="stack lp-seite">${lpKopf("Bibelleseplan", `${z} von ${LP_PLAN.length} Kapiteln gelesen`, "home")}
+    ${da && !d.t ? `<section class="lp-karte nur" aria-label="Heute">${lpFelder(d.k === "Heute lesen" ? Object.assign({}, d, { k: "Heute, " + lpDatum(t, { day: "numeric", month: "short" }) }) : d)}</section>` : ""}
     <div class="lp-mon"><button data-go="leseplan" data-arg="${m - 1}" aria-label="Voriger Monat"${m ? "" : " disabled"}>‹</button><b>${lpDatum(von, { month: "long", year: "numeric" })}</b><button data-go="leseplan" data-arg="${m + 1}" aria-label="Nächster Monat"${m < 11 ? "" : " disabled"}>›</button></div>
-    <div class="lp-liste">${h}</div></div>`;
+    ${h}</div>`;
   wireGo();
-  screen.querySelectorAll("[data-lph]").forEach(b => b.onclick = () => {
+  const neu = (dN, wo) => { const y = scrollY; lpAnsichtPlan(m, dN); scrollTo(0, y); const e = screen.querySelector(wo); if (e) e.focus({ preventScroll: true }); };
+  lpFelderVerdrahten(screen.querySelector(".lp-karte"), d, dN => neu(dN, ".lp-karte button.lp-c"));
+  screen.querySelectorAll(".lp-z [data-lph]").forEach(b => b.onclick = () => {
     const i = +b.dataset.lph; SFX.tap();
     if (lpBestanden(i)) { toast("Das Quiz ist bestanden, das Kapitel bleibt abgehakt."); return; }
-    lpHaken(i); const y = scrollY; lpAnsichtPlan(m); scrollTo(0, y);
-    const neu = screen.querySelector(`[data-lph="${i}"]`); if (neu) neu.focus({ preventScroll: true });
+    lpHaken(i); neu(d.i === i ? d : undefined, `.lp-z [data-lph="${i}"]`);
   });
-  /* Beim Öffnen steht der heutige Tag im Bild */
-  if (!gewaehlt) requestAnimationFrame(() => { const e = screen.querySelector(".lp-hz"); if (e && e.getBoundingClientRect().bottom > innerHeight - 110) e.scrollIntoView({ block: "center" }); });
 }
 
 /* ---------- Ein Kapitel ---------- */
