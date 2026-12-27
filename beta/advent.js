@@ -227,12 +227,12 @@ ${_mann(160, 222, 1.08, { arm: "stab", f: 1, g: "#7a5a3a", g2: "#9a7a52", bart: 
 <g fill="#fff">${_fk(30, 40, 4, .7)}${_fk(210, 50, 5, .8)}</g>`;
 if (typeof TK_BILD !== "undefined") TK_BILD.adv = ADV_BILD;
 /* ---------- 10.40: Adventskalender 2026 – Logik, Ansicht, Belohnungen ----------
-   Tür 0 = 1. Advent (So 29.11.), Türen 1–24 = 1.–24.12. Nachholen bis 6.1.2027 mit voller Belohnung.
+   Tür 0 = 1. Advent (So 29.11.), Türen 1–24 = 1.–24.12. Nachholen bis 28.12.2026 mit voller Belohnung (10.179, MiDo; vorher 6.1.).
    Tag nach der Serverzeit in Berlin (today() über uhr.js); in der Beta und auf localhost gilt das Testdatum aus dem Testlabor –
    mit Testdatum ist alles Vorschau: Türen werden nur in dieser Sitzung geöffnet, keine Belohnungen.
    Stand im Spielstand S.adv = { o: { "<nr>": dayNum des Öffnens }, ank }; beim Zusammenführen je Tür der früheste Tag. */
 const AD_TAGE = ["2026-11-29", ...Array.from({ length: 24 }, (_, i) => `2026-12-${i + 1}`)];
-const AD_ENDE = "2027-01-06", AD_NEU_BIS = "2026-12-06", AD_ANSICHT_BIS = "2027-01-31"; /* bis 6.1. nachholen, bis 31.1. Bilder und Verse ansehen */
+const AD_ENDE = "2026-12-28", AD_LOHN_ENDE = "2027-01-06", AD_NEU_BIS = "2026-12-06", AD_ANSICHT_BIS = AD_ENDE; /* 10.179: Kalender endet am 28.12., danach verschwindet der Ring; erspielte Rahmen und Krippen-Avatar gelten wie versprochen bis 6.1. */
 const AD_SO = { 0: 1, 6: 2, 13: 3, 20: 4 }; /* Adventssonntag n */
 const AD_WT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 const adLokal = () => /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -242,7 +242,10 @@ const adTag = nr => dayNum(AD_TAGE[nr]);
 const adJetzt = () => dayNum(adHeuteStr());
 const adLaeuft = () => adJetzt() >= adTag(0) && adJetzt() <= dayNum(AD_ENDE);
 const adNachEnde = () => adJetzt() > dayNum(AD_ENDE);
+const adLohnVorbei = () => adJetzt() > dayNum(AD_LOHN_ENDE);
 const adSichtbar = () => (adJetzt() >= adTag(0) && adJetzt() <= dayNum(AD_ANSICHT_BIS)) || (typeof BETA !== "undefined" && BETA) || adLokal();
+/* 10.179: Der Ring auf der Startseite richtet sich auch in der Beta nach dem (Test-)Datum; die Ansicht selbst bleibt dort zum Ausprobieren offen */
+const adRingAn = () => adJetzt() >= adTag(0) && adJetzt() <= dayNum(AD_ANSICHT_BIS);
 const adHeuteNr = () => { const d = adJetzt(); let n = -1; AD_TAGE.forEach((t, i) => { if (dayNum(t) <= d) n = i; }); return n; };
 const adDatumText = nr => { const d = datumVon(adTag(nr)); return `${AD_WT[d.getUTCDay()]} ${d.getUTCDate()}. ${d.getUTCMonth() === 10 ? "November" : "Dezember"}`; };
 function adEcht() { if (!S.adv || typeof S.adv !== "object") S.adv = {}; if (!S.adv.o || typeof S.adv.o !== "object") S.adv.o = {}; return S.adv; }
@@ -261,7 +264,7 @@ const adKruege = art => Object.keys(adEcht().o).filter(nr => adLohn(+nr).krug ==
 /* Freischaltung von Rahmen/Avatar (need „adv-…“) */
 /* 10.43: Weihnachts-Rahmen und Krippen-Avatar gelten nur bis 6.1.2027 – im nächsten Advent wieder neu erspielen */
 function adFrei(need) {
-  if (adNachEnde()) return false;
+  if (adLohnVorbei()) return false;
   const o = adEcht().o;
   if (need === "adv-schmuck") return schEcht().g >= 1;
   if (need === "adv-stern") return Object.keys(o).length >= 10;
@@ -337,8 +340,8 @@ VIEWS.advent = () => {
   const vorStart = h < 0 && adJetzt() < adTag(0);
   /* 10.95: Tage bis Heiligabend nach Datum (vorher Türnummer → am 1. Advent einen Tag zu wenig); Countdown kompakt in der Kopfzeile */
   const rest = adTag(24) - adJetzt();
-  const kopf = vorStart ? "Start 29.11." : adNachEnde() ? "Frohes neues Jahr!" : rest <= 0 ? (adAnzahl() >= 25 || test ? "Frohe Weihnachten!" : "Nachholen bis 6.1.") : `noch ${rest} ${rest === 1 ? "Tag" : "Tage"}`;
-  const kopfLang = vorStart ? "Startet am Sonntag, 29. November" : adNachEnde() ? "Danke fürs Mitfeiern – frohes neues Jahr!" : rest <= 0 ? (adAnzahl() >= 25 || test ? "Frohe Weihnachten!" : "Frohe Weihnachten – verpasste Türen bis 6.1. nachholen") : `Noch ${rest} ${rest === 1 ? "Tag" : "Tage"} bis Heiligabend`;
+  const kopf = vorStart ? "Start 29.11." : adNachEnde() ? "Frohes neues Jahr!" : rest <= 0 ? (adAnzahl() >= 25 || test ? "Frohe Weihnachten!" : "Nachholen bis 28.12.") : `noch ${rest} ${rest === 1 ? "Tag" : "Tage"}`;
+  const kopfLang = vorStart ? "Startet am Sonntag, 29. November" : adNachEnde() ? "Danke fürs Mitfeiern – frohes neues Jahr!" : rest <= 0 ? (adAnzahl() >= 25 || test ? "Frohe Weihnachten!" : "Frohe Weihnachten – verpasste Türen bis 28.12. nachholen") : `Noch ${rest} ${rest === 1 ? "Tag" : "Tage"} bis Heiligabend`;
   screen.innerHTML = `<div class="ad-seite">
     <div class="ad-kopf"><button class="back ad-zur" data-go="home" aria-label="Zurück zum Start">${svg("back")}</button><div class="ad-gesch-t">Weihnachtsgeschichte</div><span class="ad-cd" title="${esc(kopfLang)}">${esc(kopf)}</span></div>
     <div class="ad-gesch">${[0, 6, 13, 20, 24].map(nr => { const auf = adOffen(nr), T = ADVENT_TUEREN[nr]; return `<button class="ad-g${auf ? " auf" : ""}" data-gesch="${nr}" aria-label="${nr === 24 ? "Heiligabend" : AD_SO[nr] + ". Advent"}"><span class="ad-g-b">${auf ? tkBildSvg("adv", T.bild) : `<i>${nr === 24 ? "★" : AD_SO[nr]}</i>`}<small>${nr === 24 ? "Heiligabend" : AD_SO[nr] + ". Advent"}</small></span></button>`; }).join("")}</div>
@@ -356,7 +359,7 @@ VIEWS.advent = () => {
 };
 function adTuerTippen(nr) {
   const h = adHeuteNr();
-  if (!adOffen(nr) && adNachEnde()) { SFX.wrong(); toast(`<div>Nachholen war bis 6. Januar möglich.</div>`); return; }
+  if (!adOffen(nr) && adNachEnde()) { SFX.wrong(); toast(`<div>Nachholen war bis 28. Dezember möglich.</div>`); return; }
   if (nr > h) { SFX.wrong(); toast(`${svg("clock") || ""}<div>Tür ${nr === 0 ? "„1. Advent“" : nr} öffnet am <b>${adDatumText(nr)}</b>.</div>`); return; }
   if (adOffen(nr)) { SFX.tap(); adZeigen(nr, null); return; }
   if (!adTest() && typeof BQ_UHR !== "undefined" && !BQ_UHR.gesichert() && !BQ_UHR.lokal) { toast("<div>Für neue Türen kurz mit dem Internet verbinden.</div>"); return; }
@@ -393,7 +396,7 @@ function adZeigen(nr, lohn) {
 
 /* ---------- Startseite: Banner + einmalige Ankündigung ---------- */
 function adBanner() {
-  if (!adSichtbar() || current !== "home" || screen.querySelector(".ad-banner,[data-ev=advent]:not([data-alt])")) return;
+  if (!adRingAn() || current !== "home" || screen.querySelector(".ad-banner,[data-ev=advent]:not([data-alt])")) return;
   const h = adHeuteNr(), wartet = h >= 0 && !adOffen(h), nach = Array.from({ length: Math.max(0, h) }, (_, i) => i).filter(i => !adOffen(i)).length;
   const sub = adNachEnde() ? "Bilder und Verse ansehen" : h < 0 ? (adJetzt() < adTag(0) ? "Beta-Vorschau · Start So 29.11." : "Bis zum nächsten Advent!") : wartet ? `${h === 0 ? "Tür „1. Advent“" : h === 24 ? "Heiligabend" : "Tür " + h} wartet auf dich` : nach ? `${nach} ${nach === 1 ? "Tür" : "Türen"} zum Nachholen` : "Heute schon geöffnet ✓";
   /* 10.53: Medaillon in der Reihe unter den Tagesaufgaben (Michaels Wahl „C · Medaillons“) */
@@ -423,7 +426,7 @@ function adAnkFenster() {
     const bild = k => `<span class="ad2-b">${tkBildSvg("adv", k)}</span>`;
     const zeile = (c, ic, t, p) => `<div class="ad2-z" style="--c:${c}"><span class="ad2-ic">${ic}</span><div><b>${t}</b><p>${p}</p></div></div>`;
     const m = modal(`<div class="ad2"><div class="ad2-hg" aria-hidden="true"><svg viewBox="0 0 ${BL_W} ${BL_H}" preserveAspectRatio="xMidYMin slice">${blSzene(0)}</svg></div>
-      <small class="ad2-neu">NEU · ab 1. Advent</small><h2>Advent in Bethlehem</h2><span class="ad2-sub">bis 6. Januar</span>
+      <small class="ad2-neu">NEU · ab 1. Advent</small><h2>Advent in Bethlehem</h2><span class="ad2-sub">bis 28. Dezember</span>
       <div class="ad2-f">${bild("verheissung")}${bild("weg")}${bild("hirten")}</div>
       <div class="ad2-zl">${zeile("#f2c14e", bethlehemMini(), "Adventskalender", "Jeden Tag eine Tür mit einem <em>Bibelvers</em> zur Geburt von Jesus, dazu XP und Manna. An Heiligabend wartet ein <em>Goldkrug</em>.")}
       ${zeile("#bfe3ff", `<img src="icons/biblionaer-logo.webp" alt="">`, "Weihnachts-Biblionär", "Fragen zu Advent und Weihnachten – <em>allein</em>, als <em>Biblionär der Woche</em> oder im <em>Duell</em>.")}
@@ -434,7 +437,7 @@ function adAnkFenster() {
     m.dataset.frei = "1"; m.classList.add("ad2-m");
 }
 function adAblauf() {
-  if (adTest() || !adNachEnde() || !S.lbName) return;
+  if (adTest() || !adLohnVorbei() || !S.lbName) return;
   let geaendert = false;
   if (/^adv-/.test(S.frame || "")) { S.frame = "none"; geaendert = true; }
   if (/^adv-/.test(S.avatar || "")) { S.avatar = "initial"; geaendert = true; }
