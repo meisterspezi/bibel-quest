@@ -2,6 +2,8 @@
    - 10.160 (MiDo): Ein Abschnitt ganz in Gold genügt, also eine Buchgruppe oder eine Personengruppe. Das Quiz lost dort eine Goldkarte aus, man sucht sie nicht selbst aus.
    - 10.174 (MiDo 27.12.2026): Ein Quiz kostet 1 Goldkarte aus dem Goldsack. Wer nicht besteht, wiederholt es für dieselbe Karte beliebig oft ohne weitere Kosten.
      Keine Grenze pro Tag: Solange eine Goldkarte im Sack ist, geht auch das nächste Quiz.
+   - 10.178 (MiDo 27.12.2026): Läuft in beiden Bereichen gleich, mit demselben Goldsack. Unter „Bücher“ wird ein Buch ausgelost, unter „Personen“ eine Person.
+   - 10.190: Das Quiz liegt auf jedem Stapel, der ganz in Gold ist, und lost nur eine Karte aus diesem Stapel.
    - 3 Fragen mit je 4 Antworten, alle 3 müssen stimmen. Einmal je Quiz hilft der Bibel-Joker: Er nennt die Stelle und führt zum Nachlesen (Schlachter 2000).
    - Je Karte gibt es 6 Fragen (fragen-buecher.js, fragen-personen.js, laden erst beim Quiz). Nach jedem Fehlversuch wechseln sie zu den anderen 3.
    - Der Stand liegt in smInit().rq: n/e = begonnene/beendete Durchgänge, b = Bücher im Regenbogen-Glanz (Personen: Stufe 4 im Album),
@@ -22,24 +24,26 @@ function rqMischen(o) {
   Object.entries(o.f && typeof o.f === "object" ? o.f : {}).forEach(([k, v]) => { q.f[k] = Math.max(q.f[k] | 0, v | 0); });
 }
 const rqLink = s => "https://www.bibleserver.com/SLT/" + encodeURIComponent(s.split(";")[0].replace("Hohelied", "Hoheslied").replace(/ /g, "").replace(/\./g, "").replace(/–/g, "-"));
-/* Abschnitte ganz in Gold aus beiden Alben: { n: Name, frei: Goldkarten, die noch nicht leuchten } */
-const rqAbschnitte = () => ["b", "p"].flatMap(k => SA[k].gruppen().filter(g => !g.ab && g.idx.every(i => saStufe(k, i) >= SM_MAX)).map(g => ({ n: g.n, frei: g.idx.filter(i => saStufe(k, i) === SM_MAX).map(i => k + i) })));
-/* Erst den Abschnitt auslosen, dann die Karte darin */
-function rqLosen() { const z = l => l[Math.floor(Math.random() * l.length)], a = z(rqAbschnitte().filter(x => x.frei.length)); return a ? z(a.frei) : ""; }
+/* Goldkarten eines Stapels (Buch- oder Personengruppe), die noch nicht leuchten. Leer, solange der Stapel nicht ganz in Gold ist */
+const rqFrei = (k, g) => !g.ab && g.idx.every(i => saStufe(k, i) >= SM_MAX) ? g.idx.filter(i => saStufe(k, i) === SM_MAX) : [];
 const rqName = k => SA[k[0]].titel(+k.slice(1));
 
-/* Knopf im Album, sobald es einen Abschnitt ganz in Gold gibt */
-function rqLeiste() {
-  const l = rqStand().lauf, gold = rqAbschnitte(); if (!l && !gold.length) return "";
-  const an = l || (saGoldsack() && gold.some(x => x.frei.length));
-  return `<button class="rq-kn${an ? " an" : ""}" id="rqLeiste" aria-label="Regenbogen-Quiz${l ? " fortsetzen: " + esc(rqName(l.k)) : an ? " starten, kostet 1 Goldkarte" : ", so geht es"}"><span class="rq-ic" aria-hidden="true">?</span>${l ? "<i>!</i>" : ""}</button>`;
+/* 10.190 (MiDo: „Ganzer Stapel leuchtet“, mit Anzahl): Das Quiz liegt auf jedem Stapel, der ganz in Gold ist, und lost eine Karte aus diesem Stapel.
+   "bereit" · "leer" = Goldsack leer · "weiter" = hier ist ein Quiz offen · "wartet" = woanders ist eins offen · "" = kein Quiz auf diesem Stapel */
+function rqStapel(k, g) {
+  const l = rqStand().lauf; if (l && l.k[0] === k && g.idx.includes(+l.k.slice(1))) return "weiter";
+  return !rqFrei(k, g).length ? "" : l ? "wartet" : saGoldsack() ? "bereit" : "leer";
 }
-const RQ_REGELN = `<p>Eine Goldkarte aus dem <b>Goldsack</b> startet das Quiz. Das Los wählt dafür eine Karte aus einem Abschnitt, der ganz in Gold ist.</p><p><b>3 Fragen</b>, alle müssen stimmen, dann leuchtet die Karte im Regenbogen-Glanz. Nicht geschafft? Wiederhole es kostenlos, so oft du willst.</p>`;
-function rqTippen() {
-  if (rqStand().lauf) { rqFortsetzen(); return; }
-  const frei = rqAbschnitte().some(x => x.frei.length);
-  if (frei && saGoldsack()) { rqStarten(); return; }
-  saInfo("Regenbogen-Quiz", RQ_REGELN + (frei ? "<p><b>Dein Goldsack ist noch leer.</b> Dort landen doppelte Goldkarten.</p>" : "<p><b>In deinen goldenen Abschnitten leuchten schon alle Karten.</b></p>"));
+const RQ_SAGT = { bereit: ", Regenbogen-Quiz bereit", leer: ", Regenbogen-Quiz, Goldsack ist leer", weiter: ", Regenbogen-Quiz offen", wartet: ", Regenbogen-Quiz, erst das offene beenden" };
+const rqSchild = q => `<span class="rq-sch" aria-hidden="true">${q === "weiter" ? "Weiter" : `<span class="rq-ic">?</span>Quiz`}</span>`;
+/* Tippen auf so einen Stapel: Quiz oder Karten ansehen */
+function rqTippen(k, g, karten) {
+  const q = rqStapel(k, g), l = rqStand().lauf, offen = q === "weiter" || q === "wartet";
+  const text = q === "bereit" ? `<p>Das Los wählt ${k === "b" ? "ein Buch" : "eine Person"} aus <b>${g.n}</b>.</p><p><b>3 Fragen</b>, alle müssen stimmen, dann leuchtet die Karte im Regenbogen-Glanz. Wiederholen kostet nichts.</p>`
+    : q === "leer" ? `<p><b>Dein Goldsack ist noch leer.</b></p><p>Mit 1 Goldkarte daraus startest du hier das Quiz. Doppelte Goldkarten landen von selbst dort.</p>`
+    : `<p>${q === "wartet" ? "Zuerst wartet noch ein offenes Quiz" : "Dein Quiz wartet"}: <b>${esc(rqName(l.k))}</b>.</p><p>Weiterspielen kostet nichts.</p>`;
+  modal(`<div class="smt-info"><h2>Regenbogen-Quiz</h2>${text}</div>${q === "bereit" ? `<button class="btn rq-knopf" data-close="los">Quiz starten ${rqPreis()}</button>` : offen ? `<button class="btn rq-knopf" data-close="weiter">Weiterspielen</button>` : ""}<button class="btn ghost" data-close="karten">Karten ansehen</button>`,
+    x => { if (x === "los") rqStarten(k, g); else if (x === "weiter") rqFortsetzen(); else if (x === "karten") karten(); }).dataset.frei = "1";
 }
 
 /* ---------- Fragen ---------- */
@@ -59,17 +63,11 @@ let rqLaedt = false;
 const rqPreis = () => `<span class="rq-preis" role="img" aria-label="kostet 1 Goldkarte">1${SM_GOLDSACK}</span>`;
 /* Nächster Durchgang: nach jedem Fehlversuch die anderen 3 Fragen */
 const rqBeginnen = k => { const q = rqStand(); q.n = Math.max(q.n, q.e) + 1; q.lauf = { nr: q.n, k, h: (q.f[k] | 0) % 2, r: [], j: 0 }; save(); };
-async function rqStarten() {
-  const k = rqLosen(), geht = () => !rqLaedt && !document.querySelector(".pers-ov") && !rqStand().lauf && saGoldsack() > 0 && k && saStufe(k[0], +k.slice(1)) === SM_MAX;
-  if (!geht()) return; rqLaedt = true;
-  try { await rqLaden(k[0]); } catch (e) { rqNetz(); return; } finally { rqLaedt = false; }
-  if (!geht()) return;
-  const l = rqAbschnitte().filter(x => x.frei.length).map(x => x.n), mehr = l.length - 3;
-  /* Die ausgeloste Karte bleibt bis zum Start geheim, sonst könnte man durch Schließen neu losen */
-  modal(`<div class="smt-info"><h2>Regenbogen-Quiz</h2><p>Das Los wählt eine Goldkarte aus:<br><b>${l.slice(0, 3).join(", ")}</b>${mehr > 0 ? ` und ${mehr} ${mehr > 1 ? "weiteren Abschnitten" : "weiterem Abschnitt"}` : ""}</p><p><b>3 Fragen</b>, alle müssen stimmen. Wiederholen kostet nichts.</p></div><button class="btn rq-knopf" data-close="los">Quiz starten ${rqPreis()}</button><button class="btn ghost" data-close="">Lieber später</button>`, a => {
-    if (a !== "los" || !geht() || !saGoldNehmen()) return;
-    rqBeginnen(k); smHud(0); rqSpielen();
-  }).dataset.frei = "1";
+async function rqStarten(k, g) {
+  if (rqLaedt) return; rqLaedt = true;
+  try { await rqLaden(k); } catch (e) { rqNetz(); return; } finally { rqLaedt = false; }
+  const l = rqFrei(k, g); if (!l.length || rqStand().lauf || document.querySelector(".pers-ov") || !saGoldNehmen()) return;
+  rqBeginnen(k + l[Math.floor(Math.random() * l.length)]); smHud(0); rqSpielen();
 }
 async function rqFortsetzen() {
   const l = rqStand().lauf; if (!l || rqLaedt) return; rqLaedt = true;

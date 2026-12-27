@@ -1912,7 +1912,7 @@ const TAB_VON = { leseplan: "home", lesetag: "home", lesequiz: "home", duell: "d
   bib: "bib", gemverwaltung: "", betatester: "", rblink: "", lesezaehler: "", gegner: "duelle", duelle: "duelle", rank: "rank", shop: "rank", ich: "", profil: "", stat: "", errung: "", badges: "", wer: "", postfach: "", neuigkeiten: "", nachrichten: "" };
 /* rote Zahl am Duell-Reiter: wartende Herausforderungen */
 function tbDuSetzen() { let a = 0, b = 0; try { a = duFuerMich().length; b = duFuerBib().length; } catch (e) {} [["tbDu", a], ["tbBib", b]].forEach(([id, n]) => { const t = $(id); if (!t) return; t.hidden = !n; t.textContent = n; }); try { edTabSetzen(); } catch (e) {} }
-/* 9.83: Hinweise auf eine laufende Biblionär-Ausgabe (z. B. Weihnachten vom 1. Advent bis 6. Januar):
+/* 9.83: Hinweise auf eine laufende Biblionär-Ausgabe (z. B. Weihnachten vom 1. Advent bis 31. Dezember):
    einmaliges Begrüßungsfenster, Marke „NEU“ bzw. „Noch n Tage“ auf der Start-Kachel, Stern am Reiter Biblionär bis zum ersten Öffnen,
    „Nur bis …“ im Kopf. Gilt nur nach Datum (nicht für die Entwickler-Vorschau). Gemerkt je Spieler auf diesem Gerät (LS + ":edneu"). */
 const ED_NEU_TAGE = 14, ED_REST_TAGE = 7;
@@ -2241,11 +2241,11 @@ VIEWS.home = () => {
     </div>
     ${entwickler && postfachNeu ? `<button class="erinnerung pf-hinweis" data-go="postfach">${svg("chat")}<span><b>${postfachNeu} ${postfachNeu === 1 ? "neue Meldung" : "neue Meldungen"} im Postkasten</b><span class="small muted">Feedback, Status und Datenbank</span></span></button>` : ""}
     <div class="fb-abstand" aria-hidden="true"></div>
-    <button class="fb-karte" id="fbLinkStart" aria-label="Feedback an den Entwickler"><span class="fb-bild">${FB_BILD}</span><span class="fb-tx"><b>Feedback an den Entwickler</b><small>Idee, Lob oder Fehler? Schreib mir!</small></span></button>
+    ${entwickler && postfachNeu ? "" : /* 10.182: beim Verwalter steht hier schon die Postkasten-Zeile */ `<button class="fb-karte" id="fbLinkStart" aria-label="Feedback an den Entwickler"><span class="fb-bild">${FB_BILD}</span><span class="fb-tx"><b>Feedback an den Entwickler</b><small>Idee, Lob oder Fehler? Schreib mir!</small></span></button>`}
   </div>`;
   evVorab();
-  wireGo();
-  $("fbLinkStart").onclick = () => { SFX.tap(); feedbackOeffnen(); };
+  wireGo(); lpKarteVerdrahten();
+  if ($("fbLinkStart")) $("fbLinkStart").onclick = () => { SFX.tap(); feedbackOeffnen(); };
   screen.querySelectorAll("[data-siegelzu]").forEach(b => b.onclick = ev => { ev.stopPropagation(); SFX.tap(); S.siegelZu = Object.assign({}, S.siegelZu, { [b.dataset.siegelzu]: b.dataset.zukey }); save(); const w = b.closest(".erinnerung-w"); if (w) w.remove(); });
   const tb = $("truheBtn"); if (tb) tb.onclick = () => truheOeffnen(tb);
   const tk = $("truheKopf"); if (tk) tk.onclick = () => truheOeffnen(tk);

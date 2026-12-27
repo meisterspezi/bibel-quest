@@ -1,14 +1,16 @@
 /* Bibelbuch-Quest – 10.173: Bibelleseplan 2027 der Gemeinde („5×5“: das Neue Testament, Montag bis Freitag je ein Kapitel)
+   - 10.182 (MiDo): Karte „Zwei Felder“ (links lesen und abhaken, rechts Quiz), Übersicht nach Wochen, diese Woche zuerst.
    - Tageskarte auf der Startseite, Übersicht je Monat zum Abhaken, Kapitel lesen, danach Quiz mit 5 Fragen.
-   - Bibeltext (Schlachter 2000): je Kapitel eine Datei bibel/<Nr im Plan, ab 1>.json = [["1", "Verstext"], ["", "Zwischenüberschrift"], …].
-     Solange LP_TEXT = false ist oder eine Datei fehlt, führt ein Link zum Kapitel auf bibleserver.com.
+   - Bibeltext (Schlachter 2000): je Kapitel eine Datei bibel/<Nr im Plan, ab 1>.json = [["1", "Verstext"], ["", "Zwischenüberschrift"], ["+", "Vers geht nach der Überschrift weiter"], …].
+     Quelle: nur der Bibeltext aus einer PDF von MiDo (neue Rechtschreibung, Textstand Mai 2003), ohne Fußnoten, Parallelstellen und Erklärungen.
+     Solange LP_TEXT = false ist oder eine Datei fehlt, führt ein Link zum Kapitel auf schlachterbibel.de.
    - Bestanden ist ein Quiz erst, wenn alle 5 Antworten richtig sind. Bei einem Fehler nennt die App nur die Bibelstelle, nicht die Lösung.
    - Sichtbar vom 1.1. bis 31.12.2027 nach Serverzeit, in der Beta schon vorher.
    - Stand S.lp: ein Zeichen je Kapitel in der Reihenfolge des Plans. 0 = offen, ungerade = gelesen, gerade = Haken wieder entfernt, 9 = Quiz bestanden.
      Die Ziffern steigen nur, darum gewinnt beim Abgleich zweier Geräte einfach die größere (lpMischen).
    - Fragen in fragen-leseplan.js (laden erst beim Quiz). LP_FRAGEN_BIS = so viele Kapitel haben schon Fragen.
    Lädt vor spiel.js, damit die Tageskarte beim ersten Zeichnen der Startseite schon ihren Platz hat. */
-const LP_JAHR = 2027, LP_FRAGEN_BIS = 21, LP_N = 5, LP_TEXT = false;
+const LP_JAHR = 2027, LP_FRAGEN_BIS = 41, LP_N = 5, LP_TEXT = true;
 /* Reihenfolge wie im Plan der Gemeinde. „Phil 1“ am 28. Juni ist dort Philemon. */
 const LP_PLAN = "Markus 1-16,Apostelgeschichte 1-28,Hebräer 1-13,Galater 1-6,Jakobus 1-5,Matthäus 1-28,Römer 1-16,Epheser 1-6,Philipper 1-4,Kolosser 1-4,Philemon 1-1,Lukas 1-24,1. Korinther 1-16,2. Korinther 1-13,1. Timotheus 1-6,2. Timotheus 1-4,Titus 1-3,1. Johannes 1-5,2. Johannes 1-1,3. Johannes 1-1,1. Petrus 1-5,Johannes 1-21,1. Thessalonicher 1-5,Offenbarung 1-22,2. Thessalonicher 1-3,2. Petrus 1-3,Judas 1-1"
   .split(",").flatMap(t => { const m = t.match(/^(.*) (\d+)-(\d+)$/), l = []; for (let k = +m[2]; k <= +m[3]; k++) l.push([m[1], k]); return l; });
@@ -31,7 +33,8 @@ function lpMischen(r) {
   if (!r || typeof r.lp !== "string" || !/^\d{1,260}$/.test(r.lp)) return;
   S.lp = Array.from({ length: Math.max(r.lp.length, (S.lp || "").length) }, (_, i) => Math.max(lpWert(i), +r.lp[i] || 0)).join("");
 }
-const lpLink = i => "https://www.bibleserver.com/SLT/" + encodeURIComponent(lpName(i).replace(/ /g, ""));
+/* 10.183: das Kapitel auf schlachterbibel.de, z. B. …/bibel/1_korinther/3/ (MiDo: Quelle ist diese Seite). Einbetten geht nicht, die Seite lädt sich dann über die App. */
+const lpLink = i => "https://www.schlachterbibel.de/de/bibel/" + LP_PLAN[i][0].toLowerCase().replace(/\. /, "_").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue") + `/${LP_PLAN[i][1]}/`;
 const lpHatQuiz = i => i < LP_FRAGEN_BIS;
 const lpRing = z => `<span class="lp-ring" style="--p:${(z / LP_PLAN.length * 100).toFixed(1)}" aria-hidden="true">${svg("book")}</span>`;
 
@@ -47,64 +50,83 @@ function lpDran() {
   if (t === LP_ENDE) return { k: "Geschafft", t: "Freu dich!", kn: "Ansehen", plan: true };
   return h >= 0 ? { k: "Für heute geschafft", i: h, kn: "Plan", plan: true } : { k: "Wochenende", t: "Reflektieren", kn: "Plan", plan: true };
 }
+/* 10.182: „Zwei Felder“ (MiDo 27.12.): links lesen, rechts das Quiz. Was dran ist, leuchtet golden.
+   10.187 (MiDo): Hier wird nicht abgehakt. Ein Tipp öffnet das Kapitel, der Haken kommt nach dem Lesen am Ende des Textes.
+   d = { k: Zeile oben, i: Kapitel } oder { k, t } an Tagen ohne Kapitel */
+const LP_SCHLOSS = `<svg viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="9" width="16" height="12" rx="3" fill="#cfd6ff"/><path d="M5.5 9V6.500a4.500 4.500 0 0 1 9 0V9" fill="none" stroke="#cfd6ff" stroke-width="2.600"/></svg>`.replace(/(\.\d)00/g, "$1");
+function lpFelder(d) {
+  const kurz = x => x.replace(/&shy;/g, "").length;
+  const feld = (kl, attr, klein, gross, rechts) => `<div class="lp-fe ${kl}"><button class="lp-ft" ${attr}><span><small>${klein}</small><b${kurz(gross) > 13 ? ' class="lang"' : kurz(gross) > 10 ? ' class="mit"' : ""}>${gross}</b></span>${rechts}</button></div>`;
+  if (d.t || d.plan && lpHeute() < LP_START) return `<div class="lp-felder">${feld("", 'data-go="leseplan"', d.k, d.t || lpNameH(d.i), "")}${feld("dran", 'data-go="leseplan"', "Ansehen", "Leseplan", '<i class="lp-pf" aria-hidden="true">›</i>')}</div>`;
+  const i = d.i, ok = lpGelesen(i), q = lpBestanden(i), hat = lpHatQuiz(i);
+  return `<div class="lp-felder">${feld(ok ? "" : "dran", `data-go="lesetag" data-arg="${i}"`, ok ? "Gelesen" : d.k, lpNameH(i), ok ? '<span class="lp-c an" aria-hidden="true"><i>✓</i></span>' : '<i class="lp-pf" aria-hidden="true">›</i>')}${
+    feld(ok && hat && !q ? "dran" : ok ? "" : "zu", hat && ok ? `data-go="lesequiz" data-arg="${i}"` : `data-lpzu="${hat ? "" : 1}"`, q ? "Bestanden" : !hat ? "Folgt noch" : ok ? "Jetzt starten" : "5 Fragen", "Quiz", ok && hat && !q ? '<i class="lp-pf" aria-hidden="true">›</i>' : `<span class="lp-c${q ? " an" : ""}" aria-hidden="true"><i>${q ? "✓" : LP_SCHLOSS}</i></span>`)}</div>`;
+}
+/* Felder bedienen */
+function lpFelderVerdrahten(el) {
+  if (!el) return;
+  el.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.go, b.dataset.arg); });
+  el.querySelectorAll("[data-lpzu]").forEach(b => b.onclick = () => { SFX.tap(); toast(b.dataset.lpzu ? "Das Quiz zu diesem Kapitel folgt." : "Erst das Kapitel lesen und am Ende abhaken, dann kommt das Quiz."); });
+}
 function lpKarteHtml() {
   if (!lpAn()) return "";
-  const d = lpDran(), t = Math.max(LP_START, lpHeute()), mo = t - (lpWt(t) + 6) % 7, titel = d.t || lpName(d.i);
-  const woche = [0, 1, 2, 3, 4].map(x => { const n = mo + x, i = LP_TAGE.indexOf(n), ok = i >= 0 && lpGelesen(i);
-    return `<span class="${ok ? "ok" : ""}${n === lpHeute() ? " h" : ""}${i < 0 ? " leer" : ""}">${["Mo", "Di", "Mi", "Do", "Fr"][x]}${ok ? " ✓" : ""}</span>`; }).join("");
-  return `<section class="lp-karte" aria-label="Bibelleseplan"><button class="lp-auf" data-go="leseplan" aria-label="Bibelleseplan öffnen. ${d.k}: ${esc(titel)}">${lpRing(lpZahl())}<span class="lp-tx"><small>${d.k}</small><b>${d.t ? esc(d.t) : lpNameH(d.i)}</b></span></button>
-    <button class="lp-b" data-go="${d.plan ? "leseplan" : d.quiz ? "lesequiz" : "lesetag"}"${d.plan ? "" : ` data-arg="${d.i}"`}>${d.kn}</button>
-    <div class="lp-woche" aria-hidden="true">${woche}</div></section>`;
+  const z = lpZahl();
+  return `<section class="lp-karte" aria-label="Bibelleseplan"><button class="lp-auf" data-go="leseplan" aria-label="Bibelleseplan öffnen, ${z} von ${LP_PLAN.length} Kapiteln gelesen"><span class="lp-md">${svg("book")}</span><span class="lp-bd">Bibelleseplan ${LP_JAHR}</span><span class="lp-za"><b>${z}</b> von ${LP_PLAN.length} ›</span></button>${lpFelder(lpDran())}</section>`;
 }
+const lpKarteVerdrahten = () => lpFelderVerdrahten(screen.querySelector(".lp-karte"));
 
 /* ---------- Übersicht je Monat ---------- */
 const lpMonat = n => +datumVon(n).getUTCMonth();
 const lpKopf = (t, s, zu, arg) => `<button class="back" data-go="${zu}"${arg === undefined ? "" : ` data-arg="${arg}"`}>${svg("back")}<span>${zu === "home" ? "Start" : "Leseplan"}</span></button><header class="lp-kopf">${lpRing(lpZahl())}<div><h1>${t}</h1><small>${s}</small></div></header>`;
 function lpAnsichtPlan(arg) {
-  const t = lpHeute(), gewaehlt = arg !== undefined && arg !== "", m = gewaehlt ? Math.max(0, Math.min(11, +arg | 0)) : t < LP_START ? 0 : t > LP_ENDE ? 11 : lpMonat(t);
-  const von = lpNr(`${LP_JAHR}-${m + 1}-1`), bis = m === 11 ? LP_ENDE : lpNr(`${LP_JAHR}-${m + 2}-1`) - 1;
-  let h = "";
-  for (let n = von; n <= bis; n++) {
+  const t = lpHeute(), gewaehlt = arg !== undefined && arg !== "", jetzt = t < LP_START ? 0 : t > LP_ENDE ? 11 : lpMonat(t), m = gewaehlt ? Math.max(0, Math.min(11, +arg | 0)) : jetzt;
+  const von = lpNr(`${LP_JAHR}-${m + 1}-1`), bis = m === 11 ? LP_ENDE : lpNr(`${LP_JAHR}-${m + 2}-1`) - 1, mo = n => n - (lpWt(n) + 6) % 7;
+  const zeile = n => {
     const i = LP_TAGE.indexOf(n), tag = datumVon(n).getUTCDate(), w = lpWt(n);
-    if (i < 0) {
-      if (n === LP_ENDE) h += `<div class="lp-z ruhe"><span class="lp-d">Fr<b>31</b></span><span class="lp-n">Freu dich!</span></div>`;
-      else if (w === 6 || n === von) h += `<div class="lp-z ruhe"><span class="lp-d">${w === 6 ? n < bis ? "Sa/So" : "Sa" : "So"}</span><span class="lp-n">Reflektieren</span></div>`;
-      continue;
-    }
+    if (i < 0) return n === LP_ENDE ? `<div class="lp-z ruhe"><span class="lp-d">Fr<b>31</b></span><span class="lp-n">Freu dich!</span></div>`
+      : w === 6 || n === von ? `<div class="lp-z ruhe"><span class="lp-d">${w === 6 ? n < bis ? "Sa/So" : "Sa" : "So"}</span><span class="lp-n">Reflektieren</span></div>` : "";
     const ok = lpGelesen(i), q = lpBestanden(i);
-    h += `<div class="lp-z${n === t ? " lp-hz" : ""}"><button class="lp-zl" data-go="lesetag" data-arg="${i}"><span class="lp-d">${["", "Mo", "Di", "Mi", "Do", "Fr"][w]}<b>${tag}</b></span><span class="lp-n">${lpNameH(i)}${n === t ? "<small>Heute</small>" : ""}</span></button>${ok && lpHatQuiz(i) ? `<button class="lp-q${q ? " ok" : ""}" data-go="lesequiz" data-arg="${i}" aria-label="Quiz zu ${esc(lpName(i))}${q ? ", bestanden" : ""}">Quiz ${q ? "✓" : "›"}</button>` : ""}<button class="lp-c" data-lph="${i}" role="checkbox" aria-checked="${ok}" aria-label="${esc(lpName(i))} gelesen"><i>✓</i></button></div>`;
-  }
-  const z = lpZahl();
+    return `<div class="lp-z${n === t ? " lp-hz" : ""}"><button class="lp-zl" data-go="lesetag" data-arg="${i}"><span class="lp-d">${["", "Mo", "Di", "Mi", "Do", "Fr"][w]}<b>${tag}</b></span><span class="lp-n">${lpNameH(i)}</span></button>${ok && lpHatQuiz(i) ? `<button class="lp-q${q ? " ok" : ""}" data-go="lesequiz" data-arg="${i}" aria-label="Quiz zu ${esc(lpName(i))}${q ? ", bestanden" : ""}"><span>Quiz ${q ? "✓" : "›"}</span></button>` : ""}<button class="lp-c" data-lph="${i}" role="checkbox" aria-checked="${ok}" aria-label="${esc(lpName(i))} gelesen"><i>✓</i></button></div>`;
+  };
+  const wochen = []; for (let n = von; n <= bis; n++) { const w = wochen[wochen.length - 1]; if (w && w.mo === mo(n)) w.tage.push(n); else wochen.push({ mo: mo(n), tage: [n] }); }
+  const block = w => {
+    const kap = w.tage.map(n => LP_TAGE.indexOf(n)).filter(i => i >= 0), z = kap.filter(lpGelesen).length, a = w.tage.filter(n => LP_TAGE.includes(n)), l = a.length ? a : w.tage, e = l[l.length - 1];
+    const name = w.mo === mo(t) ? "Diese Woche" : (l[0] === e ? "" : `${datumVon(l[0]).getUTCDate()}. bis `) + lpDatum(e, { day: "numeric", month: "long" });
+    return `<section class="lp-w"><header><b>${name}</b>${kap.length ? `<span${z === kap.length ? ' class="ok"' : ""}>${z} von ${kap.length}${z === kap.length ? " ✓" : ""}</span>` : ""}</header><div class="lp-liste">${w.tage.map(zeile).join("")}</div></section>`;
+  };
+  /* Im laufenden Monat steht diese Woche oben, dann die vergangenen zum Nachholen, dann die kommenden */
+  const da = m === jetzt && t >= LP_START && t <= LP_ENDE, k = mo(t), teil = (titel, l) => l.length ? (titel ? `<h2 class="lp-zw">${titel}</h2>` : "") + l.map(block).join("") : "";
+  const h = da ? teil("", wochen.filter(w => w.mo === k)) + teil("Frühere Wochen", wochen.filter(w => w.mo < k).reverse()) + teil("Kommende Wochen", wochen.filter(w => w.mo > k)) : teil("", wochen);
+  const z = lpZahl(), d = lpDran();
   screen.innerHTML = `<div class="stack lp-seite">${lpKopf("Bibelleseplan", `${z} von ${LP_PLAN.length} Kapiteln gelesen`, "home")}
+    ${da && !d.t ? `<section class="lp-karte nur" aria-label="Heute">${lpFelder(d.k === "Heute lesen" ? Object.assign({}, d, { k: "Heute, " + lpDatum(t, { day: "numeric", month: "short" }) }) : d)}</section>` : ""}
     <div class="lp-mon"><button data-go="leseplan" data-arg="${m - 1}" aria-label="Voriger Monat"${m ? "" : " disabled"}>‹</button><b>${lpDatum(von, { month: "long", year: "numeric" })}</b><button data-go="leseplan" data-arg="${m + 1}" aria-label="Nächster Monat"${m < 11 ? "" : " disabled"}>›</button></div>
-    <div class="lp-liste">${h}</div></div>`;
+    ${h}</div>`;
   wireGo();
-  screen.querySelectorAll("[data-lph]").forEach(b => b.onclick = () => {
+  lpKarteVerdrahten();
+  screen.querySelectorAll(".lp-z [data-lph]").forEach(b => b.onclick = () => {
     const i = +b.dataset.lph; SFX.tap();
     if (lpBestanden(i)) { toast("Das Quiz ist bestanden, das Kapitel bleibt abgehakt."); return; }
-    lpHaken(i); const y = scrollY; lpAnsichtPlan(m); scrollTo(0, y);
-    const neu = screen.querySelector(`[data-lph="${i}"]`); if (neu) neu.focus({ preventScroll: true });
+    lpHaken(i); const y = scrollY; lpAnsichtPlan(m); scrollTo(0, y); screen.querySelector(`.lp-z [data-lph="${i}"]`).focus({ preventScroll: true });
   });
-  /* Beim Öffnen steht der heutige Tag im Bild */
-  if (!gewaehlt) requestAnimationFrame(() => { const e = screen.querySelector(".lp-hz"); if (e && e.getBoundingClientRect().bottom > innerHeight - 110) e.scrollIntoView({ block: "center" }); });
 }
 
 /* ---------- Ein Kapitel ---------- */
-const lpLinkKnopf = i => `<a class="lp-lesen" href="${lpLink(i)}" target="_blank" rel="noopener">${svg("scroll")}<span><b>Kapitel lesen</b><small>Schlachter 2000 auf bibleserver.com</small></span><i aria-hidden="true">›</i></a>`;
+const lpLinkKnopf = i => `<a class="lp-lesen" href="${lpLink(i)}" target="_blank" rel="noopener">${svg("scroll")}<span><b>Kapitel lesen</b><small>Schlachter 2000 auf schlachterbibel.de</small></span><i aria-hidden="true">›</i></a>`;
 async function lpTextZeigen(i, el) {
   try {
     const a = await fetch(`bibel/${i + 1}.json`); if (!a.ok) throw 0; const v = await a.json();
-    el.innerHTML = `<article class="lp-text"><h2>${esc(lpName(i))}</h2>${v.map(([nr, t]) => nr ? `<p><sup>${esc(nr)}</sup>${esc(t)}</p>` : `<h3>${esc(t)}</h3>`).join("")}<footer>Bibeltext: Schlachter 2000, © Genfer Bibelgesellschaft.</footer></article>`;
+    el.innerHTML = `<article class="lp-text"><h2>${esc(lpName(i))}</h2>${v.map(([nr, t]) => nr ? `<p>${nr === "+" ? "" : `<sup>${esc(nr)}</sup>`}${esc(t)}</p>` : `<h3>${esc(t)}</h3>`).join("")}<footer>Bibeltext: Schlachter 2000, © Genfer Bibelgesellschaft.</footer></article>`;
   } catch (e) { el.innerHTML = lpLinkKnopf(i); }
 }
 function lpAnsichtTag(arg, text) { /* text = schon geladenes Kapitel beim Abhaken, damit nichts springt */
   const i = Math.max(0, Math.min(LP_PLAN.length - 1, +arg | 0)), ok = lpGelesen(i), q = lpBestanden(i), n = LP_TAGE[i];
   screen.innerHTML = `<div class="stack lp-seite">${lpKopf(lpNameH(i), lpDatum(n, { weekday: "long", day: "numeric", month: "long" }), "leseplan", lpMonat(n))}
     <div id="lpText">${LP_TEXT ? `<p class="lp-hin">Das Kapitel wird geladen …</p>` : lpLinkKnopf(i)}</div>
-    <button class="lp-b voll${ok ? " ok" : ""}" id="lpOk" aria-pressed="${ok}">${ok ? "✓ Gelesen" : "Als gelesen abhaken"}</button>
+    <button class="lp-b voll${ok ? " ok" : ""}" id="lpOk" aria-pressed="${ok}"${LP_TEXT && !text ? " disabled" : ""}>${ok ? "✓ Gelesen" : "Als gelesen abhaken"}</button>
     ${lpHatQuiz(i) ? `<button class="lp-sek" data-go="lesequiz" data-arg="${i}"${ok ? "" : " disabled"}>${q ? "Quiz bestanden ✓ Noch einmal spielen" : ok ? "Zum Quiz: 5 Fragen" : "Quiz: erst nach dem Lesen"}</button>` : `<p class="lp-hin">Das Quiz zu diesem Kapitel folgt.</p>`}</div>`;
   wireGo();
-  if (text) $("lpText").replaceWith(text); else if (LP_TEXT) lpTextZeigen(i, $("lpText"));
+  if (text) $("lpText").replaceWith(text); else if (LP_TEXT) { const b = $("lpOk"); lpTextZeigen(i, $("lpText")).then(() => b.disabled = false); } /* 10.187: abhaken erst, wenn der Text da ist – der Knopf steht am Ende des Kapitels */
   $("lpOk").onclick = () => { SFX.tap(); if (q) { toast("Das Quiz ist bestanden, das Kapitel bleibt abgehakt."); return; } lpHaken(i); const h = $("lpText"), y = scrollY; lpAnsichtTag(i, h); scrollTo(0, y); $("lpOk").focus({ preventScroll: true }); };
 }
 
