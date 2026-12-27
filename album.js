@@ -73,13 +73,13 @@ function saLeiste() {
     <button class="smt-sack goldsack${g ? " da" : ""}" data-sack="3" style="--c:${SM_RC[SM_MAX]}" aria-label="Goldsack: ${g} Goldkarten">${SM_GOLDSACK}<b>${smSackZahl(g)}</b></button>`;
 }
 /* Eine Zeile: Krug öffnen, Geschenk-Krüge (mit dem Weg zum Silber- und Goldkrug), Regenbogen-Quiz */
-function saKrugKarte() {
+function saKrugKarte(k) {
   const m = smInit(), art = smKrugMoeglich(), gold = smGold(), st = smKrugStand(), heute = Math.min(SM_KRUG_TAG, st.n), offline = art === "tag" && !st.t, gN = smGeschenke(), best = SM_GESCH_STIL[smGeschenkBest()] || "silber";
   const siebter = (m.kz + 1) % SM_TREUE === 0, ic = smKrugIc(siebter ? "silber" : "bronze");
   const knopf = art === "tag" ? `<p class="sa-fertig"><b>${offline ? "Kein Internet" : "Heute erledigt ✓"}</b><small>${offline ? "Für neue Krüge kurz verbinden" : "Neue Krüge " + smNeueKruegeText()}</small></p>`
     : art === "arm" ? `<button class="sa-los arm" id="saSpielen">${ic}<span>Spiel eine Runde<small>Noch ${SM_KRUG_PREIS - gold} Manna bis zum Krug</small></span></button>`
     : `<button class="sa-los" id="saKrugKn">${ic}<span>${siebter ? "Silberkrug" : "Krug"} öffnen<small>${SM_KRUG_PREIS} Manna · noch ${SM_KRUG_TAG - heute} heute</small></span></button>`;
-  return `<div class="sa-krug">${knopf}<button class="sa-ge g-${best}${gN ? "" : " leer"}" id="saGeschenkKn" aria-label="${gN ? `Geschenk-Krüge: ${gN} bereit` : "Geschenk-Krüge, wie bekomme ich sie?"}">${smKrugIc(best)}${gN ? `<i>${gN}</i>` : ""}</button>${rqLeiste()}</div>`;
+  return `<div class="sa-krug">${knopf}<button class="sa-ge g-${best}${gN ? "" : " leer"}" id="saGeschenkKn" aria-label="${gN ? `Geschenk-Krüge: ${gN} bereit` : "Geschenk-Krüge, wie bekomme ich sie?"}">${smKrugIc(best)}${gN ? `<i>${gN}</i>` : ""}</button>${rqLeiste(k)}</div>`;
 }
 /* Fenster hinter dem Geschenk-Krug: öffnen, der Weg zum nächsten Silber- und Goldkrug, kurze Regeln */
 function saKrugFenster(oeffnen) {
@@ -101,7 +101,7 @@ let saGr = "b0", saVon = "";
 function saAnsicht(k) {
   saAutoTausch(); const m = smInit(), gr = SA[k].gruppen();
   screen.innerHTML = `<h1 class="sa-nurlaut">Sammelalbum</h1><div class="sa-tab" role="tablist" aria-label="Alben">${saReiter(k)}</div>
-    ${saKrugKarte()}
+    ${saKrugKarte(k)}
     <div class="sa-saecke" id="saLeiste">${saLeiste()}</div>
     ${saKacheln(k, gr)}`;
   wireGo(); saVerdrahten(k);
@@ -129,7 +129,7 @@ function saKartenWaehlen(raster, k, f) {
 }
 function saVerdrahten(k) {
   const klick = (id, f) => { const e = $(id); if (e) e.onclick = () => { if (saFliegt) return; SFX.tap(); f(); }; }, oeffnen = w => { const o = smKrugKaufen(w); if (o) smKrugBuehne(o, false); };
-  klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen")); klick("rqLeiste", rqTippen);
+  klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen")); klick("rqLeiste", () => rqTippen(k));
   screen.querySelectorAll("[data-album]").forEach(b => b.onclick = () => { if (saFliegt || b.dataset.album === k) return; SFX.tap(); go(SA[b.dataset.album].ansicht); });
   screen.querySelectorAll("[data-gr]").forEach(b => b.onclick = () => saKachelTipp(b));
   saLeisteVerdrahten(k);
