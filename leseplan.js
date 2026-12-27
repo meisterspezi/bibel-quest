@@ -2,7 +2,7 @@
    - 10.182 (MiDo): Karte „Zwei Felder“ (links lesen und abhaken, rechts Quiz), Übersicht nach Wochen, diese Woche zuerst.
    - Tageskarte auf der Startseite, Übersicht je Monat zum Abhaken, Kapitel lesen, danach Quiz mit 5 Fragen.
    - Bibeltext (Schlachter 2000): je Kapitel eine Datei bibel/<Nr im Plan, ab 1>.json = [["1", "Verstext"], ["", "Zwischenüberschrift"], ["+", "Vers geht nach der Überschrift weiter"], …].
-     Quelle: PDF „Die Bibel – Schlachter Version 2000“, Ausgabe 2002 (von MiDo), in der alten Rechtschreibung des Buches, ohne Fußnoten und Parallelstellen.
+     Quelle: nur der Bibeltext aus einer PDF von MiDo (neue Rechtschreibung, Textstand Mai 2003), ohne Fußnoten, Parallelstellen und Erklärungen.
      Solange LP_TEXT = false ist oder eine Datei fehlt, führt ein Link zum Kapitel auf schlachterbibel.de.
    - Bestanden ist ein Quiz erst, wenn alle 5 Antworten richtig sind. Bei einem Fehler nennt die App nur die Bibelstelle, nicht die Lösung.
    - Sichtbar vom 1.1. bis 31.12.2027 nach Serverzeit, in der Beta schon vorher.
