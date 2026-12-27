@@ -396,7 +396,7 @@ function adZeigen(nr, lohn) {
 
 /* ---------- Startseite: Banner + einmalige Ankündigung ---------- */
 function adBanner() {
-  if (!adRingAn() || current !== "home" || screen.querySelector(".ad-banner,[data-ev=advent]:not([data-alt])")) return;
+  if (!adRingAn() || current !== "home" || screen.querySelector("[data-ev=advent]:not([data-alt])")) return;
   const h = adHeuteNr(), wartet = h >= 0 && !adOffen(h), nach = Array.from({ length: Math.max(0, h) }, (_, i) => i).filter(i => !adOffen(i)).length;
   const sub = adNachEnde() ? "Bilder und Verse ansehen" : h < 0 ? (adJetzt() < adTag(0) ? "Beta-Vorschau · Start So 29.11." : "Bis zum nächsten Advent!") : wartet ? `${h === 0 ? "Tür „1. Advent“" : h === 24 ? "Heiligabend" : "Tür " + h} wartet auf dich` : nach ? `${nach} ${nach === 1 ? "Tür" : "Türen"} zum Nachholen` : "Heute schon geöffnet ✓";
   /* 10.53: Medaillon in der Reihe unter den Tagesaufgaben (Michaels Wahl „C · Medaillons“) */
@@ -407,10 +407,6 @@ function adBanner() {
       zahl: offen ? String(offen) : "", grau: !offen, neu: adJetzt() < dayNum(AD_NEU_BIS), klick: () => go("advent") });
     return;
   }
-  const b = document.createElement("button"); b.className = "ad-banner" + (wartet ? " wartet" : "");
-  b.innerHTML = `<span class="ad-b-ic">${bethlehemMini()}</span><span><b>Adventskalender</b> <small>· ${esc(sub)}</small></span>${adJetzt() < dayNum(AD_NEU_BIS) ? `<span class="pl-neu">NEU</span>` : ""}<i>›</i>`;
-  b.onclick = () => { SFX.tap(); go("advent"); };
-  const kopf = screen.querySelector(".start-aufg"); if (kopf) kopf.insertAdjacentElement("afterend", b); else screen.prepend(b);
 }
 const bethlehemMini = () => `<svg viewBox="0 0 40 40" width="26" height="26"><rect width="40" height="40" rx="10" fill="#141a44"/><path d="M20 4l1.4 4.2 4.4 1.4-4.4 1.4L20 15.2l-1.4-4.2-4.4-1.4 4.4-1.4z" fill="#fff3b0"/><path d="M4 36V26h8v-4h8v4h6v-6h10v16z" fill="#b9a07c"/><path d="M14 36v-6a6 6 0 0 1 12 0v6z" fill="#ffc85a"/><rect x="30" y="24" width="3" height="3" fill="#ffd27a"/><rect x="7" y="29" width="3" height="3" fill="#ffd27a"/></svg>`;
 function adAnkuendigen(versuch = 0) {
