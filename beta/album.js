@@ -64,14 +64,13 @@ const saTagKurz = z => { const [t, m] = pkTagText(z).split(" "); return `${t} ${
 function saKachel(k, g, gi) {
   const n = g.idx.length, bild = `<img src="personen/klein/${g.bild}.webp" alt="" loading="lazy" decoding="async" width="300" height="420">`;
   if (g.ab) return `<button class="sa-k zu" data-gr="${k + gi}" aria-label="${g.n}, kommt am ${pkTagText(g.ab)}">${bild}<span class="sa-sl">${SA_SCHLOSS}ab ${saTagKurz(g.ab)}</span><span class="sa-u"><b>${g.n.replace("Auferstehung", "Aufer\u00adstehung")}</b></span></button>`;
-  const z = saZaehlen(k, g.idx), da = n - g.idx.filter(i => !saStufe(k, i)).length, voll = z[0] + z[1] === n;
-  return `<button class="sa-k${voll ? " voll" : ""}" data-gr="${k + gi}" style="--rb:${g.farbe}" aria-label="${g.n}, ${da} von ${n} gefunden">${bild}<span class="sa-z">${voll ? "✓ " : ""}${da}/${n}</span><span class="sa-u"><b>${g.n}</b><span class="sa-b">${saBand(z, n)}</span></span></button>`;
+  const z = saZaehlen(k, g.idx), da = n - g.idx.filter(i => !saStufe(k, i)).length, voll = z[0] + z[1] === n, q = rqStapel(k, g);
+  return `<button class="sa-k${voll ? " voll" : ""}${q ? " rq-st" + (q === "bereit" || q === "weiter" ? " an" : "") : ""}" data-gr="${k + gi}" style="--rb:${g.farbe}" aria-label="${g.n}, ${da} von ${n} gefunden${q ? RQ_SAGT[q] : ""}">${bild}${q ? rqSchild(q) : ""}<span class="sa-z">${voll && !q ? "✓ " : ""}${da}/${n}</span><span class="sa-u"><b>${g.n}</b><span class="sa-b">${saBand(z, n)}</span></span></button>`;
 }
-/* 10.188 (MiDo): Bronze, Silber und daneben der Goldsack mit dem Regenbogen-Quiz im selben Feld, weil die Goldkarten das Quiz starten */
-function saLeiste(k) {
+function saLeiste() {
   const g = saSack(SM_MAX);
   return `${[1, 2].map(r => { const n = saSack(r); return `<button class="smt-sack${n >= SM_TAUSCH[r] && saHebbar(r).length ? " voll" : ""}" data-sack="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b>${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}
-    <div class="sa-gq${g ? " da" : ""}"><button class="smt-sack goldsack" data-sack="3" style="--c:${SM_RC[SM_MAX]}" aria-label="Goldsack: ${g} Goldkarten">${SM_GOLDSACK}<b>${smSackZahl(g)}</b></button>${rqLeiste(k)}</div>`;
+    <button class="smt-sack goldsack${g ? " da" : ""}" data-sack="3" style="--c:${SM_RC[SM_MAX]}" aria-label="Goldsack: ${g} Goldkarten">${SM_GOLDSACK}<b>${smSackZahl(g)}</b></button>`;
 }
 /* Eine Zeile: Krug öffnen und Geschenk-Krüge (mit dem Weg zum Silber- und Goldkrug) */
 function saKrugKarte(k) {
@@ -103,7 +102,7 @@ function saAnsicht(k) {
   saAutoTausch(); const m = smInit(), gr = SA[k].gruppen();
   screen.innerHTML = `<h1 class="sa-nurlaut">Sammelalbum</h1><div class="sa-tab" role="tablist" aria-label="Alben">${saReiter(k)}</div>
     ${saKrugKarte(k)}
-    <div class="sa-saecke" id="saLeiste">${saLeiste(k)}</div>
+    <div class="sa-saecke" id="saLeiste">${saLeiste()}</div>
     ${saKacheln(k, gr)}`;
   wireGo(); saVerdrahten(k);
   if (saVon === SA[k].ansicht) scrollTo(0, saRoll[k] | 0); saVon = "";
@@ -138,16 +137,16 @@ function saVerdrahten(k) {
 function saKachelTipp(b) {
   if (saFliegt) return; SFX.tap(); const k = b.dataset.gr[0], g = SA[k].gruppen()[+b.dataset.gr.slice(1)];
   if (g.ab) { saInfo(g.n, `<p>Diese Gruppe mit ${g.idx.length} Personen kommt am <b>${pkTagText(g.ab)}</b> in die Krüge.</p>`); return; }
-  saRoll[k] = scrollY; go("albumgruppe", b.dataset.gr);
+  const auf = () => { saRoll[k] = scrollY; go("albumgruppe", b.dataset.gr); };
+  if (rqStapel(k, g)) rqTippen(k, g, auf); else auf();
 }
 function saLeisteVerdrahten(k) {
-  $("rqLeiste").onclick = () => { if (saFliegt) return; SFX.tap(); rqTippen(k); };
   screen.querySelectorAll("#saLeiste [data-sack]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); if (+b.dataset.sack === SM_MAX) saGoldsackZeigen(); else saTauschen(k, +b.dataset.sack); });
 }
 function saErklaerung(zu) {
   pkInit().ah = 1; smInit().tour = 1; save();
   modal(`<div class="smt-info pers-neu"><div class="label">Neu ab 1. Januar</div><h2>Personen der Bibel</h2><div class="pers-neu-k">${[7, 8, 3].map((i, j) => pkKarteHtml(i, [2, 4, 3][j])).join("")}</div>
-    <p><b>Zwei Alben, ein Krug:</b> In jedem Krug stecken jetzt Bücher und Personen. Fehlende Karten kommen zuerst.</p><p><b>Das ganze Jahr:</b> Alle zwei Wochen startet eine neue Gruppe, bis alle ${PERSONEN.length} Personen da sind.</p><p><b>Regenbogen-Quiz:</b> Ist ein Abschnitt ganz in Gold, bringst du dort für 1 Goldkarte aus dem Goldsack mit 3 Fragen eine Karte zum Leuchten.</p></div><button class="btn primary" data-close="los">${zu ? "Zum Album" : "Los geht’s"}</button>${zu ? `<button class="btn ghost" data-close="">Später</button>` : ""}`, a => { if (zu && a === "los") go("personen"); }).dataset.frei = "1";
+    <p><b>Zwei Alben, ein Krug:</b> In jedem Krug stecken jetzt Bücher und Personen. Fehlende Karten kommen zuerst.</p><p><b>Das ganze Jahr:</b> Alle zwei Wochen startet eine neue Gruppe, bis alle ${PERSONEN.length} Personen da sind.</p><p><b>Regenbogen-Quiz:</b> Ist ein Stapel ganz in Gold, bringst du dort für 1 Goldkarte aus dem Goldsack mit 3 Fragen eine Karte zum Leuchten.</p></div><button class="btn primary" data-close="los">${zu ? "Zum Album" : "Los geht’s"}</button>${zu ? `<button class="btn ghost" data-close="">Später</button>` : ""}`, a => { if (zu && a === "los") go("personen"); }).dataset.frei = "1";
 }
 /* Einmaliger Hinweis auf der Startseite, sobald die Personenkarten da sind */
 function saAnkuendigen() {
@@ -212,7 +211,7 @@ function saGoldNehmen() {
 function saGruppenPruefen() { smNeuBanner(smGruppenPruefen()); pkGruppenPruefen(); }
 function saGoldsackZeigen() {
   const n = saGoldsack();
-  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p>Für das Regenbogen-Quiz</p><div class="rq-hilfe"><span><b>Quiz starten</b><small>Wiederholen kostet nichts</small></span>${rqPreis()}</div>${smGoldTopf(n)}<p class="small muted">Hier landen deine doppelten Goldkarten. Jede zählt gleich.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
+  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p>Für das Regenbogen-Quiz auf Stapeln, die ganz in Gold sind</p><div class="rq-hilfe"><span><b>Quiz starten</b><small>Wiederholen kostet nichts</small></span>${rqPreis()}</div>${smGoldTopf(n)}<p class="small muted">Hier landen deine doppelten Goldkarten. Jede zählt gleich.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
 }
 
 /* ---------- Einsortieren: Die Karten fliegen auf ihre Kachel oder in ihr Säckchen, zuerst die Bücher, dann die Personen ---------- */
@@ -231,7 +230,7 @@ function saEinsortieren(zug) {
   const ploppen = e => { if (!e) return; e.classList.remove("sm-plopp"); void e.offsetWidth; e.classList.add("sm-plopp"); };
   const gi = c => c.k === "b" ? ALL[c.i].gi : PERSONEN[c.i][4];
   const ziel = c => screen.querySelector(c.d ? `#saLeiste [data-sack="${c.s}"]` : `[data-gr="${c.k + gi(c)}"]`);
-  const landen = c => { smKlang("flip"); const lst = () => { $("saLeiste").innerHTML = saLeiste(c.k); saLeisteVerdrahten(c.k); };
+  const landen = c => { smKlang("flip"); const lst = () => { $("saLeiste").innerHTML = saLeiste(); saLeisteVerdrahten(c.k); };
     if (c.d) { saFehlt[sack(c)]--; lst(); ploppen(ziel(c)); return; }
     delete saVor[c.k + c.i]; if (c.a) { saFehlt[c.k + c.v]--; lst(); ploppen(screen.querySelector(`#saLeiste [data-sack="${c.v}"]`)); }
     const alt = ziel(c), t = document.createElement("div"); t.innerHTML = saKachel(c.k, SA[c.k].gruppen()[gi(c)], gi(c)); const neu = t.firstElementChild, bild = alt.querySelector("img");
