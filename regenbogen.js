@@ -3,7 +3,7 @@
    - 10.174 (MiDo 27.12.2026): Ein Quiz kostet 1 Goldkarte aus dem Goldsack. Wer nicht besteht, wiederholt es für dieselbe Karte beliebig oft ohne weitere Kosten.
      Keine Grenze pro Tag: Solange eine Goldkarte im Sack ist, geht auch das nächste Quiz.
    - 10.178 (MiDo 27.12.2026): Läuft in beiden Bereichen gleich, mit demselben Goldsack. Unter „Bücher“ wird ein Buch ausgelost, unter „Personen“ eine Person.
-   - 10.190: Der Knopf „Quiz“ steht auf der Kachel des Abschnitts, sobald er dort bereit ist. Was noch fehlt, sagt das Fenster hinter dem Goldsack.
+   - 10.191: Der Knopf „Quiz“ steht auf der Kachel des Abschnitts, sobald er dort bereit ist. Was noch fehlt, sagt das Fenster hinter dem Goldsack.
    - 3 Fragen mit je 4 Antworten, alle 3 müssen stimmen. Einmal je Quiz hilft der Bibel-Joker: Er nennt die Stelle und führt zum Nachlesen (Schlachter 2000).
    - Je Karte gibt es 6 Fragen (fragen-buecher.js, fragen-personen.js, laden erst beim Quiz). Nach jedem Fehlversuch wechseln sie zu den anderen 3.
    - Der Stand liegt in smInit().rq: n/e = begonnene/beendete Durchgänge, b = Bücher im Regenbogen-Glanz (Personen: Stufe 4 im Album),
@@ -35,7 +35,7 @@ function rqNaechster(k) {
   const l = SA[k].gruppen().filter(g => !g.ab).map(g => ({ n: g.n, da: g.idx.filter(i => saStufe(k, i) >= SM_MAX).length, von: g.idx.length })).filter(x => x.da < x.von);
   return l.sort((a, b) => (a.von - a.da) - (b.von - b.da) || b.da - a.da)[0] || null;
 }
-/* 10.190 (MiDo): Der Quiz-Knopf erscheint direkt auf der Kachel, sobald das Quiz dort bereit ist, und lost nur in diesem Abschnitt.
+/* 10.191 (MiDo): Der Quiz-Knopf erscheint als rundes Siegel direkt auf der Kachel, sobald das Quiz dort bereit ist, und lost nur in diesem Abschnitt.
    Ein begonnenes Quiz steht als „Weiter“ auf seiner Kachel, bis es geschafft ist. So lange zeigen andere Kacheln keinen Knopf. */
 const rqGruppe = c => c[0] === "b" ? ALL[+c.slice(1)].gi : PERSONEN[+c.slice(1)][4];
 function rqKachelArt(k, gi) {
@@ -45,7 +45,7 @@ function rqKachelArt(k, gi) {
 const rqBereit = k => SA[k].gruppen().some((g, gi) => rqKachelArt(k, gi));
 function rqKachel(k, gi) {
   const art = rqKachelArt(k, gi); if (!art) return "";
-  return `<button class="rq-ka" data-rq="${k + gi}" aria-label="Regenbogen-Quiz in „${SA[k].gruppen()[gi].n}“ ${art === "weiter" ? "fortsetzen" : "starten, kostet 1 Goldkarte"}"><span class="rq-ic" aria-hidden="true">?</span><b>${art === "weiter" ? "Weiter" : "Quiz"}</b></button>`;
+  return `<button class="rq-ka${art === "weiter" ? " weiter" : ""}" data-rq="${k + gi}" aria-label="Regenbogen-Quiz in „${SA[k].gruppen()[gi].n}“ ${art === "weiter" ? "fortsetzen" : "starten, kostet 1 Goldkarte"}"><i aria-hidden="true">?</i><b>${art === "weiter" ? "Weiter" : "Quiz"}</b></button>`;
 }
 function rqVerdrahten(wo) {
   wo.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); if (rqStand().lauf) rqFortsetzen(); else rqStarten(b.dataset.rq[0], +b.dataset.rq.slice(1)); });

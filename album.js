@@ -65,11 +65,11 @@ function saKachel(k, g, gi) {
   const n = g.idx.length, bild = `<img src="personen/klein/${g.bild}.webp" alt="" loading="lazy" decoding="async" width="300" height="420">`;
   if (g.ab) return `<button class="sa-k zu" data-gr="${k + gi}" aria-label="${g.n}, kommt am ${pkTagText(g.ab)}">${bild}<span class="sa-sl">${SA_SCHLOSS}ab ${saTagKurz(g.ab)}</span><span class="sa-u"><b>${g.n.replace("Auferstehung", "Aufer\u00adstehung")}</b></span></button>`;
   const quiz = rqKachel(k, gi), z = saZaehlen(k, g.idx), da = n - g.idx.filter(i => !saStufe(k, i)).length, voll = z[0] + z[1] === n;
-  return `<button class="sa-k${voll ? " voll" : ""}${quiz ? " quiz" : ""}" data-gr="${k + gi}" style="--rb:${g.farbe}" aria-label="${g.n}, ${da} von ${n} gefunden">${bild}${quiz ? "" : `<span class="sa-z">${voll ? "✓ " : ""}${da}/${n}</span>`}<span class="sa-u"><b>${g.n}</b><span class="sa-b">${saBand(z, n)}</span></span></button>${quiz}`;
+  return `<button class="sa-k${voll ? " voll" : ""}${quiz ? " quiz" : ""}" data-gr="${k + gi}" style="--rb:${g.farbe}" aria-label="${g.n}, ${da} von ${n} gefunden">${bild}<span class="sa-z">${voll && !quiz ? "✓ " : ""}${da}/${n}</span><span class="sa-u"><b>${g.n}</b><span class="sa-b">${saBand(z, n)}</span></span></button>${quiz}`;
 }
-/* 10.190: Der Quiz-Knopf liegt neben der Kachel im selben Feld (ein Knopf darf nicht in einem Knopf stecken) */
+/* 10.191: Der Quiz-Knopf liegt neben der Kachel im selben Feld (ein Knopf darf nicht in einem Knopf stecken) */
 const saFeld = (k, g, gi) => `<div class="sa-kf">${saKachel(k, g, gi)}</div>`;
-/* 10.190 (MiDo): drei gleich große Säckchen. Das Regenbogen-Quiz sitzt jetzt auf der Kachel des Abschnitts, sobald es bereit ist (rqKachel) */
+/* 10.191 (MiDo): drei gleich große Säckchen. Das Regenbogen-Quiz sitzt jetzt auf der Kachel des Abschnitts, sobald es bereit ist (rqKachel) */
 function saLeiste(k) {
   const g = saSack(SM_MAX);
   return `${[1, 2].map(r => { const n = saSack(r); return `<button class="smt-sack${n >= SM_TAUSCH[r] && saHebbar(r).length ? " voll" : ""}" data-sack="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b>${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}
