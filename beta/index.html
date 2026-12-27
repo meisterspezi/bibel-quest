@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.172">
+<html lang="de" data-v="10.173">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -4621,6 +4621,65 @@ summary{min-height:28px}
 .pers-dreh-in>div{backface-visibility:hidden;-webkit-backface-visibility:hidden}.pers-dreh-in>div+div{position:absolute;inset:0;transform:rotateY(180deg)}
 @media (max-height:640px){.pers-f{min-height:4rem;font-size:1.05rem}.pers-ov-in{gap:8px}.pers-a .bib-opt{min-height:48px}}
 @media (prefers-reduced-motion:reduce){.pers-dreh-in{transition:none}.pkk.waehlbar{animation:none}}
+/* ===== 10.173: Bibelleseplan (leseplan.js) ===== */
+.lp-ring{flex:none;position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#f2c14e calc(var(--p)*1%),#3a4278 0)}
+.lp-ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#141a40}.lp-ring svg{position:relative;width:27px;height:27px}
+.lp-b{border:0;border-bottom:4px solid #7d5410;border-radius:13px;min-height:44px;padding:0 16px;font:800 1rem var(--body);background:linear-gradient(180deg,#ffe08a,#e0a52f);color:#2a1d00;white-space:nowrap;cursor:pointer}
+.lp-b:active{transform:translateY(2px)}.lp-b.voll{width:100%;min-height:52px;font-size:1.06rem}.lp-b:disabled,.lp-sek:disabled{opacity:.5;cursor:default}
+.lp-b.ok{background:linear-gradient(180deg,#6bf0b6,#2fbf84);color:#00291a;border-bottom-color:#0b6b45}
+.lp-karte{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:8px 10px;border-radius:18px;border:2px solid #f2c14e;background:linear-gradient(180deg,#28306a,#171d44)}
+.lp-auf{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.lp-tx{min-width:0}.lp-tx small{display:block;font:800 .66rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:#e9d6a8}
+.lp-tx b{display:block;font:800 1.16rem/1.15 var(--body);overflow-wrap:anywhere}
+.lp-woche{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.lp-woche span{height:20px;border-radius:7px;background:#0e1430;color:#a3abd8;font:700 .7rem/20px var(--body);text-align:center}
+.lp-woche .ok{background:#1f5c49;color:#d6ffee}.lp-woche .h{box-shadow:0 0 0 2px #f2c14e;color:#fff}.lp-woche .leer{opacity:.4}
+.lp-seite{gap:12px}.lp-kopf{display:flex;align-items:center;gap:12px}.lp-kopf>div{min-width:0}.lp-kopf h1{margin:0;font:800 1.4rem/1.15 var(--display);color:#ffe9b0;overflow-wrap:anywhere}.lp-kopf small{color:#c9cff2;font-size:.9rem}
+.lp-mon{display:flex;align-items:center;justify-content:space-between}.lp-mon b{font:800 1.08rem var(--display);color:#ffe9b0}
+.lp-mon button{width:44px;height:44px;border-radius:50%;border:1px solid #323b74;background:#262e5e;color:#fff;font-size:1.3rem;cursor:pointer}.lp-mon button:disabled{opacity:.3}
+.lp-liste{display:grid;gap:6px}.lp-z{display:flex;align-items:center;gap:4px;min-height:50px;padding-left:10px;border-radius:14px;background:#1b2146;border:1px solid #323b74}
+.lp-zl{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:#eef0ff;font:inherit;text-align:left;cursor:pointer}
+.lp-d{flex:none;width:36px;text-align:center;font-size:.74rem;line-height:1.1;color:#a3abd8}.lp-d b{display:block;font-size:1.08rem;color:#fff}
+.lp-n{min-width:0;font-weight:800;overflow-wrap:anywhere}.lp-n small{display:block;font-weight:600;font-size:.76rem;color:#f2c14e}
+.lp-z.lp-hz{border:2px solid #f2c14e;background:linear-gradient(180deg,#343b78,#232a5c)}.lp-z.ruhe{min-height:34px;gap:10px;background:none;border-style:dashed}.lp-z.ruhe .lp-n{font-weight:600;font-size:.92rem;color:#a3abd8}
+.lp-q{flex:none;min-height:44px;padding:0 10px;border:0;background:none;font:800 .8rem var(--body);color:#ffd45a;white-space:nowrap;cursor:pointer}.lp-q.ok{color:#8df0c6}
+.lp-c{flex:none;width:50px;height:48px;display:grid;place-items:center;border:0;background:none;cursor:pointer}.lp-c i{width:30px;height:30px;box-sizing:border-box;display:grid;place-items:center;border-radius:10px;border:2px solid #7d88c9;font:900 1.05rem var(--body);color:transparent}
+.lp-c[aria-checked="true"] i{background:#2e8f68;border-color:#8df0c6;color:#fff}
+.lp-lesen{display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 14px;border-radius:18px;border:2px solid #f2c14e;background:linear-gradient(180deg,#28306a,#171d44);color:#fff;text-decoration:none}
+.lp-lesen svg{flex:none;width:40px;height:40px}.lp-lesen span{flex:1;min-width:0}.lp-lesen b{display:block;font-size:1.12rem}.lp-lesen small{color:#c9cff2}.lp-lesen i{font:800 1.6rem var(--body);color:#f2c14e}
+.lp-text{padding:16px;border-radius:18px;background:#f7efd9;color:#1b2146;font:1.1rem/1.6 var(--serif)}.lp-text h2{margin:0 0 8px;font:700 1.3rem var(--serif);color:#1b2146}.lp-text h3{margin:16px 0 4px;font:700 1.05rem var(--serif);color:#7a4a08}.lp-text p{margin:0 0 6px}.lp-text sup{margin-right:4px;font:800 .66em var(--body);color:#7a4a08}
+.lp-text footer{margin-top:14px;padding-top:8px;border-top:1px solid #1b214633;font:600 .78rem/1.4 var(--body);color:#5b5232}
+.lp-sek{display:grid;place-items:center;width:100%;min-height:50px;box-sizing:border-box;padding:6px 12px;border:2px solid #7d88c9;border-radius:14px;background:#262e5e;color:#fff;font:800 1rem var(--body);text-align:center;text-decoration:none;cursor:pointer}
+.lp-hin{margin:0;color:#c9cff2;text-align:center}
+.lp-punkte{display:flex;gap:6px}.lp-punkte i{flex:1;height:8px;border-radius:5px;background:#323b74}.lp-punkte .r{background:#46d39a}.lp-punkte .f{background:#ff6b6b}.lp-punkte .j{background:#f2c14e}
+.lp-f{margin:0;padding:18px 14px;border-radius:20px;border:1px solid #f2c14e66;background:linear-gradient(180deg,#28306a,#171d44);font:800 1.16rem/1.35 var(--body);text-align:center}
+.lp-a{display:grid;gap:9px}.lp-a .bib-opt{min-height:54px;font-size:1rem}.lp-ant{min-height:2.7em;margin:0;text-align:center}
+.lp-ende{display:grid;gap:14px;padding:20px 16px;border-radius:20px;border:2px solid #7d88c9;background:linear-gradient(180deg,#28306a,#171d44);text-align:center}.lp-ende.ok{border-color:#f2c14e}.lp-ende h2,.lp-ende p{margin:0}.lp-ende h2{font:800 1.5rem var(--display);color:#ffe9b0}
+.lp-gr{width:112px;height:112px;box-sizing:border-box;margin:0 auto;display:grid;place-items:center;border-radius:50%;border:7px solid #ffb54a;background:#141a40;font:800 2rem var(--display)}.lp-ende.ok .lp-gr{border-color:#46d39a}
+/* 10.173: Startseite ohne Scrollen (MiDo): Spielmodi als flache Kacheln, Lernvers und Feedback kompakter */
+.start8{gap:8px}
+.start8 .kt-grid{gap:8px;padding:0}
+.start8 .kt{flex-direction:row;justify-content:flex-start;gap:8px;min-height:56px;padding:5px 8px;border-radius:16px;text-align:left}
+.start8 .kt::before,.start8 .kt::after{display:none}
+.start8 .kt-logo{position:relative;top:auto;left:auto;transform:none;flex:none;width:46px;height:46px;filter:none}
+.start8 .kt-logo.med::before{inset:3px;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 70%,#fff3dc)}
+.start8 .kt-tx{flex:1;min-width:0;width:auto}.start8 .kt-tx b{font-size:1rem;white-space:nowrap;letter-spacing:.01em}
+.start8 .kt-tx small{display:block;margin:1px 0 0;padding:0;border:0;background:none;font-size:.7rem;line-height:1.2;color:#c9cff2;text-align:left}
+.start8 .kt-n{top:-6px;right:-3px}
+.start8 .fb-abstand{display:none}
+.start8 .fb-karte{min-height:44px;margin:0;padding:3px 12px;gap:8px;border-radius:14px}.start8 .fb-bild{width:32px;height:32px}.start8 .fb-bild svg{width:30px;height:30px}.start8 .fb-tx small{display:none}.start8 .fb-tx b{font-size:.88rem}
+.start8 .lv-motto{display:none}
+.start8 .lv .lv-btn{white-space:nowrap}.start8 .lv .lv-btn:first-child{font-size:.86rem}
+@media (max-height:800px){
+  .start8{gap:6px}.lp-karte{padding:6px 10px}.lp-woche{display:none}
+  .start8 .kt-grid{gap:6px}.start8 .kt{min-height:48px;padding:2px 8px}.start8 .kt-logo{width:40px;height:40px}
+  .start8 .lv-thema{margin:0 8px 5px}.start8 .lv-thema::after{display:none}
+  .start8 section.lv.lvd{padding:6px 10px 8px}.start8 section.lv.lvd .lv-text{font-size:.9rem;line-height:1.24}.start8 .lvd-rolle{margin-right:8px;padding:5px 12px 3px}
+  .start8 .lv.lvd .lv-btn{height:36px}.start8 .lv.lvd .lv-btn.rund{width:36px}.start8 .lv.lvd .lv-fuss{margin-top:6px}
+}
+@media (max-height:700px){.start8 .fb-karte{display:none}.start8 .kt{min-height:44px}.start8 .kt-logo{width:36px;height:36px}.lp-ring{width:42px;height:42px}}/* Feedback bleibt im Profil erreichbar */
+@media (max-height:655px){.start8 .lv-thema{display:none}}
+.start8 .lv-buehne{grid-template-columns:minmax(0,1fr)}.start8 .lv-buehne>.lv:not(.lv-nachbar){width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -4700,7 +4759,7 @@ summary{min-height:28px}
 <script src="editionen-daten.js"></script>
 <script src="editionen.js"></script>
 <script src="tk-bilder.js"></script><script>window.SPL&&SPL.set(0.65)</script>
-<script src="erlebnis.js"></script><script src="spiel.js"></script><script src="karten-motive.js"></script><script src="sammel.js"></script>
+<script src="erlebnis.js"></script><script src="leseplan.js"></script><script src="spiel.js"></script><script src="karten-motive.js"></script><script src="sammel.js"></script>
 <script src="personen-daten.js"></script>
 <script src="personen.js"></script><script src="album.js"></script><script src="regenbogen.js"></script><script src="advent-daten.js"></script><script src="advent.js"></script><script src="schaetz.js"></script><script src="bau.js"></script><script src="testlabor.js"></script><script src="bedienung.js"></script><script>/* 10.146 */if(window.BQ_FEHLT||window.BQ_STAND!==document.documentElement.dataset.v||typeof APP_VERSION!=="string"||APP_VERSION!==window.BQ_STAND)BQ_HEILEN()</script><script>window.SPL&&SPL.done()</script>
 <script type="module" src="leaderboard.js"></script>

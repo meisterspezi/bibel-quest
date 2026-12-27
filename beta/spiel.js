@@ -14,6 +14,7 @@ const DEF = {
   siegelGesehen: { bibel: 0, at: 0, nt: 0, rueck: 0 }, aufgefrischt: false, eingeladenVon: "", eingeladen: false, fischerDabei: false, menschenfischer: false,
   songHeard: [], gapPerfect: false, peeked: false, earlyBird: false,
   dq: { day: "", items: [], bonus: false }, questBonusCount: 0, lv: {}, duGes: [], duSiege: 0, duSpiele: 0, duTyp: "vers", duGesendet: 0, duAngenommen: 0, duArten: [], duKetteVoll: false,
+  lp: "", /* 10.173 Bibelleseplan, siehe leseplan.js */
   mute: false, beat: true, gapSing: false, atTi: 0, ntTi: 0,
   ruestStufe: {}, stift: {}, spendeXp: {}, edBib: {}, stiftGefeiert: [], stiftEingeweiht: false,
   xq: null, dlgGesehen: 0, dlgDev: {}, lvLohn: 0, gem: null, gemGewaehlt: "", gemNeu: false, nachGel: [], nachAb: 0, gemGesendet: "", rankScope: "", duAlle: false, lbName: "", pid: "", ownersSet: false, offlineOnly: false, weekKey: "", weekXp: 0, podium: false, wochensieger: false, wochenziel: false,
@@ -1907,7 +1908,7 @@ function frisch(arg, zeichnen) {
 const SONNE_STRAHLEN = [0, 1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M50 8 L55 27 L45 27 Z" transform="rotate(${k * 45} 50 50)"/><path d="M50 14 L53.5 27 L46.5 27 Z" transform="rotate(${k * 45 + 22.5} 50 50)"/>`).join("");
 ICONS.sun = `<g class="wr" transform="scale(.24)"><defs><radialGradient id="snM" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#3a4ca8"/><stop offset=".6" stop-color="#1b2250"/><stop offset="1" stop-color="#0e1226"/></radialGradient><linearGradient id="snG" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset=".45" stop-color="#f2c14e"/><stop offset="1" stop-color="#b9821f"/></linearGradient><radialGradient id="snD" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#fff0bf"/><stop offset=".75" stop-color="#f2c14e"/><stop offset="1" stop-color="#b9821f"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#snM)" stroke="url(#snG)" stroke-width="2.5"/><g fill="url(#snG)" stroke="#0e1226" stroke-width=".6" stroke-linejoin="round">${SONNE_STRAHLEN}</g><circle cx="50" cy="50" r="23" fill="url(#snD)" stroke="#8a5d12" stroke-width="1"/><ellipse cx="43" cy="41" rx="8" ry="4.5" fill="#fff" opacity=".45" transform="rotate(-30 43 41)"/></g>`;
 const TABS = [["home", "Start", "sun"], ["lernen", "Lektionen", "book"], ["spielen", "Solo", "user"], ["bib", "Biblionär", "biblionaer"], ["duelle", "Arena", "arena"], ["rank", "Rangliste", "trophy"]]; /* 9.14: Arena + Biblionär statt „Zusammen“ (VIEWS.zusammen bleibt im Code, ist aber nicht mehr im Menü) */
-const TAB_VON = { duell: "duelle", zusammen: "duelle", verslektion: "lernen", lektion: "lernen", lied: "lernen", lernverse: "lernen", learn: "lernen", path: "lernen", stage: "lernen", bibelsong: "lernen", blitz: "spielen", gap: "spielen", chain: "spielen", biblionaer: "bib",
+const TAB_VON = { leseplan: "home", lesetag: "home", lesequiz: "home", duell: "duelle", zusammen: "duelle", verslektion: "lernen", lektion: "lernen", lied: "lernen", lernverse: "lernen", learn: "lernen", path: "lernen", stage: "lernen", bibelsong: "lernen", blitz: "spielen", gap: "spielen", chain: "spielen", biblionaer: "bib",
   bib: "bib", gemverwaltung: "", betatester: "", rblink: "", lesezaehler: "", gegner: "duelle", duelle: "duelle", rank: "rank", shop: "rank", ich: "", profil: "", stat: "", errung: "", badges: "", wer: "", postfach: "", neuigkeiten: "", nachrichten: "" };
 /* rote Zahl am Duell-Reiter: wartende Herausforderungen */
 function tbDuSetzen() { let a = 0, b = 0; try { a = duFuerMich().length; b = duFuerBib().length; } catch (e) {} [["tbDu", a], ["tbBib", b]].forEach(([id, n]) => { const t = $(id); if (!t) return; t.hidden = !n; t.textContent = n; }); try { edTabSetzen(); } catch (e) {} }
@@ -2230,12 +2231,13 @@ VIEWS.home = () => {
   screen.innerHTML = `<div class="stack start start2 start8">
     ${kopf}
     ${siegel}
+    ${lpKarteHtml()}
     <div class="start-vers">${MONATSVERSE[monatKey()] ? lvStartHtml(lvMonate().includes(lvAnsicht) ? lvAnsicht : (lvAnsicht = monatKey()), lvMonate()) : `<button class="vers-zeile" id="versZeile" aria-expanded="false">${versHtml(vKey, "tag klein")}<span class="vz-mehr">mehr</span></button>`}</div>
     <div class="kt-grid">
-      ${ktKachel("lernen", "var(--ar-lernen)", svg("book"), "Lektionen", "66 Bücher der Bibel")}
-      ${ktKachel("spielen", "var(--ar-spielen)", svg("user"), "Solo", "Blitz · Ketten · Lernvers")}
-      ${(() => { const es = edStartSub(); return ktKachel("bib", "#7be04a", `<img src="icons/biblionaer-logo.webp" alt="">`, "Biblionär", es ? es.html : bibN ? (bibN === 1 ? "1 Duell wartet" : `${bibN} Duelle warten`) : "15 Fragen zur Million", bibN, es ? es.attr : ""); })()}
-      ${ktKachel("duelle", "#e0463c", DUELL_LOGO, "Arena", duN ? (duN === 1 ? "1 Duell wartet" : `${duN} Duelle warten`) : "Fordere jemand heraus", duN)}
+      ${ktKachel("lernen", "var(--ar-lernen)", svg("book"), "Lektionen", "66 Bücher")}
+      ${ktKachel("spielen", "var(--ar-spielen)", svg("user"), "Solo", "Blitz · Ketten")}
+      ${(() => { const es = edStartSub(); return ktKachel("bib", "#7be04a", `<img src="icons/biblionaer-logo.webp" alt="">`, "Biblionär", es ? es.html : bibN ? (bibN === 1 ? "1 Duell wartet" : `${bibN} Duelle warten`) : "15 Fragen", bibN, es ? es.attr : ""); })()}
+      ${ktKachel("duelle", "#e0463c", DUELL_LOGO, "Arena", duN ? (duN === 1 ? "1 Duell wartet" : `${duN} Duelle warten`) : "Zum Duell", duN)}
     </div>
     ${entwickler && postfachNeu ? `<button class="erinnerung pf-hinweis" data-go="postfach">${svg("chat")}<span><b>${postfachNeu} ${postfachNeu === 1 ? "neue Meldung" : "neue Meldungen"} im Postkasten</b><span class="small muted">Feedback, Status und Datenbank</span></span></button>` : ""}
     <div class="fb-abstand" aria-hidden="true"></div>
@@ -2256,6 +2258,8 @@ VIEWS.home = () => {
 
 /* ---------- Schatz (Reiter „Ich“): Profil oben, darunter direkt der Laden ---------- */
 VIEWS.ich = (tab) => VIEWS.shop(tab);
+/* 10.173: Bibelleseplan (leseplan.js) */
+VIEWS.leseplan = m => lpAnsichtPlan(m); VIEWS.lesetag = i => lpAnsichtTag(i); VIEWS.lesequiz = i => lpAnsichtQuiz(i);
 
 /* ---------- Bereich Lernen ---------- */
 /* 10.87: Lernhilfen – Lernverse als Karte (Vers des Monats, frühere, eigene Verse), Lied kompakt, kein Spickzettel mehr */
@@ -3588,6 +3592,7 @@ function zusammenfuehren(r) {
   if (r.eigT && r.eigT.t === today()) { const h = evXpHeute(); h.n = Math.max(h.n, r.eigT.n | 0); }
   if (r.spWdh && r.spWdh.t === today()) { const n = wdhStand(); Object.entries(r.spWdh.n || {}).forEach(([k, v]) => { n[k] = Math.max(n[k] | 0, v | 0); }); }
   if (r.duKurz && typeof r.duKurz === "object") S.duKurz = Object.assign({}, r.duKurz, S.duKurz || {});
+  lpMischen(r); /* 10.173: Bibelleseplan */
   bibGesMischen(r); /* 9.63: Fragenverlauf beider Geräte */
   try { if (typeof smMischen === "function") smMischen(r); } catch (e) {} /* 9.84: Sammelalbum und Goldstaub */
   try { if (typeof rbzMischen === "function") rbzMischen(r); } catch (e) {} /* 10.65: Jahreszähler für den Rückblick */
