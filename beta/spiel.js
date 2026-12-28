@@ -763,7 +763,8 @@ function lvKarte(k, ort = "home") {
   const kurz = `<button class="lv-los" data-lv="${start[0]}" aria-label="${start[1]} starten, ${fz1}, ${pct} Prozent">${start[1]}<i aria-hidden="true">›</i></button>`;
   const mt = aktuell ? lvMonatsTage(k) : 0;
   const monat = aktuell && !s.b ? `<div class="lv-monat"><span class="lvm-tage ${mt ? "an" : ""}">${svg("fire")}${mt} ${mt === 1 ? "Tag" : "Tage"} geübt</span></div>` : "";
-  return `<section class="lv lvd ${ort === "home" ? "kompakt" : ""} ${s.b ? "bewahrt" : ""}${eigen ? " eigen" : ""}" data-lvk="${k}" aria-label="${esc(lvName(k))}">
+  /* 10.257 (MiDo): Lernverse bis Dezember 2026 im früheren blauen Design mit goldenem Band, das Orange beginnt mit den Versen ab Januar 2027 */
+  return `<section class="lv lvd ${ort === "home" ? "kompakt" : ""} ${s.b ? "bewahrt" : ""}${eigen ? " eigen" : k < "2027" ? " nachtblau" : ""}" data-lvk="${k}" aria-label="${esc(lvName(k))}">
     ${LV_SZENE}${ort === "home" ? "" : LV_KREUZ}
     <div class="lv-kopf${ort === "home" ? lvEng(eigen ? "Mein Vers" : "Lernvers " + monatName(k), start[1]) : ""}"><span class="lv-ic${lvSymbol(k) === LV_BUCH ? " buch" : ""}">${lvSymbol(k)}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${ort === "home" ? kurz : stand}</div>${ort === "home" ? lvLampen(s) : ""}
     ${v[2] ? `<div class="lv-thema${v[2].length > 24 ? " lg" : ""}">${lvThemaHtml(v[2])}</div>` : ""}
