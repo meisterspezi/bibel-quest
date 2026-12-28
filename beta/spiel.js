@@ -2242,21 +2242,24 @@ const TRUHE_AUF = `<svg viewBox="0 -10 78 78" aria-hidden="true"><defs>${TRUHE_D
    Der farbige Grund kommt aus index.html (.md-truhe, .md-manna, .md-tal, .bk-med). p = Vorsilbe der Verläufe, je Stelle eine eigene. */
 const WG_RAND = "#1b2a55";
 const wgVerlauf = (id, st, schraeg = 1) => `<linearGradient id="${id}" x2="${schraeg}" y2="1">${st.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
-const wgSvg = (p, inhalt) => symSvg(wgVerlauf(p + "G", [[0, "#ffffff"], [.3, "#f6ebc4"], [.55, "#c99c3e"], [.68, "#fff8dc"], [1, "#a07020"]]) + wgVerlauf(p + "H", [[0, "#ffffff"], [.45, "#f3dfa4"], [1, "#b0812c"]], 0) + wgVerlauf(p + "L", [[0, "#ddc4ff"], [.5, "#8f5fe0"], [1, "#4a1fa0"]]) + wgVerlauf(p + "R", [[0, "#ff9aa2"], [.5, "#d8263f"], [1, "#7a0c24"]], 0), inhalt).replace("<svg ", '<svg class="wg-sym" ');
+const wgSvg = (p, inhalt) => symSvg(wgVerlauf(p + "G", [[0, "#ffffff"], [.3, "#f6ebc4"], [.55, "#c99c3e"], [.68, "#fff8dc"], [1, "#a07020"]]) + wgVerlauf(p + "H", [[0, "#ffffff"], [.45, "#f3dfa4"], [1, "#b0812c"]], 0) + wgVerlauf(p + "L", [[0, "#ddc4ff"], [.5, "#8f5fe0"], [1, "#4a1fa0"]]), inhalt).replace("<svg ", '<svg class="wg-sym" ');
 const wgForm = (d, fill, w = 1.6) => `<path d="${d}" fill="${fill}" stroke="${WG_RAND}" stroke-width="${w}" stroke-linejoin="round"/>`;
 const wgGlanz = (d, w = 1.8) => `<path d="${d}" stroke="#fff" stroke-opacity=".75" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
 const WG_STERN = "M0 -9.5L2.51 -3.46L9.03 -2.94L4.06 1.32L5.58 7.69L0 4.28L-5.58 7.69L-4.06 1.32L-9.03 -2.94L-2.51 -3.46Z";
 const wgMuenze = (p, x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 16})"><circle r="16" fill="url(#${p}G)" stroke="${WG_RAND}" stroke-width="${(1.6 * 16 / r).toFixed(2)}"/><circle r="12.2" fill="none" stroke="#8a5f1c" stroke-width="1.1"/><path d="M-2.3 -8.6H2.3V-3.6H6V.5H2.3V8.6H-2.3V.5H-6V-3.6H-2.3Z" fill="#fffdf0" stroke="${WG_RAND}" stroke-width="1.2" stroke-linejoin="round"/></g>`;
 const wgStapel = (p, x, y, n) => Array.from({ length: n }, (_, i) => `<path d="M${x - 10} ${y - i * 5.4}v-4a10 3.2 0 0 1 20 0v4a10 3.2 0 0 1 -20 0z" fill="url(#${p}G)" stroke="${WG_RAND}" stroke-width="1.2"/><ellipse cx="${x}" cy="${y - i * 5.4 - 4}" rx="10" ry="3.2" fill="url(#${p}H)" stroke="${WG_RAND}" stroke-width="1"/>`).join("");
-/* Truhe: k = geschaffte Aufgaben (0–3), je Aufgabe leuchtet ein Rubin auf dem Deckel; auf = geöffnet mit Münzen */
+/* Truhe aus Holz mit Beschlägen in Weißgold (MiDo 28.12.2026): k = geschaffte Aufgaben (0–3), je Aufgabe hängt ein goldener Schlüssel am Deckel, offene sind nur als dunkle Form zu sehen; auf = geöffnet mit Münzen */
+const wgSchluessel = (x, y, fill, rand) => `<g transform="translate(${x} ${y})"><path d="M0 -9.500A5 5 0 0 1 1.700 .2V9.500H-1.700V.2A5 5 0 0 1 0 -9.500ZM0 -6.600A2 2 0 1 0 0 -2.600A2 2 0 0 0 0 -6.600Z" fill-rule="evenodd" fill="${fill}" stroke="${rand}" stroke-width="1.200" stroke-linejoin="round"/><path d="M1.700 3.600H5V5.600H1.700M1.700 7.200H5.800V9.500H1.700" fill="${fill}" stroke="${rand}" stroke-width="1" stroke-linejoin="round"/></g>`;
 function truheSym(p, k, auf) {
-  const G = `url(#${p}G)`, H = `url(#${p}H)`;
-  const kasten = wgForm("M8 32H56V54Q56 57 53 57H11Q8 57 8 54Z", G) + wgForm("M14 32H22V57H14Z", H, 1.3) + wgForm("M42 32H50V57H42Z", H, 1.3);
-  const schloss = y => wgForm(`M25 ${y}H39V${y + 13}Q39 ${y + 17} 32 ${y + 20}Q25 ${y + 17} 25 ${y + 13}Z`, H) + `<path d="M32 ${y + 5}a2.4 2.4 0 0 1 1.2 4.4l.9 4.1h-4.2l.9 -4.1a2.4 2.4 0 0 1 1.2 -4.4z" fill="${WG_RAND}"/>`;
-  if (auf) return wgSvg(p, `<path d="M32 30L6 6M32 30L58 6M32 30V0M32 30L18 1M32 30L46 1" stroke="#fff3b8" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>` + wgForm("M9 24V17Q10 5 22 5H42Q54 5 55 17V24Z", G) + wgForm("M12 24V18Q14 10 23 10H41Q50 10 52 18V24Z", "#5a1030", 1.2)
-    + [[17, 27, 6], [47, 27, 6], [27, 24, 6.5], [38, 24, 6.5], [32, 29, 7]].map(m => wgMuenze(p, ...m)).join("") + kasten + wgForm("M6 30H58V37H6Z", G, 1.5) + schloss(31));
-  return wgSvg(p, kasten + wgForm("M7 32V25Q8 8 22 8H42Q56 8 57 25V32Z", G) + wgForm("M14 32V13Q17 8 22 8V32Z", H, 1.3) + wgForm("M50 32V13Q47 8 42 8V32Z", H, 1.3) + wgGlanz("M26 12H38") + wgForm("M6 29H58V36H6Z", G, 1.5) + schloss(29)
-    + [18, 32, 46].map((x, i) => `<circle cx="${x}" cy="20.5" r="4" fill="${i < k ? `url(#${p}R)` : "#3a4468"}" stroke="${WG_RAND}" stroke-width="1.4"/>${i < k ? `<circle cx="${x - 1.2}" cy="19" r="1.2" fill="#fff"/>` : ""}`).join(""));
+  const G = `url(#${p}G)`, H = `url(#${p}H)`, W = `url(#${p}W)`;
+  const holz = `<defs>${wgVerlauf(p + "W", [[0, "#c98448"], [.5, "#96562a"], [1, "#5e3014"]], 0)}</defs>`;
+  const fugen = d => `<path d="${d}" stroke="#4a240c" stroke-width="1.300" fill="none"/>`;
+  const kasten = wgForm("M7 32H57V54Q57 57 54 57H10Q7 57 7 54Z", W) + fugen("M8 43H56M8 50H56") + `<path d="M15 39.500H23M42 46.500H49M16 53.500H22" stroke="#e0a468" stroke-opacity=".7" stroke-width="1" stroke-linecap="round"/>` + wgForm("M7 32H13V57H10Q7 57 7 54Z", G, 1.3) + wgForm("M51 32H57V54Q57 57 54 57H51Z", G, 1.3);
+  const schloss = y => wgForm(`M25.500 ${y}H38.500V${y + 12}Q38.500 ${y + 16} 32 ${y + 18.5}Q25.500 ${y + 16} 25.500 ${y + 12}Z`, H) + `<path d="M32 ${y + 4.5}a2.400 2.400 0 0 1 1.200 4.400l.9 4.100h-4.200l.9 -4.100a2.400 2.400 0 0 1 1.200 -4.400z" fill="${WG_RAND}"/>`;
+  if (auf) return wgSvg(p, holz + `<path d="M32 30L6 6M32 30L58 6M32 30V0M32 30L18 1M32 30L46 1" stroke="#fff3b8" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>` + wgForm("M8 24V17Q9 4 22 4H42Q55 4 56 17V24Z", G) + wgForm("M12.500 24V18Q14 8.500 23 8.500H41Q50 8.500 51.500 18V24Z", "#5a1030", 1.2)
+    + [[17, 27, 6], [47, 27, 6], [27, 24, 6.5], [38, 24, 6.5], [32, 29, 7]].map(m => wgMuenze(p, ...m)).join("") + kasten + wgForm("M5.500 30H58.500V36.500H5.500Z", G, 1.5) + schloss(31));
+  return wgSvg(p, holz + kasten + wgForm("M7 31V24Q8 5 22 5H42Q56 5 57 24V31Z", W) + fugen("M12 12H52M8.500 19H55.500M7.500 25.500H56.500") + wgForm("M7 31V24Q8 5 22 5H23Q13.500 9 13 24V31Z", G, 1.3) + wgForm("M57 31V24Q56 5 42 5H41Q50.500 9 51 24V31Z", G, 1.3) + wgForm("M5.500 29.500H58.500V36H5.500Z", G, 1.5) + schloss(30)
+    + [20.5, 32, 43.5].map((x, i) => wgSchluessel(x, 17.500, i < k ? "#ffd44a" : "#3a1c0a", i < k ? "#3a1c0a" : "#1f0e04") + (i < k ? `<path d="M${x - 3.3} 11.500A3.500 3.500 0 0 1 ${x - .5} 9.400" stroke="#fffbe0" stroke-width="1.200" fill="none" stroke-linecap="round"/>` : "")).join(""));
 }
 /* Sammelalbum: Fächer aus drei Karten, die vordere mit Stern */
 function albumSym(p) {
