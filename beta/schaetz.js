@@ -70,7 +70,7 @@ function szS() { if (!S.sz || typeof S.sz !== "object") S.sz = {}; return S.sz; 
 let szLaedt = null;
 const SZ_VOR_TAGE = 9;  /* 10.116: so lange bleibt die Auflösung der Vorwoche erreichbar (Ende So 20 Uhr + ganze neue Woche) */
 async function szListeHolen(frisch) {
-  const c = szLs("-liste"); if (!frisch && c && Date.now() - c.t < 20 * 60000) return c.l;
+  const c = szLs("-liste"); if (!frisch && c && Date.now() - c.t < (c.l && c.l.length ? 20 : 2) * 60000) return c.l;  /* 10.247: eine leere Liste nur 2 Minuten merken */
   const L = window.LB; if (!L || !L.ok || !L.szListe) return c ? c.l : [];
   if (szLaedt) return szLaedt;
   szLaedt = L.szListe(Date.now() - SZ_VOR_TAGE * 864e5).then(l => { szLs("-liste", { t: Date.now(), l }); return l; }).catch(() => (c ? c.l : [])).finally(() => { szLaedt = null; });
