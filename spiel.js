@@ -2043,7 +2043,7 @@ function tabGemSetzen() {
   b.classList.toggle("mit-gem", !!g); b.querySelector(".tb-ic").innerHTML = g ? gemLogoHtml(g, 36).replace(' loading="lazy"', "") : svg("sun");
 }
 /* 10.242: Lektionen und Solo haben gemalte Symbole (MiDos Wahl): blaue Bibel mit Goldkreuz und Kind mit goldenem Stern, in Fußleiste und Seitenkopf gleich. */
-const TAB_BILD = { lernen: "symbole/tab-lektionen.webp", spielen: "symbole/tab-solo.webp" };
+const TAB_BILD = { lernen: "symbole/tab-lektionen.webp", spielen: "symbole/tab-solo2.webp" };
 const tabBild = k => `<img class="tab-bild" src="${TAB_BILD[k]}" alt="" width="176" height="176" draggable="false">`;
 function tabbarSetzen(name) {
   const nav = $("tabbar"); if (!nav) return;
