@@ -726,6 +726,14 @@ function lvJahresringVerdrahten() {
     g.onclick = los; g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); los(); } };
   });
 }
+/* 10.216 Fortschritts-Lämpchen auf der Startseite (MiDo 28.12.2026): Jedes Lämpchen ist ein Schritt. An = geschafft, Ring = als Nächstes dran.
+   l = [Beschriftung, geschafft][] – was heißt es für Vorlese-Programme, titel = kleine Zeile links */
+function lampen(titel, l, id = "") {
+  const dran = l.findIndex(x => !x[1]), an = l.filter(x => x[1]).length;
+  return `<div class="lampen"${id ? ` id="${id}"` : ""} role="img" aria-label="${titel}: ${an} von ${l.length}"><span>${titel}</span>${l.map((x, i) => `<i class="${x[1] ? "an" : i === dran ? "dran" : ""}">${x[0]}</i>`).join("")}</div>`;
+}
+/* Lernvers: 5 Stufen und die Prüfung */
+const lvLampen = s => lampen("Geschaffte Stufen", Array.from({ length: LV_MAX + 1 }, (_, i) => [i < LV_MAX ? i + 1 : "★", !!s.b || i < s.st]));
 /* 10.206: eigenes Symbol je Monat 2027 (lernvers-symbole.js), sonst das Buch */
 const lvSymbol = k => /^2027-\d\d$/.test(k) && typeof LV_MONSYM !== "undefined" ? LV_MONSYM[+k.slice(5) - 1] : LV_BUCH;
 function lvKarte(k, ort = "home") {
@@ -755,7 +763,7 @@ function lvKarte(k, ort = "home") {
   const monat = aktuell && !s.b ? `<div class="lv-monat"><span class="lvm-tage ${mt ? "an" : ""}">${svg("fire")}${mt} ${mt === 1 ? "Tag" : "Tage"} geübt</span></div>` : "";
   return `<section class="lv lvd ${ort === "home" ? "kompakt" : ""} ${s.b ? "bewahrt" : ""}${eigen ? " eigen" : ""}" data-lvk="${k}" aria-label="${esc(lvName(k))}">
     ${LV_SZENE}${ort === "home" ? "" : LV_KREUZ}
-    <div class="lv-kopf"><span class="lv-ic">${lvSymbol(k)}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${ort === "home" ? kurz : stand}</div>
+    <div class="lv-kopf"><span class="lv-ic">${lvSymbol(k)}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${ort === "home" ? kurz : stand}</div>${ort === "home" ? lvLampen(s) : ""}
     ${v[2] ? `<div class="lv-thema${v[2].length > 24 ? " lg" : ""}">${lvThemaHtml(v[2])}</div>` : ""}
     <div class="lvd-rolle"><div class="lv-text">${esc(v[0])}</div><div class="lv-ref"><i></i><span>${esc(v[1])}${ort === "home" || eigen ? "" : ` · ${VERS_QUELLE}`}</span></div></div>
     ${ort === "home" ? "" : `${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
@@ -1734,7 +1742,7 @@ function hudZahl(n) {
    10.206: eigene Karte „Events“ unter dem Lernvers. Neuer Schlüssel, weil Live noch die alte Form unter „bq-evstand“ merkt. */
 const EV_STAND_KEY = "bq-evkarte";
 let evStand = null;
-const evKarteHtml = () => `<section class="evk ev-erst" id="evKarte" aria-label="Events"><div class="ev-kopf"><span class="lp-md">${kalenderSym("ev")}</span><span class="lp-bd">Events</span><span class="ev-offen" id="evOffen"></span></div><div class="ev-reihe"></div></section>`;
+const evKarteHtml = () => `<section class="evk ev-erst" id="evKarte" aria-label="Events"><div class="ev-kopf"><span class="lp-md">${kalenderSym("ev")}</span><span class="lp-bd">Events</span><span class="ev-offen" id="evOffen"></span></div>${lampen("Erledigt", [], "evLampen")}<div class="ev-reihe"></div></section>`;
 function evVorab() {
   const k = $("evKarte"); if (!k) return;
   let st = evStand; if (!st) try { st = evStand = JSON.parse(localStorage.getItem(EV_STAND_KEY) || "null"); } catch (e) {}
@@ -1747,6 +1755,7 @@ function evZaehlen(r) {
   const k = r.closest(".evk"), n = r.children.length, offen = r.querySelectorAll(".ev-m:not(.grau)").length; if (!k) return;
   k.classList.remove("ev-erst"); k.hidden = !n; r.dataset.n = n; r.classList.toggle("ungerade", n % 2 === 1);
   $("evOffen").innerHTML = offen ? `<b>${offen}</b> offen` : "alles geschafft";
+  const la = $("evLampen"); if (la) la.outerHTML = lampen("Erledigt", [...r.children].map((x, i) => [(x.querySelector(".ev-in") || {}).innerHTML || i + 1, x.classList.contains("grau")]), "evLampen"); /* gleiche Reihenfolge wie die Felder */
 }
 function evStandMerken(r) {
   const h = [...r.children].filter(x => x.classList.contains("ev-m")).map(x => { const c = x.cloneNode(true); delete c.dataset.alt; return c.outerHTML; });
