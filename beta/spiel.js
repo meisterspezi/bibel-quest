@@ -780,7 +780,7 @@ function lvPassen(wurzel) {
     const text = rolle.querySelector(".lv-text"), stelle = rolle.querySelector(".lv-ref");
     text.style.setProperty("transition", "none", "important"); /* sonst misst „Animationen reduzieren“ noch die alte Größe */
     text.style.fontSize = "10px";
-    const cs = getComputedStyle(rolle), platz = rolle.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - stelle.offsetHeight - parseFloat(getComputedStyle(stelle).marginTop);
+    const cs = getComputedStyle(rolle), platz = rolle.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - stelle.offsetHeight - parseFloat(getComputedStyle(stelle).marginTop) - 9; /* 10.243: etwas Luft zum Rand der Rolle */
     const passt = px => { text.style.fontSize = px + "px"; return text.offsetHeight <= platz && text.scrollWidth <= text.clientWidth; };
     let px = LV_GROSS; while (px > 12 && !passt(px)) px -= .25;
   });
