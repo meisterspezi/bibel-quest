@@ -2248,8 +2248,7 @@ const wgGlanz = (d, w = 1.8) => `<path d="${d}" stroke="#fff" stroke-opacity=".7
 const WG_STERN = "M0 -9.5L2.51 -3.46L9.03 -2.94L4.06 1.32L5.58 7.69L0 4.28L-5.58 7.69L-4.06 1.32L-9.03 -2.94L-2.51 -3.46Z";
 const wgMuenze = (p, x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 16})"><circle r="16" fill="url(#${p}G)" stroke="${WG_RAND}" stroke-width="${(1.6 * 16 / r).toFixed(2)}"/><circle r="12.2" fill="none" stroke="#8a5f1c" stroke-width="1.1"/><path d="M-2.3 -8.6H2.3V-3.6H6V.5H2.3V8.6H-2.3V.5H-6V-3.6H-2.3Z" fill="#fffdf0" stroke="${WG_RAND}" stroke-width="1.2" stroke-linejoin="round"/></g>`;
 const wgStapel = (p, x, y, n) => Array.from({ length: n }, (_, i) => `<path d="M${x - 10} ${y - i * 5.4}v-4a10 3.2 0 0 1 20 0v4a10 3.2 0 0 1 -20 0z" fill="url(#${p}G)" stroke="${WG_RAND}" stroke-width="1.2"/><ellipse cx="${x}" cy="${y - i * 5.4 - 4}" rx="10" ry="3.2" fill="url(#${p}H)" stroke="${WG_RAND}" stroke-width="1"/>`).join("");
-/* Truhe aus Holz mit Beschlägen in Weißgold (MiDo 28.12.2026): k = geschaffte Aufgaben (0–3), je Aufgabe hängt ein goldener Schlüssel am Deckel, offene sind nur als dunkle Form zu sehen; auf = geöffnet mit Münzen */
-const wgSchluessel = (x, y, fill, rand) => `<g transform="translate(${x} ${y})"><path d="M0 -9.500A5 5 0 0 1 1.700 .2V9.500H-1.700V.2A5 5 0 0 1 0 -9.500ZM0 -6.600A2 2 0 1 0 0 -2.600A2 2 0 0 0 0 -6.600Z" fill-rule="evenodd" fill="${fill}" stroke="${rand}" stroke-width="1.200" stroke-linejoin="round"/><path d="M1.700 3.600H5V5.600H1.700M1.700 7.200H5.800V9.500H1.700" fill="${fill}" stroke="${rand}" stroke-width="1" stroke-linejoin="round"/></g>`;
+/* Truhe aus Holz mit Beschlägen in Weißgold (MiDo 28.12.2026): k = geschaffte Aufgaben (0–3), je Aufgabe leuchtet ein kleiner goldener Punkt am Deckel, die Schlüssel selbst zeigt erst die Öffnungs-Animation; auf = geöffnet mit Münzen */
 function truheSym(p, k, auf) {
   const G = `url(#${p}G)`, H = `url(#${p}H)`, W = `url(#${p}W)`;
   const holz = `<defs>${wgVerlauf(p + "W", WG_HOLZ, 0)}</defs>`;
@@ -2259,7 +2258,7 @@ function truheSym(p, k, auf) {
   if (auf) return wgSvg(p, holz + `<path d="M32 30L6 6M32 30L58 6M32 30V0M32 30L18 1M32 30L46 1" stroke="#fff3b8" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>` + wgForm("M8 24V17Q9 4 22 4H42Q55 4 56 17V24Z", G) + wgForm("M12.500 24V18Q14 8.500 23 8.500H41Q50 8.500 51.500 18V24Z", "#5a1030", 1.2)
     + [[17, 27, 6], [47, 27, 6], [27, 24, 6.5], [38, 24, 6.5], [32, 29, 7]].map(m => wgMuenze(p, ...m)).join("") + kasten + wgForm("M5.500 30H58.500V36.500H5.500Z", G, 1.5) + schloss(31));
   return wgSvg(p, holz + kasten + wgForm("M7 31V24Q8 5 22 5H42Q56 5 57 24V31Z", W) + fugen("M12 12H52M8.500 19H55.500M7.500 25.500H56.500") + wgForm("M7 31V24Q8 5 22 5H23Q13.500 9 13 24V31Z", G, 1.3) + wgForm("M57 31V24Q56 5 42 5H41Q50.500 9 51 24V31Z", G, 1.3) + wgForm("M5.500 29.500H58.500V36H5.500Z", G, 1.5) + schloss(30)
-    + [20.5, 32, 43.5].map((x, i) => wgSchluessel(x, 17.500, i < k ? "#ffd44a" : "#3a1c0a", i < k ? "#3a1c0a" : "#1f0e04") + (i < k ? `<path d="M${x - 3.3} 11.500A3.500 3.500 0 0 1 ${x - .5} 9.400" stroke="#fffbe0" stroke-width="1.200" fill="none" stroke-linecap="round"/>` : "")).join(""));
+    + [21, 32, 43].map((x, i) => i < k ? `<circle cx="${x}" cy="18" r="5" fill="#ffd44a" opacity=".35"/><circle cx="${x}" cy="18" r="3.100" fill="#ffd44a" stroke="#3a1c0a" stroke-width="1"/><circle cx="${x - .9}" cy="17" r="1" fill="#fffbe0"/>` : `<circle cx="${x}" cy="18" r="2.600" fill="#3a1c0a" stroke="#1f0e04" stroke-width=".8"/>`).join(""));
 }
 /* Sammelalbum: Fächer aus drei Karten, die vordere mit Stern */
 function albumSym(p) {
@@ -2344,8 +2343,10 @@ function truheAnimation() {
     if (f < 1) { const dy = f ? -9 * Math.sin(Math.min(1, f * 2.2) * Math.PI / 2) + 62 * f * f : 0, dreh = (i - 1.2) * f;
       s += f ? `<g opacity="${(1 - kl(f, .6, 1) ** 3).toFixed(2)}" transform="translate(${(dreh * 16).toFixed(2)} ${dy.toFixed(2)}) rotate(${(dreh * 90).toFixed(1)} ${x} ${y})"><g transform="translate(${x} ${y}) scale(.98)">${schlossOffen}</g></g>` : truheSchloss(x, y, true, .98); }
     const w = kl(t, ab[i], ab[i] + .35);
-    if (t >= an[i] && w < 1) { const a = raus(kl(t, an[i], an[i] + .3)), gr = mi(1, .52, a) * (1 + w * .6);
-      s += `<g opacity="${(1 - w).toFixed(2)}" transform="translate(${mi(x + (i - 1) * 34, x, a).toFixed(2)} ${mi(110, y + .4, a).toFixed(2)}) rotate(${mi(200, 90, a).toFixed(1)}) scale(${gr.toFixed(3)} ${(gr * mi(1, -1, kl(t, dr[i], dr[i] + .2))).toFixed(3)}) translate(-22 -12)">${schluesselBild}</g>`; }
+    /* 10.255 (MiDo): Die drei Schlüssel stehen erst groß über der Truhe, dann fliegt jeder in sein Schloss */
+    const da = raus(kl(t, .4 + i * .1, .62 + i * .1));
+    if (da > 0 && w < 1) { const a = raus(kl(t, an[i], an[i] + .3)), gr = mi(1.15 * da, .52, a) * (1 + w * .6), schweb = reduced ? 0 : Math.sin(t * 5 + i) * .8 * (1 - a);
+      s += `<g opacity="${(1 - w).toFixed(2)}" transform="translate(${mi(32 + (i - 1) * 19, x, a).toFixed(2)} ${(mi(4, y + .4, a) + schweb).toFixed(2)}) rotate(${mi(90 + (i - 1) * -8, 90, a).toFixed(1)}) scale(${gr.toFixed(3)} ${(gr * mi(1, -1, kl(t, dr[i], dr[i] + .2))).toFixed(3)}) translate(-22 -12)">${schluesselBild}</g>`; }
     return s; };
   const G = 980;
   function zeichnen(t) {
@@ -2387,7 +2388,7 @@ function truheAnimation() {
   const aufschliessen = i => { const t = Math.max(tStand, .45); staerke[i] = folge++; an[i] = t; dr[i] = t + .3; ab[i] = t + .52;
     SFX.tick(); spaeter(340, () => { klick(); vibrate(15); }); spaeter(520, () => vibrate(25));
     if (folge === 3) { SFX.badge(); Z = t + .8; spaeter(800, aufspringen); } };
-  [0, 1, 2].forEach(i => spaeter(560 + i * 140, () => aufschliessen(i)));
+  [0, 1, 2].forEach(i => spaeter(1150 + i * 140, () => aufschliessen(i)));
   const zu = () => { if (ende) return; ende = true; buchen(); ov.classList.add("weg"); setTimeout(() => { ov.remove(); hudTruhe(); if (current === "home") go("home"); }, 350); };
   ov.querySelector(".tf-ok").onclick = () => { SFX.tap(); zu(); };
   SFX.tap(); requestAnimationFrame(t => { ov.classList.add("an"); takt(t); });
