@@ -771,19 +771,17 @@ function lvKarte(k, ort = "home") {
     ${ort === "home" ? "" : `${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
     <div class="lv-fuss">${fuss}</div>`}</section>`;
 }
-/* 10.228: Der Vers auf der Startseite wird so groß gesetzt, dass er die Schriftrolle füllt (die Karte bleibt jeden Monat gleich hoch) */
+/* 10.228 (MiDo): Lernverse auf der Startseite haben immer dieselbe große Schrift (LV_GROSS). Nur wenn ein Vers zu lang für die Rolle ist,
+   wird er gerade so viel kleiner, dass er ganz hineinpasst. Die Karte bleibt jeden Monat gleich hoch. */
+const LV_GROSS = 21;
 function lvPassen(wurzel) {
   wurzel.querySelectorAll(".lvd-rolle").forEach(rolle => {
     if (!rolle.closest(".lvd.kompakt") || !rolle.clientHeight) return;
     const text = rolle.querySelector(".lv-text"), stelle = rolle.querySelector(".lv-ref");
     text.style.fontSize = "10px";
     const cs = getComputedStyle(rolle), platz = rolle.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - stelle.offsetHeight - parseFloat(getComputedStyle(stelle).marginTop);
-    let von = 12, bis = 27;
-    while (bis - von > .25) {
-      const m = (von + bis) / 2; text.style.fontSize = m + "px";
-      if (text.offsetHeight <= platz && text.scrollWidth <= text.clientWidth) von = m; else bis = m;
-    }
-    text.style.fontSize = von + "px";
+    const passt = px => { text.style.fontSize = px + "px"; return text.offsetHeight <= platz && text.scrollWidth <= text.clientWidth; };
+    let px = LV_GROSS; while (px > 12 && !passt(px)) px -= .25;
   });
 }
 const lvPassenAlle = () => { try { lvPassen(screen); } catch (e) {} };
