@@ -320,12 +320,13 @@ summary svg{width:14px;height:14px;vertical-align:-2px}
 .av>svg:not(.av-fr){width:60%;height:60%}
 /* Comic-Bilder (avatare/): füllen den Kreis, ohne Rahmen mit feinem Goldrand */
 .av.avb{background:none}
-.av>img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;box-sizing:border-box;grid-area:1/1}
+.av>img:not(.av-fr){width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;box-sizing:border-box;grid-area:1/1}
 .av.avb.fr-none>img{border:max(1.5px,calc(var(--s)*.04)) solid #e9c367;box-shadow:0 0 0 1px #6b4a10,0 calc(var(--s)*.05) calc(var(--s)*.14) #0008}
 .av>svg.av-bu{grid-area:1/1;position:relative;width:100%;height:100%;overflow:visible}
 .av-bu text{font:800 66px/1 var(--display);text-anchor:middle;stroke-linejoin:round}.av-bu .u{fill:#fff;stroke:#fff;stroke-width:13}.av-bu .v{fill:#12163e;stroke:#12163e;stroke-width:8}.av-bu .w{fill:#ffc93c}
 /* Rahmen: SVG-Ornament über dem Avatar (aus symbole.js) */
 .av .av-fr{position:absolute;left:-30.65%;top:-30.65%;width:161.3%;height:161.3%;pointer-events:none;overflow:visible}
+.av .av-fr.frb{left:-46.8%;top:-46.8%;width:193.5%;height:193.5%;max-width:none}
 .av:has(.av-fr){margin:calc(var(--s)*.12)}
 .fr-licht .fr-schein{animation:frSchein 2.6s ease-in-out infinite;transform-origin:50% 50%}
 @keyframes frSchein{50%{opacity:.45}}
@@ -4896,7 +4897,7 @@ body[data-arc="solo"]{--k:#c3a4ff;--ka:#8f68e0;--kb:#38217c}body[data-arc="blitz
 .kb-buehne{--av:82px;grid-template-columns:calc(var(--av)*1.66) minmax(0,1fr);gap:14px}
 .kb-buehne .podest{width:100%;height:auto;aspect-ratio:1;margin-top:10px}.kb-buehne .kb-av>.av{--s:var(--av)!important;margin:0}
 .tafel>section.kb-buehne{overflow:visible;padding:4px 0 6px!important;min-height:186px}
-.k-rahmen .kb-item .vor{height:66px;padding-top:4px;box-sizing:border-box}.k-rahmen .kb-item .vor>.av{--s:36px!important;margin:0}
+.k-rahmen .kb-item .vor{height:66px;padding-top:4px;box-sizing:border-box}.k-rahmen .kb-item .vor>.av{--s:40px!important;margin:0}
 .kb-tabs button>.av{--s:17px!important}
 @media (max-width:375px){.kb-buehne{--av:74px;gap:12px}}
 @media (max-width:340px){.kb-buehne{--av:62px;gap:10px}}
