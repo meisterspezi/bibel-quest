@@ -4400,7 +4400,7 @@ VIEWS.rank = (tab) => {
   screen.innerHTML = html + `<div class="stack rk">
     <section class="tafel"><div class="t-kopf">${svg("trophy")}<span>${esc(titel.replace(/^(\S+-Biblionär) der Woche$/, "$1"))}</span><em id="rcount">${rankKopfInfo(weekKey())}</em></div>
       <nav class="um bild" role="tablist" aria-label="Ranglisten">${rankKats().map(k => umKnopf(`data-kat="${k.id}"`, k.id === kat.id, k.name, katSvg(k.icon))).join("")}</nav>
-      ${ort && wahl.length === 2 ? `<div class="um-paar">${ort}${varianten}</div>` : ort + varianten}
+      ${ort + varianten}
       ${rankTab === "bibEd" ? edRundenSchalter() : ""}
       <div id="rbody"><p class="muted" data-laedt style="margin:0">Lade Rangliste …</p></div>
     </section>
