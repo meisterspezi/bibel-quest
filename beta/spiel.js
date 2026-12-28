@@ -1897,7 +1897,7 @@ function go(name, arg) {
   if (!frischLaeuft) { clearTimeout(frisch.t); screen.style.minHeight = ""; window.scrollTo(0, 0); } /* 10.141 */
   current = name; document.body.classList.remove("spiel-laeuft");
   if (!frischLaeuft) try { weihDeko(false); } catch (e) {} /* 10.141: beim ruhigen Auffrischen läuft der Schnee weiter */ /* 9.61: Schnee nur dort, wo die Ansicht ihn einschaltet */
-  tabbarSetzen(name); spielFarbe(BK_FARBE[document.body.dataset.tab]); (VIEWS[name] || VIEWS.home)(arg); if (!frischLaeuft) seiteRein();
+  tabbarSetzen(name); spielFarbe(BK_FARBE[document.body.dataset.tab]); arcSetzen(name); (VIEWS[name] || VIEWS.home)(arg); arcTafeln(); if (!frischLaeuft) seiteRein();
   try { staemmeErstatten(); appBonusPruefen(); appHinweisZeigen(); nachPruefen(); edNeuPruefen(); edTabSetzen(); } catch (e) {} /* beim allerersten go() sind die Konstanten unten noch nicht bereit */
   if (typeof duAufloesQ !== "undefined" && duAufloesQ.length) setTimeout(duAufloesVersuch, 400);
   /* 9.54: Duelle beim Öffnen der Duell-Seiten nachladen – neue Herausforderungen und Ergebnisse kommen auch ohne Neustart an */
@@ -1935,6 +1935,20 @@ function frisch(arg, zeichnen) {
     if (takt.has(k)) a.currentTime = takt.get(k); else if (altKeys.has(neu.get(a.effect.target)) && a.effect.getComputedTiming().endTime !== Infinity) a.finish(); } catch (e) {} });
   window.scrollTo(0, y);
   clearTimeout(frisch.t); frisch.t = setTimeout(() => { screen.style.minHeight = ""; }, 1200);
+}
+/* 10.217 Arcade-Stil in Bereichen und Spielen (MiDo 28.12.2026): body[data-arc] bestimmt die Leuchtfarbe (CSS „10.217“ in index.html).
+   arcTafeln() legt jeden Abschnitt eines Bereichs samt Überschrift in eine Tafel mit farbiger Kopfleiste. Ausgaben und Weihnachten behalten ihre eigene Bühne. */
+const ARC_VON = { spielen: "solo", lernen: "lern", bib: "bib", duelle: "arena", rank: "rank" }, ARC_TAFELN = ["spielen", "lernen", "bib", "duelle", "shop", "ich"];
+function arcSetzen(name) { document.body.dataset.arc = name === "shop" || name === "ich" ? "shop" : name === "profil" ? "gold" : ARC_VON[document.body.dataset.tab] || ""; }
+function arcTafeln() {
+  if (!ARC_TAFELN.includes(current)) return;
+  const packen = (kopf, ende) => {
+    const t = document.createElement("section"); t.className = "tafel"; kopf.before(t);
+    let n = kopf; do { const x = n.nextElementSibling; t.append(n); n = x; } while (n && !ende(n));
+    kopf.classList.add("t-kopf");
+  };
+  screen.querySelectorAll(".zv2-buehne:not(.weih,.ed,.auf)").forEach(b => { b.classList.add("auf"); b.querySelectorAll(":scope>.zv2-reihe").forEach(k => packen(k, n => n.classList.contains("zv2-reihe"))); });
+  screen.querySelectorAll(".bk-label").forEach(k => { if (!k.closest(".tafel,details,.card")) packen(k, n => n.matches(".bk-label,.bk-kopf,.fusszeile")); });
 }
 /* Untere Menüleiste: zu welchem Reiter gehört eine Ansicht? */
 /* 8.0 „Allein und Zusammen“: nur noch vier große Reiter – Laden über die Talente oben, Rangliste unter „Zusammen“ */
@@ -1995,6 +2009,7 @@ function tabbarSetzen(name) {
   nav.querySelectorAll("[data-tab]").forEach(b => { const an = b.dataset.tab === aktiv; b.classList.toggle("an", an); if (an) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
 const screen = $("screen");
+new MutationObserver(() => arcTafeln()).observe(screen, { childList: true }); /* 10.217: Bereiche zeichnen sich auch ohne go() neu */
 const backBtn = (to = "home", txt = "Zurück") => `<button class="back" data-go="${to}">${svg("back")}<span>${txt}</span></button>`;
 /* Seitenkopf der Hauptbereiche: Titel links, kleine Info rechts */
 const seitenKopf = (titel, info = "") => `<div class="seitenkopf"><h1>${titel}</h1>${info ? `<span class="pill sk-info">${info}</span>` : ""}</div>`;
@@ -2642,7 +2657,7 @@ VIEWS.gap = (arg) => {
     const nah = shuffle([...new Set([idx - 2, idx - 1, idx + 1, idx + 2, idx + 3].filter(j => j >= 0 && j < alleTexte.length).map(j => alleTexte[j]).filter(t => t !== L.t))]).slice(0, 3);
     while (nah.length < 3) { const r = pick(alleTexte); if (r !== L.t && !nah.includes(r)) nah.push(r); }
     screen.innerHTML = `${backBtn(alle ? heimAnsicht("spielen") : "lied", alle ? heimName("spielen") : "Lied")}<h1>Lückenquiz${alle ? "" : " · Strophe " + (L.vi + 1)}</h1>
-      <div class="stack"><div class="topline"><span>${k + 1} / ${luecken.length}</span><span>Fehler: ${fehler}</span></div>
+      <div class="stack"><div class="topline anz-tafel zwei"><span class="anz" data-l="Lücke">${k + 1} / ${luecken.length}</span><span class="anz" data-l="Fehler">${fehler}</span></div>
       <div class="progress"><i style="width:${k / luecken.length * 100}%"></i></div>
       <div class="card spielkarte"><p class="liedtext gross" id="gapText">${strophe}</p></div>
       ${LIEDZEIT ? `<label class="schalter"><input type="checkbox" id="gapSingCb" ${S.gapSing ? "checked" : ""}> ${svg("music")} Nach jeder Lücke die Zeile singen</label>` : ""}
@@ -2808,8 +2823,9 @@ function optsFest(box, texte) {
 function playBlitz(scope) {
   const idx = []; ALL.forEach((x, i) => { if (i < ALL.length - 1 && (scope === "all" || (x.t === scope && ALL[i + 1].t === scope))) idx.push(i); });
   let time = 60, right = 0, wrong = 0, combo = 0, maxCombo = 0, xp = 0, cur = -1, lock = false, fest = false; const fehlerBuecher = []; const t0 = Date.now();
+  document.body.dataset.arc = "blitz";
   screen.innerHTML = `<div class="stack spielfeld">
-    <div class="topline"><span id="bt">60 s</span><span>${svg("check", "var(--good)").replace('<svg', '<svg style="width:18px;height:18px;vertical-align:-3px"')} <span id="br">0</span></span><span id="bx">0 XP</span></div>
+    <div class="topline anz-tafel"><span class="anz" data-l="Zeit" id="bt">60 s</span><span class="anz" data-l="Richtig" id="br">0</span><span class="anz" data-l="Punkte" id="bx">0 XP</span></div>
     <div class="timer"><i id="tb"></i></div>
     <div class="card stack spielkarte"><div class="qsub">Was kommt nach</div><div class="q" id="bq"></div><div class="qsub" id="bm"></div><div class="combo" id="bc"></div><div class="opts" id="bo"></div></div>
     <button class="btn ghost" id="bstop">Runde beenden</button></div>`;
@@ -2882,7 +2898,7 @@ VIEWS._chainAlt = () => {
 };
 function playChain(mode) {
   const K = KETTEN[mode], seq = K.seq; let i = -1, xp = 0, lock = false, fest = false; const t0 = Date.now();
-  screen.innerHTML = `<div class="stack spielfeld"><div class="topline"><span><span id="cp">1</span> / ${seq.length}</span><span class="small muted">${K.name}</span><span id="cx">0 XP</span></div>
+  screen.innerHTML = `<div class="stack spielfeld"><div class="topline anz-tafel"><span class="anz" data-l="Frage"><span id="cp">1</span> / ${seq.length}</span><span class="anz lang" data-l="Kette">${K.name}</span><span class="anz" data-l="Punkte" id="cx">0 XP</span></div>
   <div class="progress"><i id="cbar"></i></div>
   <div class="card stack spielkarte"><div class="q-block" id="cf"><div class="qsub" id="cs">${K.rueck ? "Was steht davor?" : "Was kommt nach"}</div><div class="q" id="cq"></div><div class="qsub" id="cm"></div></div>
     <div class="combo" id="cc"></div><div class="opts" id="co"></div></div>
@@ -3009,7 +3025,7 @@ function tkErgebnis(id, i, full) {
 }
 function playThemenKette(id) {
   const K = TKETTEN[id], seq = K.items; let i = -1, xp = 0, lock = false, neuAuf = -1, fest = false; const t0 = Date.now();
-  screen.innerHTML = `<div class="stack spielfeld"><div class="topline"><span><span id="cp">1</span> / ${seq.length}</span><span class="small muted">${esc(K.name)}</span><span id="cx">0 XP</span></div>
+  screen.innerHTML = `<div class="stack spielfeld"><div class="topline anz-tafel"><span class="anz" data-l="Frage"><span id="cp">1</span> / ${seq.length}</span><span class="anz lang" data-l="Kette">${esc(K.name)}</span><span class="anz" data-l="Punkte" id="cx">0 XP</span></div>
   <div class="progress"><i id="cbar"></i></div>
   <div id="tkz"></div>
   <div class="card stack tk-karte spielkarte"><div class="qsub" id="cs">${K.frage}</div><div class="q" id="cq"></div><div class="qsub" id="cm"></div>
@@ -5319,7 +5335,7 @@ function duSpielStarten(opt) {
   duSpiel = Object.assign({ i: 0, p: 0, r: 0, f: 0, rest: DU_BLITZ_SEK, gesendet: false }, opt, { art });
   duSpiel.ed = EDITIONEN[opt.ed] ? opt.ed : null; duSpiel.weih = duSpiel.ed === "weihnachten";
   duSpiel.fragen = duFragen(opt.seed, art, opt.k, opt.erstellt ? weekKey(opt.erstellt) : weekKey(), duSpiel.ed, opt.erstellt || Date.now());
-  document.body.classList.add("spiel-laeuft");
+  document.body.classList.add("spiel-laeuft"); if (art === "blitz") document.body.dataset.arc = "blitz";
   if (art === "quiz") { duSpiel.modus = "duell"; countdown(() => bibStart(duSpiel), cdDuell()); return; }
   countdown(() => { duSpiel.t0 = Date.now(); if (art === "blitz") duBlitzUhr(); duZeige(); }, cdDuell());
 }
@@ -5636,7 +5652,7 @@ function bibFragen(seed, stand, pool, meiden, ed) {
 /* Spiel starten. G: { modus: "duell" | "solo" | "woche", fragen, gegner? } – beim Duell ist G das Duell-Objekt selbst */
 function bibStart(G) {
   Object.assign(G, { t0: Date.now(), i: 0, r: 0, gewonnen: 0, joker: { halb: false, gemeinde: false, tel: false }, halbBei: -1, hilfe: "", fertigGrund: "" });
-  document.body.classList.add("spiel-laeuft");
+  document.body.classList.add("spiel-laeuft"); document.body.dataset.arc = "bib";
   bibZeige(G);
 }
 const bibLeiterHtml = (G, kurz) => `<ol class="bib-leiter" aria-label="Gewinnleiter">${BIB_LEITER.map((p, k) => ({ p, k })).reverse().map(({ p, k }) =>
