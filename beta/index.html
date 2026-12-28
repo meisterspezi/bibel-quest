@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.219">
+<html lang="de" data-v="10.220">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -4924,6 +4924,26 @@ body[data-arc="solo"]{--k:#c3a4ff;--ka:#8f68e0;--kb:#38217c}body[data-arc="blitz
 .start9 section.lv.lvd:not(.eigen) .lv-kopf .lv-ic.buch{--e1:#f08a5e;--e2:#8f2f1a}
 @media (max-width:375px){.start9 .lv-kopf.eng .lv-los{padding:0 8px;font-size:.76rem}.start9 section.lv.lvd .lv-kopf.eng .lv-lab{font-size:.74rem}.start9 section.lv.lvd .lv-kopf.sehr .lv-lab{font-size:.71rem}}
 @media (max-width:340px){.start9 section.lv.lvd .lv-kopf.eng .lv-lab,.start9 section.lv.lvd .lv-kopf.sehr .lv-lab{font-size:.66rem}}
+/* ===== 10.220 (MiDo 28.12.2026): Lernverskarten jeden Monat gleich hoch · Laden: Vorschau und Rahmen ganz sichtbar ===== */
+.start9 section.lv.lvd.kompakt{display:flex;flex-direction:column;height:15.9rem;box-sizing:border-box}
+.start9 .lvd.kompakt>.lv-kopf,.start9 .lvd.kompakt>.lv-thema,.start9 .lvd.kompakt>.arc-lampen{flex:none}
+.start9 .lvd.kompakt .lvd-rolle{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+.start9 section.lv.lvd.kompakt .lvd-rolle.lang .lv-text{font-size:.84rem;line-height:1.25}
+/* Rahmen malen rundherum über den Avatar hinaus (161 %, Kerzen noch höher): Die Spalte ist so breit wie der ganze Rahmen */
+.kb-buehne{--av:82px;grid-template-columns:calc(var(--av)*1.66) minmax(0,1fr);gap:14px}
+.kb-buehne .podest{width:100%;height:auto;aspect-ratio:1;margin-top:10px}.kb-buehne .kb-av>.av{--s:var(--av)!important;margin:0}
+.tafel>section.kb-buehne{overflow:visible;padding:4px 0 6px!important;min-height:186px}
+.k-rahmen .kb-item .vor{height:66px;padding-top:4px;box-sizing:border-box}.k-rahmen .kb-item .vor>.av{--s:36px!important;margin:0}
+.kb-tabs button>.av{--s:17px!important}
+@media (max-width:375px){.kb-buehne{--av:74px;gap:12px}}
+@media (max-width:340px){.kb-buehne{--av:62px;gap:10px}}
+@media (max-height:760px) and (min-width:350px){.start9 section.lv.lvd.kompakt{height:14.95rem}}
+@media (max-width:340px){.start9 section.lv.lvd .lv-kopf.sehr .lv-lab{font-size:.6rem}}
+/* Lernverse der Gemeinde (Lektionen): alle Karten so hoch wie die höchste, der Vers steht immer ganz da */
+.lv-archiv.gleich{display:grid;grid-auto-rows:1fr}.lv-archiv.gleich>.lvd{display:flex;flex-direction:column}
+.lv-archiv.gleich .lvd-rolle{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+.lv-archiv.gleich section.lv.lvd .lv-text{display:block;-webkit-line-clamp:none;overflow:visible}
+.lv-archiv section.lv.lvd .lv-fuss .lv-btn:first-child{flex:0 1 250px;padding:0 10px;font-size:.82rem;white-space:nowrap}
 </style>
 </head>
 <body>

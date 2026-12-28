@@ -1228,6 +1228,7 @@ const rbAv = (pid, name, gr) => { const r = (rbSpieler || []).find(x => x.id ===
 
 let rbSeite = 0, rbFormat = "status", rbGemeinde = null, rbGegZeigen = true, rbBildNr = 0;
 VIEWS.rueckblick = () => {
+  rbGesehen();
   const D = rbDaten(), m = smInit();
   if (!D.jahr) { go("home"); return; }
   if (rbGemeinde === null && window.LB && LB.alleSpieler) { rbGemeinde = 0; LB.alleSpieler().then(l => { rbSpieler = l || []; rbGemeinde = (l || []).reduce((a, r) => a + (+r.xp || 0), 0); if (current === "rueckblick") VIEWS.rueckblick(); }).catch(() => {}); }
@@ -2108,11 +2109,13 @@ VIEWS.rblink = () => {
 
 /* Start: Banner und einmaliges Fenster */
 /* 10.60: statt Banner ein Eintrag in der Info-Leiste der Kopfzeile; Antippen öffnet ein kleines Overlay. 10.63: eigene Funktion (Nachtrag beim ersten Start) */
+/* 10.220 (MiDo 28.12.2026): Haken und Lämpchen am Event, sobald der Rückblick einmal angesehen (rb.p) oder geteilt (rb.g) wurde. Er bleibt anklickbar. */
+function rbGesehen() { const j = rbJahr(), m = smInit(); if (j && m.rb.p !== j) { m.rb.p = j; save(); } }
 function rbEv() {
   const jahr = rbJahr(); if (!jahr || !S.lbName || current !== "home") return 0;
   const m = smInit();
   const rest = dayNum(`${jahr}-12-31`) - edTag() + 1; /* 10.123, 10.179: ab 29.12. „noch 3 Tage“ als rote Bubble am Ring */
-  if (typeof evSetzen === "function") evSetzen("rb", { ord: 0.5, farbe: "#b38cff", sym: SM_ALBUM_SVG, titel: "Bibeljahr", sub: rest > 0 && rest <= 3 ? `noch ${rest} ${rest === 1 ? "Tag" : "Tage"}` : String(jahr), neu: m.rb.p !== jahr && !(rest > 0 && rest <= 3), klick: () => { if (m.rb.p !== jahr) { m.rb.p = jahr; save(); } rbSeite = 0; go("rueckblick"); } }); /* 10.75: direkt in den Rückblick */
+  if (typeof evSetzen === "function") evSetzen("rb", { ord: 0.5, farbe: "#b38cff", sym: SM_ALBUM_SVG, titel: "Bibeljahr", sub: rest > 0 && rest <= 3 ? `noch ${rest} ${rest === 1 ? "Tag" : "Tage"}` : String(jahr), grau: m.rb.p === jahr || m.rb.g === jahr, neu: m.rb.p !== jahr && !(rest > 0 && rest <= 3), klick: () => { rbSeite = 0; go("rueckblick"); } }); /* 10.75: direkt in den Rückblick */
   return jahr;
 }
 /* ---------- 10.76: Start des Bibeljahrs (26.12. 0 Uhr) – einmalige Infografik beim ersten Öffnen, danach fliegt das Symbol in die Kopfzeile ---------- */
