@@ -8,6 +8,7 @@ Läuft als installierbare Web-App (PWA) auf Android, iPhone und PC, auch offline
 ## Was drin ist
 - **Lektionen** mit Sternen, **Solo-Spiele** (Blitz-Runde, Kette, Lernverse) und „Wer wird Biblionär?“
 - **Arena** mit Duellen gegen andere Spieler, **Rangliste** und Gemeinden
+- **Bibelleseplan 2027** (ab 1.1.2027): von Montag bis Freitag je ein Kapitel des Neuen Testaments lesen, abhaken und im Quiz prüfen
 - **Sammelalbum** mit Manna und Krügen (ab 1.1.2027 auch mit 309 Personen der Bibel), Schätzfrage der Woche, Adventskalender
 
 ## Aufbau
@@ -17,6 +18,7 @@ Statische Dateien ohne Build-Schritt. GitHub Pages liefert den Zweig `main` aus.
 |---|---|
 | Hauptordner | die Live-App (`index.html` mit dem gesamten CSS, `spiel.js` als Kern, `leaderboard.js` als einzige Datenbank-Schicht) |
 | `beta/` | vollständige Kopie der App für den Beta-Kanal, kann neuer sein als Live |
+| `bibel/`, `personen/`, `bau/` | Kapitel des Leseplans, Bilder der Personenkarten und Bilder der Bibelreise (Start 1.7.2027). Sie laden erst beim Ansehen. |
 | `job/` | `version.sh`, `beta-kopieren.sh` und der Sammel-Job für die Ranglisten |
 | `worker/` | Cloudflare-Worker „Slack-Brücke“, stößt auch den Sammel-Job an |
 | `pruefung/` | Prüfprogramme, siehe [pruefung/README.md](pruefung/README.md) |
@@ -24,3 +26,5 @@ Statische Dateien ohne Build-Schritt. GitHub Pages liefert den Zweig `main` aus.
 | `firestore-regeln.txt` | Sicherheitsregeln der Datenbank |
 
 Einrichten, ändern und veröffentlichen: [ANLEITUNG.md](ANLEITUNG.md)
+
+Bibeltext: Schlachter 2000, © Genfer Bibelgesellschaft.
