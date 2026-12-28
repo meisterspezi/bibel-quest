@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.217">
+<html lang="de" data-v="10.218">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -4864,7 +4864,6 @@ body.ed-an .weih-kopf .bk-med{box-shadow:0 3px 8px #0008,0 0 16px var(--edc)}
 .start9 .lampen i.dran{border-color:#ffd75a;color:#ffe9a8}
 .start9 .lampen i.an{color:#4a2c00;border-color:#fff0b0;background:radial-gradient(circle at 40% 32%,#fffef0,#ffd75a 58%,#eda02a);box-shadow:0 0 9px 1px #ffc23a}
 .start9 .lp-karte .lampen,.evk .lampen{margin-top:-9px}
-.evk .lampen i>*{width:17px;height:17px;display:block;object-fit:contain;margin:0}.evk .lampen i:not(.an)>*{opacity:.6}
 @media (max-width:340px){.start9 .lampen{gap:5px}.start9 .lampen span{font-size:.7rem}}
 /* 10.217 Arcade-Stil in Bereichen und Spielen (MiDo 28.12.2026): Leuchtschild, Tafeln, Anzeigetafel, Bildschirm und Automaten-Tasten. Antworten sind immer blau, damit Grün und Rot nur richtig und falsch heißen. Blitz ist orange wie sein Knopf. */
 body{--k:#7fc8ff;--ka:#5b9fd8;--kb:#1d4a86}
@@ -4917,6 +4916,14 @@ body[data-arc="solo"]{--k:#c3a4ff;--ka:#8f68e0;--kb:#38217c}body[data-arc="blitz
 #screen .du-fr{border:3px solid var(--k);border-radius:22px;padding:18px 12px;background:radial-gradient(110% 80% at 50% 0,#36459e 0,#1a2160 55%,#0e1240);box-shadow:0 0 20px -3px var(--k),inset 0 0 0 5px #070a22,inset 0 0 0 6.5px color-mix(in srgb,var(--k) 45%,transparent)}
 #screen .result.erg{border:3px solid var(--k)!important;border-radius:24px!important;box-shadow:0 0 24px -3px var(--k),inset 0 0 0 5px #070a22,inset 0 0 0 6.5px color-mix(in srgb,var(--k) 45%,transparent)!important}
 #screen .timer.knapp{--k:#ff6b6b}.bq3-start{margin-bottom:9px}
+/* 10.218 (MiDo 28.12.2026): langer Startknopf („Wiederholen“) passt neben jeden Monat, Event-Lämpchen ohne Beschriftung, Buch der alten Monate gut sichtbar */
+.evk .lampen span{display:none}.evk .lampen{justify-content:flex-end}
+.start9 .lv-kopf.eng .lv-los{padding:0 10px;font-size:.82rem}.start9 .lv-kopf.eng .lv-los i{margin-left:3px}
+.start9 section.lv.lvd .lv-kopf.eng .lv-lab{font-size:.84rem;letter-spacing:0;margin-right:5px}
+.start9 section.lv.lvd .lv-kopf.sehr .lv-lab{font-size:.78rem}
+.start9 section.lv.lvd:not(.eigen) .lv-kopf .lv-ic.buch{--e1:#f08a5e;--e2:#8f2f1a}
+@media (max-width:375px){.start9 .lv-kopf.eng .lv-los{padding:0 8px;font-size:.76rem}.start9 section.lv.lvd .lv-kopf.eng .lv-lab{font-size:.74rem}.start9 section.lv.lvd .lv-kopf.sehr .lv-lab{font-size:.71rem}}
+@media (max-width:340px){.start9 section.lv.lvd .lv-kopf.eng .lv-lab,.start9 section.lv.lvd .lv-kopf.sehr .lv-lab{font-size:.66rem}}
 </style>
 </head>
 <body>

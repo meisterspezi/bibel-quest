@@ -732,6 +732,8 @@ function lampen(titel, l, id = "") {
   const dran = l.findIndex(x => !x[1]), an = l.filter(x => x[1]).length;
   return `<div class="lampen"${id ? ` id="${id}"` : ""} role="img" aria-label="${titel}: ${an} von ${l.length}"><span>${titel}</span>${l.map((x, i) => `<i class="${x[1] ? "an" : i === dran ? "dran" : ""}">${x[0]}</i>`).join("")}</div>`;
 }
+/* 10.218: lange Monatsnamen und lange Knöpfe („Lernvers November“ + „Wiederholen“) etwas kleiner, damit nichts abgeschnitten wird */
+const lvEng = (titel, knopf) => { const n = titel.length + knopf.length; return n > 25 ? " eng sehr" : n > 22 ? " eng" : ""; };
 /* Lernvers: 5 Stufen und die Prüfung */
 const lvLampen = s => lampen("Geschaffte Stufen", Array.from({ length: LV_MAX + 1 }, (_, i) => [i < LV_MAX ? i + 1 : "★", !!s.b || i < s.st]));
 /* 10.206: eigenes Symbol je Monat 2027 (lernvers-symbole.js), sonst das Buch */
@@ -763,7 +765,7 @@ function lvKarte(k, ort = "home") {
   const monat = aktuell && !s.b ? `<div class="lv-monat"><span class="lvm-tage ${mt ? "an" : ""}">${svg("fire")}${mt} ${mt === 1 ? "Tag" : "Tage"} geübt</span></div>` : "";
   return `<section class="lv lvd ${ort === "home" ? "kompakt" : ""} ${s.b ? "bewahrt" : ""}${eigen ? " eigen" : ""}" data-lvk="${k}" aria-label="${esc(lvName(k))}">
     ${LV_SZENE}${ort === "home" ? "" : LV_KREUZ}
-    <div class="lv-kopf"><span class="lv-ic">${lvSymbol(k)}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${ort === "home" ? kurz : stand}</div>${ort === "home" ? lvLampen(s) : ""}
+    <div class="lv-kopf${ort === "home" ? lvEng(eigen ? "Mein Vers" : "Lernvers " + monatName(k), start[1]) : ""}"><span class="lv-ic${lvSymbol(k) === LV_BUCH ? " buch" : ""}">${lvSymbol(k)}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${ort === "home" ? kurz : stand}</div>${ort === "home" ? lvLampen(s) : ""}
     ${v[2] ? `<div class="lv-thema${v[2].length > 24 ? " lg" : ""}">${lvThemaHtml(v[2])}</div>` : ""}
     <div class="lvd-rolle"><div class="lv-text">${esc(v[0])}</div><div class="lv-ref"><i></i><span>${esc(v[1])}${ort === "home" || eigen ? "" : ` · ${VERS_QUELLE}`}</span></div></div>
     ${ort === "home" ? "" : `${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
@@ -1755,7 +1757,7 @@ function evZaehlen(r) {
   const k = r.closest(".evk"), n = r.children.length, offen = r.querySelectorAll(".ev-m:not(.grau)").length; if (!k) return;
   k.classList.remove("ev-erst"); k.hidden = !n; r.dataset.n = n; r.classList.toggle("ungerade", n % 2 === 1);
   $("evOffen").innerHTML = offen ? `<b>${offen}</b> offen` : "alles geschafft";
-  const la = $("evLampen"); if (la) la.outerHTML = lampen("Erledigt", [...r.children].map((x, i) => [(x.querySelector(".ev-in") || {}).innerHTML || i + 1, x.classList.contains("grau")]), "evLampen"); /* gleiche Reihenfolge wie die Felder */
+  const la = $("evLampen"); if (la) la.outerHTML = lampen("Erledigt", [...r.children].map(x => ["", x.classList.contains("grau")]), "evLampen"); /* gleiche Reihenfolge wie die Felder; ohne Beschriftung (MiDo 28.12.2026), der Name steht nur für Vorlese-Programme dran */
 }
 function evStandMerken(r) {
   const h = [...r.children].filter(x => x.classList.contains("ev-m")).map(x => { const c = x.cloneNode(true); delete c.dataset.alt; return c.outerHTML; });

@@ -90,16 +90,19 @@ function lpFelderVerdrahten(el) {
   el.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.go, b.dataset.arg); });
   el.querySelectorAll("[data-lpzu]").forEach(b => b.onclick = () => { SFX.tap(); toast(b.dataset.lpzu ? "Das Quiz zu diesem Kapitel folgt." : "Erst das Kapitel lesen und am Ende abhaken, dann kommt das Quiz."); });
 }
-/* 10.216: ein Lämpchen je Lesetag dieser Woche (Montag bis Freitag), an = Kapitel gelesen. Freitag, der 1. Januar 2027, gehört zur ersten vollen Woche,
-   sonst stünde dort ein einzelnes Lämpchen. Am Wochenende bleibt die Woche stehen. */
+/* 10.218 (MiDo 28.12.2026): Die Lämpchen der Woche kommen Tag für Tag dazu, montags eines, freitags alle fünf. So kann jeden Tag alles leuchten.
+   An = Kapitel gelesen. Am Wochenende bleibt die Woche stehen, montags beginnt sie neu. */
 function lpWoche() {
-  const montag = n => n - (lpWt(n) + 6) % 7, erste = montag(LP_START) + 7, w = Math.max(erste, montag(lpHeute()));
-  return LP_TAGE.map((n, i) => [n, i]).filter(([n]) => Math.max(erste, montag(n)) === w).map(([n, i]) => [["", "Mo", "Di", "Mi", "Do", "Fr"][lpWt(n)], lpGelesen(i)]);
+  const heute = Math.max(LP_START, lpHeute()), montag = heute - (lpWt(heute) + 6) % 7;
+  return LP_TAGE.map((n, i) => [n, i]).filter(([n]) => n >= montag && n <= heute).map(([n, i]) => [["", "Mo", "Di", "Mi", "Do", "Fr"][lpWt(n)], lpGelesen(i)]);
 }
+/* 10.218 (MiDo 28.12.2026): Die Karte zählt nur die Kapitel, die bis heute dran waren („10 von 10“), jeden Lesetag eines mehr. Wer vorausliest, sieht
+   nie mehr Gelesene als Gesamt. Das ganze Jahr (260) steht in der Übersicht. */
+const lpBisHeute = () => { const heute = Math.max(LP_START, lpHeute()); return Math.max(lpZahl(), LP_TAGE.filter(n => n <= heute).length); };
 function lpKarteHtml() {
   if (!lpAn()) return "";
-  const z = lpZahl();
-  return `<section class="lp-karte" aria-label="Bibelleseplan"><button class="lp-auf" data-go="leseplan" aria-label="Bibelleseplan öffnen, ${z} von ${LP_PLAN.length} Kapiteln gelesen"><span class="lp-md">${svg("kette-bibel")}</span><span class="lp-bd">Bibelleseplan ${LP_JAHR}</span><span class="lp-za"><b>${z}</b> von ${LP_PLAN.length} ›</span></button>${lampen("Gelesen", lpWoche())}${lpFelder(lpDran(), true)}</section>`;
+  const z = lpZahl(), g = lpBisHeute();
+  return `<section class="lp-karte" aria-label="Bibelleseplan"><button class="lp-auf" data-go="leseplan" aria-label="Bibelleseplan öffnen, ${z} von ${g} Kapiteln gelesen"><span class="lp-md">${svg("kette-bibel")}</span><span class="lp-bd">Bibelleseplan ${LP_JAHR}</span><span class="lp-za"><b>${z}</b> von ${g} ›</span></button>${lampen("Gelesen", lpWoche())}${lpFelder(lpDran(), true)}</section>`;
 }
 const lpKarteVerdrahten = () => lpFelderVerdrahten(screen.querySelector(".lp-karte"));
 
