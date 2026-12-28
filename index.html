@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.224">
+<html lang="de" data-v="10.225">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -4983,6 +4983,26 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 .rk-scope .ui,.rk-scope .ui>svg{width:34px;height:34px}.rk-scope .ui{margin-block:-3px;border-radius:50%;background:linear-gradient(135deg,#fff3bd,#f2c14e 45%,#9a6410)}
 .rk-scope .gem-logo{border:0}.rk-scope .gem-logo:has(img){background:#fff}
 @media (max-width:340px){.rk-scope>button{gap:5px;font-size:.74rem}.rk-scope .ui,.rk-scope .ui>svg{width:30px;height:30px}.rk-scope .gem-logo{--s:25px!important}}
+/* 10.225 Laden: kompakte Vorschau, in jeder Rubrik gleich hoch, damit das Sortiment nicht springt */
+.tafel>section.vk{min-height:134px;box-sizing:border-box}
+.vk:not(.ruestung){display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:center}
+.vk .kb-av{display:grid;place-items:center;height:100%;padding-top:8px;box-sizing:border-box}.vk .kb-av>.av{--s:52px!important;margin:0}
+.vk-info{min-width:0;display:grid;gap:5px;align-content:center}
+.vk-kopf{display:flex;align-items:center;gap:8px;min-height:44px}.vk-info .vk-kopf:not(:has(.vk-knopf)){min-height:0}
+.vk-name{flex:1;min-width:0;font:800 1.08rem/1.12 var(--display);color:#fff;overflow-wrap:anywhere;hyphens:auto}
+.vk-nz{flex:1;min-width:0;display:grid;gap:2px}.vk-kopf>.rl-ic.mittel{flex:none}.vk-kopf>.rl-ic.mittel svg{width:42px;height:42px}
+.btn.vk-knopf{flex:none;width:auto;min-width:84px;min-height:44px;margin:0;padding:4px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.88rem;line-height:1.1}
+.vk-knopf b{display:inline-flex;align-items:center;gap:3px;font-size:.86rem;line-height:1}.vk-knopf b svg{width:15px;height:15px}.vk-knopf b svg circle:first-child{stroke:#7a4e0c;stroke-width:1.6}
+.vk-zu{display:flex;align-items:flex-start;gap:5px;font-size:.78rem;font-weight:800;line-height:1.25;color:#ffd98a}.vk-zu>svg{flex:none;width:14px;height:14px;margin-top:1px}
+.vk-text{margin:0;font-size:.78rem;line-height:1.28;color:#cfd6f5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.vk.ruestung .vk-text{-webkit-line-clamp:3}#screen .tafel>.t-kopf:has(+.vk) em{letter-spacing:.02em;text-transform:none}.vk .vk-text.mehr{cursor:pointer}.vk .vk-text.auf{display:block;overflow:visible}
+.vk.ruestung{display:grid;gap:6px;align-content:start}
+.vk-leiter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vk-st{min-width:0;height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff1c}
+.vk-st .rl-ic svg{width:20px;height:20px}.vk-st b{font-size:.8rem}.vk-st small{display:flex;align-items:center;font-size:.76rem;font-weight:800;color:#aab3da}.vk-st small svg{width:13px;height:13px}
+.vk-st:not(.ok) .rl-ic{opacity:.5}.vk-st.jetzt{background:#5fe0b022;border-color:#5fe0b0}.vk-st.next{border:1.5px dashed #f2c14e}.vk-st.next small{color:#f2c14e}
+.vk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:340px){.vk:not(.ruestung){grid-template-columns:76px minmax(0,1fr)}.vk .kb-av>.av{--s:44px!important}.vk-name{font-size:.98rem}.btn.vk-knopf{min-width:74px;padding-inline:8px}.vk-st .rl-ic{display:none}}
 </style>
 </head>
 <body>
