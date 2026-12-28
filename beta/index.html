@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.252">
+<html lang="de" data-v="10.253">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -5007,6 +5007,20 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 .md-truhe,.md-truhe.fertig{--e1:#d8707c;--e2:#54143a}.md-manna,.bk-med[data-em="home"][data-neu]{--e1:#a184ec;--e2:#38217c}.md-tal,.bk-med[data-em="laden"][data-neu]{--e1:#4cc0ae;--e2:#0f4a52}
 .md .mr svg.wg-sym{width:39px;height:39px;top:-4px;filter:none}.md-truhe .mr svg.wg-sym{width:44px;height:44px;top:-3px}.bk-med[data-neu] svg.wg-sym{width:44px;height:44px}
 .tabbar [data-tab="home"]:not(.mit-gem){--e1:#6d8fe8;--e2:#1a2a78}.tabbar [data-tab="home"] .tb-ic svg.wg-sym{width:39px;height:39px;margin:0}
+/* 10.253 Rangliste: Avatare und Rahmen besser erkennbar (MiDos Wahl): Motiv größer, Grund dunkler, Gemeindelogo und Level weiter außen */
+.rrow .avw>.av{--s:46px!important}.rrow{grid-template-columns:28px 68px minmax(0,1fr) auto!important}
+.gk-gold.einzel .gk-p .avw>.av{--s:72px!important}.gk-gold.einzel .gk-p{margin-top:8px}
+.gk-k.einzel .gk-stapel .avw>.av{--s:58px!important}.gk-k.einzel .gk-stapel{margin-block:8px 6px}
+.rrow .av,.gk .av{background:radial-gradient(circle at 50% 38%,#3a50c4,#141d5c 62%,#0a1038);box-shadow:inset 0 0 0 1px #8fa2ff40}
+.rrow .av>svg:not(.av-fr),.gk .av>svg:not(.av-fr){width:80%;height:80%;filter:drop-shadow(0 0 1px #050822) drop-shadow(0 1px 1.5px #050822)}
+.rrow .av>b,.gk .av>b{font-size:1.25em;color:#fff3cf}
+.rrow .av .av-fr,.gk .av .av-fr{filter:saturate(1.15) brightness(1.08) drop-shadow(0 1px 2px #0009)}
+.rrow .avw{margin:3px 0 3px}.rrow .lvc,.rrow .gmc{bottom:-7px}.rrow .lvc{right:-7px}.rrow .gmc{left:-7px}
+.gk .lvc{right:-9px;bottom:-7px}.gk .gmc{left:-9px;bottom:-7px}
+.rrow .avw:not(:has(.av-fr)) .lvc{right:-3px;bottom:-3px}.rrow .avw:not(:has(.av-fr)) .gmc{left:-3px;bottom:-3px}
+.rrow .avw{justify-self:center;margin-right:8px}
+.gk .gk-gp .lvc{right:-1px;bottom:-5px}.gk .gk-gp .gmc{left:-1px;bottom:-5px}
+#rme .avw>.av{--s:42px!important;background:radial-gradient(circle at 50% 38%,#3a50c4,#141d5c 62%,#0a1038)}#rme .av>svg:not(.av-fr){width:78%;height:78%}#rme .lvc,#rme .gmc{transform:scale(.8)}#rme .lvc{right:-9px;bottom:-8px}#rme .gmc{left:-9px;bottom:-8px}
 </style>
 </head>
 <body>
