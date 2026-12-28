@@ -366,7 +366,7 @@ try { document.fonts.ready.then(() => { try { smHudPlatz(); } catch (e) {} }); d
   if (!smFrei()) { setTimeout(() => { try { smHudBauen(); renderHud(); } catch (e) {} }, Math.min(2147000000, SM_START - Date.now() + 1500)); return; } /* 10.0: erscheint um 08:00 auch bei offener App */
   const tal = $("hTalBtn"); if (!tal || $("hGoldBtn")) return;
   const b = document.createElement("button"); b.className = "md md-manna"; b.id = "hGoldBtn"; b.setAttribute("aria-label", "Manna – zum Sammelalbum");
-  b.innerHTML = `<span class="mr" aria-hidden="true">${SM_ALBUM_SVG}</span><em id="hGold">0</em><span class="tb-punkt" id="tbKrug" hidden aria-label="Ein Krug kann geöffnet werden"></span>`;
+  b.innerHTML = `<span class="mr" aria-hidden="true">${albumSym("ha")}</span><em id="hGold">0</em><span class="tb-punkt" id="tbKrug" hidden aria-label="Ein Krug kann geöffnet werden"></span>`;
   tal.insertAdjacentElement("beforebegin", b); /* 10.206: Reihenfolge Schatztruhe, Sammelalbum, Laden */
   b.onclick = () => { SFX.tap(); go(smGemischt() && smVoll() ? "personen" : "album"); };
   smHud(0); setTimeout(() => { try { smHudPlatz(); } catch (e) {} }, 300);
@@ -507,14 +507,13 @@ VIEWS.album = () => {
     : `<button class="sm-krug-kn${art === "gold" || art === "geschenk" ? "" : " aus"}" id="smKrugKn">${smKrugIc(art === "geschenk" ? "silber" : (m.kz + 1) % SM_TREUE === 0 ? smSiebterStil() : "bronze")}<span><b>${art === "geschenk" ? "Geschenk-Krug öffnen" : "Krug öffnen"}</b><small>${art === "geschenk" ? `${smGeschenke()} ${smGeschenke() === 1 ? "Geschenk" : "Geschenke"} bereit` : art === "tag" ? "Heute schon 3 Krüge – morgen wieder" : art === "arm" ? `Noch ${SM_KRUG_PREIS - gold} Manna – spiel eine Runde!` : `${SM_KRUG_KARTEN} Karten · ${SM_KRUG_PREIS} Manna`}</small></span>${art === "gold" ? `<i class="sm-preis">${SM_GOLD_SVG}${SM_KRUG_PREIS}</i>` : ""}</button>`;
   const gruppen = GROUPS.map((g, gi) => { const idx = ALL.map((b, i) => b.gi === gi ? i : -1).filter(i => i >= 0), n = idx.filter(i => m.album[i] > 0).length;
     return `<section class="sm-gruppe"><div class="sm-gk"><b>${esc(g.name)}</b><span>${n} / ${idx.length}</span></div><div class="sm-raster">${idx.map(i => smKarteHtml(i, m.album[i])).join("")}</div></section>`; }).join("");
-  screen.innerHTML = `${bereichKopf("home", { ic: "book", t: "Sammelalbum", sub: smKopfStufen() })}
+  screen.innerHTML = `${bereichKopf("home", { sym: albumSym("ba"), t: "Sammelalbum", sub: smKopfStufen() })}
     ${SM_WEITER && smVoll() ? `<p class="sm-hinw">Alle 66 Karten in Gold – dein Album ist vollendet! Neues Gold sammelst du im Goldsack.</p>` : ""}
     ${krugKarte}
     ${leiste}
     <p class="sm-hinw sm-wahl" id="smWahl" hidden></p>
     ${gruppen}
 `; /* 10.4: Teilen-Knopf und Erklärtext entfernt */
-  { const med = screen.querySelector(".bk-med"); if (med) med.innerHTML = SM_ALBUM_SVG; } /* 9.88: Album-Buch mit „66“ */
   wireGo();
   const kk = $("smKrugKn"); if (kk) kk.onclick = () => { if (kk.classList.contains("aus")) { SFX.tap(); return; } SFX.tap(); const o = smKrugKaufen(); if (o) smKrugBuehne(o, false); };
   const gk = $("smGeschenkKn"); if (gk) gk.onclick = () => { SFX.tap(); const o = smKrugKaufen("geschenk"); if (o) smKrugBuehne(o, false); };

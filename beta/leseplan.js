@@ -42,15 +42,16 @@ const lpRing = z => `<span class="lp-ring" style="--p:${(z / LP_PLAN.length * 10
 /* Was ist dran? Heute lesen → Quiz von heute → älteste Lücke → fertig */
 function lpDran() {
   const t = lpHeute(), h = LP_TAGE.indexOf(t);
-  if (t < LP_START) return { k: "Ab 1. Januar", i: 0, kn: "Ansehen", plan: true };
-  if (h >= 0 && !lpGelesen(h)) return { k: "Heute lesen", i: h, kn: "Lesen" };
-  if (h >= 0 && lpHatQuiz(h) && !lpBestanden(h)) return { k: "Heute gelesen", i: h, kn: "Quiz", quiz: true };
+  if (t < LP_START) return { k: "Ab 1. Januar", i: 0 };
+  if (h >= 0 && !lpGelesen(h)) return { k: "Heute lesen", i: h };
+  if (h >= 0 && lpHatQuiz(h) && !lpBestanden(h)) return { k: "Heute gelesen", i: h };
   const offen = LP_TAGE.findIndex((n, i) => n < t && !lpGelesen(i));
-  if (offen >= 0) return { k: "Nachholen", i: offen, kn: "Lesen" };
-  if (t === LP_ENDE) return { k: "Geschafft", t: "Freu dich!", kn: "Ansehen", plan: true };
-  return h >= 0 ? { k: "Für heute geschafft", i: h, kn: "Plan", plan: true } : { k: "Wochenende", t: "Reflektieren", kn: "Plan", plan: true };
+  if (offen >= 0) return { k: "Nachholen", i: offen };
+  if (t === LP_ENDE) return { k: "Geschafft", t: "Freu dich!" };
+  return h >= 0 ? { k: "Für heute geschafft", i: h } : { k: "Wochenende", t: "Reflektieren" };
 }
 /* 10.182: „Zwei Felder“ (MiDo 27.12.): links lesen, rechts das Quiz. Was dran ist, leuchtet golden.
+   10.212 (MiDo 28.12.): kein Knopf „Ansehen Plan“ mehr, rechts steht immer das Quiz. Zum Plan führt „… von 260 ›“ oben.
    10.187 (MiDo): Hier wird nicht abgehakt. Ein Tipp öffnet das Kapitel, der Haken kommt nach dem Lesen am Ende des Textes.
    d = { k: Zeile oben, i: Kapitel } oder { k, t } an Tagen ohne Kapitel */
 const LP_SCHLOSS = `<svg viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="9" width="16" height="12" rx="3" fill="#cfd6ff"/><path d="M5.5 9V6.500a4.500 4.500 0 0 1 9 0V9" fill="none" stroke="#cfd6ff" stroke-width="2.600"/></svg>`.replace(/(\.\d)00/g, "$1");
@@ -74,10 +75,14 @@ function lpFelder(d, bild) {
   const vb = bild ? `<i class="lp-vb" style="background-image:${lpBildCss(d.i)}" aria-hidden="true"></i>` : "";
   const kurz = x => x.replace(/&shy;/g, "").length;
   const feld = (kl, attr, klein, gross, rechts) => `<div class="lp-fe ${kl}"><button class="lp-ft" ${attr}><span><small>${klein}</small><b${kurz(gross) > 13 ? ' class="lang"' : kurz(gross) > 10 ? ' class="mit"' : ""}>${gross}</b></span>${rechts}</button></div>`;
-  if (d.t || d.plan && lpHeute() < LP_START) return `<div class="lp-felder${bild ? " mit-bild" : ""}">${vb}${feld("", 'data-go="leseplan"', d.k, d.t || lpNameH(d.i), "")}${feld("dran", 'data-go="leseplan"', "Ansehen", bild ? "Plan" : "Leseplan", '<i class="lp-pf" aria-hidden="true">›</i>')}</div>`;
+  const quiz = (i, kl, klein, rechts, attr = `data-go="lesequiz" data-arg="${i}"`) => feld(kl, attr, klein, "Quiz", rechts), pfeil = '<i class="lp-pf" aria-hidden="true">›</i>', haken = '<span class="lp-c an" aria-hidden="true"><i>✓</i></span>';
+  if (d.t) { /* Tage ohne Kapitel: rechts das älteste offene Quiz, sonst das zuletzt gelesene Kapitel als fertig */
+    const l = LP_PLAN.map((_, i) => i).filter(i => lpGelesen(i) && lpHatQuiz(i)), offen = l.find(i => !lpBestanden(i));
+    return `<div class="lp-felder${bild ? " mit-bild" : ""}">${vb}${feld("", 'data-go="leseplan"', d.k, d.t, "")}${offen !== undefined ? quiz(offen, "dran", "offen", pfeil) : l.length ? quiz(l[l.length - 1], "", "fertig", haken) : ""}</div>`;
+  }
   const i = d.i, ok = lpGelesen(i), q = lpBestanden(i), hat = lpHatQuiz(i);
-  return `<div class="lp-felder${bild ? " mit-bild" : ""}">${vb}${feld(ok ? "" : "dran", `data-go="lesetag" data-arg="${i}"`, ok ? "Gelesen" : d.k, lpNameH(i), ok ? '<span class="lp-c an" aria-hidden="true"><i>✓</i></span>' : '<i class="lp-pf" aria-hidden="true">›</i>')}${
-    feld(ok && hat && !q ? "dran" : ok ? "" : "zu", hat && ok ? `data-go="lesequiz" data-arg="${i}"` : `data-lpzu="${hat ? "" : 1}"`, q ? bild ? "fertig" : "Bestanden" : !hat ? bild ? "folgt" : "Folgt noch" : ok ? "Jetzt starten" : bild ? "danach" : "5 Fragen", "Quiz", ok && hat && !q ? '<i class="lp-pf" aria-hidden="true">›</i>' : `<span class="lp-c${q ? " an" : ""}" aria-hidden="true"><i>${q ? "✓" : LP_SCHLOSS}</i></span>`)}</div>`;
+  return `<div class="lp-felder${bild ? " mit-bild" : ""}">${vb}${feld(ok ? "" : "dran", `data-go="lesetag" data-arg="${i}"`, ok ? "Gelesen" : d.k, lpNameH(i), ok ? haken : pfeil)}${
+    quiz(i, ok && hat && !q ? "dran" : ok ? "" : "zu", q ? bild ? "fertig" : "Bestanden" : !hat ? bild ? "folgt" : "Folgt noch" : ok ? bild ? "starten" : "Jetzt starten" : bild ? "danach" : "5 Fragen", q ? haken : ok && hat ? pfeil : `<span class="lp-c" aria-hidden="true"><i>${LP_SCHLOSS}</i></span>`, hat && ok ? undefined : `data-lpzu="${hat ? "" : 1}"`)}</div>`;
 }
 /* Felder bedienen */
 function lpFelderVerdrahten(el) {
