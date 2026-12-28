@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.231">
+<html lang="de" data-v="10.232">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -4938,7 +4938,7 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 .rrow.wahl:has(.av-fr){grid-template-columns:auto minmax(0,1fr) auto!important}.rrow.wahl>.av:has(.av-fr){margin:calc(var(--s)*.36) calc(var(--s)*.34) calc(var(--s)*.32) calc(var(--s)*.2)}
 .pf3-ausweis .pf2-rang{white-space:normal;line-height:1.3;border-radius:12px;padding:2px 10px}.im-kopf>div{text-align:left}
 .pf3-ausweis:has(.av-fr),.im-kopf:has(.av-fr),.vg-kopf:has(.av-fr){column-gap:4px}
-.rk-scope>button:first-child{flex-grow:1.35}
+.rk-scope>button{flex:1 1 0!important;min-width:0} /* 10.232 (MiDo): Gemeinde und Welt genau halb und halb */
 .rk-scope .ui,.rk-scope .ui>svg{width:34px;height:34px}.rk-scope .ui{margin-block:-3px;border-radius:50%;background:linear-gradient(135deg,#fff3bd,#f2c14e 45%,#9a6410)}
 .rk-scope .gem-logo{border:0}.rk-scope .gem-logo:has(img){background:#fff}
 @media (max-width:340px){.rk-scope>button{gap:5px;font-size:.74rem}.rk-scope .ui,.rk-scope .ui>svg{width:30px;height:30px}.rk-scope .gem-logo{--s:25px!important}}
@@ -4996,6 +4996,9 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 .bq5-buehne.weih .tafel{background:linear-gradient(180deg,#22386f,#141c46 70%)}
 .bq5-buehne.auf .weih-haube{top:-8px;height:15px}
 .bq5-buehne.weih .zv2-ring::after{display:none}
+/* 10.232: Halb und halb passt auch auf schmalen Handys: Logo und Schrift dort etwas kleiner */
+@media (max-width:379px){.rk-scope>button{gap:5px;font-size:.76rem;letter-spacing:-.01em}.rk-scope .ui,.rk-scope .ui>svg{width:28px;height:28px}.rk-scope .gem-logo{--s:23px!important}}
+@media (max-width:340px){.rk-scope>button{gap:4px;font-size:.7rem}.rk-scope .ui,.rk-scope .ui>svg{width:24px;height:24px}.rk-scope .gem-logo{--s:20px!important}}
 </style>
 </head>
 <body>
