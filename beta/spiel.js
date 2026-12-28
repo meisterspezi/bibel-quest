@@ -2016,6 +2016,22 @@ function edNeuPruefen() {
     m.classList.add("ed-neu-m"); m.dataset.frei = "1"; try { SFX.tap(); } catch (e) {}
   }, 900);
 }
+/* 10.230 (MiDos Wahl C): Mitglieder sehen links unten das Logo ihrer Gemeinde statt der Startsonne, Gäste behalten die Sonne.
+   Das zuletzt gezeigte Logo merkt sich das Gerät, damit beim Start nichts umspringt, solange die Gemeinden noch laden. */
+const TAB_GEM_LS = "bq-tabgem";
+function tabGemSetzen() {
+  const b = document.querySelector('#tabbar [data-tab="home"]'); if (!b) return;
+  const id = S.gem || (S.lbName ? GEM_STANDARD : "gast");
+  let g = id === "gast" ? null : gemInfo(id);
+  try {
+    if (g && id !== GEM_STANDARD) { const t = JSON.stringify({ id, name: g.name, logo: g.logo || "" }); if (localStorage.getItem(TAB_GEM_LS) !== t) localStorage.setItem(TAB_GEM_LS, t); }
+    else if (!g && id !== "gast") { const m = JSON.parse(localStorage.getItem(TAB_GEM_LS) || "null"); if (m && m.id === id) g = m; }
+  } catch (e) {}
+  if (!g && id !== "gast" && window.LB && LB.ok) gemLaden(); /* andere Gemeinde, auf diesem Gerät noch unbekannt: einmal holen, danach zeichnet gemLaden neu */
+  const stand = g ? id + "|" + g.name + "|" + (g.logo || "") : "";
+  if (b.dataset.gem === stand) return; b.dataset.gem = stand;
+  b.classList.toggle("mit-gem", !!g); b.querySelector(".tb-ic").innerHTML = g ? gemLogoHtml(g, 36).replace(' loading="lazy"', "") : svg("sun");
+}
 function tabbarSetzen(name) {
   const nav = $("tabbar"); if (!nav) return;
   const aktiv = name in TAB_VON ? TAB_VON[name] : name;
@@ -2025,7 +2041,7 @@ function tabbarSetzen(name) {
     nav.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.tab); });
     nav.dataset.fertig = "1";
   }
-  tbDuSetzen();
+  tabGemSetzen(); tbDuSetzen();
   nav.querySelectorAll("[data-tab]").forEach(b => { const an = b.dataset.tab === aktiv; b.classList.toggle("an", an); if (an) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
 const screen = $("screen");
@@ -4033,6 +4049,7 @@ async function gemLaden(neu) {
         if (eig !== "gast") toast(`${svg("people")}<div><b>Willkommen bei ${esc(gemName(eig))}!</b><div class="small muted">Der Verwalter hat dich freigeschaltet.</div></div>`);
       }
     }
+    tabGemSetzen();
     return alt !== JSON.stringify([GEM, GEM_ZUORD, ANTRAG]);
   } catch (e) { if (!gemGeladen) gemFehler = true; return false; } /* 9.30: Laden gescheitert → alter Ersatzwert statt dauerhaft leerer Münzen */
 }
@@ -4047,6 +4064,7 @@ async function gemUebernehmen(pid, remote) {
   else S.gemGesendet = S.gem; /* nichts bekannt: lieber nichts senden als ungefragt „Gast“ */
   S.gemNeu = false;
   if (S.gem === GEM_STANDARD) jokerLaden(true).catch(() => {}); else if (S.gem === "gast") jokerSperren();
+  tabGemSetzen();
 }
 let gemSendenLaeuft = false;
 function gemSenden() {
@@ -4060,7 +4078,7 @@ function gemSenden() {
     return L.gemSetzen(pid, S.lbName, g).then(() => { if (pid === S.pid) { S.gemGesendet = g; save(); } GEM_ZUORD[pid] = g; });
   }).catch(() => {}).finally(() => { gemSendenLaeuft = false; });
 }
-function gemNeuZeichnen() { if (["rank", "ich", "profil", "zusammen", "gegner", "shop"].includes(current)) frisch(); }
+function gemNeuZeichnen() { tabGemSetzen(); if (["rank", "ich", "profil", "zusammen", "gegner", "shop"].includes(current)) frisch(); }
 /* Gemeinde eintragen / wechseln: Gemeinde wählen → Passwort (Ort der Gemeinde) */
 function gemBeitreten() {
   const m = modal(`<div id="gbBox"></div>`); m.dataset.frei = "1";
