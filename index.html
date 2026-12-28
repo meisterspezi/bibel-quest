@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.226">
+<html lang="de" data-v="10.228">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -769,31 +769,7 @@ button.tq-preis{font:inherit;color:inherit;cursor:pointer}
 .truhe-fx{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;
  background:radial-gradient(60% 45% at 50% 42%,#2b2a6a,#070a1c 75%);opacity:0;transition:opacity .3s}
 .truhe-fx.an{opacity:1}.truhe-fx.weg{opacity:0}
-.tf-strahlen{position:absolute;left:50%;top:40%;width:900px;height:900px;margin:-450px 0 0 -450px;opacity:0;transform:scale(.4);
- background:repeating-conic-gradient(from 0deg,#fff3b033 0deg 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 70%);mask:radial-gradient(closest-side,#000 15%,transparent 70%);transition:opacity .5s,transform .8s cubic-bezier(.2,.9,.3,1.2)}
-.truhe-fx.offen .tf-strahlen{opacity:1;transform:scale(1);animation:drehen 14s linear infinite}
 @keyframes drehen{to{rotate:360deg}}
-.tf-blitz{position:absolute;left:50%;top:40%;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fffbe6;opacity:0;pointer-events:none}
-.truhe-fx.offen .tf-blitz{animation:blitz .7s ease-out}
-@keyframes blitz{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(70)}}
-.tf-buehne{position:relative;width:200px;height:200px;display:grid;place-items:center;margin-top:-40px}
-.tf-truhe{width:190px;height:190px;transform:translateY(-120vh) scale(.4);transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
-.tf-truhe svg{width:100%;height:100%;filter:drop-shadow(0 14px 18px #000a)}
-.truhe-fx.an .tf-truhe{transform:none}
-.truhe-fx.wackeln .tf-truhe{animation:truheWackeln .3s ease-in-out infinite}
-.truhe-fx.wackeln .tf-truhe svg{filter:drop-shadow(0 0 calc(10px + 20px * var(--g,0)) #f2c14e) drop-shadow(0 14px 18px #000a);animation:glut 1s ease-in forwards}
-@keyframes glut{from{--g:0;filter:drop-shadow(0 0 4px #f2c14e88) drop-shadow(0 14px 18px #000a)}to{filter:drop-shadow(0 0 30px #f2c14e) drop-shadow(0 14px 18px #000a)}}
-@keyframes truheWackeln{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-7deg) scale(1.04)}75%{transform:rotate(7deg) scale(1.04)}}
-.truhe-fx.offen .tf-truhe{animation:aufspringen .5s cubic-bezier(.3,1.6,.5,1)}
-.truhe-fx.offen .tf-truhe svg{filter:drop-shadow(0 0 34px #f2c14e) drop-shadow(0 14px 18px #000a)}
-@keyframes aufspringen{0%{transform:scale(.85)}60%{transform:scale(1.15) translateY(-8px)}100%{transform:scale(1)}}
-.tf-muenze{position:absolute;left:50%;top:45%;width:26px;height:26px;margin:-13px;opacity:0}
-.tf-muenze svg{width:100%;height:100%;filter:drop-shadow(0 0 6px #f2c14e)}
-.truhe-fx.offen .tf-muenze{animation:muenzeFliegt 1.3s cubic-bezier(.15,.7,.4,1) var(--v) forwards}
-@keyframes muenzeFliegt{0%{opacity:1;transform:translate(0,0) scale(.3) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 140px)) scale(1) rotate(var(--r))}}
-.tf-funke{position:absolute;left:50%;top:42%;width:4px;height:34px;margin:-17px -2px;border-radius:2px;background:linear-gradient(#fff,#f2c14e00);opacity:0;transform:rotate(var(--w)) translateY(-40px)}
-.truhe-fx.offen .tf-funke{animation:funke .8s ease-out var(--v) forwards}
-@keyframes funke{0%{opacity:1;transform:rotate(var(--w)) translateY(-30px) scaleY(.4)}100%{opacity:0;transform:rotate(var(--w)) translateY(-150px) scaleY(1.2)}}
 .tf-lohn{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:250px}
 .tf-lohn>*{opacity:0;transform:translateY(30px) scale(.6)}
 .truhe-fx.lohn .tf-lohn>*{animation:lohnRein .55s cubic-bezier(.3,1.6,.5,1) forwards}
@@ -816,22 +792,6 @@ button.tq-preis{font:inherit;color:inherit;cursor:pointer}
 .tq.done{--tq:#f2c14e}
 .tq.done .tq-zahl{color:#ffe39a}
 .tq-preis.bereit .tp-auf{margin-top:2px}
-.tf-truhe{position:relative}
-.tf-schloss{position:absolute;width:38px;height:38px;left:calc(var(--x) / 64 * 100% - 19px);top:calc(28.5 / 64 * 100%);filter:drop-shadow(0 3px 3px #0008)}
-.tf-schloss svg{width:100%;height:100%}
-.tf-klick{position:absolute;left:50%;top:62%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff8d8;opacity:0}
-.tf-schl{position:absolute;width:44px;height:44px;left:calc(var(--x) / 64 * 100% - 22px);top:calc(28.5 / 64 * 100% - 22px);opacity:0;
- transform:translate(var(--sx),340px) rotate(-200deg) scale(1.6);transition:transform .65s cubic-bezier(.3,1.25,.5,1) var(--v),opacity .2s var(--v);filter:drop-shadow(0 0 10px #f2c14e)}
-.tf-schl svg{width:100%;height:100%}
-.truhe-fx.schluessel .tf-schl{opacity:1;transform:rotate(90deg)}
-.truhe-fx.drehen .tf-schl{animation:schlDrehen .35s ease-in-out var(--v) forwards}
-@keyframes schlDrehen{0%{transform:rotate(90deg) scaleY(1)}50%{transform:rotate(90deg) scaleY(-.2)}100%{transform:rotate(90deg) scaleY(-1)}}
-.truhe-fx.drehen .tf-klick{animation:klickBlitz .45s ease-out calc(var(--v) + .2s)}
-@keyframes klickBlitz{0%{opacity:1;transform:scale(1);box-shadow:0 0 12px 6px #f2c14e}100%{opacity:0;transform:scale(9);box-shadow:0 0 30px 10px #f2c14e00}}
-.truhe-fx.loesen .tf-schloss,.truhe-fx.loesen .tf-schl{animation:schlossAb .6s cubic-bezier(.5,-.4,.7,1) var(--v) forwards}
-@keyframes schlossAb{0%{opacity:1;transform:translateY(0) rotate(0)}30%{transform:translateY(-14px) rotate(-12deg)}100%{opacity:0;transform:translateY(120px) rotate(40deg)}}
-.truhe-fx.loesen .tf-schl{animation-name:schlAb}
-@keyframes schlAb{0%{opacity:1;transform:rotate(90deg) scaleY(-1)}100%{opacity:0;transform:translateY(-80px) rotate(180deg) scale(.4)}}
 
 /* ===== Reiter „Schatz“ ===== */
 .tabbar .tb-badge{position:absolute;top:1px;left:calc(50% + 4px);min-width:24px;height:16px;padding:0 5px;border-radius:999px;background:linear-gradient(#ffe39a,#d99c25);color:#2a1d02;font:900 .6rem/16px var(--body);box-shadow:0 0 0 2px #151a3d,0 0 8px #f2c14e88;text-align:center}
@@ -4834,7 +4794,6 @@ body.ed-an .weih-kopf .bk-med{box-shadow:0 3px 8px #0008,0 0 16px var(--edc)}
 .md-truhe.fertig{--e1:#ffcf4a;--e2:#a04a08}.md-truhe.fertig .mr{box-shadow:0 0 14px #ffc83acc}.md-truhe.fertig em{background:linear-gradient(#fff3b8,#ffc02e);color:#6a2a04;font-size:.68rem;padding:0 5px}
 .md-manna{--c:#c3a4ff;--e1:#b692f4;--e2:#3d1f8c}.md-tal{--c:#86dc78;--e1:#8ee08a;--e2:#14603a}
 .bk-med[data-neu] svg{width:46px;height:46px}.bk-med[data-em="home"][data-neu]{--e1:#b692f4;--e2:#3d1f8c}.bk-med[data-em="laden"][data-neu]{--e1:#8ee08a;--e2:#14603a}
-.tf-schloss{width:32px;height:32px;left:calc(var(--x) / 64 * 100% - 16px);top:calc(var(--y) / 64 * 100% - 18px)}.tf-schl{top:calc(var(--y) / 64 * 100% - 38px)}
 /* 10.213 Fußleiste: das getippte Symbol hüpft frei über den Rahmen, statt abgeschnitten zu werden. Events mit Kalender */
 .tabbar{overflow:visible}.tabbar button.an{z-index:1}
 .start9 .evk .lp-md svg{width:42px;height:42px;margin:-4px;filter:drop-shadow(0 2px 2px #0008)}
@@ -5013,6 +4972,17 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 #screen .opts .opt:not(.right,.wrong),#screen .lp-a .bib-opt:not(.richtig,.falsch),#screen .bib-antw .bib-opt:not(.richtig,.falsch,.eingeloggt),#screen .vl-wahl .vl-opt:not(.richtig,.falsch,.gewaehlt){color:#fff;border-color:#5566b8!important;background:linear-gradient(180deg,#2b3678,#1c2455)!important;box-shadow:0 4px 0 #0b0e26,0 8px 12px #0007!important}
 #screen .vl-wahl .vl-opt{font-size:1.08rem}
 @media (max-width:340px){#screen .spielkarte{padding:20px 10px!important}#screen .spielkarte .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px!important}#screen .spielkarte .opt{padding-left:3px;padding-right:3px;font-size:.95rem}}
+/* ===== 10.227 Schatztruhe „Selbst aufschließen“ (MiDo 28.12.2026) ===== */
+.truhe-fx{display:block}.truhe-fx canvas,.trs-bild{position:absolute;left:0;top:0}.trs-vorn{pointer-events:none}.trs-bild{overflow:visible}
+.trs-tippen{position:absolute;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.trs-tipp{position:absolute;left:0;right:0;margin:0;text-align:center;font:800 1.15rem var(--body);color:#ffe39a;text-shadow:0 2px 8px #000;transition:opacity .25s}
+.truhe-fx .tf-lohn{position:absolute;left:0;right:0;min-height:0;gap:9px;padding-inline:10px;pointer-events:none}.truhe-fx.lohn .tf-lohn{pointer-events:auto}
+.trs-karten{display:flex;justify-content:center;gap:8px}.trs-karten .tf-karte{padding:8px 12px}.trs-karten .tf-karte b{font-size:1.6rem}.trs-karten .tf-tal svg{width:27px;height:27px}.trs-karten .tf-tal span{display:none}
+@media (max-width:340px){.trs-karten{gap:5px}.trs-karten .tf-karte{padding:7px 9px}.trs-karten .tf-karte b{font-size:1.35rem}}
+/* ===== 10.228 (MiDo 28.12.2026): Lernvers immer in großer Schrift, lvPassen() verkleinert nur zu lange Verse ===== */
+.start9 .lvd.kompakt .lvd-rolle{padding:5px 12px}
+.start9 section.lv.lvd.kompakt .lvd-rolle .lv-text{line-height:1.2;text-wrap:balance}
+.start9 section.lv.lvd.kompakt .lv-ref{margin-top:3px;font-size:.78rem;line-height:1.2}
 </style>
 </head>
 <body>

@@ -771,7 +771,24 @@ function lvKarte(k, ort = "home") {
     ${ort === "home" ? "" : `${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
     <div class="lv-fuss">${fuss}</div>`}</section>`;
 }
+/* 10.228 (MiDo): Lernverse auf der Startseite haben immer dieselbe große Schrift (LV_GROSS). Nur wenn ein Vers zu lang für die Rolle ist,
+   wird er gerade so viel kleiner, dass er ganz hineinpasst. Die Karte bleibt jeden Monat gleich hoch. */
+const LV_GROSS = 21;
+function lvPassen(wurzel) {
+  wurzel.querySelectorAll(".lvd-rolle").forEach(rolle => {
+    if (!rolle.closest(".lvd.kompakt") || !rolle.clientHeight) return;
+    const text = rolle.querySelector(".lv-text"), stelle = rolle.querySelector(".lv-ref");
+    text.style.fontSize = "10px";
+    const cs = getComputedStyle(rolle), platz = rolle.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - stelle.offsetHeight - parseFloat(getComputedStyle(stelle).marginTop);
+    const passt = px => { text.style.fontSize = px + "px"; return text.offsetHeight <= platz && text.scrollWidth <= text.clientWidth; };
+    let px = LV_GROSS; while (px > 12 && !passt(px)) px -= .25;
+  });
+}
+const lvPassenAlle = () => { try { lvPassen(screen); } catch (e) {} };
+window.addEventListener("resize", lvPassenAlle);
+if (document.fonts && document.fonts.ready) { document.fonts.ready.then(lvPassenAlle); document.fonts.addEventListener("loadingdone", lvPassenAlle); }
 function lvVerdrahten() {
+  lvPassen(screen);
   screen.querySelectorAll("[data-lvk]").forEach(karte => {
     const k = karte.dataset.lvk, v = lvV(k); if (!v) return;
     karte.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.go, b.dataset.arg); });
@@ -806,7 +823,7 @@ function lvStartVerdrahten(box) {
   const nachbar = k => {
     const t = document.createElement("div"); t.innerHTML = lvKarte(k);
     const el = t.firstElementChild; el.classList.add("lv-nachbar"); el.setAttribute("aria-hidden", "true"); el.inert = true;
-    buehne().appendChild(el); return el;
+    buehne().appendChild(el); lvPassen(el); return el;
   };
   const setze = (el, x, p) => { /* x = Verschiebung in px, p = Anteil 0…1 der Bewegung (für Tiefe und Licht) */
     if (!el) return; const q = Math.min(1, Math.abs(p));
@@ -2140,9 +2157,66 @@ const truheZu = (k = 0) => symSvg(TRUHE_DEFS, `<g stroke="#3e1f08" stroke-width=
   ${truheDeckelBand(.06)}${truheDeckelBand(.77)}<path d="M14.5 11.3L45 14.5" stroke="#fff" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/>${TRUHE_KORPUS}
   ${k < 0 ? "" : SCHLOSS_X.map((x, i) => truheSchloss(x, SCHLOSS_Y[i], i < k, .98)).join("")}`);
 const TRUHE_ZU = truheZu(3);
-const TRUHE_AUF = symSvg(TRUHE_DEFS, `<path d="M5 31L10 7Q34 0 58 6L59.5 28L43 36Z" fill="url(#trSamt)" stroke="#3e1f08" stroke-width="1.6" stroke-linejoin="round"/>${truheGold("M8.8 13L10 6Q34 -2 58 4.5L58.5 11Q33 4.5 8.8 13Z")}
-  ${truheMuenzen([[13, 28, 5], [22, 23, 5], [33, 21, 5.2], [44, 22, 5], [53, 25, 4.8], [18, 31, 4.8], [28, 29.5, 5.2], [39, 30, 5.2], [48, 30, 5]])}<path d="M34 9L39 14L34 21L29 14Z" fill="#e0344a" stroke="#5a0a18" stroke-width="1.2"/><path d="M29 14H39M34 9V21" stroke="#ffb0b8" stroke-width=".8"/>
-  ${TRUHE_KORPUS}${truheSchloss(24, 41.5, true, 1.5)}${truheMuenzen([[7, 57, 4.2], [49, 59, 4.4], [57, 56, 4]])}`);
+/* 10.227 Schatztruhe räumlich: Deckel dreht sich um das Scharnier, Münzen liegen als Haufen in derselben schrägen Ansicht.
+   Achsen: x = Breite (0–1), y = Tiefe (0 vorn, 1 hinten), z = Höhe über dem Rand (Bildpunkte im 64er-Feld) */
+const TK = (() => {
+  const T = 24, H = 18.5, f = n => n.toFixed(1);
+  const pt = (x, y, z) => [5 + 38 * x + 16.5 * y, 32 + 4 * x - 7 * y - z];
+  const poly = l => "M" + l.map(p => f(p[0]) + " " + f(p[1])).join("L") + "Z";
+  const mix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); t = Math.max(0, Math.min(1, t)); return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"; };
+  const verlauf = (l, t) => { t = Math.max(0, Math.min(.999, t)) * (l.length - 1); return mix(l[t | 0], l[(t | 0) + 1], t % 1); };
+  const HOLZ = ["#4a240c", "#8a4e22", "#b87238", "#e6ac68"], GOLD = ["#8a540e", "#d79a2a", "#f7c948", "#fff3bd"], SAMT = ["#3c0510", "#7a1020", "#b3223a", "#d5445a"];
+  let nr = 0; const N = 20, profil = Array.from({ length: N + 1 }, (_, i) => { const w = Math.PI * i / N, c = Math.cos(w), s = Math.sin(w); return [T / 2 * (1 + Math.sign(c) * Math.abs(c) ** .8), H * s ** .72]; });
+  const dreh = (a, b, g) => { const c = Math.cos(g), s = Math.sin(g); return [a * c - b * s, a * s + b * c]; };
+  const lp = (x, a, b, g) => { const [q, r] = dreh(a, b, g); return pt(x, 1 - q / T, r); };
+  const flaeche = q => { let s = 0; q.forEach((p, i) => { const n = q[(i + 1) % q.length]; s += p[0] * n[1] - n[0] * p[1]; }); return s; };
+  const BAND = [[.06, .23], [.77, .94]];
+  /* Deckel im Winkel g (Grad): 0 = zu, etwa 105 = offen */
+  function deckel(grad) {
+    const g = grad * Math.PI / 180, innen = [], aussen = [], naht = [];
+    for (let i = 0; i < N; i++) {
+      const [a0, b0] = profil[i], [a1, b1] = profil[i + 1], q = (x0, x1) => [lp(x0, a0, b0, g), lp(x1, a0, b0, g), lp(x1, a1, b1, g), lp(x0, a1, b1, g)];
+      const Q = q(0, 1), n = dreh(b0 - b1 === 0 && a0 - a1 === 0 ? 0 : (b1 - b0), (a0 - a1), g), L = Math.hypot(...n) || 1, hell = (n[0] * .35 + n[1] * .8) / L;
+      const fl = (d, c) => `<path d="${poly(d)}" fill="${c}" stroke="${c}" stroke-width=".5"/>`;
+      if (flaeche(Q) < 0) { aussen.push(fl(Q, verlauf(HOLZ, .22 + hell * .62))); BAND.forEach(([l, r]) => aussen.push(fl(q(l, r), verlauf(GOLD, .3 + hell * .6)))); if (i % 5 === 4) naht.push(`M${f(Q[3][0])} ${f(Q[3][1])}L${f(Q[2][0])} ${f(Q[2][1])}`); }
+      else innen.push(fl(Q, verlauf(SAMT, .2 + .75 * Math.max(0, -hell) + .25 * (1 - i / N))));
+    }
+    const kappe = x => profil.map(([a, b]) => lp(x, a, b, g)), rand = [lp(0, 0, 0, g), lp(1, 0, 0, g), lp(1, T, 0, g), lp(0, T, 0, g)], R = kappe(1);
+    const rahmen = `<path d="${poly(rand)}" fill="none" stroke="#5a3408" stroke-width="4.6" stroke-linejoin="round"/><path d="${poly(rand)}" fill="none" stroke="url(#trGold)" stroke-width="2.7" stroke-linejoin="round"/>`;
+    const sicht = flaeche(rand) < 0, umriss = [...kappe(0), ...kappe(1).reverse()], kante = [rand[1], rand[2], rand[3]].map(p => f(p[0]) + " " + f(p[1])).join("L");
+    const vorn = `<path d="M${kante}" fill="none" stroke="#5a3408" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M${kante}" fill="none" stroke="url(#trGold)" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const huelle = (aussen.length ? `<path d="${poly(umriss)}" fill="none" stroke="#3e1f08" stroke-width="2.6"/>${aussen.join("")}` : "") + (naht.length ? `<path d="${naht.join("")}" stroke="#5a2e10" stroke-width="1" opacity=".45"/>` : "") + `<path d="${poly(R)}" fill="url(#trSeite)" stroke="#3e1f08" stroke-width="1.6"/>`;
+    return `<g stroke-linejoin="round">${sicht ? `${huelle}<clipPath id="tkR${++nr}"><path d="${poly(rand)}"/></clipPath><g clip-path="url(#tkR${nr})"><path d="${poly(rand)}" fill="#7a1020"/>${innen.join("")}<path d="${poly(kappe(0))}" fill="#5a0a18"/></g>${rahmen}` : `${rahmen}${huelle}${vorn}`}</g>`;
+  }
+  /* Eine Münze mit Mitte p (x, y, z) und Normale n in echten Maßen */
+  const proj = v => [v[0] + v[1] * 16.5 / T, v[0] * 4 / 38 - v[1] * 7 / T - v[2]];
+  const norm = v => { const l = Math.hypot(...v); return v.map(a => a / l); }, kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  function muenze(x, y, z, n, r) {
+    n = norm(n); const t1 = norm(kreuz([0, 1, 0], n)), t2 = kreuz(n, t1), A = proj(t1), B = proj(t2), k = proj(n), c = pt(x, y, z), m = (o) => `matrix(${[A[0], A[1], B[0], B[1]].map(v => (v * r / 5).toFixed(3)).join(" ")} ${f(c[0] - k[0] * o)} ${f(c[1] - k[1] * o)})`;
+    return `<circle r="5" transform="${m(1.5)}" fill="#a8690f" stroke="#5a3408" stroke-width="1.1"/><g transform="${m(0)}"><circle r="5" fill="url(#trMuenze)" stroke="#7a4408" stroke-width=".8"/><circle r="3.3" fill="none" stroke="#b5761a" stroke-width=".8"/><path d="M0 -2V2M-1.4 -.7H1.4" stroke="#a8690f" stroke-width=".9" stroke-linecap="round"/><path d="M-3.6 -1.600A4 4 0 0 1 .4 -4" stroke="#fffbe0" fill="none" stroke-width="1" stroke-linecap="round"/></g>`;
+  }
+  const edelstein = (x, y, z, k, dreh, farben) => { const c = pt(x, y, z), [h, m, d] = farben; return `<g transform="translate(${f(c[0])} ${f(c[1])}) rotate(${dreh}) scale(${k})" stroke-linejoin="round"><path d="M-5 -2L-2.600 -5H2.600L5 -2L0 5Z" fill="${m}" stroke="${d}" stroke-width="1"/><path d="M-5 -2H5L0 5Z" fill="${d}" opacity=".35"/><path d="M-2 -2L-2.600 -5H2.600L2 -2Z" fill="${h}"/><path d="M-2 -2L0 5L2 -2" fill="${h}" opacity=".45"/></g>`; };
+  let saat = 7; const zuf = () => (saat = (saat * 16807) % 2147483647) / 2147483647;
+  const hoch = (x, y) => -2.5 + 11 * Math.max(0, 1 - (2 * x - 1) ** 2) ** .6 * Math.max(0, 1 - (2 * y - 1) ** 2) ** .55;
+  const HAUFEN = (() => {
+    const l = [];
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) { const x = .1 + .8 * (i + (j % 2 ? .5 : 0) + (zuf() - .5) * .3) / 5.5, y = .9 - .27 * j + (zuf() - .5) * .06; if (x > .93) continue;
+      const e = .03, hx = (hoch(x + e, y) - hoch(x - e, y)) / (2 * e * 38), hy = (hoch(x, y + e) - hoch(x, y - e)) / (2 * e * T);
+      l.push({ y, s: muenze(x, y, hoch(x, y), [-hx + (zuf() - .5) * .7, -hy - .75 - zuf() * .6, 1], 4.5 + zuf() * .5) }); }
+    const krone = pt(.3, .62, hoch(.3, .62) + 4.4);
+    l.push({ y: .55, s: `<g transform="translate(${f(krone[0])} ${f(krone[1])}) rotate(-13) skewY(6)"><g transform="scale(.82)"><ellipse cx="0" cy="6" rx="10" ry="2.600" fill="#8a540e"/><path d="M-10 6L-12 -6L-5 0L0 -10L5 0L12 -6L10 6Q0 9 -10 6Z" fill="url(#trGold)" stroke="#6a3e08" stroke-width="1.4" stroke-linejoin="round"/><circle cy="3.400" r="1.9" fill="#e0344a"/><circle cx="-5.5" cy="3" r="1.3" fill="#3a8af0"/><circle cx="5.500" cy="3" r="1.3" fill="#3a8af0"/><g fill="#fff3bd" stroke="#6a3e08" stroke-width=".8"><circle cx="-12" cy="-6.500" r="1.500"/><circle cy="-10.500" r="1.700"/><circle cx="12" cy="-6.500" r="1.500"/></g></g></g>` });
+    l.push({ y: .24, s: edelstein(.62, .3, hoch(.62, .3) + 2.2, .95, 16, ["#ff9aa6", "#e0344a", "#5a0a18"]) }, { y: .1, s: edelstein(.86, .42, hoch(.86, .42) + 2, .7, -14, ["#a8d4ff", "#2f7ae0", "#0c2a6a"]) }, { y: .05, s: edelstein(.17, .2, hoch(.17, .2) + 1.6, .66, -22, ["#b8ffd0", "#2fb568", "#0a4a28"]) });
+    return l.sort((a, b) => b.y - a.y).map(e => e.s).join("");
+  })();
+  const defs = `<linearGradient id="tkGlut" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe27a" stop-opacity=".95"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></linearGradient>`;
+  const innenraum = `<path d="${poly([pt(0, 0, 0), pt(1, 0, 0), pt(1, 1, 0), pt(0, 1, 0)])}" fill="#2a0c06"/><path d="${poly([pt(0, 1, 2.5), pt(1, 1, 2.5), pt(1, 1, -3), pt(0, 1, -3)])}" fill="url(#trGold)" stroke="#6a3e08" stroke-width="1"/><path d="${poly([pt(0, 0, 2.5), pt(0, 1, 2.5), pt(0, 1, -3), pt(0, 0, -3)])}" fill="#b5761a" stroke="#6a3e08" stroke-width="1"/>`;
+  /* lose Münzen flach auf dem Boden vor der Truhe (nur offen) */
+  const boden = muenze(.08, -.2, -25, [.12, -.5, 1], 4) + muenze(.9, -.26, -25, [-.2, -.55, 1], 4.2) + muenze(1.16, .05, -24.5, [.25, -.35, 1], 3.7);
+  return { pt, deckel, HAUFEN, defs, innenraum, boden };
+})();
+/* Truhe mit Deckel im Winkel g (Grad), lose = Münzen auf dem Boden */
+const truheRaum = (g, lose = false) => `${TK.innenraum}${g > 55 ? TK.deckel(g) : ""}${g > 1 ? TK.HAUFEN : ""}${g <= 55 ? TK.deckel(g) : ""}${TRUHE_KORPUS}${lose ? TK.boden : ""}`;
+const TRUHE_AUF = `<svg viewBox="0 -10 78 78" aria-hidden="true"><defs>${TRUHE_DEFS}</defs>${truheRaum(100, true)}</svg>`;
 /* Sammelalbum: Fächer aus drei Sammelkarten mit Stern */
 function albumSym(p) {
   const karte = (x, y, dreh, b, h, bild, rand) => `<g transform="translate(${x} ${y}) rotate(${dreh})"><rect x="${-b / 2}" y="${-h / 2}" width="${b}" height="${h}" rx="2.6" fill="${rand}" stroke="#4a2a08" stroke-width="1.2"/><svg x="${2 - b / 2}" y="${2 - h / 2}" width="${b - 4}" height="${h - 4}" viewBox="0 0 20 28" preserveAspectRatio="xMidYMid slice">${bild}</svg><path d="M${1.5 - b / 2} 0V${3 - h / 2}Q${1.5 - b / 2} ${1.5 - h / 2} ${3 - b / 2} ${1.5 - h / 2}" stroke="#fffbe0" stroke-width=".9" fill="none"/></g>`;
@@ -2182,7 +2256,7 @@ const ringSvg = (anteil, farbe, text = "", gr = 36) => { const r = gr / 2 - 4, C
   return `<svg class="mring" viewBox="0 0 ${gr} ${gr}" style="width:${gr}px;height:${gr}px" aria-hidden="true"><circle cx="${gr / 2}" cy="${gr / 2}" r="${r}" fill="none" stroke="#ffffff17" stroke-width="5"/><circle cx="${gr / 2}" cy="${gr / 2}" r="${r}" fill="none" stroke="${farbe}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, anteil))}" transform="rotate(-90 ${gr / 2} ${gr / 2})"/>${text ? `<text x="${gr / 2}" y="${gr / 2 + 4.2}" text-anchor="middle" font-size="${gr > 40 ? 13 : 11.5}" font-weight="900" fill="currentColor" font-family="Lexend, sans-serif">${text}</text>` : ""}</svg>`; };
 const TAL_MUENZE = svg("tal"); /* das eine Talente-Symbol (Licht-Münze, definiert in index.html) */
 
-/* Schatztruhe öffnen: Truhe fliegt in die Mitte, wackelt, springt auf – Licht, Münzen, Belohnung */
+/* Schatztruhe öffnen (10.227, MiDos Wahl C „Selbst aufschließen“): drei Schlösser antippen, dann springt die Truhe auf */
 function truheOeffnen(von) {
   if (S.dq.bonus || document.querySelector(".truhe-fx") || truheLaeuft) return;
   truheLaeuft = true;
@@ -2195,42 +2269,97 @@ function truheOeffnen(von) {
     truheAnimation(von);
   });
 }
-function truheAnimation(von) {
+function truheAnimation() {
   S.dq.geschafft = true; S.dq.bonus = true; save();
-  const ov = document.createElement("div"); ov.className = "truhe-fx"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Schatztruhe");
-  const muenzen = Array.from({ length: 22 }, (_, i) => { const w = (i / 22) * Math.PI * 2 + Math.random() * .3, d = 110 + Math.random() * 90;
-    return `<i class="tf-muenze" style="--dx:${Math.cos(w) * d}px;--dy:${Math.sin(w) * d - 60}px;--r:${Math.random() * 720 - 360}deg;--v:${Math.random() * .25}s">${TAL_MUENZE}</i>`; }).join("");
-  const funken = Array.from({ length: 16 }, (_, i) => `<i class="tf-funke" style="--w:${i * 22.5}deg;--v:${Math.random() * .3}s"></i>`).join("");
-  ov.innerHTML = `<div class="tf-strahlen"></div><div class="tf-blitz"></div>
-    <div class="tf-buehne"><div class="tf-truhe">${truheZu(-1)}${SCHLOSS_X.map((x, i) => `<span class="tf-schloss" style="--x:${x};--y:${SCHLOSS_Y[i]};--v:${i * .22}s">${SCHLOSS(true)}<i class="tf-klick"></i></span><span class="tf-schl" style="--x:${x};--y:${SCHLOSS_Y[i]};--sx:${(i - 1) * 130}px;--v:${i * .22}s">${SCHLUESSEL}</span>`).join("")}</div>${muenzen}${funken}</div>
-    <div class="tf-lohn">
-      <div class="tf-titel">Schatz gefunden!</div>
-      <div class="tf-karte tf-xp"><b>+${AUFGABE_BONUS_XP}</b><span>XP</span></div>
-      <div class="tf-karte tf-tal">${TAL_MUENZE}<b>+${AUFGABE_BONUS}</b><span>Talente</span></div>
+  const B = innerWidth, HO = innerHeight, GR = Math.min(236, B * .6), E = GR / 64, L = B / 2 - GR * .56, O = Math.max(84, Math.min(HO * .28, HO - GR - 330)), OFFEN = 103;
+  const kl = (t, a, b) => t <= a ? 0 : t >= b ? 1 : (t - a) / (b - a), mi = (a, b, k) => a + (b - a) * k, raus = k => 1 - (1 - k) ** 3, z = Math.random, bogen = k => Math.sin(k * Math.PI);
+  const auf = p => [L + p[0] * E, O + p[1] * E], MUND = auf(TK.pt(.5, .5, 3)), BODEN = O + 60 * E;
+  const ov = document.createElement("div"); ov.className = "truhe-fx"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Schatztruhe aufschließen");
+  ov.innerHTML = `<canvas></canvas><svg class="trs-bild" viewBox="0 0 64 64" aria-hidden="true" style="left:${L}px;top:${O}px;width:${GR}px;height:${GR}px"><defs>${TRUHE_DEFS}${TK.defs}</defs><g></g></svg><canvas class="trs-vorn"></canvas>
+    <button class="trs-tippen" style="left:${L - 14}px;top:${O + 6 * E}px;width:${GR + 24}px;height:${GR}px" aria-label="Schloss aufschließen, noch 3"></button><p class="trs-tipp" style="top:${O + GR + 40}px">Tippe auf die Schlösser!</p>
+    <div class="tf-lohn" style="top:${O + GR + 40}px"><div class="tf-titel">Schatz gefunden!</div>
+      <div class="trs-karten"><div class="tf-karte tf-xp"><b>+${AUFGABE_BONUS_XP}</b><span>XP</span></div><div class="tf-karte tf-tal">${TAL_MUENZE}<b>+${AUFGABE_BONUS}</b><span>Talente</span></div></div>
       ${typeof smTruheKarte === "function" ? smTruheKarte() : ""}
       ${S.goalStreak > 1 ? `<div class="tf-serie">${svg("fire")} ${S.goalStreak} Tage in Folge alle Aufgaben!</div>` : ""}
-      <button class="btn gold tf-ok">Super!</button>
-    </div>`;
+      <button class="btn gold tf-ok">Super!</button></div>`;
+  { const m = ov.querySelector(".tf-manna"); if (m) ov.querySelector(".trs-karten").appendChild(m); }
   document.body.appendChild(ov);
-  const truhe = ov.querySelector(".tf-truhe");
-  SFX.tap(); requestAnimationFrame(() => ov.classList.add("an"));
-  const t = (ms, f) => setTimeout(f, ms);
+  const bild = ov.querySelector(".trs-bild g"), tipp = ov.querySelector(".trs-tipp"), taste = ov.querySelector(".trs-tippen");
+  const dpr = Math.min(2, devicePixelRatio || 1), [g1, g2] = [...ov.querySelectorAll("canvas")].map(c => { c.width = B * dpr; c.height = HO * dpr; c.style.width = B + "px"; c.style.height = HO + "px"; const x = c.getContext("2d"); x.scale(dpr, dpr); return x; });
+  /* Belohnung genau einmal gutschreiben: beim Aufspringen, spätestens beim Schließen oder wenn die App in den Hintergrund geht */
+  let gebucht = false;
+  const buchen = () => { if (gebucht) return; gebucht = true; document.removeEventListener("visibilitychange", weg);
+    addXp(AUFGABE_BONUS_XP, null, "tagesbonus", { d: "Schatztruhe (3 Tagesaufgaben)" }); xqBelohnung("truhe", AUFGABE_BONUS_XP, AUFGABE_BONUS, S.dq && S.dq.day); addTal(AUFGABE_BONUS); };
+  const weg = () => { if (document.visibilityState === "hidden") buchen(); };
+  document.addEventListener("visibilitychange", weg);
+  /* Bilder für die Fontäne */
+  const muenzBild = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), v = x.createRadialGradient(22, 20, 2, 32, 32, 32); v.addColorStop(0, "#fffbd0"); v.addColorStop(.5, "#ffcf45"); v.addColorStop(1, "#d08a18");
+    const ring = (r, f, b) => { x.strokeStyle = f; x.lineWidth = b; x.beginPath(); x.arc(32, 32, r, 0, 7); }; ring(29, "#7a4408", 4); x.fillStyle = v; x.fill(); x.stroke(); ring(19, "#b5761a", 3); x.stroke(); x.strokeStyle = "#a8690f"; x.lineWidth = 4.5; x.lineCap = "round"; x.beginPath(); x.moveTo(32, 21); x.lineTo(32, 43); x.moveTo(25, 28.5); x.lineTo(39, 28.5); x.stroke(); return c; })();
+  const EDEL = [["#ff9aa6", "#e0344a", "#5a0a18"], ["#a8d4ff", "#2f7ae0", "#0c2a6a"], ["#b8ffd0", "#2fb568", "#0a4a28"]];
+  const muenze = (x, px, py, r, spin, neig) => { const c = Math.max(.08, Math.abs(Math.cos(spin))); x.save(); x.translate(px, py); x.rotate(neig); x.fillStyle = "#8a540e"; x.beginPath(); x.ellipse(0, r * .16, c * r, r, 0, 0, 7); x.fill(); x.scale(c, 1); x.drawImage(muenzBild, -r, -r, 2 * r, 2 * r); x.restore(); };
+  const stein = (x, px, py, k, w, f) => { x.save(); x.translate(px, py); x.rotate(w); x.scale(k, k); const p = (l, c) => { x.fillStyle = c; x.beginPath(); l.forEach(q => x.lineTo(q[0], q[1])); x.closePath(); x.fill(); }; p([[-5, -2], [-2.6, -5], [2.6, -5], [5, -2], [0, 5]], f[1]); x.strokeStyle = f[2]; x.lineWidth = 1; x.stroke(); p([[-2, -2], [-2.6, -5], [2.6, -5], [2, -2]], f[0]); x.globalAlpha = .5; p([[-2, -2], [0, 5], [2, -2]], f[0]); x.restore(); };
+  const stern = (x, px, py, r, a) => { if (a <= 0 || r <= 0) return; x.globalAlpha = Math.min(1, a); x.fillStyle = "#fffbe6"; x.beginPath(); for (let i = 0; i < 8; i++) { const w = i * Math.PI / 4, q = i % 2 ? r * .22 : r; x.lineTo(px + Math.cos(w) * q, py + Math.sin(w) * q); } x.fill(); x.globalAlpha = 1; };
+  const lichtkegel = (staerke, offen, ty, t) => { if (staerke <= 0) return; const [a, e, b] = [[0, 0], [1, 0], [1, 1]].map(q => { const p = auf(TK.pt(q[0], q[1], 1.5)); return [p[0], p[1] + ty]; }), h = mi(60, 330, offen), f = mi(12, 95, offen) * (1 + .03 * Math.sin(t * 9));
+    const v = g2.createLinearGradient(0, a[1] + 10, 0, a[1] - h); v.addColorStop(0, `rgba(255,232,150,${.85 * staerke})`); v.addColorStop(.35, `rgba(255,205,90,${.35 * staerke})`); v.addColorStop(1, "rgba(255,190,70,0)");
+    g2.save(); g2.globalCompositeOperation = "lighter"; g2.fillStyle = v; g2.beginPath(); g2.moveTo(a[0], a[1]); g2.lineTo(a[0] - f, a[1] - h); g2.lineTo(b[0] + f * .8, a[1] - h); g2.lineTo(b[0], b[1]); g2.lineTo(e[0], e[1]); g2.fill(); g2.restore(); };
+  const schlossOffen = `<g transform="rotate(38 3 -3) translate(0 -1.5)"><path d="M-3 -3V-5.5A3 3 0 0 1 3 -5.5V-3" fill="none" stroke="#7a4408" stroke-width="3.4"/><path d="M-3 -3V-5.5A3 3 0 0 1 3 -5.5V-3" fill="none" stroke="#ffe28a" stroke-width="1.7"/></g><rect x="-5" y="-3.5" width="10" height="9" rx="2" fill="url(#trGold)" stroke="#6a3e08" stroke-width="1.2"/><circle cy=".2" r="1.3" fill="#2a1808"/>`;
+  const schluesselBild = SCHLUESSEL.replace(/<\/?svg[^>]*>/g, "");
+  /* Zeitpunkte (Sekunden) entstehen durch die Tipper: Schlüssel kommt an[i], dreht dr[i], Schloss springt ab[i] */
+  const an = [Infinity, Infinity, Infinity], dr = [...an], ab = [...an], staerke = [0, 0, 0]; let folge = 0, Z = Infinity, T0 = 0, tStand = 0, ende = false, muenzen = [], funken = [];
+  const schlossSvg = (i, t) => { const x = SCHLOSS_X[i], y = SCHLOSS_Y[i], f = kl(t, ab[i], ab[i] + .75); let s = "";
+    if (f < 1) { const dy = f ? -9 * Math.sin(Math.min(1, f * 2.2) * Math.PI / 2) + 62 * f * f : 0, dreh = (i - 1.2) * f;
+      s += f ? `<g opacity="${(1 - kl(f, .6, 1) ** 3).toFixed(2)}" transform="translate(${(dreh * 16).toFixed(2)} ${dy.toFixed(2)}) rotate(${(dreh * 90).toFixed(1)} ${x} ${y})"><g transform="translate(${x} ${y}) scale(.98)">${schlossOffen}</g></g>` : truheSchloss(x, y, true, .98); }
+    const w = kl(t, ab[i], ab[i] + .35);
+    if (t >= an[i] && w < 1) { const a = raus(kl(t, an[i], an[i] + .3)), gr = mi(1, .52, a) * (1 + w * .6);
+      s += `<g opacity="${(1 - w).toFixed(2)}" transform="translate(${mi(x + (i - 1) * 34, x, a).toFixed(2)} ${mi(110, y + .4, a).toFixed(2)}) rotate(${mi(200, 90, a).toFixed(1)}) scale(${gr.toFixed(3)} ${(gr * mi(1, -1, kl(t, dr[i], dr[i] + .2))).toFixed(3)}) translate(-22 -12)">${schluesselBild}</g>`; }
+    return s; };
+  const G = 980;
+  function zeichnen(t) {
+    g1.clearRect(0, 0, B, HO); g2.clearRect(0, 0, B, HO);
+    let ty = 0, sx = 1, sy = 1, rot = 0, g = 0;
+    if (!reduced) { const fall = kl(t, 0, .42); ty = mi(-HO * .75, 0, fall * fall); const pl = kl(t, .42, .72), q = bogen(pl) * (1 - pl); sy -= q * .2; sx += q * .14;
+      ab.forEach((a, i) => { const r = kl(t, a, a + .5), k = kl(t, a, a + .35), st = staerke[i]; if (r > 0 && r < 1) rot += Math.sin(r * 26) * (1 - r) * (4 + st * 3.5); if (k > 0 && k < 1) { ty -= bogen(k) * (8 + st * 9); g = Math.max(g, bogen(k) * (3 + st * 5)); } });
+      const vor = kl(t, Z - .22, Z); if (vor > 0 && vor < 1) { sy -= .16 * vor; sx += .1 * vor; } }
+    if (t >= Z) { const k = t - Z; if (reduced) g = OFFEN; else { g = k < .13 ? 128 * k / .13 : OFFEN + 25 * Math.exp(-(k - .13) * 5) * Math.cos((k - .13) * 17); const h = kl(t, Z, Z + .55), l = bogen(kl(t, Z + .55, Z + .8)); ty -= bogen(h) * 44; rot += Math.sin(h * Math.PI * 2) * 4; sy -= l * .1; sx += l * .07; } }
+    const offen = Math.min(1, g / 100), m = [MUND[0], MUND[1] + ty], sa = Math.max(.12, 1 + ty / 260);
+    g1.fillStyle = `rgba(2,4,15,${.5 * sa})`; g1.beginPath(); g1.ellipse(L + 33 * E, BODEN - 5, GR * .5 * (.6 + .4 * sa), 15 * sa + 3, 0, 0, 7); g1.fill();
+    if (t > Z) { const a = raus(kl(t, Z + .1, Z + .8)) * .9, R = HO * .62; g1.save(); g1.globalCompositeOperation = "lighter"; g1.translate(m[0], m[1] - 20); g1.rotate(reduced ? 0 : t * .18); const v = g1.createRadialGradient(0, 0, 20, 0, 0, R); v.addColorStop(0, `rgba(255,214,110,${.34 * a})`); v.addColorStop(1, "rgba(255,190,70,0)"); g1.fillStyle = v;
+      for (let i = 0; i < 14; i++) { const w = i / 14 * Math.PI * 2; g1.beginPath(); g1.moveTo(0, 0); g1.arc(0, 0, R, w, w + .2 + (i % 3) * .05); g1.fill(); } g1.restore();
+      if (!reduced) [0, .14].forEach(v => { const q = kl(t, Z + v, Z + .8); if (q <= 0 || q >= 1) return; g1.strokeStyle = `rgba(255,226,140,${.8 * (1 - q)})`; g1.lineWidth = 22 * (1 - q) + 1; g1.beginPath(); g1.ellipse(m[0], BODEN - 8, raus(q) * B * .95, raus(q) * B * .3, 0, 0, 7); g1.stroke(); }); }
+    const glut = g > 1.5 ? `<path d="M5 32L43 36L59.5 29L58 ${(26 - 9 * offen).toFixed(1)}L43 ${(32 - 9 * offen).toFixed(1)}L6 ${(28 - 9 * offen).toFixed(1)}Z" fill="url(#tkGlut)" opacity="${(.75 - .5 * offen).toFixed(2)}"/>` : "";
+    const neu = `<g transform="translate(0 ${(ty / E).toFixed(2)}) translate(32 58) rotate(${rot.toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-32 -58)">${truheRaum(+g.toFixed(1))}${glut}${[0, 1, 2].map(i => schlossSvg(i, t)).join("")}</g>`.replace(/tkR\d+/g, "tkRfx");
+    if (neu !== zeichnen.alt) bild.innerHTML = zeichnen.alt = neu;
+    lichtkegel((t < Z ? .7 * Math.min(1, g / 9) : .55 * (1 - .45 * kl(t, Z + .6, Z + 2))), offen, ty, t);
+    [0, 1, 2].forEach(i => { const c = auf([SCHLOSS_X[i], SCHLOSS_Y[i] + .5]), k = kl(t, dr[i] + .1, dr[i] + .45); c[1] += ty; if (k > 0 && k < 1) stern(g2, c[0], c[1], 30 * (1 - k), 1 - k);
+      const q = kl(t, ab[i], ab[i] + .5); if (q > 0 && q < 1 && !reduced) for (let j = 0; j < 10; j++) { const w = j * .628 + i, r = raus(q) * (40 + 14 * staerke[i] + (j % 3) * 12); stern(g2, c[0] + Math.cos(w) * r, c[1] + Math.sin(w) * r + 30 * q * q, 7 * (1 - q), 1 - q); }
+      if (t > .6 && an[i] === Infinity) { const p = reduced ? .3 : (t * .9 + i * .33) % 1; g2.strokeStyle = `rgba(255,240,180,${.9 * (1 - p)})`; g2.lineWidth = 2.5; g2.beginPath(); g2.arc(c[0], c[1], 15 + 16 * p, 0, 7); g2.stroke(); } });
+    muenzen.forEach(q => { const d = t - q.t; if (d < 0) return; const tb = (-q.vy + Math.sqrt(q.vy * q.vy + 2 * G * (q.b - q.y))) / G, e = d - tb, v = 210, tb2 = 2 * v / G; let x, y;
+      if (e < 0) { x = q.x + q.vx * d; y = q.y + q.vy * d + G * d * d / 2; } else { x = q.x + q.vx * tb + q.vx * .3 * Math.min(e, tb2); y = e < tb2 ? q.b - v * e + G * e * e / 2 : q.b; }
+      if (x < -30 || x > B + 30) return;
+      if (q.stein) stein(g2, x, y - (e >= tb2 ? 3 : 0), q.r / 5, e >= tb2 ? .3 : q.n + d, q.stein);
+      else if (e >= tb2) { g2.save(); g2.transform(1, .105, .55, -.3, x, y); g2.fillStyle = "#8a540e"; g2.beginPath(); g2.arc(0, -q.r * .3, q.r, 0, 7); g2.fill(); g2.drawImage(muenzBild, -q.r, -q.r, 2 * q.r, 2 * q.r); g2.restore(); } /* liegt flach, in der Ansicht der Truhe */
+      else muenze(g2, x, y, q.r, q.ph + q.s * d, q.n + d * .6); });
+    if (!reduced) funken.forEach(q => { const d = t - Z - .2 - q.x * 1.2; if (d < 0) return; const u = (d * q.v * .5 + q.y) % 1; stern(g2, m[0] + (q.x - .5) * 330 + Math.sin(d * 2 + q.ph) * 8, m[1] - u * 230, q.r * (1.2 + Math.sin(d * 9 + q.ph) * .5), bogen(u) * .9 * (1 - kl(t, Z + 6, Z + 7))); });
+    const bl = kl(t, Z, Z + .32); if (t >= Z && bl < 1 && !reduced) { g2.fillStyle = `rgba(255,250,225,${.7 * (1 - bl)})`; g2.fillRect(0, 0, B, HO); }
+  }
+  /* Nach dem Aufspringen läuft das Bild noch 7 Sekunden, dann steht es still (schont den Akku) */
+  const takt = jetzt => { if (ende || !ov.isConnected) return; if (!T0) T0 = jetzt; tStand = (jetzt - T0) / 1000; zeichnen(tStand); if (tStand < Z + 7) requestAnimationFrame(takt); };
+  const spaeter = (ms, f) => setTimeout(() => { if (!ende) f(); }, ms);
+  const aufspringen = () => { if (tStand - Z > .1) Z = tStand; ov.classList.add("offen");
+    muenzen = reduced ? [] : Array.from({ length: 46 }, (_, i) => { const w = (z() - .5) * 2.5, v = 430 + z() * 420; return { t: Z + .06 + z() * .1, x: MUND[0] + (z() - .5) * 90, y: MUND[1] - 4, vx: Math.sin(w) * v * .62, vy: -Math.cos(w) * v, r: 8 + z() * 6, s: 6 + z() * 12, n: (z() - .5) * 1.2, b: BODEN + 4 + z() * 24, stein: i % 9 === 4 ? EDEL[(i / 9 | 0) % 3] : null, ph: z() * 6 }; });
+    funken = Array.from({ length: 60 }, () => ({ x: z(), y: z(), v: .4 + z(), r: 2 + z() * 4, ph: z() * 6 }));
+    SFX.win(); vibrate([30, 40, 80]); buchen();
+    spaeter(reduced ? 0 : 900, () => { ov.classList.add("lohn"); SFX.coin(); ov.querySelector(".tf-ok").focus({ preventScroll: true }); }); spaeter(reduced ? 100 : 1250, () => SFX.coin()); };
   const klick = () => { tone(1800, 0, .04, "square", .07); tone(900, .04, .08, "square", .06); };
-  t(450, () => ov.classList.add("schluessel"));                                   // drei Schlüssel fliegen zu den Schlössern
-  [0, 1, 2].forEach(i => t(950 + i * 220, () => SFX.tick()));
-  t(1500, () => ov.classList.add("drehen"));                                      // Schlüssel drehen sich
-  [0, 1, 2].forEach(i => t(1600 + i * 220, () => { klick(); vibrate(15); }));
-  t(2250, () => { ov.classList.add("loesen"); SFX.badge(); });                     // Schlösser springen ab
-  t(2600, () => { ov.classList.add("wackeln"); SFX.tick(); });
-  t(2850, () => SFX.tick());
-  t(3150, () => {
-    ov.classList.remove("wackeln"); ov.classList.add("offen"); truhe.innerHTML = TRUHE_AUF; SFX.win(); vibrate([30, 40, 80]);
-    addXp(AUFGABE_BONUS_XP, null, "tagesbonus", { d: "Schatztruhe (3 Tagesaufgaben)" }); xqBelohnung("truhe", AUFGABE_BONUS_XP, AUFGABE_BONUS, S.dq && S.dq.day); addTal(AUFGABE_BONUS);
-  });
-  t(3600, () => { ov.classList.add("lohn"); SFX.coin(); });
-  t(3950, () => SFX.coin());
-  const zu = () => { ov.classList.add("weg"); setTimeout(() => { ov.remove(); hudTruhe(); if (current === "home") go("home"); }, 350); };
+  const aufschliessen = i => { if (i < 0 || an[i] < Infinity || tStand < .45) return; const t = tStand; staerke[i] = folge++; an[i] = t; dr[i] = t + .3; ab[i] = t + .52;
+    SFX.tick(); spaeter(340, () => { klick(); vibrate(15); }); spaeter(520, () => vibrate(25));
+    taste.setAttribute("aria-label", folge < 3 ? `Schloss aufschließen, noch ${3 - folge}` : "Truhe öffnet sich"); tipp.textContent = folge === 1 ? "Noch zwei!" : folge === 2 ? "Noch eins!" : "";
+    if (folge === 3) { taste.remove(); SFX.badge(); Z = t + 1.05; spaeter(1050, aufspringen); } };
+  /* Der ganze Kasten ist Tippfläche: das nächstliegende noch geschlossene Schloss geht auf */
+  taste.onclick = e => { const frei = [0, 1, 2].filter(i => an[i] === Infinity); if (!frei.length) return; const fern = i => e.detail ? Math.abs(auf([SCHLOSS_X[i], 0])[0] - e.clientX) : i; aufschliessen(frei.reduce((a, b) => fern(b) < fern(a) ? b : a)); };
+  const zu = () => { if (ende) return; ende = true; buchen(); ov.classList.add("weg"); setTimeout(() => { ov.remove(); hudTruhe(); if (current === "home") go("home"); }, 350); };
   ov.querySelector(".tf-ok").onclick = () => { SFX.tap(); zu(); };
+  SFX.tap(); requestAnimationFrame(t => { ov.classList.add("an"); takt(t); });
 }
 
 /* Arena-Logo „Kolosseum“: Weißgold-Kolosseum mit Lorbeer auf rotem Medaillon mit Koralle-Ring; überall gleich (Startseite, Fußleiste, Abzeichen, Rangliste, Aufgaben) */
