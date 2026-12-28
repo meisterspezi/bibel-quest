@@ -1734,7 +1734,7 @@ function hudZahl(n) {
    10.206: eigene Karte „Events“ unter dem Lernvers. Neuer Schlüssel, weil Live noch die alte Form unter „bq-evstand“ merkt. */
 const EV_STAND_KEY = "bq-evkarte";
 let evStand = null;
-const evKarteHtml = () => `<section class="evk ev-erst" id="evKarte" aria-label="Events"><div class="ev-kopf"><span class="lp-md">${typeof EV_WIMPEL !== "undefined" ? EV_WIMPEL : ""}</span><span class="lp-bd">Events</span><span class="ev-offen" id="evOffen"></span></div><div class="ev-reihe"></div></section>`;
+const evKarteHtml = () => `<section class="evk ev-erst" id="evKarte" aria-label="Events"><div class="ev-kopf"><span class="lp-md">${kalenderSym("ev")}</span><span class="lp-bd">Events</span><span class="ev-offen" id="evOffen"></span></div><div class="ev-reihe"></div></section>`;
 function evVorab() {
   const k = $("evKarte"); if (!k) return;
   let st = evStand; if (!st) try { st = evStand = JSON.parse(localStorage.getItem(EV_STAND_KEY) || "null"); } catch (e) {}
@@ -2125,6 +2125,15 @@ function albumSym(p) {
     + karte(47, 34, 17, 25, 38, `<rect width="20" height="28" fill="url(#${p}Himmel)"/><circle cx="13" cy="9" r="4" fill="#fffbe0"/><path d="M-2 24L7 11L13 19L16 15L24 25V30H-2Z" fill="#8a4a78"/><path d="M-2 28V22Q8 18 22 24V28Z" fill="#4a2a5c"/>`, "#e0a070")
     + karte(32, 32, 0, 30, 46, `<rect width="20" height="28" fill="#f6d9a0"/><circle cx="10" cy="11" r="8.5" fill="#fff4c8"/><path d="M1 29Q1 18 10 18T19 29Z" fill="#c8343c"/><path d="M5 12Q4 4 10 4T15.5 12Q16 18 14 20H6Q4 17 5 12Z" fill="#2f6fd0"/><ellipse cx="10" cy="11.5" rx="3.7" ry="4.7" fill="#c98a5a"/><path d="M6.4 13Q7 18.5 10 18.5T13.6 13Q12 15 10 15T6.4 13Z" fill="#4a2814"/>`, `url(#${p}Gold)`)
     + `<path d="M32 3l1.9 4.4 4.7.4-3.6 3.1 1.1 4.6-4.1-2.5-4.1 2.5 1.1-4.6-3.6-3.1 4.7-.4Z" fill="#fff3b0" stroke="#7a4408" stroke-width="1.1" stroke-linejoin="round"/>`);
+}
+/* 10.213 Kalender mit Stern: Symbol der Events-Karte (MiDo 28.12.2026) */
+function kalenderSym(p) {
+  const kaestchen = [14, 45].map(x => [29, 38, 47].map(y => `<rect x="${x}" y="${y}" width="5" height="4.5" rx="1"/>`).join("")).join("");
+  return symSvg(symGold(p) + symVerlauf(p, "Rot", ["#ff8a72", "#d8342e", "#8a1420"]) + symVerlauf(p, "Papier", ["#fffdf4", "#ead9b4"]),
+    `<rect x="9" y="14" width="46" height="44" rx="6" fill="#b89a62" stroke="#4a2a08" stroke-width="1.6"/><rect x="9" y="11" width="46" height="44" rx="6" fill="url(#${p}Papier)" stroke="#4a2a08" stroke-width="1.6"/>
+    <path d="M9 25V17Q9 11 15 11H49Q55 11 55 17V25Z" fill="url(#${p}Rot)" stroke="#4a0a14" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 16.5Q14 14 17 14H36" stroke="#fff" stroke-opacity=".6" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    ${[17, 41].map(x => `<rect x="${x}" y="5" width="6" height="13" rx="3" fill="url(#${p}Gold)" stroke="#6a3e08" stroke-width="1.2"/>`).join("")}<g fill="#c9b17e">${kaestchen}</g>
+    <path d="M32.0 27.0L35.7 35.5L44.8 36.3L37.9 42.4L39.9 51.4L32.0 46.7L24.1 51.4L26.1 42.4L19.2 36.3L28.3 35.5Z" fill="url(#${p}Gold)" stroke="#6a3e08" stroke-width="1.6" stroke-linejoin="round"/><path d="M27.5 36L32 31" stroke="#fffbe0" stroke-width="1.6" stroke-linecap="round"/>`);
 }
 /* Marktstand mit Schild, Krone, Schriftrolle und Talent-Münze */
 function ladenSym(p) {

@@ -1,6 +1,5 @@
 /* Bibelbuch-Quest – 10.206: Symbole der neuen Startseite (lädt vor spiel.js)
-   LV_MONSYM: je Monat 2027 ein Symbol zum „MITeinander“-Auftrag, Motive aus den Monatsbildern des Gemeinde-Hefts (Index 0 = Januar)
-   EV_WIMPEL: Wimpelkette für die Karte „Events“ */
+   LV_MONSYM: je Monat 2027 ein Symbol zum „MITeinander“-Auftrag, Motive aus den Monatsbildern des Gemeinde-Hefts (Index 0 = Januar) */
 const LV_MONSYM = (() => {
 const D='<defs><linearGradient id="mG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f2c14e"/><stop offset="1" stop-color="#b87a1e"/></linearGradient><linearGradient id="mR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb8a2"/><stop offset=".45" stop-color="#f26a55"/><stop offset="1" stop-color="#b42a3a"/></linearGradient><linearGradient id="mW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfe0ff"/></linearGradient><linearGradient id="mB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b5e4ff"/><stop offset="1" stop-color="#3f8fd6"/></linearGradient><linearGradient id="mT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ff3df"/><stop offset="1" stop-color="#1d978c"/></linearGradient><linearGradient id="mH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6d0"/><stop offset="1" stop-color="#e2a27c"/></linearGradient></defs>';
 const u=x=>`url(#m${x})`,S='stroke="#1a1c4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
@@ -22,8 +21,3 @@ const M=[
 /*Dez eine Flamme entzündet die nächste*/flamme(43,59,1.24,u("R"),1)+flamme(24,59,.78,u("G"),1)+flamme(10,59,.42,"#ffe08a",0)
 ];
 return M.map(x=>`<svg viewBox="0 0 64 64" aria-hidden="true">${D}${x}</svg>`)})();
-const EV_WIMPEL = (() => {
-  const S = 'stroke="#1b2a55" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
-  const stz=(x,y,r)=>`<path d="${Array.from({length:10},(_,q)=>{const a=-Math.PI/2+q*Math.PI/5,w=q%2?r*.45:r;return (q?"L":"M")+(x+w*Math.cos(a)).toFixed(1)+" "+(y+w*Math.sin(a)).toFixed(1)}).join("")}Z" fill="url(#ewG)" stroke="#1b2a55" stroke-width="1.8" stroke-linejoin="round"/>`;
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ewG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#f6ebc4"/><stop offset=".55" stop-color="#c99c3e"/><stop offset=".68" stop-color="#fff8dc"/><stop offset="1" stop-color="#a07020"/></linearGradient><linearGradient id="ewR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3a0"/><stop offset=".45" stop-color="#f0604f"/><stop offset="1" stop-color="#a81f3a"/></linearGradient><linearGradient id="ewT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ff0dc"/><stop offset="1" stop-color="#17867f"/></linearGradient></defs>${`<path d="M4 14Q32 32 60 14" fill="none" stroke="#1b2a55" stroke-width="5" stroke-linecap="round"/><path d="M4 14Q32 32 60 14" fill="none" stroke="url(#ewG)" stroke-width="2.600" stroke-linecap="round"/><path d="M7 17l15 6-9 17Z" fill="url(#ewR)" ${S}/><path d="M24 23.500h16L32 44Z" fill="url(#ewT)" ${S}/><path d="M42 23l15-6-6 23Z" fill="#f2c14e" ${S}/>${stz(19,52,6)}${stz(46,52,6)}`}</svg>`;
-})();
