@@ -1846,6 +1846,9 @@ function applyTheme() { document.body.dataset.acc = S.theme; }
 /* Avatare als Comic-Bilder (avatare/<id>.webp, 256 px). Neues Bild: hier eintragen. Lädt eines nicht (offline, noch nie gesehen), kommt das alte Symbol. */
 const AV_BILDER = new Set("fisch rolle taube lampe lamm harfe anker loewe krone hirtenstab tafeln arche weinstock brote menora leiter palme stern dornbusch adler alb-gesetz alb-geschichte alb-weisheit alb-grossprop alb-kleinprop alb-evangelien alb-paulus alb-briefe alb-wort adv-krippe".split(" "));
 const avBild = id => AV_BILDER.has(id) ? `avatare/${id}.webp` : "";
+/* Rahmen als Comic-Bilder (avatare/rahmen/<id>.webp, 360 px = 120 Einheiten, Avatar-Durchmesser 62). Lädt eines nicht, kommt der alte SVG-Rahmen. */
+const RAHMEN_BILDER = new Set("holz bronze silber gold regenbogen licht gewappnet oelzweig saeule feuergold jerusalem alb-wort-b alb-wort-s alb-wort adv-kranz1 adv-kranz2 adv-kranz3 adv-kranz4 adv-kranz5 adv-stern adv-stern-g adv-schmuck".split(" "));
+function rahmenOhneBild(im) { const id = im.dataset.fr; im.outerHTML = (window.RAHMEN_SVG || {})[id] || ""; }
 function avOhneBild(im) { const av = im.parentElement, id = im.dataset.av; if (!av) return; av.classList.remove("avb"); if (id === "initial") im.remove(); else im.outerHTML = svg("av-" + id); }
 function avatarHtml(p, size = 44) {
   const av = p.avatar || "initial", fr = p.frame || "none", b = avBild(av);
@@ -1853,7 +1856,8 @@ function avatarHtml(p, size = 44) {
   const z = esc(String(p.name || "?").trim().charAt(0).toUpperCase() || "?");
   const buchstabe = `${img("initial")}<svg class="av-bu" viewBox="0 0 100 100" aria-hidden="true"><text class="u" x="50" y="73">${z}</text><text class="v" x="50" y="73">${z}</text><text class="w" x="50" y="73">${z}</text></svg>`;
   const alt = b || av === "initial" || !ICONS["av-" + av] ? "" : svg("av-" + av);
-  const rahmen = fr !== "none" && window.RAHMEN_SVG && RAHMEN_SVG[fr] ? RAHMEN_SVG[fr] : "";
+  const rahmen = RAHMEN_BILDER.has(fr) ? `<img class="av-fr frb${/^adv-kranz/.test(fr) ? " adv-kr" : ""}" src="avatare/rahmen/${fr}.webp" data-fr="${fr}" alt="" decoding="sync" draggable="false" onerror="rahmenOhneBild(this)">`
+    : fr !== "none" && window.RAHMEN_SVG && RAHMEN_SVG[fr] ? RAHMEN_SVG[fr] : "";
   return `<span class="av ${alt ? "" : "avb "}fr-${esc(fr)}" style="--s:${size}px">${b ? img(av) : alt || buchstabe}${rahmen}</span>`;
 }
 /* Avatar mit Rahmen und Level-Münze (Rangliste) */
