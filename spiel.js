@@ -767,7 +767,7 @@ function lvKarte(k, ort = "home") {
     ${LV_SZENE}${ort === "home" ? "" : LV_KREUZ}
     <div class="lv-kopf${ort === "home" ? lvEng(eigen ? "Mein Vers" : "Lernvers " + monatName(k), start[1]) : ""}"><span class="lv-ic${lvSymbol(k) === LV_BUCH ? " buch" : ""}">${lvSymbol(k)}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${ort === "home" ? kurz : stand}</div>${ort === "home" ? lvLampen(s) : ""}
     ${v[2] ? `<div class="lv-thema${v[2].length > 24 ? " lg" : ""}">${lvThemaHtml(v[2])}</div>` : ""}
-    <div class="lvd-rolle"><div class="lv-text">${esc(v[0])}</div><div class="lv-ref"><i></i><span>${esc(v[1])}${ort === "home" || eigen ? "" : ` · ${VERS_QUELLE}`}</span></div></div>
+    <div class="lvd-rolle${v[0].length > 126 ? " lang" : ""}"><div class="lv-text">${esc(v[0])}</div><div class="lv-ref"><i></i><span>${esc(v[1])}${ort === "home" || eigen ? "" : ` · ${VERS_QUELLE}`}</span></div></div>
     ${ort === "home" ? "" : `${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
     <div class="lv-fuss">${fuss}</div>`}</section>`;
 }
@@ -2355,7 +2355,7 @@ VIEWS.lernverse = (zurueck) => {
       <div class="stack lv-archiv">${ev.map(v => lvKarte(v.k, "archiv")).join("") || `<div class="mv-leer">${svg("scroll")}<p>Noch keine eigenen Verse.<br><small>Tipp: Kopiere den Text aus deiner Bibel-App (Schlachter 2000) und gib die Bibelstelle dazu an.</small></p></div>`}</div>`
     : `<!-- 10.133: Beschreibung entfernt (Michael 18.12.) -->
       ${lvMotto(jetzt) && MONATSVERSE[jetzt.slice(0, 4) + "-01"] && jetzt >= jetzt.slice(0, 4) + "-01" ? lvJahresring(jetzt.slice(0, 4)) : ""}
-      <div class="stack lv-archiv">${keys.map(k => lvKarte(k, "archiv")).join("")}</div>`;
+      <div class="stack lv-archiv gleich">${keys.map(k => lvKarte(k, "archiv")).join("")}</div>`;
   screen.innerHTML = `${backBtn(zurueck === "home" ? "home" : "lernen")}${seitenKopf("Lernverse", eigen ? `${evFertig}/${ev.length} gemeistert` : `${fertig}/${keys.length} gemeistert`)}${reiter}${inhalt}`;
   wireGo(); lvVerdrahten(); lvJahresringVerdrahten();
   screen.querySelectorAll("[data-lvtab]").forEach(b => b.onclick = () => { if (b.dataset.lvtab === lvTab) return; SFX.tap(); lvTab = b.dataset.lvtab; VIEWS.lernverse(zurueck); });
@@ -3214,7 +3214,7 @@ VIEWS.shop = (tab, wahl) => {
     ${bkLabel("shop", "Sortiment")}
     <div class="kb-tabs" role="tablist">${Object.entries(SHOP_KAT).map(([k, [t]]) => `<button role="tab" data-tab="${k}" aria-selected="${shopTab === k}" aria-label="${t}${kaufbarIn(k) ? ", jetzt kaufbar" : ""}">${katIc(k)}${kaufbarIn(k) ? `<i class="kat-punkt" aria-hidden="true"></i>` : ""}<span>${t}</span></button>`).join("")}</div>
     ${shopTab === "ruestung" ? `<div class="rl-sum"><span>Veredelt</span><span class="rl-sbar"><i style="width:${(rVeredelt / 12 * 100).toFixed(1)}%"></i></span><b>${rVeredelt} / 12</b></div>` : ""}
-    <div class="kb-grid">${liste.map(shopTab === "ruestung" ? ruestKachel : kachel).join("")}</div>`;
+    <div class="kb-grid k-${shopTab}">${liste.map(shopTab === "ruestung" ? ruestKachel : kachel).join("")}</div>`;
   wireGo();
   screen.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { SFX.tap(); const y = scrollY; VIEWS.shop(b.dataset.tab); scrollTo(0, y); });
   screen.querySelectorAll("[data-wahl]").forEach(b => b.onclick = () => { SFX.tap(); const y = scrollY; VIEWS.shop(null, b.dataset.wahl); scrollTo(0, y); const bh = screen.querySelector(".kb-buehne"); if (bh && bh.getBoundingClientRect().top < 60) bh.scrollIntoView({ behavior: "smooth", block: "center" }); });
