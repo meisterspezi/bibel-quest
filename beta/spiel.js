@@ -3163,17 +3163,17 @@ VIEWS.shop = (tab, wahl) => {
   if (shopTab === "farbe") document.body.dataset.acc = sel.id; else applyTheme();
   /* Vorschau: der eigene Avatar mit dem gewählten Gegenstand */
   const vAv = shopTab === "avatar" ? sel.id : S.avatar, vFr = shopTab === "rahmen" ? sel.id : S.frame;
-  const buehneBild = shopTab === "ruestung"
-    ? `<span class="kb-ruest rst-${ruestStufe(sel.id)}">${svg("ar-" + sel.id)}</span>`
-    : `<span class="kb-av" ${shopTab === "farbe" ? `style="--glanz:${sel.c}"` : ""}>${avatarHtml({ avatar: vAv, frame: vFr, name: S.lbName || "?" }, 96)}</span>`;
+  const buehneBild = `<span class="kb-av" ${shopTab === "farbe" ? `style="--glanz:${sel.c}"` : ""}>${avatarHtml({ avatar: vAv, frame: vFr, name: S.lbName || "?" }, 52)}</span>`;
   const vStufe = shopTab === "ruestung" && S.owned.includes("ar-" + sel.id) ? ruestStufe(sel.id) : 0, vPreis = shopTab === "ruestung" ? veredelPreis(sel.id) : 0;
   const text = shopTab === "ruestung" ? (vStufe ? RUEST_STUFE[vStufe].bezug : `„${sel.vers}“ – ${sel.ref}`) : (sel.bezug || "");
-  const knopf = zs.art === "kauf" ? `<button class="btn gold kb-kauf" data-buy="${zs.buy}" data-id="${sel.id}" data-p="${zs.preis}">Kaufen · ${zs.preis}${muenze}</button>`
-    : zs.art === "frei" ? `<button class="btn gold kb-kauf" data-eq="${zs.eq}" data-id="${sel.id}">Anlegen</button>`
-    : zs.art === "aktiv" && vPreis ? `<button class="btn gold kb-kauf" data-veredel="${sel.id}" data-p="${vPreis}">${svg("fire")} Veredeln zu ${["", "Silber", "Gold"][vStufe + 1]} · ${vPreis}${muenze}</button>`
-    : zs.art === "aktiv" && shopTab === "ruestung" ? `<span class="pz ok kb-status">${svg("check")} Ganz veredelt – im Feuer erprobt</span>`
-    : zs.art === "aktiv" ? `<span class="pz ok kb-status">${svg("check")} ${zs.text}</span>`
-    : `<span class="pz zu kb-status">${svg("lock")} ${zs.need ? esc(needText(zs.need)) : esc(zs.text)}</span>`;
+  /* 10.225: kompakte Vorschau – Knopf rechts neben dem Namen, Stand in der Kopfzeile, gesperrt als Zeile unter dem Namen */
+  const vKnopf = (attr, t, preis) => `<button class="btn gold vk-knopf" ${attr}><span>${t}</span>${preis ? `<b>${preis}${muenze}</b>` : ""}</button>`;
+  const knopf = zs.art === "kauf" ? vKnopf(`data-buy="${zs.buy}" data-id="${sel.id}" data-p="${zs.preis}"`, "Kaufen", zs.preis)
+    : zs.art === "frei" ? vKnopf(`data-eq="${zs.eq}" data-id="${sel.id}"`, "Anlegen")
+    : zs.art === "aktiv" && vPreis ? vKnopf(`data-veredel="${sel.id}" data-p="${vPreis}" aria-label="Veredeln zu ${["", "Silber", "Gold"][vStufe + 1]} für ${vPreis} Talente"`, "Veredeln", vPreis) : "";
+  const vZu = zs.art === "zu" ? `<span class="vk-zu">${svg("lock")}<span>${zs.need ? esc(needText(zs.need)) : esc(zs.text)}</span></span>` : "";
+  const vStand = shopTab === "ruestung" ? `Teil ${RUESTUNG.indexOf(sel) + 1} von 6` : zs.art === "aktiv" ? "Trägst du gerade" : shopTab === "farbe" ? "Auf der ganzen App" : "";
+  const vText = text ? `<p class="vk-text">${esc(text)}</p>` : "";
   const katIc = k => k === "rahmen" ? avatarHtml({ avatar: "initial", frame: "gold", name: "M" }, 22) : svg(SHOP_KAT[k][1]);
   const kachel = it => { const z = zustand(shopTab, it, shopTab !== "ruestung" && istAktiv(it));
     const bild = shopTab === "ruestung" ? `<span class="rst-${S.owned.includes("ar-" + it.id) ? ruestStufe(it.id) : 0}">${svg("ar-" + it.id)}</span>` : shopTab === "avatar" ? avatarHtml({ avatar: it.id, frame: "none", name: S.lbName || "?" }, 46)
@@ -3189,12 +3189,10 @@ VIEWS.shop = (tab, wahl) => {
   const R_KURZ = ["Grund", "Silber", "Gold"];
   const ruestBuehne = () => {
     const s = rStufe(sel), pr = rPreise(sel);
-    const stufe = i => { const ok = s >= i, jetzt = s === i, next = s + 1 === i;
-      const t = jetzt ? `${svg("check")} jetzt` : ok ? `${svg("check")} erreicht` : next ? `${pr[i]} Talente` : `später ${pr[i]}`;
-      return `<div class="rl-st ${ok ? "ok" : ""} ${jetzt ? "jetzt" : ""} ${next ? "next" : ""}">${rIc(sel.id, i)}<b>${R_KURZ[i]}</b><small>${t}</small></div>`; };
-    return `<section class="rl-b"><div class="rl-kopf">${rIc(sel.id, s, "mittel")}<div><span class="rl-tag">Teil ${RUESTUNG.indexOf(sel) + 1} von 6${s > 0 ? " · " + RUEST_STUFE[s].name : ""}</span><b class="rl-name">${esc(sel.name)}</b></div></div>
-      <div class="rl-leiter">${[0, 1, 2].map(stufe).join('<i class="rl-pf" aria-hidden="true"></i>')}</div>
-      <p class="rl-vers">${esc(s > 0 ? RUEST_STUFE[s].bezug : `„${sel.vers}“ – ${sel.ref}`)}</p>${knopf}</section>`; };
+    const stufe = i => { const ok = s >= i, jetzt = s === i;
+      return `<div class="vk-st ${ok ? "ok" : ""} ${jetzt ? "jetzt" : ""} ${s + 1 === i ? "next" : ""}">${rIc(sel.id, i)}<b>${R_KURZ[i]}</b><small>${ok ? svg("check") + `<span class="vk-sr">${jetzt ? "jetzt" : "erreicht"}</span>` : pr[i]}</small></div>`; };
+    return `<section class="vk ruestung"><div class="vk-kopf">${rIc(sel.id, s, "mittel")}<div class="vk-nz"><b class="vk-name">${esc(sel.name)}</b>${vZu}</div>${knopf}</div>
+      <div class="vk-leiter">${[0, 1, 2].map(stufe).join("")}</div>${vText}</section>`; };
   const ruestKachel = it => { const s = rStufe(it), z = zustand("ruestung", it), vp = veredelPreis(it.id);
     const marke = s >= 2 ? `<span class="pz ok">${svg("check")} Gold</span>` : vp ? `<span class="pz rl-vp ${S.tal >= vp ? "" : "arm"}">${svg("fire")}${vp}${muenze}</span>`
       : z.art === "kauf" ? `<span class="pz ${S.tal >= z.preis ? "" : "arm"}">${z.preis}${muenze}</span>` : `<span class="pz zu">${svg("lock")}</span>`;
@@ -3205,19 +3203,21 @@ VIEWS.shop = (tab, wahl) => {
   const ruestN = RUESTUNG.filter(r => S.owned.includes("ar-" + r.id)).length;
   screen.innerHTML = `${bereichKopf("laden", { sym: ladenSym("bl"), t: "Laden", sub: kaufbarIn(shopTab) || Object.keys(SHOP_KAT).some(kaufbarIn) ? "Es gibt etwas Neues für dich!" : "Sammle Talente für Neues", ring: [pkt(S.tal), "Talente"],
     tafel: [[`${ruestN}/${RUESTUNG.length}`, "Rüstung"], [ladenZahl, "Gesammelt"], [`${levelOf(S.xp)}`, "Level"]] })}
-    ${bkLabel("star", "Vorschau")}
-    ${shopTab === "ruestung" ? ruestBuehne() : `<section class="kb-buehne ${shopTab}">
-      <div class="podest">${buehneBild}</div>
-      <div class="kb-info"><span class="kb-tag">${shopTab === "ruestung" ? `Teil ${RUESTUNG.indexOf(sel) + 1} von 6${vStufe ? " · " + RUEST_STUFE[vStufe].name : ""}` : zs.art === "aktiv" ? "Trägst du gerade" : shopTab === "farbe" ? "Vorschau auf die App" : "Vorschau"}</span><b>${esc(sel.name)}</b>
-        ${text ? `<div class="kb-text">${esc(text)}</div>` : ""}${knopf}</div>
-    </section>`}
+    <div class="bk-label">${svg("star")}<span>Vorschau</span>${vStand ? `<em>${vStand}</em>` : ""}</div>
+    ${shopTab === "ruestung" ? ruestBuehne() : `<section class="vk ${shopTab}">${buehneBild}<div class="vk-info"><div class="vk-kopf"><b class="vk-name">${esc(sel.name)}</b>${knopf}</div>${vZu}${vText}</div></section>`}
     ${bkLabel("shop", "Sortiment")}
     <div class="um bild" role="tablist">${Object.entries(SHOP_KAT).map(([k, [t]]) => `<button role="tab" data-tab="${k}" aria-selected="${shopTab === k}" aria-label="${t}${kaufbarIn(k) ? ", jetzt kaufbar" : ""}"><i class="ui">${katIc(k)}</i>${kaufbarIn(k) ? `<i class="kat-punkt" aria-hidden="true"></i>` : ""}<span>${t}</span></button>`).join("")}</div>
     ${shopTab === "ruestung" ? `<div class="rl-sum"><span>Veredelt</span><span class="rl-sbar"><i style="width:${(rVeredelt / 12 * 100).toFixed(1)}%"></i></span><b>${rVeredelt} / 12</b></div>` : ""}
     <div class="kb-grid k-${shopTab}">${liste.map(shopTab === "ruestung" ? ruestKachel : kachel).join("")}</div>`;
   wireGo();
   screen.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { SFX.tap(); const y = scrollY; VIEWS.shop(b.dataset.tab); scrollTo(0, y); });
-  screen.querySelectorAll("[data-wahl]").forEach(b => b.onclick = () => { SFX.tap(); const y = scrollY; VIEWS.shop(null, b.dataset.wahl); scrollTo(0, y); const bh = screen.querySelector(".kb-buehne"); if (bh && bh.getBoundingClientRect().top < 60) bh.scrollIntoView({ behavior: "smooth", block: "center" }); });
+  screen.querySelectorAll("[data-wahl]").forEach(b => b.onclick = () => { SFX.tap(); const y = scrollY; VIEWS.shop(null, b.dataset.wahl); scrollTo(0, y); const bh = screen.querySelector(".vk"); if (bh && bh.getBoundingClientRect().top < 60) bh.scrollIntoView({ behavior: "smooth", block: "center" }); });
+  /* Langer Vers: gekürzt, ein Tipp zeigt ihn ganz */
+  const vt = screen.querySelector(".vk-text");
+  if (vt) requestAnimationFrame(() => { if (!vt.isConnected || vt.scrollHeight <= vt.clientHeight + 2) return; /* erst messen, wenn die Tafel steht */
+    vt.classList.add("mehr"); vt.setAttribute("role", "button"); vt.tabIndex = 0; vt.setAttribute("aria-expanded", "false");
+    vt.onclick = () => { SFX.tap(); vt.setAttribute("aria-expanded", vt.classList.toggle("auf")); };
+    vt.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vt.onclick(); } }; });
   screen.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => {
     const kat = b.dataset.buy, id = b.dataset.id, p = +b.dataset.p;
     const pre = { ruestung: "ar-", av: "av-", fr: "fr-", ti: "ti-", farbe: "" }[kat];
