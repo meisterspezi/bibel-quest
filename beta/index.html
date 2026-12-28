@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.241">
+<html lang="de" data-v="10.242">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -5013,6 +5013,9 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 /* 10.241: Rahmen mit Symbol oben brauchen etwas Luft zur Schrift darüber */
 .vk.rahmen .kb-av,.vk .kb-av{padding-top:17px!important}
 .gk-gold .gk-leute .avw{margin-top:14px}
+/* 10.242: gemalte Symbole für Lektionen und Solo füllen das Medaillon bis zum Goldring */
+.tab-bild{position:relative;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none}
+.tabbar .tb-ic:has(.tab-bild)::before,.bk-med:not(.truhe):has(.tab-bild)::before{display:none}
 </style>
 </head>
 <body>
