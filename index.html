@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.228">
+<html lang="de" data-v="10.230">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -4983,6 +4983,13 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 .start9 .lvd.kompakt .lvd-rolle{padding:5px 12px}
 .start9 section.lv.lvd.kompakt .lvd-rolle .lv-text{line-height:1.2;text-wrap:balance}
 .start9 section.lv.lvd.kompakt .lv-ref{margin-top:3px;font-size:.78rem;line-height:1.2}
+/* ===== 10.230 (MiDo 28.12.2026): Fußleiste links: Gemeindelogo auf Weiß für Mitglieder, Startsonne für Gäste ===== */
+.tabbar [data-tab="home"].mit-gem{--e1:#fff;--e2:#e9dfc8}
+.tabbar .mit-gem .tb-ic::before{z-index:2;opacity:.55}
+.tabbar .mit-gem .gem-logo{--s:36px!important;border:0;border-radius:0;background:none;overflow:visible}
+.tabbar .mit-gem .gem-logo img{mix-blend-mode:multiply}
+.tabbar .mit-gem .gem-init{color:#1b2a55;font:800 14px/1 var(--body);letter-spacing:0}
+@media (max-width:359px),(max-height:680px){.tabbar .mit-gem .gem-logo{--s:30px!important}.tabbar .mit-gem .gem-init{font-size:12px}}
 </style>
 </head>
 <body>
