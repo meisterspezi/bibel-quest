@@ -1542,7 +1542,7 @@ async function rbVideoRes(V) {
   const ic = {}, namen = ["target", "star", "crown", "book", "manna", "fire", "people", "user", "trophy", "share"];
   await Promise.all(namen.map(async k => { if (ICONS[k]) ic[k] = await rbSvgBild(defs + ICONS[k]); }));
   const av = {}, leute = [V.fav, ...(V.gem.partner || []).slice(0, 40)].filter(Boolean); /* 10.157: alle Partner (Laufband) */
-  await Promise.all(leute.map(async g => { if (av[g.pid] !== undefined) return; const r = (rbSpieler || []).find(x => x.id === g.pid) || {}; const k = r.avatar && r.avatar !== "initial" && ICONS["av-" + r.avatar], b = avBild(r.avatar), im = b && await smBild(b); if (im) { im.voll = true; av[g.pid] = im; return; }
+  await Promise.all(leute.map(async g => { if (av[g.pid] !== undefined) return; const r = (rbSpieler || []).find(x => x.id === g.pid) || {}; const k = r.avatar && r.avatar !== "initial" && ICONS["av-" + r.avatar];
     av[g.pid] = k ? await rbSvgBild(defs + k) : null; }));
   let gem = null; if (V.gem.gi && V.gem.gi.logo) gem = await smBild(V.gem.gi.logo);
   let stadt = null; try { if (V.D.adv && V.D.adv.tueren && typeof bethlehem === "function") {
@@ -1591,8 +1591,7 @@ function rbKachelV(cx, x, y, w, h, f, bild, z, txt, e, p) {
 function rbAvKreis(cx, mx, my, r, f, name, bild) {
   cx.save(); cx.shadowColor = f; cx.shadowBlur = r * .4; const g = cx.createLinearGradient(mx - r, my - r, mx + r, my + r); g.addColorStop(0, "#fff6dc"); g.addColorStop(.5, f); g.addColorStop(1, "#f2c14e"); cx.fillStyle = g; cx.beginPath(); cx.arc(mx, my, r, 0, Math.PI * 2); cx.fill(); cx.restore();
   const g2 = cx.createRadialGradient(mx, my - r * .3, 2, mx, my, r); g2.addColorStop(0, "#2e3a86"); g2.addColorStop(1, "#151b48"); cx.fillStyle = g2; cx.beginPath(); cx.arc(mx, my, r * .87, 0, Math.PI * 2); cx.fill();
-  if (bild && bild.voll) { cx.save(); cx.beginPath(); cx.arc(mx, my, r * .9, 0, Math.PI * 2); cx.clip(); cx.drawImage(bild, mx - r * .9, my - r * .9, r * 1.8, r * 1.8); cx.restore(); }
-  else if (bild) cx.drawImage(bild, mx - r * .72, my - r * .72, r * 1.44, r * 1.44);
+  if (bild) cx.drawImage(bild, mx - r * .72, my - r * .72, r * 1.44, r * 1.44);
   else { cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = `900 ${Math.round(r * .95)}px Lexend, sans-serif`; cx.fillText(String(name || "?").trim().charAt(0).toUpperCase(), mx, my + r * .34); }
 }
 function rbVers(cx, txt, stelle, y, f, px = 44, B = 880) { cx.save(); cx.textAlign = "center"; cx.fillStyle = "#fff8e0"; cx.font = `italic 600 ${px}px 'Source Serif 4', Georgia, serif`;
