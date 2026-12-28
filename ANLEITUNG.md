@@ -39,7 +39,8 @@ Die App besteht aus vielen Dateien und Unterordnern. Am sichersten geht es mit G
 5. Erst in die Beta: `sh job/beta-kopieren.sh <zweig>` kopiert den Stand nach `beta/`. Nach dem Testen den Zweig in `main` übernehmen.
 6. GitHub Pages braucht 1 bis 15 Minuten. Die Geräte holen sich das Update danach von selbst.
 
-Vorsicht: Ist die Beta neuer als Live, `beta-kopieren.sh` nicht mit dem Live-Stand aufrufen. Sonst verschwindet das Neue aus der Beta.
+Vorsicht: Enthält die Beta mehr als Live, `beta-kopieren.sh` nicht mit dem Live-Stand aufrufen. Sonst verschwindet das Neue aus der Beta.
+Eine Änderung für beide dann im Hauptordner und zusätzlich in `beta/` einbauen. Jede Fassung bekommt ihre eigene Nummer (zum Beispiel 10.207 Live, 10.208 Beta).
 
 ## Gut zu wissen
 - Jeder Spieler hat seinen eigenen Spielstand im Browser seines Geräts.
