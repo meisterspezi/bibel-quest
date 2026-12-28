@@ -26,14 +26,19 @@ const SZ_FRAGEN = {
   "2027-W03": { f: "Wie viele große Fische zogen die Jünger nach der Auferstehung ans Ufer?", e: "Fische" },
   "2027-W04": { f: "Über wie viele Provinzen herrschte König Ahasveros zur Zeit von Ester?", e: "Provinzen" }
 };
-const SZ_SYM = (g = 54) => `<svg class="sz-sym" viewBox="0 0 64 64" width="${g}" height="${g}" aria-hidden="true"><defs><radialGradient id="szG${g}" cx=".4" cy=".35"><stop offset="0" stop-color="#fff6dc"/><stop offset=".6" stop-color="#f2c14e"/><stop offset="1" stop-color="#b9822a"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="#1b2a55"/><circle cx="32" cy="32" r="25" fill="url(#szG${g})" stroke="#1b2a55" stroke-width="2"/><circle cx="32" cy="32" r="17" fill="#ff9f5a" stroke="#1b2a55" stroke-width="2"/><circle cx="32" cy="32" r="9" fill="url(#szG${g})" stroke="#1b2a55" stroke-width="2"/><circle cx="32" cy="32" r="3" fill="#1b2a55"/><path d="M44 8l-10 21" stroke="#1b2a55" stroke-width="4" stroke-linecap="round"/><path d="M44 8l-10 21" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M42 5l6 1 1 6-5-1z" fill="#fff" stroke="#1b2a55" stroke-width="1.5"/><path d="M14 20q3-6 9-8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/></svg>`;
+/* 10.209: „Schätzglas“ statt Zielscheibe (MiDo 27.12.2026) – Glas mit Kugeln auf violettem Emaille-Medaillon, überall dasselbe Symbol */
+const SZ_KUGELN = [[13.5, 33, "#ff7a6b"], [20.5, 34, "#ffd257"], [27.5, 33.5, "#5fdcab"], [33, 30.5, "#6cb8ff"], [16.5, 27, "#6cb8ff"], [23.6, 27.4, "#ff9fcb"], [30, 24.6, "#ffd257"], [13.8, 21.4, "#ffd257"], [20.2, 20.8, "#5fdcab"], [26.4, 20.6, "#ff7a6b"]]
+  .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3.7" fill="${c}" stroke="#14204a"/><circle cx="${x - 1.1}" cy="${y - 1.2}" r="1" fill="#fff" opacity=".85"/>`).join("");
+const SZ_SYM = (g = 54) => `<svg class="sz-sym" viewBox="0 0 64 64" width="${g}" height="${g}" aria-hidden="true"><defs><linearGradient id="szR${g}" x1="0" y1="0" x2="1" y2="1"><stop offset=".12" stop-color="#fff3c4"/><stop offset=".48" stop-color="#f2c14e"/><stop offset=".9" stop-color="#9a6a1c"/></linearGradient><radialGradient id="szE${g}" cx=".38" cy=".28" r=".95"><stop offset="0" stop-color="#7a6be0"/><stop offset="1" stop-color="#2a1c6e"/></radialGradient></defs><circle cx="32" cy="32" r="32" fill="url(#szR${g})"/><circle cx="32" cy="32" r="28" fill="url(#szE${g})"/><path d="M11 25C13 15 23 9 34 12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".45"/><g transform="translate(8 8.500) scale(1.043)" stroke-linejoin="round" stroke-linecap="round"><path d="M12 11h22c-.6 2.600 3 4 3 8v15c0 3-2 5-5 5H14c-3 0-5-2-5-5V19c0-4 3.600-5.400 3-8z" fill="#dff1ff" fill-opacity=".34" stroke="#14204a" stroke-width="1.5"/>${SZ_KUGELN}<rect x="10.5" y="5.5" width="25" height="6" rx="2.5" fill="url(#szR${g})" stroke="#14204a" stroke-width="1.5"/><path d="M12.6 17v9" stroke="#fff" stroke-width="1.8" opacity=".75"/></g></svg>`;
 const szZahl = n => (n == null || !Number.isFinite(+n) ? "–" : Math.round(+n).toLocaleString("de-DE"));
 const szIni = n => String(n || "?").replace(/[^\p{L}\p{N}\s]/gu, "").trim().split(/\s+/).map(w => Array.from(w)[0] || "").join("").slice(0, 2).toUpperCase() || "?";  /* 10.117: Emojis im Namen nicht als halbes Zeichen („�“) */
 const SZ_FARBEN = ["#7a5cc8", "#3c8ac8", "#c85c7a", "#4ab08a", "#c8a24a", "#4ab0c8", "#8a7ac8", "#c87a4a", "#5c8ac8", "#a85cc8"];
 const szFarbe = id => SZ_FARBEN[Math.abs(typeof hash === "function" ? hash(String(id)) : String(id).length) % SZ_FARBEN.length];
 const SZ_TAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 function szZeitText(ms0) { try { const d = BQ_UHR.wand(ms0); return `${SZ_TAGE[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}., ${d.getHours()}${d.getMinutes() ? ":" + String(d.getMinutes()).padStart(2, "0") : ""} Uhr`; } catch (e) { return ""; } }
-function szRestText(ende) { const t = ende - Date.now(); if (t <= 0) return "beendet"; const h = t / 36e5; return h >= 24 ? `noch ${Math.floor(h / 24)} ${Math.floor(h / 24) === 1 ? "Tag" : "Tage"}` : h >= 1 ? `noch ${Math.floor(h)} Std.` : `noch ${Math.max(1, Math.ceil(t / 60000))} Min.`; }
+/* Resttage bis zum Ende der Frage, der heutige Tag zählt mit (wie bibWocheTage) */
+const szResttage = ende => { try { const d = new Date(ende).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }).split("-"); return Math.max(1, Math.round(Date.UTC(d[0], d[1] - 1, d[2]) / 864e5) - edTag() + 1); } catch (e) { return Math.max(1, Math.ceil((ende - Date.now()) / 864e5)); } };
+function szRestText(ende) { const t = ende - Date.now(); if (t <= 0) return "beendet"; const h = t / 36e5; return h >= 24 ? `noch ${szResttage(ende)} Tage` : h >= 1 ? `noch ${Math.floor(h)} Std.` : `noch ${Math.max(1, Math.ceil(t / 60000))} Min.`; }
 /* deutsche Uhrzeit → UTC-Millisekunden (Winter-/Sommerzeit über Intl) */
 function szBerlin(y, mo, d, h) {
   const g = Date.UTC(y, mo - 1, d, h, 0, 0);
@@ -125,59 +130,42 @@ const szTitelFrei = () => Date.now() < (+S.szTitelBis || 0);
 if (typeof TITEL !== "undefined" && !TITEL.some(t => t.id === "schaetzmeister"))
   TITEL.push({ id: "schaetzmeister", name: "Schätzmeister", price: -1, need: "sz-meister", bezug: "Wer einen Turm bauen will, setzt sich zuerst hin und überschlägt die Kosten (Lukas 14,28 sinngemäß). Platz 1 der Schätzfrage der Woche – gilt eine Woche." });
 
-/* ---------- 10.53: Medaillon-Reihe unter den Tagesaufgaben (Advent · Schätzfrage · Biblionär der Woche) ----------
-   Leuchtender goldener Ring + rote Zahl, solange dort etwas wartet; grau mit Haken, wenn erledigt. */
-/* 10.60: Info-Leiste IN der Kopfzeile neben der Truhe (Michaels Wahl „C“): Feste (Advent, Ostern …), Wochenspiele (Schätzfrage,
-   Biblionär der Woche) und Sonderthemen (Bibeljahr). Nur was laut Termin gerade läuft. Zu viele Einträge → seitlich wischen, Punkte zeigen die Seiten.
-   Reihenfolge: Wartendes (rote Zahl/NEU) zuerst, dann nach ord, Erledigtes (grau) am Ende. Ohne Einträge bleibt die Truhe breit. */
-function evReihe() {
-  let r = screen.querySelector(".ev-reihe"); if (r) return r;
-  r = document.createElement("div"); r.className = "ev-reihe ev-wart"; r.setAttribute("aria-label", "Aktionen");
-  const kopf = screen.querySelector(".start-aufg"); if (kopf) kopf.appendChild(r); else screen.prepend(r);
-  setTimeout(evFertig, 1500);  /* spätestens dann zeigen, auch wenn die Schätzfrage noch lädt */
-  return r;
-}
+/* ---------- 10.206: Karte „Events“ auf der Startseite (davor: Medaillon-Reihe in der Kopfzeile, 10.53–10.114) ----------
+   Feste (Advent, Ostern …), Wochenspiele (Schätzfrage, Biblionär der Woche) und Sonderthemen (Bibeljahr). Nur was laut Termin gerade läuft.
+   Bis zu 4 Einträge zu zweit nebeneinander, bei ungerader Zahl der erste über die ganze Breite.
+   Reihenfolge: Offenes zuerst, dann nach ord, Erledigtes (grüner Haken) am Ende. */
+const evReihe = () => screen.querySelector(".evk .ev-reihe");
 function evFertig(ende) {
-  const r = screen.querySelector(".ev-reihe"); if (!r || current !== "home") return;
-  if (ende === true) r.querySelectorAll("[data-alt]").forEach(x => x.remove());  /* 10.114: gemerkte Ringe, die es heute nicht mehr gibt */
-  const w = x => x.classList.contains("grau") ? 2 : x.querySelector(".ev-zahl,.ev-neu") ? 0 : 1;
-  [...r.children].sort((a, c) => (w(a) - w(c)) || (+a.dataset.ord - +c.dataset.ord)).forEach(x => r.appendChild(x));
-  r.classList.remove("ev-wart");
-  const k = r.closest(".start-aufg"); if (k) { k.classList.remove("ev-erst"); k.classList.toggle("ev-da", r.children.length > 0); k.dataset.n = Math.min(5, r.children.length); } /* 10.63: Darstellung je nach Anzahl */
-  r.scrollLeft = 0; evPunkte(); r.onscroll = evPunkte;
-  if (typeof evStandMerken === "function") evStandMerken(r);
+  const r = evReihe(); if (!r || current !== "home") return;
+  if (ende === true) r.querySelectorAll("[data-alt]").forEach(x => x.remove());  /* 10.114: gemerkte Einträge, die es heute nicht mehr gibt */
+  const w = x => x.classList.contains("grau") ? 1 : 0;
+  [...r.children].sort((a, c) => (w(a) - w(c)) || (+a.dataset.ord - +c.dataset.ord)).forEach((x, i) => { if (r.children[i] !== x) r.insertBefore(x, r.children[i]); });
+  evZaehlen(r); evStandMerken(r);
 }
-function evPunkte() {
-  const r = screen.querySelector(".start-aufg .ev-reihe"), k = r && r.closest(".start-aufg"); if (!k) return;
-  let p = k.querySelector(".ev-punkte");
-  const n = Math.ceil((r.scrollWidth - 4) / Math.max(1, r.clientWidth));
-  r.classList.toggle("am-ende", r.scrollLeft + r.clientWidth >= r.scrollWidth - 4);
-  if (n < 2) { if (p) p.remove(); return; }
-  if (!p) { p = document.createElement("div"); p.className = "ev-punkte"; p.setAttribute("aria-hidden", "true"); k.appendChild(p); }
-  const akt = Math.round(r.scrollLeft / Math.max(1, r.scrollWidth - r.clientWidth) * (n - 1));
-  p.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i === akt ? "an" : ""}"></i>`).join("");
-}
+/* o = { ord, farbe, sym, titel, sub, oben: kleine Zeile über dem Titel, grau: erledigt, neu, klick } */
 function evSetzen(id, o) {
-  if (current !== "home") return;
-  const r = evReihe(); let b = r.querySelector(`[data-ev="${id}"]`);
+  const r = evReihe(); if (current !== "home" || !r) return;
+  let b = r.querySelector(`[data-ev="${id}"]`);
+  const sub = o.grau ? (o.sub || "").replace(/ ✓$/, "") : o.sub || ""; /* den Haken zeigt schon die Ecke */
   if (!b) { b = document.createElement("button"); b.dataset.ev = id; r.appendChild(b); }
   delete b.dataset.alt;  /* 10.114: Platzhalter aus dem gemerkten Stand ist jetzt aktuell */
   b.className = "ev-m" + (o.grau ? " grau" : ""); b.style.setProperty("--c", o.farbe || "#f2c14e"); b.dataset.ord = o.ord || 9;
-  /* 10.64: Restzeit in die rote Bubble („noch 5 Tage“ → „5 T“), damit unter der Plakette kein Text mehr in den Bogen läuft; eine Zahl (z. B. Türchen) bleibt */
-  const tage = !o.grau && (!o.zahl || o.zahl === "!") && /noch (\d+) Tag/.exec(o.sub || ""); if (tage) o = Object.assign({}, o, { zahl: tage[1] + " T", lang: true });
-  b.innerHTML = `<span class="ev-ring"><span class="ev-in">${o.sym}</span></span>${o.zahl ? `<span class="ev-zahl${o.lang ? " lang" : ""}">${esc(o.zahl)}</span>` : o.grau ? `<span class="ev-ok">✓</span>` : ""}${o.neu ? `<span class="ev-neu">NEU</span>` : ""}<b>${esc(o.titel)}</b><small>${esc(o.sub || "")}</small>`;
-  b.setAttribute("aria-label", `${o.titel}: ${o.sub || ""}${o.zahl ? " – wartet" : ""}`);
+  b.innerHTML = `<span class="ev-ring"><span class="ev-in">${o.sym}</span></span><span class="ev-tx">${o.oben ? `<em>${esc(o.oben)}</em>` : o.neu && !o.grau ? `<em class="ev-neu">NEU</em>` : ""}<b${o.titel.length > 10 && !o.oben ? ' class="lg"' : ""}>${esc(o.titel)}</b><small>${esc(sub)}</small></span>${o.grau ? `<i class="ev-ok" aria-hidden="true">✓</i>` : ""}`;
+  b.setAttribute("aria-label", `${o.oben ? o.oben + " " : ""}${o.titel}: ${sub}${o.grau ? ", erledigt" : ""}`);
   b.onclick = () => { SFX.tap(); o.klick(); };
-  [...r.children].sort((a, c) => (+a.dataset.ord) - (+c.dataset.ord)).forEach(x => r.appendChild(x));
-  if (!r.classList.contains("ev-wart")) evFertig();
+  if (!r.querySelector("[data-alt]")) evFertig(); else evZaehlen(r);
 }
+/* 10.206 (MiDo): Schätzfrage und Biblionär heißen sichtbar „Wochenaufgabe“ und zeigen beide die Resttage, auch wenn man schon fertig ist.
+   Gezählt wird bei beiden gleich: der heutige Tag zählt mit, am Sonntag „letzter Tag“. */
+const EV_WOCHE = "Wochenaufgabe";
+const evRest = n => n <= 1 ? "letzter Tag" : `noch ${n} Tage`;
 function bibEv() {
   if (!S.lbName || S.offlineOnly || current !== "home" || typeof bibWocheGespielt !== "function") return;
   const pause = typeof bwPause === "function" && bwPause(), neuAufl = pause && bibAufloesungFaellig();
   const fertig = !neuAufl && (pause || bibWocheGespielt()), n = bibWocheTage();
   /* 10.54: offen → direkt zur Wochenrunde; Sonntag 20 Uhr bis Montag 7 Uhr: Auflösung (Animation) bzw. die Sieger */
-  evSetzen("bib", { ord: 3, farbe: "#66e0d0", sym: `<img src="icons/biblionaer-logo.webp" alt="" width="48" height="46">`, titel: "Biblionär",
-    sub: neuAufl ? "Auflösung!" : pause ? "Sieger ✓" : fertig ? "der Woche ✓" : `noch ${n} ${n === 1 ? "Tag" : "Tage"}`, zahl: fertig ? "" : "!", grau: fertig,
+  evSetzen("bib", { ord: 3, farbe: "#66e0d0", sym: `<img src="icons/biblionaer-logo.webp" alt="" width="48" height="46">`, titel: "Biblionär", oben: EV_WOCHE,
+    sub: neuAufl ? "Auflösung!" : pause ? "Sieger ansehen" : evRest(n), grau: fertig,
     klick: () => neuAufl ? bibAufloesungPruefen(true).catch(() => {}) : (typeof bibWocheStarten === "function" ? bibWocheStarten() : go("bib")) });
 }
 
@@ -189,26 +177,18 @@ async function szKachel() {
   let e = null; if (!w.lauf) { e = await szErgebnisHolen(f.wk); if (e) szLohnPruefen(f.wk, e); }
   if (!w.lauf && Date.now() - f.ende > 3 * 864e5) return;  /* alte Auflösung nur 3 Tage zeigen */
   const n = w.lauf ? await szAnzahlHolen(f.wk) : null;
-  if (current !== "home" || screen.querySelector(".sz-kachel")) return;
+  if (current !== "home") return;
   /* 10.116: Auflösung der Vorwoche – Preise auch dann vergeben, wenn die neue Frage schon läuft, und „!“ zeigen, solange sie ungesehen ist */
   let vorNeu = false;
   if (w.lauf && w.vor) { const ev = await szErgebnisHolen(w.vor.wk); if (ev) { szLohnPruefen(w.vor.wk, ev); vorNeu = !(S.szGesehen || []).includes(w.vor.wk); } }
-  if (current !== "home" || screen.querySelector(".sz-kachel")) return;
-  const ich = e ? szListe(e).find(x => x.pid === S.pid) : null, neu = (BETA || Date.now() < SZ_NEU_BIS);
+  if (current !== "home") return;
+  const ich = e ? szListe(e).find(x => x.pid === S.pid) : null, neu = Date.now() < SZ_NEU_BIS;
   /* 10.53: als Medaillon */
   { const verpasst = w.lauf && meine == null && szVerpasst(f.wk), offen = w.lauf && meine == null && !verpasst, wartet = w.lauf ? offen || vorNeu : !!(e && !(S.szGesehen || []).includes(f.wk));
     evSetzen("sz", { ord: 2, farbe: "#ff9f5a", sym: SZ_SYM(46), titel: "Schätzfrage",
-      sub: w.lauf && vorNeu && !offen ? "Auflösung!" : w.lauf ? (verpasst ? "Zeit abgelaufen" : meine == null ? szRestText(f.ende) : "abgegeben ✓") : e ? (wartet ? "Auflösung!" : ich ? `Platz ${ich.pl} ✓` : "der Woche ✓") : "wird ausgewertet",
-      zahl: wartet ? "!" : "", grau: !wartet, neu, klick: () => go("schaetz") });
-    return; }
-  const b = document.createElement("button"); b.className = "sz-kachel" + (w.lauf && meine == null ? " offen" : !w.lauf && e ? " gold" : "");
-  const zeile = w.lauf ? (meine == null ? `<span class="sz-chip o">⏳ ${szRestText(f.ende)}</span>${n != null ? `<span class="sz-chip">👥 ${n} ${n === 1 ? "hat" : "haben"} geschätzt</span>` : ""}`
-      : `<span class="sz-chip">Auflösung ${szZeitText(f.ende)}</span>`)
-    : e ? `<span class="sz-chip o">Jetzt ansehen ›</span>` : `<span class="sz-chip">Wird gerade ausgewertet …</span>`;
-  const text = w.lauf ? (meine == null ? esc(f.f) : `Deine Schätzung: <b>${szZahl(meine)} ${esc(f.e)}</b> ✓`) : e ? (ich ? `Du bist auf <b>Platz ${ich.pl}</b>${ich.pl <= 3 ? " " + ["🥇", "🥈", "🥉"][ich.pl - 1] : ""}` : `Die Antwort: <b>${szZahl(e.a)} ${esc(e.e)}</b>`) : esc(f.f);
-  b.innerHTML = `${neu ? `<span class="pl-neu sz-neu">NEU</span>` : ""}${SZ_SYM(48)}<span class="sz-k-t"><b>${!w.lauf && e ? "Auflösung ist da!" : "Schätzfrage der Woche"}${f.t ? " · Test" : ""}</b><span class="sz-k-f">${text}</span><span class="sz-k-z">${zeile}</span></span>`;
-  b.onclick = () => { SFX.tap(); go("schaetz"); };
-  const kopf = screen.querySelector(".start-aufg"); if (kopf) kopf.insertAdjacentElement("afterend", b); else screen.prepend(b);
+      oben: EV_WOCHE, sub: vorNeu && !offen ? "Auflösung!" : w.lauf ? evRest(szResttage(f.ende)) : e ? (wartet ? "Auflösung!" : ich ? `Platz ${ich.pl}` : "Ergebnis ansehen") : "wird ausgewertet",
+      grau: !wartet, neu, klick: () => go("schaetz") });
+  }
 }
 
 /* ---------- Ansicht „schaetz“: schätzen · warten · Auflösung ---------- */
@@ -449,8 +429,8 @@ function szAnkuendigen(versuch = 0) {
 /* 10.63: Beim ersten Start zeichnet spiel.js die Startseite, BEVOR sammel.js/advent.js/schaetz.js geladen sind – deren Einträge fehlten dann,
    bis man erneut auf „Start“ tippte (das Neuzeichnen nach dem Datenbank-Start entfällt, solange ein Fenster offen ist). Hier ohne Neuzeichnen nachtragen. */
 function evNachtragen() {
-  const vr = screen.querySelector(".ev-reihe");
-  if (current !== "home" || !screen.querySelector(".start-aufg") || vr && !vr.querySelector("[data-alt]")) return;
+  const vr = evReihe();
+  if (current !== "home" || !vr || vr.children.length && !vr.querySelector("[data-alt]")) return;
   try { if (typeof rbEv === "function") rbEv(); } catch (e) {}
   try { if (typeof adBanner === "function") adBanner(); } catch (e) {}
   try { bibEv(); szKachel().catch(() => {}).finally(() => setTimeout(() => evFertig(true), 0)); } catch (e) {}

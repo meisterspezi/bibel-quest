@@ -726,6 +726,18 @@ function lvJahresringVerdrahten() {
     g.onclick = los; g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); los(); } };
   });
 }
+/* 10.216 Fortschritts-Lämpchen auf der Startseite (MiDo 28.12.2026): Jedes Lämpchen ist ein Schritt. An = geschafft, Ring = als Nächstes dran.
+   l = [Beschriftung, geschafft][] – was heißt es für Vorlese-Programme, titel = kleine Zeile links */
+function lampen(titel, l, id = "") {
+  const dran = l.findIndex(x => !x[1]), an = l.filter(x => x[1]).length;
+  return `<div class="lampen"${id ? ` id="${id}"` : ""} role="img" aria-label="${titel}: ${an} von ${l.length}"><span>${titel}</span>${l.map((x, i) => `<i class="${x[1] ? "an" : i === dran ? "dran" : ""}">${x[0]}</i>`).join("")}</div>`;
+}
+/* 10.218: lange Monatsnamen und lange Knöpfe („Lernvers November“ + „Wiederholen“) etwas kleiner, damit nichts abgeschnitten wird */
+const lvEng = (titel, knopf) => { const n = titel.length + knopf.length; return n > 25 ? " eng sehr" : n > 22 ? " eng" : ""; };
+/* Lernvers: 5 Stufen und die Prüfung */
+const lvLampen = s => lampen("Geschaffte Stufen", Array.from({ length: LV_MAX + 1 }, (_, i) => [i < LV_MAX ? i + 1 : "★", !!s.b || i < s.st]));
+/* 10.206: eigenes Symbol je Monat 2027 (lernvers-symbole.js), sonst das Buch */
+const lvSymbol = k => /^2027-\d\d$/.test(k) && typeof LV_MONSYM !== "undefined" ? LV_MONSYM[+k.slice(5) - 1] : LV_BUCH;
 function lvKarte(k, ort = "home") {
   const v = lvV(k); if (!v) return "";
   const eigen = istEigenVers(k);
@@ -739,7 +751,6 @@ function lvKarte(k, ort = "home") {
     hinweis = s.b ? "Gemeistert – du kennst diesen Vers auswendig." : `Heute geschafft! Stufe ${s.st + 1} gibt es morgen.`; }
   if (eigen && !s.st && !s.b) hinweis = "Neu angelegt – starte mit Stufe 1.";
   let fuss = knopf + `<button class="lv-btn rund" data-lv="vorlesen" aria-label="Vorlesen">${svg("sound")}</button>`;
-  if (ort === "home") fuss = fuss + `<button class="lv-btn" data-go="lernverse" data-arg="home">${svg("scroll")} Archiv</button>`;
   if (eigen) fuss = fuss + `<button class="lv-btn rund" data-lv="bearbeiten" aria-label="Vers bearbeiten oder löschen">${svg("stift")}</button>`;
   /* 9.48: einheitliche Fortschrittsanzeige für alle Monate – Ring mit Prozent + zwei Textzeilen (kein Siegel, keine Punkte) */
   /* Weg: 5 Stufen + Prüfung = 6 Schritte */
@@ -747,16 +758,18 @@ function lvKarte(k, ort = "home") {
   const fz1 = s.st >= LV_MAX ? `Alle ${LV_MAX} Stufen` : s.st ? `Stufe ${s.st} von ${LV_MAX}` : "Noch offen";
   const fz2 = s.b ? "Gemeistert" : s.st >= LV_MAX ? "Zur Prüfung" : s.st ? LV_STUFEN[s.st - 1] : "Los geht's";
   const stand = `<span class="lv-fort${s.b ? " ok" : ""}" role="img" aria-label="${fz1}, ${fz2}, ${pct} Prozent"><span class="lv-fort-tx">${fz1}<b>${fz2}</b></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="sp" cx="20" cy="20" r="16"/><circle class="fu" cx="20" cy="20" r="16" stroke-dasharray="${(pct / 100 * umf).toFixed(1)} ${umf}" transform="rotate(-90 20 20)"/><text x="20" y="${pct >= 100 ? 23.4 : 24}" text-anchor="middle"${pct >= 100 ? ' class="voll"' : ""}>${pct}%</text></svg></span>`;
+  /* 10.206: Auf der Startseite kompakt – ein goldener Knopf oben rechts startet, was dran ist. Tonsymbol, Kreuz und Fußzeile gibt es nur im Archiv. */
+  const start = pruefung ? ["pruefung", "Prüfung"] : ["start", frei ? `Stufe ${s.st + 1}` : s.st < LV_MAX ? "Festigen" : "Wiederholen"];
+  const kurz = `<button class="lv-los" data-lv="${start[0]}" aria-label="${start[1]} starten, ${fz1}, ${pct} Prozent">${start[1]}<i aria-hidden="true">›</i></button>`;
   const mt = aktuell ? lvMonatsTage(k) : 0;
   const monat = aktuell && !s.b ? `<div class="lv-monat"><span class="lvm-tage ${mt ? "an" : ""}">${svg("fire")}${mt} ${mt === 1 ? "Tag" : "Tage"} geübt</span></div>` : "";
   return `<section class="lv lvd ${ort === "home" ? "kompakt" : ""} ${s.b ? "bewahrt" : ""}${eigen ? " eigen" : ""}" data-lvk="${k}" aria-label="${esc(lvName(k))}">
-    ${LV_SZENE}${LV_KREUZ}
-    <div class="lv-kopf"><span class="lv-ic">${LV_BUCH}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${stand}</div>
-    ${v[2] ? `<div class="lv-thema">${lvThemaHtml(v[2])}</div>` : ""}
+    ${LV_SZENE}${ort === "home" ? "" : LV_KREUZ}
+    <div class="lv-kopf${ort === "home" ? lvEng(eigen ? "Mein Vers" : "Lernvers " + monatName(k), start[1]) : ""}"><span class="lv-ic${lvSymbol(k) === LV_BUCH ? " buch" : ""}">${lvSymbol(k)}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${ort === "home" ? kurz : stand}</div>${ort === "home" ? lvLampen(s) : ""}
+    ${v[2] ? `<div class="lv-thema${v[2].length > 24 ? " lg" : ""}">${lvThemaHtml(v[2])}</div>` : ""}
     <div class="lvd-rolle"><div class="lv-text">${esc(v[0])}</div><div class="lv-ref"><i></i><span>${esc(v[1])}${ort === "home" || eigen ? "" : ` · ${VERS_QUELLE}`}</span></div></div>
-    ${v[2] && ort === "home" && lvMotto(k) ? `<div class="lv-motto">${lvMottoHtml(lvMotto(k))} · ${esc(lvMotto(k).zeile)}</div>` : ""}
-    ${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
-    <div class="lv-fuss">${fuss}</div></section>`;
+    ${ort === "home" ? "" : `${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
+    <div class="lv-fuss">${fuss}</div>`}</section>`;
 }
 function lvVerdrahten() {
   screen.querySelectorAll("[data-lvk]").forEach(karte => {
@@ -920,8 +933,8 @@ const SFX = {
 };
 /* 10.145: Ton ruht, solange die App im Hintergrund ist (spart Akku); ac() weckt ihn beim nächsten Klang */
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && AC && AC.state === "running") AC.suspend().catch(() => {}); });
-function renderMute() { $("muteBtn").innerHTML = svg(S.mute ? "mute" : "sound"); }
-$("muteBtn").onclick = () => { S.mute = !S.mute; save(); renderMute(); if (!S.mute) SFX.tap(); else vorlesenStop(); };
+/* 10.206: Der Ton-Schalter steht im Profil statt in der Kopfzeile */
+function tonSetzen(an) { S.mute = !an; save(); if (an) SFX.tap(); else vorlesenStop(); }
 
 /* ---------- Vorlesen (Sprachausgabe) & eigene Aufnahmen ---------- */
 const TTS_OK = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
@@ -1726,41 +1739,65 @@ function hudZahl(n) {
   if (n < 1e6) return Math.floor(n / 1000) + "k";
   return (Math.floor(n / 1e5) / 10).toLocaleString("de-DE") + "M";
 }
-/* 10.37: Briefsymbol oben rechts, solange Post vom Entwickler ungelesen ist */
-const BRIEF_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="brG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbea"/><stop offset="1" stop-color="#f2c14e"/></linearGradient></defs><rect x="2.5" y="5.5" width="19" height="13.5" rx="2.4" fill="url(#brG)" stroke="#1b2a55" stroke-width="1.5"/><path d="M3.6 7.2l8.4 6.3 8.4-6.3" fill="none" stroke="#1b2a55" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 8.2l4 3" stroke="#fff" stroke-width="1" opacity=".7" stroke-linecap="round"/></svg>`;
-/* 10.114: Kopfzeile der Startseite springt nicht mehr. Die Event-Ringe (Advent, Schätzfrage, Biblionär …) kommen erst nach und nach
-   (Module, Datenbank) – bisher stand die Truhe bei jedem Neuzeichnen der Startseite erst breit da und schrumpfte dann wieder, die Ringe
-   sortierten sich neu. Jetzt steht die Leiste sofort im zuletzt bekannten Zustand da (je Spieler gemerkt) und wird an Ort und Stelle aktualisiert. */
-const EV_STAND_KEY = "bq-evstand";
+/* 10.114: Die Events (Advent, Schätzfrage, Biblionär …) kommen erst nach und nach (Module, Datenbank). Damit die Karte nicht springt, steht sie
+   sofort im zuletzt bekannten Zustand da (je Spieler gemerkt) und wird an Ort und Stelle aktualisiert.
+   10.206: eigene Karte „Events“ unter dem Lernvers. Neuer Schlüssel, weil Live noch die alte Form unter „bq-evstand“ merkt. */
+const EV_STAND_KEY = "bq-evkarte";
 let evStand = null;
+const evKarteHtml = () => `<section class="evk ev-erst" id="evKarte" aria-label="Events"><div class="ev-kopf"><span class="lp-md">${kalenderSym("ev")}</span><span class="lp-bd">Events</span><span class="ev-offen" id="evOffen"></span></div>${lampen("Erledigt", [], "evLampen")}<div class="ev-reihe"></div></section>`;
 function evVorab() {
-  const k = screen.querySelector(".start-aufg"); if (!k || screen.querySelector(".ev-reihe")) return;
+  const k = $("evKarte"); if (!k) return;
   let st = evStand; if (!st) try { st = evStand = JSON.parse(localStorage.getItem(EV_STAND_KEY) || "null"); } catch (e) {}
-  if (!st || st.pid !== (S.pid || "") || !Array.isArray(st.h) || !st.h.length) { if (!st) k.classList.add("ev-erst"); return; } /* 10.143: beim allerersten Start den Platz schon freihalten */
-  const r = document.createElement("div"); r.className = "ev-reihe"; r.setAttribute("aria-label", "Aktionen");
-  r.innerHTML = st.h.join(""); r.querySelectorAll(".ev-m").forEach(b => { b.dataset.alt = "1"; });
-  k.appendChild(r); k.classList.add("ev-da"); k.dataset.n = Math.min(5, r.children.length);
+  if (!st || st.pid !== (S.pid || "") || !Array.isArray(st.h)) return; /* 10.143: beim allerersten Start hält .ev-erst den Platz frei */
+  const r = k.querySelector(".ev-reihe"); r.innerHTML = st.h.join(""); r.querySelectorAll(".ev-m").forEach(b => { b.dataset.alt = "1"; });
+  evZaehlen(r);
+}
+/* Anzahl und Überschrift der Karte; ohne Events verschwindet sie */
+function evZaehlen(r) {
+  const k = r.closest(".evk"), n = r.children.length, offen = r.querySelectorAll(".ev-m:not(.grau)").length; if (!k) return;
+  k.classList.remove("ev-erst"); k.hidden = !n; r.dataset.n = n; r.classList.toggle("ungerade", n % 2 === 1);
+  $("evOffen").innerHTML = offen ? `<b>${offen}</b> offen` : "alles geschafft";
+  const la = $("evLampen"); if (la) la.outerHTML = lampen("Erledigt", [...r.children].map(x => ["", x.classList.contains("grau")]), "evLampen"); /* gleiche Reihenfolge wie die Felder; ohne Beschriftung (MiDo 28.12.2026), der Name steht nur für Vorlese-Programme dran */
 }
 function evStandMerken(r) {
   const h = [...r.children].filter(x => x.classList.contains("ev-m")).map(x => { const c = x.cloneNode(true); delete c.dataset.alt; return c.outerHTML; });
   evStand = { pid: S.pid || "", h }; try { localStorage.setItem(EV_STAND_KEY, JSON.stringify(evStand)); } catch (e) {}
 }
+function postNeu() { try { dlgListeLaden(); return dlgNeuSpieler(); } catch (e) { return 0; } } /* 10.114: gemerkte Post sofort */
+/* 10.206: Schatztruhe als Medaillon in der Kopfzeile – der Ring füllt sich mit jeder Tagesaufgabe */
+function aufgabenStand() {
+  const l = (S.dq && S.dq.items) || [], n = l.filter(i => i.done).length;
+  return { n, geoeffnet: !!(S.dq && S.dq.bonus), bereit: !!S.dq && !S.dq.bonus && (!!S.dq.geschafft || l.length > 0 && n === 3) };
+}
+/* 10.212 Grund der Truhe in der Kopfzeile: helles Creme mit Strahlen, geöffnet Gold */
+const TRUHE_STERNE = [[13, 17, 3], [51, 15, 3.4], [9, 34, 2], [55, 33, 2.2]].map(([x, y, r]) => { const k = r * .3; return `<path d="M${x} ${y - r}l${k} ${r - k}l${r - k} ${k}l${k - r} ${k}l${-k} ${r - k}l${-k} ${k - r}l${k - r} ${-k}l${r - k} ${-k}Z"/>`; }).join("");
+const TRUHE_STRAHLEN = Array.from({ length: 12 }, (_, i) => { const p = w => `${(32 + 45 * Math.cos(w)).toFixed(1)} ${(30 + 45 * Math.sin(w)).toFixed(1)}`, w = (i + .25) / 6 * Math.PI; return `M32 30L${p(w)}L${p(w + Math.PI / 12)}Z`; }).join("");
+const truheGrund = auf => `<svg class="tr-grund" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="trGrund" cx=".5" cy=".45" r=".55">${(auf ? [[0, "#fffbd8"], [.45, "#ffcf4a"], [.8, "#e8861a"], [1, "#a04a08"]] : [[0, "#fffdf2"], [.5, "#fbeccb"], [.82, "#ecc98c"], [1, "#c28a48"]]).map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</radialGradient></defs><rect width="64" height="64" fill="url(#trGrund)"/><path d="${TRUHE_STRAHLEN}" fill="${auf ? "#fff6c0" : "#fff"}" opacity=".5"/><g fill="#fffbe0">${TRUHE_STERNE}</g></svg>`;
+function hudTruhe() {
+  const b = $("hTruBtn"); if (!b) return;
+  let a; try { a = aufgabenStand(); if (typeof truheZu !== "function") return; } catch (e) { return; } /* beim ersten Zeichnen sind die Bilder noch nicht bereit */
+  const st = `${a.n}|${a.geoeffnet}|${a.bereit}`; if (b.dataset.st === st) return; b.dataset.st = st;
+  b.style.setProperty("--p", a.geoeffnet || a.bereit ? 100 : Math.round(a.n / 3 * 100)); b.classList.toggle("bereit", a.bereit); b.classList.toggle("fertig", !!a.geoeffnet);
+  $("hTruBild").innerHTML = truheGrund(a.geoeffnet) + (a.geoeffnet ? TRUHE_AUF : truheZu(a.bereit ? 3 : a.n));
+  $("hTru").innerHTML = a.geoeffnet ? "Geschafft" : a.bereit ? "Öffnen" : `${a.n}/3`;
+  b.setAttribute("aria-label", a.geoeffnet ? "Tagesaufgaben geschafft, Schatztruhe geöffnet" : a.bereit ? "Schatztruhe öffnen" : `Tagesaufgaben: ${a.n} von 3 geschafft`);
+}
 function renderHud() {
   const n = levelOf(S.xp), lo = cum(n), hi = cum(n + 1);
-  $("hLvl").textContent = n; if ($("hGem")) $("hGem").innerHTML = gemLogoHtml(meineGem() === "gast" ? null : gemInfo(meineGem()), 22); $("hAvatar").innerHTML = avatarHtml({ avatar: S.avatar, frame: S.frame, name: S.lbName || "?" }, 44);
+  $("hAvatar").innerHTML = avatarHtml({ avatar: S.avatar, frame: S.frame, name: S.lbName || "?" }, 44);
   const rang = entwickler ? ENTW_RANG : titleOf(n);
   $("hTitle").textContent = S.lbName || rang; $("hXp").textContent = S.lbName ? rang : "Level " + n; $("hXpZ").textContent = `${S.xp - lo} / ${hi - lo} XP`;
   $("hRing").style.setProperty("--p", Math.max(0, Math.min(100, (S.xp - lo) / (hi - lo) * 100)).toFixed(1));
   const serie = streakNow(); $("hStreak").textContent = serie === 1 ? "1 Tag" : serie + " Tage"; $("hStreak").parentElement.classList.toggle("null", !serie);
-  { const hs = $("hShop"); if (hs && !hs.firstChild) hs.innerHTML = svg("shop"); }
+  { const hs = $("hShop"); if (hs && !hs.firstChild) hs.innerHTML = ladenSym("hl"); }
   hudTalente(); $("hTalBtn").title = (+S.tal || 0).toLocaleString("de-DE") + " Talente"; $("hTalBtn").setAttribute("aria-label", $("hTalBtn").title + " – zum Laden"); $("hWer").setAttribute("aria-label", `${S.lbName || rang}, Level ${n} – Profil öffnen`); const tbP = $("tbTal"); if (tbP) tbP.hidden = !etwasKaufbar();
-  $("hLvlT").textContent = "Level " + n;
-  { const pz = Math.max(0, Math.min(100, (S.xp - lo) / (hi - lo) * 100)); const lt = $("hLvlT"); lt.style.setProperty("--lp", pz.toFixed(1) + "%"); lt.title = `Level ${n}: ${Math.round(S.xp) - lo} von ${hi - lo} XP (noch ${Math.max(0, hi - Math.round(S.xp))} bis Level ${n + 1})`; }
+  $("hLvlT").textContent = "Stufe " + n; hudTruhe();
+  { const lt = $("hLvlT"); lt.title = `Level ${n}: ${Math.round(S.xp) - lo} von ${hi - lo} XP (noch ${Math.max(0, hi - Math.round(S.xp))} bis Level ${n + 1})`; }
   hudNameAnpassen();
   try { if (typeof smHud === "function") { smHud(0); smHudPlatz(); } } catch (e) {}
-  { const br = $("briefBtn"); if (br) { let n = 0; try { dlgListeLaden(); } catch (e) {} /* 10.114: gemerkte Post sofort – der Brief erscheint nicht erst nach dem Datenbank-Start und schiebt die Symbole */ try { n = typeof dlgNeuSpieler === "function" ? dlgNeuSpieler() : 0; } catch (e) {} br.hidden = !n;
-    br.innerHTML = `${BRIEF_SVG}${n > 1 ? `<span class="pk-zahl">${n > 9 ? "9+" : n}</span>` : ""}`; br.setAttribute("aria-label", n ? `Post vom Entwickler, ${n} neu` : "Post vom Entwickler"); } }
-  const pk = $("pkBtn"); if (pk) { pk.hidden = !entwickler && !pkVorab(); pk.innerHTML = `${svg("post")}${pkOffenPruef ? `<i class="pk-ap" aria-hidden="true"></i>` : ""}${postfachNeu ? `<span class="pk-zahl">${postfachNeu > 99 ? "99+" : postfachNeu}</span>` : ""}`; pk.setAttribute("aria-label", `Postkasten${postfachNeu ? ", " + postfachNeu + " neu" : ""}`); }
+  /* 10.206: Post vom Entwickler und neue Meldungen im Postkasten (Verwalter) stehen als rote Zahl am Bild; ein Tipp öffnet das Profil, dort oben liegt die Post */
+  { const z = $("hPost"), n = postNeu() + (entwickler || pkVorab() ? postfachNeu : 0); z.hidden = !n; z.textContent = n > 99 ? "99+" : n;
+    if (n) $("hWer").setAttribute("aria-label", `${$("hWer").getAttribute("aria-label")}, ${n} neu im Postfach`); }
 }
 /* Was ist im Laden gerade kaufbar? (je Kategorie, Reihenfolge-Regeln wie im Laden) */
 function kaufbarIn(kat) {
@@ -1862,8 +1899,8 @@ function go(name, arg) {
   if (!frischLaeuft) { clearTimeout(frisch.t); screen.style.minHeight = ""; window.scrollTo(0, 0); } /* 10.141 */
   current = name; document.body.classList.remove("spiel-laeuft");
   if (!frischLaeuft) try { weihDeko(false); } catch (e) {} /* 10.141: beim ruhigen Auffrischen läuft der Schnee weiter */ /* 9.61: Schnee nur dort, wo die Ansicht ihn einschaltet */
-  tabbarSetzen(name); spielFarbe(BK_FARBE[document.body.dataset.tab]); (VIEWS[name] || VIEWS.home)(arg); if (!frischLaeuft) seiteRein();
-  try { staemmeErstatten(); appBonusPruefen(); appHinweisZeigen(); nachPruefen(); edNeuPruefen(); edTabSetzen(); edKachelWinter(); } catch (e) {} /* beim allerersten go() sind die Konstanten unten noch nicht bereit */
+  tabbarSetzen(name); spielFarbe(BK_FARBE[document.body.dataset.tab]); arcSetzen(name); (VIEWS[name] || VIEWS.home)(arg); arcTafeln(); if (!frischLaeuft) seiteRein();
+  try { staemmeErstatten(); appBonusPruefen(); appHinweisZeigen(); nachPruefen(); edNeuPruefen(); edTabSetzen(); } catch (e) {} /* beim allerersten go() sind die Konstanten unten noch nicht bereit */
   if (typeof duAufloesQ !== "undefined" && duAufloesQ.length) setTimeout(duAufloesVersuch, 400);
   /* 9.54: Duelle beim Öffnen der Duell-Seiten nachladen – neue Herausforderungen und Ergebnisse kommen auch ohne Neustart an */
   if (typeof duAuffrischen === "function") { if (["duelle", "bib", "zusammen"].includes(name)) duAuffrischen(DU_FRISCH_REITER); else if (name === "home") duAuffrischen(DU_FRISCH_START); }
@@ -1901,6 +1938,20 @@ function frisch(arg, zeichnen) {
   window.scrollTo(0, y);
   clearTimeout(frisch.t); frisch.t = setTimeout(() => { screen.style.minHeight = ""; }, 1200);
 }
+/* 10.217 Arcade-Stil in Bereichen und Spielen (MiDo 28.12.2026): body[data-arc] bestimmt die Leuchtfarbe (CSS „10.217“ in index.html).
+   arcTafeln() legt jeden Abschnitt eines Bereichs samt Überschrift in eine Tafel mit farbiger Kopfleiste. Ausgaben und Weihnachten behalten ihre eigene Bühne. */
+const ARC_VON = { spielen: "solo", lernen: "lern", bib: "bib", duelle: "arena", rank: "rank" }, ARC_TAFELN = ["spielen", "lernen", "bib", "duelle", "shop", "ich"];
+function arcSetzen(name) { document.body.dataset.arc = name === "shop" || name === "ich" ? "shop" : name === "profil" ? "gold" : ARC_VON[document.body.dataset.tab] || ""; }
+function arcTafeln() {
+  if (!ARC_TAFELN.includes(current)) return;
+  const packen = (kopf, ende) => {
+    const t = document.createElement("section"); t.className = "tafel"; kopf.before(t);
+    let n = kopf; do { const x = n.nextElementSibling; t.append(n); n = x; } while (n && !ende(n));
+    kopf.classList.add("t-kopf");
+  };
+  screen.querySelectorAll(".zv2-buehne:not(.weih,.ed,.auf)").forEach(b => { b.classList.add("auf"); b.querySelectorAll(":scope>.zv2-reihe").forEach(k => packen(k, n => n.classList.contains("zv2-reihe"))); });
+  screen.querySelectorAll(".bk-label").forEach(k => { if (!k.closest(".tafel,details,.card")) packen(k, n => n.matches(".bk-label,.bk-kopf,.fusszeile")); });
+}
 /* Untere Menüleiste: zu welchem Reiter gehört eine Ansicht? */
 /* 8.0 „Allein und Zusammen“: nur noch vier große Reiter – Laden über die Talente oben, Rangliste unter „Zusammen“ */
 /* 9.36: Neue „Goldsonne“ ersetzt das Sonnen-Symbol überall (Fußleiste „Start“, Spieltage, Wartet auf Gegner, Zeit ist um, Abzeichen …):
@@ -1913,7 +1964,7 @@ const TAB_VON = { leseplan: "home", lesetag: "home", lesequiz: "home", duell: "d
 /* rote Zahl am Duell-Reiter: wartende Herausforderungen */
 function tbDuSetzen() { let a = 0, b = 0; try { a = duFuerMich().length; b = duFuerBib().length; } catch (e) {} [["tbDu", a], ["tbBib", b]].forEach(([id, n]) => { const t = $(id); if (!t) return; t.hidden = !n; t.textContent = n; }); try { edTabSetzen(); } catch (e) {} }
 /* 9.83: Hinweise auf eine laufende Biblionär-Ausgabe (z. B. Weihnachten vom 1. Advent bis 31. Dezember):
-   einmaliges Begrüßungsfenster, Marke „NEU“ bzw. „Noch n Tage“ auf der Start-Kachel, Stern am Reiter Biblionär bis zum ersten Öffnen,
+   einmaliges Begrüßungsfenster, Stern am Reiter Biblionär bis zum ersten Öffnen,
    „Nur bis …“ im Kopf. Gilt nur nach Datum (nicht für die Entwickler-Vorschau). Gemerkt je Spieler auf diesem Gerät (LS + ":edneu"). */
 const ED_NEU_TAGE = 14, ED_REST_TAGE = 7;
 const ED_STERN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3l-5.9 3.1 1.2-6.5L2.5 9.3l6.6-.9z" fill="#ffe27a" stroke="#1b2a55" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.6 9.6l1.6-.3" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></svg>`;
@@ -1927,21 +1978,6 @@ function edMerkLesen() { try { const o = JSON.parse(localStorage.getItem(LS + ":
 const edGemerkt = (feld, key) => (edMerkLesen()[feld] || []).includes(key);
 function edMerken(feld, key) { try { const o = edMerkLesen(), l = (o[feld] || []).filter(k => k !== key); l.push(key); o[feld] = l.slice(-8); localStorage.setItem(LS + ":edneu", JSON.stringify(o)); } catch (e) {} }
 /* Untertitel der Start-Kachel: in den ersten 14 Tagen „NEU“, in den letzten 7 Tagen der Countdown, dazwischen nur der Name der Ausgabe */
-function edStartSub() {
-  const L = edLaufend(); if (!L) return null;
-  const m = L.rest <= ED_REST_TAGE ? (L.rest <= 1 ? "Letzter Tag" : `Noch ${L.rest} Tage`) : L.seit < ED_NEU_TAGE ? "NEU" : "";
-  const w = L.id === "weihnachten"; /* 10.4: Winterlook – Schneeflocke statt Stern, Weihnachtsrot */
-  return { html: m ? `${w ? `<span class="kt-flocke" aria-hidden="true">❄</span>` : ED_STERN}<em>${m}</em>${m === "NEU" ? ` · ${esc(L.E.name)}` : ""}` : `${esc(L.E.adj)}-Ausgabe`, attr: ` class="kt-ed${m ? " an" : ""}${w ? " winter" : ""}" style="--edc:${L.E.farbe}"` };
-}
-/* 10.4: Startkachel Biblionär während der Weihnachts-Ausgabe – leises Schneegestöber, Schneeflocke am Logo, eisblauer Schein */
-function edKachelWinter() {
-  const k = document.querySelector('.kt[data-go="bib"]'); if (!k || k.classList.contains("kt-winter")) return;
-  const L = edLaufend(); if (!L || L.id !== "weihnachten") return;
-  k.classList.add("kt-winter");
-  let h = ""; for (let i = 0; i < 22; i++) { const d = 2 + (i % 3); h += `<i style="left:${(i * 37) % 100}%;top:${(i * 53) % 100}%;width:${d}px;height:${d}px;animation-duration:${7 + (i * 7) % 6}s;animation-delay:-${(i * 13) % 9}s"></i>`; }
-  k.insertAdjacentHTML("beforeend", `<span class="kt-schnee" aria-hidden="true">${h}</span>`);
-  const lg = k.querySelector(".kt-logo"); if (lg) lg.insertAdjacentHTML("beforeend", `<span class="kt-logo-flocke" aria-hidden="true">❄</span>`);
-}
 /* 10.4: Fußleiste – Funkeln die ganze Ausgabe über, NEU-Fähnchen in den ersten 14 Tagen (ED_NEU_TAGE), wie an der Album-Kapsel */
 function edTabSetzen() { const L = edLaufend(), t = $("tbEd"), n = $("tbEdNeu"); if (t) t.hidden = !L; if (n) n.hidden = !(L && L.seit < ED_NEU_TAGE); }
 function edWartetAufAdvent() { try { return typeof adLaeuft === "function" && adLaeuft() && !adTest() && !adEcht().ank; } catch (e) { return false; } }
@@ -1975,14 +2011,16 @@ function tabbarSetzen(name) {
   nav.querySelectorAll("[data-tab]").forEach(b => { const an = b.dataset.tab === aktiv; b.classList.toggle("an", an); if (an) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
 const screen = $("screen");
+new MutationObserver(() => arcTafeln()).observe(screen, { childList: true }); /* 10.217: Bereiche zeichnen sich auch ohne go() neu */
 const backBtn = (to = "home", txt = "Zurück") => `<button class="back" data-go="${to}">${svg("back")}<span>${txt}</span></button>`;
 /* Seitenkopf der Hauptbereiche: Titel links, kleine Info rechts */
 const seitenKopf = (titel, info = "") => `<div class="seitenkopf"><h1>${titel}</h1>${info ? `<span class="pill sk-info">${info}</span>` : ""}</div>`;
-/* 6.57: Bereichs-Kopf im Arena-Stil – o: {ic | bild, t, sub, ring:[zahl, text], tafel:[[zahl, text]×3], zeile:{ic,t,p,r}, knopf:{ic,t,attr}} */
+/* 6.57: Bereichs-Kopf im Arena-Stil – o: {ic | sym, t, sub, ring:[zahl, text], tafel:[[zahl, text]×3], zeile:{ic,t,p,r}, knopf:{ic,t,attr}} */
 const BK_FARBE = { home: "#f2c14e", lernen: "var(--ar-lernen)", spielen: "var(--ar-spielen)", bib: "#7be04a", gemeinde: "var(--ar-gemeinde)", laden: "#3fd0c0" };
+/* 10.211: Das Symbol im Kopf ist dasselbe Emaille-Medaillon wie in der Fußleiste bzw. Kopfleiste (Farben: index.html, .bk-med[data-em]) */
 /* 8.2: Zusatzinfos im Kopf (Ring, Zahlentafel, „Zahlen“-Knopf) entfallen – ruhiger. Die Elemente bleiben unsichtbar im Dokument, damit Stellen, die Werte nachtragen (ringId, Tafel-IDs), weiter funktionieren. */
 const bereichKopf = (m, o) => `<div class="bkopf" style="--bk:${BK_FARBE[m]}">
-  <header class="bk-kopf">${o.bild ? `<span class="bk-med bild"><img src="${o.bild}" alt="" width="480" height="455"></span>` : `<span class="bk-med">${svg(o.ic)}</span>`}
+  <header class="bk-kopf"><span class="bk-med" data-em="${m}"${o.sym ? ' data-neu' : ""}>${o.sym || svg(o.ic)}</span>
     <div class="bk-t"><h1>${o.t}</h1><span>${o.sub}</span></div>
     ${o.ring ? `<div class="bk-ring" aria-hidden="true"><b${o.ringId ? ` id="${o.ringId}"` : ""}>${o.ring[0]}</b><small>${o.ring[1]}</small></div>` : ""}</header>
   ${o.tafel ? `<div class="bk-tafel" aria-hidden="true">${o.tafel.map(([z, t, id]) => `<span><b${id ? ` id="${id}"` : ""}>${z}</b> ${t}</span>`).join("")}</div>` : ""}
@@ -2069,16 +2107,8 @@ function hilfeZeile(buch) {
 const VIEWS = {};
 
 /* Schatztruhe für den Tagesbonus: zu, solange Aufgaben offen sind; offen mit Lichtschein, wenn alle drei geschafft sind */
-const TRUHE_DEFS = `<defs><linearGradient id="trHolz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9783c"/><stop offset=".55" stop-color="#8a5226"/><stop offset="1" stop-color="#5a3214"/></linearGradient>
-  <linearGradient id="trGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".45" stop-color="#f2c14e"/><stop offset="1" stop-color="#a06a14"/></linearGradient>
-  <linearGradient id="trInnen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f0c"/><stop offset="1" stop-color="#6b3d1a"/></linearGradient>
-  <radialGradient id="trLicht" cx=".5" cy=".75" r=".6"><stop offset="0" stop-color="#fff7c8"/><stop offset=".45" stop-color="#f2c14e" stop-opacity=".55"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient></defs>`;
-const TRUHE_KORPUS = `<rect x="7" y="33" width="50" height="25" rx="4" fill="url(#trHolz)" stroke="#3a1f0c" stroke-width="1.6"/>
-  <path d="M9 41h46M9 49h46" stroke="#3a1f0c" stroke-width="1" opacity=".45"/>
-  <rect x="13" y="33" width="5" height="25" fill="url(#trGold)" stroke="#7a4e0c" stroke-width=".8"/><rect x="46" y="33" width="5" height="25" fill="url(#trGold)" stroke="#7a4e0c" stroke-width=".8"/>
-  <rect x="6" y="31" width="52" height="5" rx="2" fill="url(#trGold)" stroke="#7a4e0c" stroke-width=".8"/>
-  <rect x="7" y="55" width="50" height="3.5" rx="1.5" fill="url(#trGold)" stroke="#7a4e0c" stroke-width=".6"/>`;
 /* Goldener Schlüssel (eine Tagesaufgabe = ein Schlüssel) und Vorhängeschloss */
+const SCHLOSS = (bereit) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="${bereit ? "#e8d9a8" : "#9aa1b8"}" stroke-width="2.6"/><rect x="4.5" y="10.5" width="15" height="11" rx="2.6" fill="${bereit ? "#f2c14e" : "#8a90a8"}" stroke="${bereit ? "#7a4e0c" : "#3c4158"}" stroke-width="1"/><path d="M6 12.5h12" stroke="#fff" stroke-opacity=".45" stroke-width="1"/><circle cx="12" cy="15" r="1.7" fill="#2a1d02"/><path d="M12 16v2.6" stroke="#2a1d02" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 /* 9.30: Grafik für die Feedback-Karte unten auf der Startseite (Sprechblase mit Herz und Funkeln, Weißgold-Stil) */
 const FB_BILD = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fbBl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf2"/><stop offset=".55" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f2c14e"/></linearGradient><linearGradient id="fbHz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fb8"/><stop offset="1" stop-color="#e0463c"/></linearGradient></defs>
 <path d="M12 10h34a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8H31l-11 10v-10h-8a8 8 0 0 1-8-8V18a8 8 0 0 1 8-8z" transform="translate(1 1)" fill="url(#fbBl)" stroke="#1b2a55" stroke-width="2.2" stroke-linejoin="round"/>
@@ -2087,27 +2117,60 @@ const FB_BILD = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradie
 <path d="M54 4l1.800 4.200L60 10l-4.200 1.800L54 16l-1.800-4.200L48 10l4.200-1.800z" fill="#fff6c8" stroke="#c98f12" stroke-width="1" stroke-linejoin="round"/>
 <path d="M7 50l1.200 2.800L11 54l-2.800 1.200L7 58l-1.200-2.800L3 54l2.800-1.200z" fill="#fff6c8" stroke="#c98f12" stroke-width=".9" stroke-linejoin="round"/></svg>`;
 const SCHLUESSEL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 10.6h11v2.8h-1.6v3h-2.2v-3h-1.4v2.2h-2.2v-2.2h-3.6z" fill="#f2c14e" stroke="#7a4e0c" stroke-width=".9" stroke-linejoin="round"/><circle cx="7" cy="12" r="5" fill="#f2c14e" stroke="#7a4e0c" stroke-width=".9"/><circle cx="7" cy="12" r="2" fill="#3a2a08"/><path d="M4 9.6a3.6 3.6 0 0 1 3-1.6M12 11.3h8.6" stroke="#fff8d8" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".9"/></svg>`;
-const SCHLOSS = (bereit) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="${bereit ? "#e8d9a8" : "#9aa1b8"}" stroke-width="2.6"/><rect x="4.5" y="10.5" width="15" height="11" rx="2.6" fill="${bereit ? "#f2c14e" : "#8a90a8"}" stroke="${bereit ? "#7a4e0c" : "#3c4158"}" stroke-width="1"/><path d="M6 12.5h12" stroke="#fff" stroke-opacity=".45" stroke-width="1"/><circle cx="12" cy="15" r="1.7" fill="#2a1d02"/><path d="M12 16v2.6" stroke="#2a1d02" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-const SCHLOSS_X = [16, 32, 48];
-/* Geschlossene Truhe; k = Zahl der Schlüssel (0–3) färbt die Schlösser golden, k < 0 = ohne Schlösser (für die Animation) */
-/* 10.62: stecken = true → in jedem goldenen (erledigten) Schloss steckt ein Schlüssel, der Griff hängt nach unten */
-const TRUHE_STECK = x => `<g class="tr-steck"><path d="M${x} 36V41.5" stroke="#7a4e0c" stroke-width="2.6" stroke-linecap="round"/><path d="M${x} 36V41.5" stroke="#f2c14e" stroke-width="1.4" stroke-linecap="round"/><circle cx="${x}" cy="45.2" r="4" fill="#f2c14e" stroke="#7a4e0c" stroke-width=".9"/><circle cx="${x}" cy="45.2" r="1.5" fill="#3a2a08"/><path d="M${x - 2.6} 43.6a3 3 0 0 1 2-1.2" stroke="#fff8d8" stroke-width=".8" fill="none" stroke-linecap="round"/></g>`;
-const truheZu = (k = 0, stecken = false) => `<svg viewBox="0 0 64 64" aria-hidden="true">${TRUHE_DEFS}${TRUHE_KORPUS}
-  <path d="M7 33V25C7 15 17 10 32 10S57 15 57 25V33Z" fill="url(#trHolz)" stroke="#3a1f0c" stroke-width="1.6"/>
-  <path d="M13 31V16.5M18 31V13.6M46 31V13.6M51 31V16.5" stroke="#7a4e0c" stroke-width=".6"/>
-  <path d="M13 32V16Q15.5 14.2 18 13.3V32ZM46 32V13.3Q48.5 14.2 51 16V32Z" fill="url(#trGold)" stroke="#7a4e0c" stroke-width=".7"/>
-  <path d="M12 21C16 15 24 13 32 13" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/>
-  ${k < 0 ? "" : SCHLOSS_X.map((x, i) => `<g transform="translate(${x - 6.5} 28) scale(.54)">${SCHLOSS(i < k).replace(/<\/?svg[^>]*>/g, "")}</g>${stecken && i < k ? TRUHE_STECK(x) : ""}`).join("")}</svg>`;
+/* 10.212 Truhe, Sammelalbum und Laden im gleichen Stil (MiDo 28.12.2026: Truhe B, Album B, Laden A): schräge Holztruhe, Kartenfächer, Marktstand.
+   p = Vorsilbe der Verlaufs-Kennungen, je Einbauort eine eigene, damit ein ausgeblendetes Symbol keinem anderen die Farben nimmt. */
+const symVerlauf = (p, id, farben, quer) => `<linearGradient id="${p}${id}" x1="0" y1="0" x2="${quer ? 1 : 0}" y2="1">${farben.map((f, i) => `<stop offset="${i / (farben.length - 1)}" stop-color="${f}"/>`).join("")}</linearGradient>`;
+const symGold = p => symVerlauf(p, "Gold", ["#fff8d6", "#f7c948", "#a86c12"], true);
+const symSvg = (defs, inhalt) => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs>${defs}</defs>${inhalt}</svg>`;
+const symKrone = (p, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-10 6L-12 -6L-5 0L0 -10L5 0L12 -6L10 6Z" fill="url(#${p}Gold)" stroke="#6a3e08" stroke-width="1.4" stroke-linejoin="round"/><circle cy="2" r="1.9" fill="#e0344a"/><circle cx="-5.5" cy="3" r="1.3" fill="#3a8af0"/><circle cx="5.5" cy="3" r="1.3" fill="#3a8af0"/></g>`;
+/* Truhe: Schlösser silbern = Aufgabe offen, golden = geschafft */
+const TRUHE_DEFS = symGold("tr") + symVerlauf("tr", "Deckel", ["#e6ac68", "#b06c34", "#7a4218"]) + symVerlauf("tr", "Holz", ["#b87238", "#8a4e22", "#5a2e10"]) + symVerlauf("tr", "Seite", ["#8a4e22", "#4e260c"], true) + symVerlauf("tr", "Samt", ["#5a0c18", "#a81e30"]) + symVerlauf("tr", "Silber", ["#ffffff", "#aab3cc", "#5c6684"], true)
+  + `<radialGradient id="trMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffbd0"/><stop offset=".5" stop-color="#ffcf45"/><stop offset="1" stop-color="#d08a18"/></radialGradient>`;
+const truheGold = d => `<path d="${d}" fill="url(#trGold)" stroke="#6a3e08" stroke-width="1.1" stroke-linejoin="round"/>`;
+const truheMuenzen = l => l.map(([x, y, r]) => `<g transform="translate(${x} ${y}) scale(${r / 5})"><circle r="5" fill="url(#trMuenze)" stroke="#7a4408"/><circle r="2.9" fill="none" stroke="#b5761a" stroke-width=".8"/><path d="M-3 -2A3.75 3.75 0 0 1 .5 -3.7" stroke="#fffbe0" fill="none" stroke-linecap="round"/></g>`).join("");
+const truheSchloss = (x, y, an, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-3 -3V-5.5A3 3 0 0 1 3 -5.5V-3" fill="none" stroke="${an ? "#7a4408" : "#3c4358"}" stroke-width="3.4"/><path d="M-3 -3V-5.5A3 3 0 0 1 3 -5.5V-3" fill="none" stroke="${an ? "#ffe28a" : "#d8deee"}" stroke-width="1.7"/><rect x="-5" y="-3.5" width="10" height="9" rx="2" fill="url(#tr${an ? "Gold" : "Silber"})" stroke="${an ? "#6a3e08" : "#343a50"}" stroke-width="1.2"/><circle cy=".2" r="1.3" fill="#2a1808"/><path d="M0 .5V3" stroke="#2a1808" stroke-width="1.3" stroke-linecap="round"/></g>`;
+/* Goldband an Stelle f der Vorderseite (0 = links, 1 = rechts), b breit */
+const truheBand = (f, b = .17) => { const n = w => w.toFixed(1), x = 5 + 38 * f, x2 = x + 38 * b, y = 4 * f, y2 = y + 4 * b; return truheGold(`M${n(x)} ${n(32 + y)}V${n(54 + y * 1.25)}L${n(x2)} ${n(54 + y2 * 1.25)}V${n(32 + y2)}Z`); };
+const truheDeckelBand = (f, b = .17) => { const n = w => w.toFixed(1), p = g => [5 + 38 * g, 32 + 4 * g, 3 + 39 * g, 13 + 3 * g, 14 + 38 * g, 9 + 4 * g].map(n), a = p(f), c = p(f + b); return truheGold(`M${a[0]} ${a[1]}Q${a[2]} ${a[3]} ${a[4]} ${a[5]}L${c[4]} ${c[5]}Q${c[2]} ${c[3]} ${c[0]} ${c[1]}Z`); };
+const TRUHE_KORPUS = `<g stroke="#3e1f08" stroke-width="1.6" stroke-linejoin="round"><path d="M43 36L59.5 29V51L43 59Z" fill="url(#trSeite)"/><path d="M5 32L43 36V59L5 54Z" fill="url(#trHolz)"/></g><path d="M43 44L59.5 36.5M43 51.5L59.5 44M5 39.5L43 44M5 47L43 51.5" stroke="#2c1404" stroke-width="1.2" opacity=".6"/>${truheBand(.06)}${truheBand(.77)}`
+  + truheGold("M4 29.5L43 33.5V39L4 35Z") + truheGold("M43 33.5L60.5 26.5V32L43 39Z") + `<path d="M5 30.8L42 34.7" stroke="#fffbe0"/>`;
+const SCHLOSS_X = [14.5, 25.5, 36.5], SCHLOSS_Y = [38.5, 39.8, 41];
+/* Geschlossene Truhe; k = Zahl der geschafften Aufgaben (0–3) färbt die Schlösser golden, k < 0 = ohne Schlösser (für die Animation) */
+const truheZu = (k = 0) => symSvg(TRUHE_DEFS, `<g stroke="#3e1f08" stroke-width="1.6" stroke-linejoin="round"><path d="M43 36Q42 17 52 13Q60 12 59.5 29Z" fill="url(#trSeite)"/><path d="M5 32Q3 13 14 9L52 13Q42 16 43 36Z" fill="url(#trDeckel)"/></g><path d="M5 24Q20 25 42.5 28M7.5 16.5Q24 17.5 45 20.5" stroke="#6a3812" stroke-width="1.2" fill="none" opacity=".6"/>
+  ${truheDeckelBand(.06)}${truheDeckelBand(.77)}<path d="M14.5 11.3L45 14.5" stroke="#fff" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/>${TRUHE_KORPUS}
+  ${k < 0 ? "" : SCHLOSS_X.map((x, i) => truheSchloss(x, SCHLOSS_Y[i], i < k, .98)).join("")}`);
 const TRUHE_ZU = truheZu(3);
-const TRUHE_AUF = `<svg viewBox="0 0 64 64" aria-hidden="true">${TRUHE_DEFS}
-  <ellipse cx="32" cy="24" rx="30" ry="24" fill="url(#trLicht)"/>
-  <g stroke="#fff3b0" stroke-linecap="round" opacity=".75"><path d="M32 22V3" stroke-width="2.2"/><path d="M22 24L13 8M42 24L51 8" stroke-width="1.6"/><path d="M17 28L4 20M47 28L60 20" stroke-width="1.2"/></g>
-  <path d="M9 32L13 12H51L55 32Z" fill="url(#trInnen)" stroke="#3a1f0c" stroke-width="1.4"/>
-  <path d="M13 12H51L52 15H12Z" fill="url(#trGold)" stroke="#7a4e0c" stroke-width=".6"/>
-  <g stroke="#7a4e0c" stroke-width=".7"><circle cx="22" cy="30" r="4.2" fill="url(#trGold)"/><circle cx="29" cy="28.5" r="4.4" fill="url(#trGold)"/><circle cx="37" cy="29" r="4.2" fill="url(#trGold)"/><circle cx="43" cy="30.5" r="3.8" fill="url(#trGold)"/></g>
-  <path d="M31.5 21.5l3.5 3.5-3.5 4-3.5-4z" fill="#b38cff" stroke="#5b2fb0" stroke-width=".8"/><path d="M29.5 25h5" stroke="#fff" stroke-opacity=".6" stroke-width=".8"/>
-  ${TRUHE_KORPUS}
-  <rect x="26" y="31" width="12" height="9" rx="2" fill="url(#trGold)" stroke="#7a4e0c" stroke-width="1"/></svg>`;
+const TRUHE_AUF = symSvg(TRUHE_DEFS, `<path d="M5 31L10 7Q34 0 58 6L59.5 28L43 36Z" fill="url(#trSamt)" stroke="#3e1f08" stroke-width="1.6" stroke-linejoin="round"/>${truheGold("M8.8 13L10 6Q34 -2 58 4.5L58.5 11Q33 4.5 8.8 13Z")}
+  ${truheMuenzen([[13, 28, 5], [22, 23, 5], [33, 21, 5.2], [44, 22, 5], [53, 25, 4.8], [18, 31, 4.8], [28, 29.5, 5.2], [39, 30, 5.2], [48, 30, 5]])}<path d="M34 9L39 14L34 21L29 14Z" fill="#e0344a" stroke="#5a0a18" stroke-width="1.2"/><path d="M29 14H39M34 9V21" stroke="#ffb0b8" stroke-width=".8"/>
+  ${TRUHE_KORPUS}${truheSchloss(24, 41.5, true, 1.5)}${truheMuenzen([[7, 57, 4.2], [49, 59, 4.4], [57, 56, 4]])}`);
+/* Sammelalbum: Fächer aus drei Sammelkarten mit Stern */
+function albumSym(p) {
+  const karte = (x, y, dreh, b, h, bild, rand) => `<g transform="translate(${x} ${y}) rotate(${dreh})"><rect x="${-b / 2}" y="${-h / 2}" width="${b}" height="${h}" rx="2.6" fill="${rand}" stroke="#4a2a08" stroke-width="1.2"/><svg x="${2 - b / 2}" y="${2 - h / 2}" width="${b - 4}" height="${h - 4}" viewBox="0 0 20 28" preserveAspectRatio="xMidYMid slice">${bild}</svg><path d="M${1.5 - b / 2} 0V${3 - h / 2}Q${1.5 - b / 2} ${1.5 - h / 2} ${3 - b / 2} ${1.5 - h / 2}" stroke="#fffbe0" stroke-width=".9" fill="none"/></g>`;
+  return symSvg(symGold(p) + symVerlauf(p, "Himmel", ["#ffb27a", "#ffe6a6"]) + symVerlauf(p, "Meer", ["#7ad0f0", "#1c6cae"]),
+    karte(17, 34, -17, 25, 38, `<rect width="20" height="28" fill="url(#${p}Meer)"/><path d="M10 5V18M10.8 6Q17 11 16 17H10.8Z" fill="#fff" stroke="#5a3414"/><path d="M3 18H17Q15 23 12 23H7Q4 22 3 18Z" fill="#7a4420"/><path d="M-1 24Q4 21 9 24T21 23V29H-1Z" fill="#0f3f7a"/>`, "#dfe6f5")
+    + karte(47, 34, 17, 25, 38, `<rect width="20" height="28" fill="url(#${p}Himmel)"/><circle cx="13" cy="9" r="4" fill="#fffbe0"/><path d="M-2 24L7 11L13 19L16 15L24 25V30H-2Z" fill="#8a4a78"/><path d="M-2 28V22Q8 18 22 24V28Z" fill="#4a2a5c"/>`, "#e0a070")
+    + karte(32, 32, 0, 30, 46, `<rect width="20" height="28" fill="#f6d9a0"/><circle cx="10" cy="11" r="8.5" fill="#fff4c8"/><path d="M1 29Q1 18 10 18T19 29Z" fill="#c8343c"/><path d="M5 12Q4 4 10 4T15.5 12Q16 18 14 20H6Q4 17 5 12Z" fill="#2f6fd0"/><ellipse cx="10" cy="11.5" rx="3.7" ry="4.7" fill="#c98a5a"/><path d="M6.4 13Q7 18.5 10 18.5T13.6 13Q12 15 10 15T6.4 13Z" fill="#4a2814"/>`, `url(#${p}Gold)`)
+    + `<path d="M32 3l1.9 4.4 4.7.4-3.6 3.1 1.1 4.6-4.1-2.5-4.1 2.5 1.1-4.6-3.6-3.1 4.7-.4Z" fill="#fff3b0" stroke="#7a4408" stroke-width="1.1" stroke-linejoin="round"/>`);
+}
+/* 10.213 Kalender mit Stern: Symbol der Events-Karte (MiDo 28.12.2026) */
+function kalenderSym(p) {
+  const kaestchen = [14, 45].map(x => [29, 38, 47].map(y => `<rect x="${x}" y="${y}" width="5" height="4.5" rx="1"/>`).join("")).join("");
+  return symSvg(symGold(p) + symVerlauf(p, "Rot", ["#ff8a72", "#d8342e", "#8a1420"]) + symVerlauf(p, "Papier", ["#fffdf4", "#ead9b4"]),
+    `<rect x="9" y="14" width="46" height="44" rx="6" fill="#b89a62" stroke="#4a2a08" stroke-width="1.6"/><rect x="9" y="11" width="46" height="44" rx="6" fill="url(#${p}Papier)" stroke="#4a2a08" stroke-width="1.6"/>
+    <path d="M9 25V17Q9 11 15 11H49Q55 11 55 17V25Z" fill="url(#${p}Rot)" stroke="#4a0a14" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 16.5Q14 14 17 14H36" stroke="#fff" stroke-opacity=".6" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    ${[17, 41].map(x => `<rect x="${x}" y="5" width="6" height="13" rx="3" fill="url(#${p}Gold)" stroke="#6a3e08" stroke-width="1.2"/>`).join("")}<g fill="#c9b17e">${kaestchen}</g>
+    <path d="M32.0 27.0L35.7 35.5L44.8 36.3L37.9 42.4L39.9 51.4L32.0 46.7L24.1 51.4L26.1 42.4L19.2 36.3L28.3 35.5Z" fill="url(#${p}Gold)" stroke="#6a3e08" stroke-width="1.6" stroke-linejoin="round"/><path d="M27.5 36L32 31" stroke="#fffbe0" stroke-width="1.6" stroke-linecap="round"/>`);
+}
+/* Marktstand mit Schild, Krone, Schriftrolle und Talent-Münze */
+function ladenSym(p) {
+  const markise = Array.from({ length: 6 }, (_, i) => { const o = i * 50 / 6 + 7, u = i * 56 / 6 + 4, b = 56 / 6; return `<path d="M${o.toFixed(2)} 8H${(o + 50 / 6).toFixed(2)}L${(u + b).toFixed(2)} 23A${(b / 2).toFixed(2)} 4.9 0 0 1 ${u.toFixed(2)} 23Z" fill="${i % 2 ? "#fffaf0" : `url(#${p}Rot)`}" stroke="#5a1420"/>`; }).join("");
+  return symSvg(symGold(p) + symVerlauf(p, "Rot", ["#ff8a72", "#d8342e", "#8a1420"], true) + symVerlauf(p, "Blau", ["#8fc4ff", "#2f6fd0", "#143a86"], true) + symVerlauf(p, "Holz", ["#d89a58", "#a0622c", "#5e3412"], true) + symVerlauf(p, "Papier", ["#fffdf4", "#ead9b4"]),
+    `<rect x="10" y="26" width="44" height="30" fill="#4a2410"/><rect x="10" y="24" width="44" height="18" fill="#ffdf92"/>
+    <g transform="translate(20 34) scale(.72)"><path d="M0 -10Q6 -7 9 -8Q10 4 0 11Q-10 4 -9 -8Q-6 -7 0 -10Z" fill="url(#${p}Gold)" stroke="#5a3408" stroke-width="1.4"/><path d="M0 -7Q4 -5 6.5 -5.5Q7 3 0 8Q-7 3 -6.5 -5.5Q-4 -5 0 -7Z" fill="url(#${p}Blau)"/><path d="M0 -5V6M-4 -1H4" stroke="#fff8d6" stroke-width="1.8"/></g>${symKrone(p, 33, 36, .72)}
+    <rect x="41" y="29" width="9" height="13" rx="1.5" fill="url(#${p}Papier)" stroke="#7a4e1c"/><path d="M43 33h5M43 36h5" stroke="#a87a3c"/><path d="M7 24H11V57H7ZM53 24H57V57H53Z" fill="url(#${p}Holz)"/>
+    <rect x="6" y="41" width="52" height="17" rx="2" fill="url(#${p}Holz)" stroke="#3e1f08" stroke-width="1.4"/><path d="M6 45H58" stroke="#ffd9a0" stroke-width="1.6"/><g transform="translate(32 51)"><circle r="5.6" fill="url(#${p}Gold)" stroke="#7a4408" stroke-width="1.1"/><circle r="4" fill="none" stroke="#a8690f" stroke-width=".8"/><path d="M0 -2.5V2.5M-1.7 -.7H1.7" stroke="#7a4408" stroke-width="1.1" stroke-linecap="round"/></g>
+    ${markise}<rect x="6" y="5" width="52" height="4.5" rx="2" fill="url(#${p}Gold)" stroke="#6a3e08"/>`);
+}
 
 /* Nächste Lektion für die „Weiter“-Karte: zuerst eine noch nicht geschaffte, dann eine ohne 3 Sterne */
 function naechsteLektion() {
@@ -2126,7 +2189,7 @@ function truheOeffnen(von) {
   truheBuchen(0).then(e => {
     truheLaeuft = false;
     if (S.dq.bonus || document.querySelector(".truhe-fx")) return;
-    if (e === "schon") { S.dq.geschafft = true; S.dq.bonus = true; save(); toast(`${TAL_MUENZE}<div><b>Schatztruhe schon geöffnet</b><div class="small muted">Für heute wurde sie bereits abgeholt – morgen gibt es die nächste.</div></div>`); if (current === "home") go("home"); return; }
+    if (e === "schon") { S.dq.geschafft = true; S.dq.bonus = true; save(); toast(`${TAL_MUENZE}<div><b>Schatztruhe schon geöffnet</b><div class="small muted">Für heute wurde sie bereits abgeholt – morgen gibt es die nächste.</div></div>`); hudTruhe(); if (current === "home") go("home"); return; }
     if (e === "netz") { toast(`${TAL_MUENZE}<div><b>Keine Verbindung</b><div class="small muted">Die Truhe öffnet sich, sobald du wieder online bist.</div></div>`); return; }
     if (e === "tag") { toast(`${TAL_MUENZE}<div><b>Datum passt nicht</b><div class="small muted">Bitte Datum und Uhrzeit deines Geräts prüfen (automatisch einstellen).</div></div>`); return; }
     truheAnimation(von);
@@ -2139,7 +2202,7 @@ function truheAnimation(von) {
     return `<i class="tf-muenze" style="--dx:${Math.cos(w) * d}px;--dy:${Math.sin(w) * d - 60}px;--r:${Math.random() * 720 - 360}deg;--v:${Math.random() * .25}s">${TAL_MUENZE}</i>`; }).join("");
   const funken = Array.from({ length: 16 }, (_, i) => `<i class="tf-funke" style="--w:${i * 22.5}deg;--v:${Math.random() * .3}s"></i>`).join("");
   ov.innerHTML = `<div class="tf-strahlen"></div><div class="tf-blitz"></div>
-    <div class="tf-buehne"><div class="tf-truhe">${truheZu(-1)}${SCHLOSS_X.map((x, i) => `<span class="tf-schloss" style="--x:${x};--v:${i * .22}s">${SCHLOSS(true)}<i class="tf-klick"></i></span><span class="tf-schl" style="--x:${x};--sx:${(i - 1) * 130}px;--v:${i * .22}s">${SCHLUESSEL}</span>`).join("")}</div>${muenzen}${funken}</div>
+    <div class="tf-buehne"><div class="tf-truhe">${truheZu(-1)}${SCHLOSS_X.map((x, i) => `<span class="tf-schloss" style="--x:${x};--y:${SCHLOSS_Y[i]};--v:${i * .22}s">${SCHLOSS(true)}<i class="tf-klick"></i></span><span class="tf-schl" style="--x:${x};--y:${SCHLOSS_Y[i]};--sx:${(i - 1) * 130}px;--v:${i * .22}s">${SCHLUESSEL}</span>`).join("")}</div>${muenzen}${funken}</div>
     <div class="tf-lohn">
       <div class="tf-titel">Schatz gefunden!</div>
       <div class="tf-karte tf-xp"><b>+${AUFGABE_BONUS_XP}</b><span>XP</span></div>
@@ -2166,7 +2229,7 @@ function truheAnimation(von) {
   });
   t(3600, () => { ov.classList.add("lohn"); SFX.coin(); });
   t(3950, () => SFX.coin());
-  const zu = () => { ov.classList.add("weg"); setTimeout(() => { ov.remove(); if (current === "home") go("home"); }, 350); };
+  const zu = () => { ov.classList.add("weg"); setTimeout(() => { ov.remove(); hudTruhe(); if (current === "home") go("home"); }, 350); };
   ov.querySelector(".tf-ok").onclick = () => { SFX.tap(); zu(); };
 }
 
@@ -2174,20 +2237,9 @@ function truheAnimation(von) {
 const DUELL_LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="dlR" cx=".4" cy=".32" r=".75"><stop offset="0" stop-color="#ff8a6e"/><stop offset=".5" stop-color="#c8344f"/><stop offset="1" stop-color="#5a1430"/></radialGradient><linearGradient id="dlG" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#fff0bf"/><stop offset=".7" stop-color="#f2c14e"/><stop offset="1" stop-color="#b9821f"/></linearGradient><linearGradient id="dlL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#a8741a"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#dlR)" stroke="#ff8a5c" stroke-width="3"/><circle cx="32" cy="32" r="26.5" fill="none" stroke="#ffb3a0" stroke-opacity=".25" stroke-width="1"/><path d="M12 22a22 22 0 0 1 22-14" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/><g fill="url(#dlL)" stroke="#5a3a0c" stroke-width=".45"><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(21.6 54.3) rotate(173) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(21.6 54.3) rotate(237) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(17.9 52.2) rotate(183) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(17.9 52.2) rotate(247) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(14.6 49.4) rotate(193) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(14.6 49.4) rotate(257) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(11.8 46.1) rotate(203) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(11.8 46.1) rotate(267) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(9.7 42.4) rotate(213) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(9.7 42.4) rotate(277) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(8.2 38.4) rotate(223) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(8.2 38.4) rotate(287) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(42.4 54.3) rotate(123) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(42.4 54.3) rotate(187) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(46.1 52.2) rotate(113) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(46.1 52.2) rotate(177) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(49.4 49.4) rotate(103) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(49.4 49.4) rotate(167) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(52.2 46.1) rotate(93) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(52.2 46.1) rotate(157) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(54.3 42.4) rotate(83) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(54.3 42.4) rotate(147) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(55.8 38.4) rotate(73) translate(0 0) translate(2.4 0)" /><ellipse cx="0" cy="0" rx="3.3" ry="1.35" transform="translate(55.8 38.4) rotate(137) translate(0 0) translate(2.4 0)" /></g><ellipse cx="32" cy="49.6" rx="19" ry="1.8" fill="#2a0a18" opacity=".45"/><path d="M12.6 47.5V23.6Q32 14.4 51.4 22.4v6.1l-2.6 1.1v4.6l2.6 1V47.5z" fill="url(#dlG)" stroke="#1b2a55" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.8 31.4h38.4M12.8 38.7h38.4" stroke="#a8741a" stroke-width=".9"/><g fill="#1b2a55" opacity=".88"><path d="M15.3 30V26.4a1.6 1.6 0 0 1 3.2 0V30z"/><path d="M21.2 30V26.4a1.6 1.6 0 0 1 3.2 0V30z"/><path d="M27.1 30V26.4a1.6 1.6 0 0 1 3.2 0V30z"/><path d="M33.0 30V26.4a1.6 1.6 0 0 1 3.2 0V30z"/><path d="M38.9 30V26.4a1.6 1.6 0 0 1 3.2 0V30z"/><path d="M15.3 37.3V33.9a1.6 1.6 0 0 1 3.2 0V37.3z"/><path d="M21.2 37.3V33.9a1.6 1.6 0 0 1 3.2 0V37.3z"/><path d="M27.1 37.3V33.9a1.6 1.6 0 0 1 3.2 0V37.3z"/><path d="M33.0 37.3V33.9a1.6 1.6 0 0 1 3.2 0V37.3z"/><path d="M38.9 37.3V33.9a1.6 1.6 0 0 1 3.2 0V37.3z"/><path d="M44.8 37.3V33.9a1.6 1.6 0 0 1 3.2 0V37.3z"/><path d="M15.3 45.2V41.2a1.6 1.6 0 0 1 3.2 0V45.2z"/><path d="M21.2 45.2V41.2a1.6 1.6 0 0 1 3.2 0V45.2z"/><path d="M27.1 45.2V41.2a1.6 1.6 0 0 1 3.2 0V45.2z"/><path d="M33.0 45.2V41.2a1.6 1.6 0 0 1 3.2 0V45.2z"/><path d="M38.9 45.2V41.2a1.6 1.6 0 0 1 3.2 0V45.2z"/><path d="M44.8 45.2V41.2a1.6 1.6 0 0 1 3.2 0V45.2z"/></g><rect x="10.8" y="45.4" width="42.4" height="3.6" rx="1" fill="url(#dlG)" stroke="#1b2a55" stroke-width="1.1"/><path d="M15.2 23.2Q32 16.4 48.4 22" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/><path d="M50 6.5l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z" fill="#fff3c0"/></svg>`;
 /* Duell-Logo auch als kleines Symbol (Abzeichen, Tagesaufgabe, Rangliste) */
 ICONS.duell = `<g class="du-ic-g" transform="scale(.375)">${DUELL_LOGO.replace(/<\/?svg[^>]*>/g, "").replace(/id="dl/g, 'id="dk').replace(/url\(#dl/g, "url(#dk")}</g>`;
-VIEWS.home = () => {
-  neuerTag(); save();
-  const vKey = VERS_DES_TAGES[dayNum(today()) % VERS_DES_TAGES.length];
-  const geschafft = GROUPS.filter((_, k) => S.stars[k]).length;
-  const ni = naechsteLektion(), duN = duFuerMich().length, bibN = duFuerBib().length;
-  /* Seit 6.43: vier gleich große Felder (2×2) – Lernen, Spielen, Biblionär, Arena */
-  const felder = [
-    { go: "lernen", ar: "lernen", ic: svg("book"), t: "Lektionen", info: `<b>${geschafft}/${GROUPS.length}</b> · ${ni >= 0 ? esc(GROUPS[ni].name) : "Alles geschafft!"}`, ecke: "" },
-    { go: "spielen", ar: "spielen", ic: svg("bolt"), t: "Spielen", info: S.bestBlitz ? `Blitz · Kette · Lücke<br>Rekord <b>${S.bestBlitz}</b>` : "Blitz · Kette · Lücke", ecke: "" },
-    { go: "bib", ar: "bib", ic: svg("biblionaer"), t: "Biblionär", info: S.bibRekord ? `Rekord <b>${pkt(S.bibRekord)}</b>` : "15 Fragen zur Million", ecke: "" },
-    { id: "torDuell", ar: "arena", ic: `<span class="sf-logo">${DUELL_LOGO}</span>`, t: "Arena", info: duN ? `<b>${duN}</b> ${duN === 1 ? "Duell wartet" : "Duelle warten"}` : "Fordere jemanden heraus", ecke: duN ? `<i class="du-punkt">${duN}</i>` : "" }];
-  const weiter = `<div class="sf-grid">${felder.map(f => `<button class="sf" data-ar="${f.ar}" ${f.go ? `data-go="${f.go}"` : `id="${f.id}"`} aria-label="${f.t}${f.ar === "arena" && duN ? ` – ${duN} ${duN === 1 ? "Herausforderung wartet" : "Herausforderungen warten"}` : ""}">
-      <span class="sf-ic">${f.ic}</span><span class="sf-t">${f.t}</span><span class="sf-info">${f.info}</span>${f.ecke ? `<span class="sf-ecke">${f.ecke}</span>` : ""}</button>`).join("")}</div>`;
-  const erledigt = S.dq.items.filter(i => i.done).length;
+/* 10.206: Tagesaufgaben als Fenster – geöffnet über die Schatztruhe in der Kopfzeile. Ist die Truhe bereit, öffnet der Tipp sie direkt. */
+function aufgabenHtml() {
+  const { n: erledigt, bereit } = aufgabenStand();
   /* Tagesaufgaben kompakt: je Aufgabe eine Zeile mit kleinem Ring, rechts die Schatztruhe */
   const AUFG_ART = { runde: ["step", "spielen", "spielen"], xp: ["star", "home", "spielen"], right: ["target", "spielen", "blitz"], blitz: ["bolt", "spielen", "blitz"],
     station: ["book", "lernen", "lernen"], ketteGespielt: ["link", "spielen", "spielen"], lied: ["music", "lernen", "lied"], luecke: ["scroll", "spielen", "gap"], lernvers: ["scroll", "lernen", "verslektion"], duell: ["duell", "spielen", "duelle"] };
@@ -2199,57 +2251,42 @@ VIEWS.home = () => {
       <span class="sb-ic"><svg class="sb-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#ffffff18" stroke-width="3.5"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--f)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pr / a.ziel)}" transform="rotate(-90 18 18)"/></svg>${svg(ic)}</span>
       <span class="sb-tx"><b>${esc(a.text)}</b><span class="sb-bar"><i style="width:${pr / a.ziel * 100}%"></i></span></span>
       <span class="sb-n">${it.done ? "fertig" : `${pr}/${a.ziel}`}</span><span class="sb-halter">${it.done ? SCHLUESSEL : SCHLOSS(false)}</span></button></li>`; }).join("");
-  const bereit = !S.dq.bonus && (S.dq.geschafft || erledigt === 3);
   const tzMan = typeof smTruheManna === "function" ? smTruheManna() : 0;
   const lohnH = `<span class="sb-l"><b>+${AUFGABE_BONUS_XP}</b> XP</span><span class="sb-l"><b>+${AUFGABE_BONUS}</b>${TAL_MUENZE}</span>${tzMan ? `<span class="sb-l"><b>+${tzMan}</b>${SM_GOLD_SVG}</span>` : ""}`;
   const truhe = S.dq.bonus
     ? `<div class="sb-band erhalten" aria-label="Schatztruhe geöffnet: ${AUFGABE_BONUS_XP} XP, ${AUFGABE_BONUS} Talente${tzMan ? ` und ${tzMan} Manna` : ""} erhalten"><span class="sb-truhe">${TRUHE_AUF}</span><span class="sb-btx"><b>${svg("check")} Erhalten</b><small>${lohnH}</small></span></div>`
     : bereit
-    ? `<button class="sb-band bereit" id="truheBtn" aria-label="Schatztruhe mit drei Schlüsseln öffnen"><span class="sb-truhe">${truheZu(3, true)}</span><span class="sb-btx"><b>Truhe öffnen!</b><small>${lohnH}</small></span></button>`
-    : `<div class="sb-band" aria-label="Schatztruhe – ${erledigt} von 3 Schlüsseln"><span class="sb-truhe">${truheZu(erledigt, true)}</span><span class="sb-btx"><b>Noch ${3 - erledigt} Schlüssel</b><small>${lohnH}</small></span></div>`;
+    ? `<button class="sb-band bereit" id="truheBtn" aria-label="Schatztruhe mit drei Schlüsseln öffnen"><span class="sb-truhe">${truheZu(3)}</span><span class="sb-btx"><b>Truhe öffnen!</b><small>${lohnH}</small></span></button>`
+    : `<div class="sb-band" aria-label="Schatztruhe – ${erledigt} von 3 Schlüsseln"><span class="sb-truhe">${truheZu(erledigt)}</span><span class="sb-btx"><b>Noch ${3 - erledigt} Schlüssel</b><small>${lohnH}</small></span></div>`;
+  return `<section class="heute3 sb ${S.dq.bonus ? "fertig" : ""}" aria-label="Tagesaufgaben, ${erledigt} von 3 erledigt"><ul>${aufg}</ul>${truhe}</section>`;
+}
+function aufgabenFenster() {
+  if (document.body.classList.contains("spiel-laeuft")) { toast(`${svg("star")}<div>Die Tagesaufgaben kannst du nach der Runde öffnen.</div>`); return; }
+  if (document.querySelector(".modal")) return;
+  neuerTag(); hudTruhe();
+  if (aufgabenStand().bereit) { truheOeffnen($("hTruBtn")); return; }
+  const m = modal(`<div class="auf-kopf"><h2>Aufgaben von heute</h2><button class="auf-x" data-close="" aria-label="Schließen">×</button></div>${aufgabenHtml()}`);
+  m.classList.add("aufgaben"); m.dataset.frei = "1";
+  m.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { m.remove(); SFX.tap(); go(b.dataset.go, b.dataset.arg); });
+}
+/* 10.206 Neue Startseite (MiDo 27.12.2026): Bibelleseplan, Lernvers, Events. Die Spielarten stehen nur noch in der Fußleiste,
+   Schatztruhe, Sammelalbum und Laden als Medaillons in der Kopfzeile. Alles passt ohne Scrollen (geprüft bei 390 × 844 und 360 × 740). */
+VIEWS.home = () => {
+  neuerTag(); save();
+  const vKey = VERS_DES_TAGES[dayNum(today()) % VERS_DES_TAGES.length];
   /* 10.55: Hinweis mit × schließen – kommt für dieses Siegel nicht wieder, bis es aufgefrischt wurde (S.siegelZu[id] = letzter Eintrag) */
   const siegelZuKey = t => String(Math.max(...t));
   const siegel = (() => { const zu = S.siegelZu || {}, f = Object.entries(KETTEN).map(([id, k]) => ({ id, k, t: S.meister[id] || [] })).filter(x => x.t.length && siegelRest(x.t) <= 5 && zu[x.id] !== siegelZuKey(x.t)).sort((a, b) => siegelRest(a.t) - siegelRest(b.t))[0];
       return f ? `<div class="erinnerung-w"><button class="er-x" data-siegelzu="${f.id}" data-zukey="${esc(siegelZuKey(f.t))}" aria-label="Hinweis schließen">×</button><button class="erinnerung" data-go="spielen">${siegelHtml(siegelStufe(f.t), siegelFrisch(f.t), true)}<span><b>${siegelFrisch(f.t) ? `Dein Siegel „${esc(f.k.name)}“ verblasst in ${siegelRest(f.t)} Tag(en)` : `Dein Siegel „${esc(f.k.name)}“ ist verblasst`}</b><span class="small muted">Jetzt die Kette wiederholen und auffrischen${siegelFrisch(f.t) ? "" : ` (+${AUFFRISCH_TAL} Talente)`}</span></span></button></div>` : ""; })();
-  /* 9.15: Startseite – vier Kacheln 2×2, Logo ragt oben heraus */
-  const ktKachel = (go, c, logo, titel, sub, n = 0, subAttr = "") => `<button class="kt" data-go="${go}" style="--c:${c}" aria-label="${titel}${n ? ` – ${n} ${n === 1 ? "Duell wartet" : "Duelle warten"}` : ""}"><span class="kt-logo${/^<svg/.test(logo) && !logo.includes('id="dlR"') ? " med" : ""}">${logo}</span><span class="kt-tx"><b>${titel}</b><small${subAttr}>${sub}</small></span>${n ? `<i class="kt-n">${n}</i>` : ""}</button>`;
-  const ezZeile = (go, ar, ic, t, sub, ecke = "") => `<button class="ez" data-ar="${ar}" data-go="${go}"><span class="ez-ic">${ic}</span><span class="ez-tx"><b>${t}</b><small>${sub}</small></span>${ecke}<i class="ez-pf">›</i></button>`;
-  /* 8.2: „Dein Tag“ entfällt – der Kopf IST die Tagesaufgabe (Truhe statt Sonne, Schlüssel rechts), darunter wie gewohnt der Kringel-Bogen.
-     Antippen klappt die drei Aufgaben auf; ist die Truhe bereit, öffnet der Kopf direkt die Truhe. */
-  const keysH = `<span class="ez-keys${S.dq.bonus ? " verbraucht" : ""}" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < erledigt ? "an" : ""}">${SCHLUESSEL}</i>`).join("")}</span>`;
-  const kopfTitel = S.dq.bonus ? `<span class="kt-lang">Geöffnet!</span><span class="kt-kurz"><small class="kt-heute">Truhe</small>fertig</span>` : bereit ? `<span class="kt-lang">Öffnen!</span><span class="kt-kurz"><small class="kt-heute">Truhe</small>öffnen</span>` : `<small class="kt-heute">Heute </small>${erledigt}/3`;  /* 10.60: „Heute“ eigenes Wort (in der schmalen Kopfzeile darüber) */
-  const kopfSub = S.dq.bonus ? "Belohnung abgeholt" : bereit ? "Truhe antippen zum Öffnen" : typeof smTruheManna === "function" && smTruheManna() ? `3 Aufgaben = Truhe + ${smTruheManna()} Manna` : "3 Aufgaben = 1 Schatztruhe";
-  /* 10.78: Truhen-Karte (Michaels Wahl „1“ + Leuchten der „Bühne“) – bei 1–2 Events breiter mit Titel, Schlüssel-Haltern und Belohnung; Lichtstrahlen hinter der Truhe */
-  const ktInfo = `<span class="kt-info${S.dq.bonus ? " erhalten" : bereit ? " bereit" : ""}" aria-hidden="true"><b class="kt-i-t">${S.dq.bonus ? "Truhe geöffnet" : bereit ? "Truhe öffnen!" : "Schatztruhe"}</b>
-    <span class="kt-i-s">${[0, 1, 2].map(i => { const an = S.dq.bonus || i < erledigt; return `<i class="${an ? "an" : ""}">${an ? SCHLUESSEL : SCHLOSS(false)}</i>`; }).join("")}</span>
-</span>`;  /* 10.79: Belohnung (XP/Talente/Manna) neben der Truhe entfällt – Michaels Wunsch */
-  const kopfInnen = `<span class="kt-licht" aria-hidden="true"></span><span class="bk-med truhe${S.dq.bonus ? " offen" : ""}" style="--p:${S.dq.bonus || bereit ? 100 : Math.round(erledigt / 3 * 100)}">${S.dq.bonus ? TRUHE_AUF + `<i class="truhe-haken">✓</i>` : truheZu(bereit ? 3 : erledigt, true)}</span><div class="bk-t"><h1 class="${S.dq.bonus || bereit ? "kt-wort" : "kt-zahl"}">${kopfTitel}</h1><span>${kopfSub}</span></div>${keysH}${ktInfo}`;
-  const kopf = bereit
-    ? `<div class="bkopf start-aufg" style="--bk:#f2c14e"><button class="bk-kopf bk-aufg bereit" id="truheKopf" aria-label="Schatztruhe mit drei Schlüsseln öffnen">${kopfInnen}</button></div>`
-    : `<div class="bkopf start-aufg" style="--bk:#f2c14e"><details class="bk-aufg-d"><summary class="bk-kopf bk-aufg" aria-label="Tagesaufgaben: ${erledigt} von 3 geschafft">${kopfInnen}</summary>
-        <section class="heute3 sb ${S.dq.bonus ? "fertig" : ""}" aria-label="Tagesaufgaben, ${erledigt} von 3 erledigt"><ul>${aufg}</ul>${truhe}</section></details></div>`;
-  screen.innerHTML = `<div class="stack start start2 start8">
-    ${kopf}
-    ${siegel}
+  screen.innerHTML = `<div class="stack start start2 start9">
     ${lpKarteHtml()}
     <div class="start-vers">${MONATSVERSE[monatKey()] ? lvStartHtml(lvMonate().includes(lvAnsicht) ? lvAnsicht : (lvAnsicht = monatKey()), lvMonate()) : `<button class="vers-zeile" id="versZeile" aria-expanded="false">${versHtml(vKey, "tag klein")}<span class="vz-mehr">mehr</span></button>`}</div>
-    <div class="kt-grid">
-      ${ktKachel("lernen", "var(--ar-lernen)", svg("book"), "Lektionen", "66 Bücher")}
-      ${ktKachel("spielen", "var(--ar-spielen)", svg("user"), "Solo", "Blitz · Ketten")}
-      ${(() => { const es = edStartSub(); return ktKachel("bib", "#7be04a", `<img src="icons/biblionaer-logo.webp" alt="">`, "Biblionär", es ? es.html : bibN ? (bibN === 1 ? "1 Duell wartet" : `${bibN} Duelle warten`) : "15 Fragen", bibN, es ? es.attr : ""); })()}
-      ${ktKachel("duelle", "#e0463c", DUELL_LOGO, "Arena", duN ? (duN === 1 ? "1 Duell wartet" : `${duN} Duelle warten`) : "Zum Duell", duN)}
-    </div>
-    ${entwickler && postfachNeu ? `<button class="erinnerung pf-hinweis" data-go="postfach">${svg("chat")}<span><b>${postfachNeu} ${postfachNeu === 1 ? "neue Meldung" : "neue Meldungen"} im Postkasten</b><span class="small muted">Feedback, Status und Datenbank</span></span></button>` : ""}
-    <div class="fb-abstand" aria-hidden="true"></div>
-    ${entwickler && postfachNeu ? "" : /* 10.182: beim Verwalter steht hier schon die Postkasten-Zeile */ `<button class="fb-karte" id="fbLinkStart" aria-label="Feedback an den Entwickler"><span class="fb-bild">${FB_BILD}</span><span class="fb-tx"><b>Feedback an den Entwickler</b><small>Idee, Lob oder Fehler? Schreib mir!</small></span></button>`}
+    ${evKarteHtml()}
+    ${siegel}
   </div>`;
-  evVorab();
+  evVorab(); hudTruhe();
   wireGo(); lpKarteVerdrahten();
-  if ($("fbLinkStart")) $("fbLinkStart").onclick = () => { SFX.tap(); feedbackOeffnen(); };
   screen.querySelectorAll("[data-siegelzu]").forEach(b => b.onclick = ev => { ev.stopPropagation(); SFX.tap(); S.siegelZu = Object.assign({}, S.siegelZu, { [b.dataset.siegelzu]: b.dataset.zukey }); save(); const w = b.closest(".erinnerung-w"); if (w) w.remove(); });
-  const tb = $("truheBtn"); if (tb) tb.onclick = () => truheOeffnen(tb);
-  const tk = $("truheKopf"); if (tk) tk.onclick = () => truheOeffnen(tk);
-  const td = $("torDuell"); if (td) td.onclick = () => { SFX.tap(); go("duelle"); };
   lvVerdrahten(); { const sv = screen.querySelector(".start-vers"); if (sv && sv.querySelector("[data-lvk]")) lvStartVerdrahten(sv); }
   if (S.lbName && !levelNachreichen()) levelNachholen();
   const vz = $("versZeile"); if (vz) { vz.onclick = () => { const auf = vz.getAttribute("aria-expanded") !== "true"; vz.setAttribute("aria-expanded", auf); };
@@ -2622,7 +2659,7 @@ VIEWS.gap = (arg) => {
     const nah = shuffle([...new Set([idx - 2, idx - 1, idx + 1, idx + 2, idx + 3].filter(j => j >= 0 && j < alleTexte.length).map(j => alleTexte[j]).filter(t => t !== L.t))]).slice(0, 3);
     while (nah.length < 3) { const r = pick(alleTexte); if (r !== L.t && !nah.includes(r)) nah.push(r); }
     screen.innerHTML = `${backBtn(alle ? heimAnsicht("spielen") : "lied", alle ? heimName("spielen") : "Lied")}<h1>Lückenquiz${alle ? "" : " · Strophe " + (L.vi + 1)}</h1>
-      <div class="stack"><div class="topline"><span>${k + 1} / ${luecken.length}</span><span>Fehler: ${fehler}</span></div>
+      <div class="stack"><div class="topline anz-tafel zwei"><span class="anz" data-l="Lücke">${k + 1} / ${luecken.length}</span><span class="anz" data-l="Fehler">${fehler}</span></div>
       <div class="progress"><i style="width:${k / luecken.length * 100}%"></i></div>
       <div class="card spielkarte"><p class="liedtext gross" id="gapText">${strophe}</p></div>
       ${LIEDZEIT ? `<label class="schalter"><input type="checkbox" id="gapSingCb" ${S.gapSing ? "checked" : ""}> ${svg("music")} Nach jeder Lücke die Zeile singen</label>` : ""}
@@ -2788,8 +2825,9 @@ function optsFest(box, texte) {
 function playBlitz(scope) {
   const idx = []; ALL.forEach((x, i) => { if (i < ALL.length - 1 && (scope === "all" || (x.t === scope && ALL[i + 1].t === scope))) idx.push(i); });
   let time = 60, right = 0, wrong = 0, combo = 0, maxCombo = 0, xp = 0, cur = -1, lock = false, fest = false; const fehlerBuecher = []; const t0 = Date.now();
+  document.body.dataset.arc = "blitz";
   screen.innerHTML = `<div class="stack spielfeld">
-    <div class="topline"><span id="bt">60 s</span><span>${svg("check", "var(--good)").replace('<svg', '<svg style="width:18px;height:18px;vertical-align:-3px"')} <span id="br">0</span></span><span id="bx">0 XP</span></div>
+    <div class="topline anz-tafel"><span class="anz" data-l="Zeit" id="bt">60 s</span><span class="anz" data-l="Richtig" id="br">0</span><span class="anz" data-l="Punkte" id="bx">0 XP</span></div>
     <div class="timer"><i id="tb"></i></div>
     <div class="card stack spielkarte"><div class="qsub">Was kommt nach</div><div class="q" id="bq"></div><div class="qsub" id="bm"></div><div class="combo" id="bc"></div><div class="opts" id="bo"></div></div>
     <button class="btn ghost" id="bstop">Runde beenden</button></div>`;
@@ -2862,7 +2900,7 @@ VIEWS._chainAlt = () => {
 };
 function playChain(mode) {
   const K = KETTEN[mode], seq = K.seq; let i = -1, xp = 0, lock = false, fest = false; const t0 = Date.now();
-  screen.innerHTML = `<div class="stack spielfeld"><div class="topline"><span><span id="cp">1</span> / ${seq.length}</span><span class="small muted">${K.name}</span><span id="cx">0 XP</span></div>
+  screen.innerHTML = `<div class="stack spielfeld"><div class="topline anz-tafel"><span class="anz" data-l="Frage"><span id="cp">1</span> / ${seq.length}</span><span class="anz lang" data-l="Kette">${K.name}</span><span class="anz" data-l="Punkte" id="cx">0 XP</span></div>
   <div class="progress"><i id="cbar"></i></div>
   <div class="card stack spielkarte"><div class="q-block" id="cf"><div class="qsub" id="cs">${K.rueck ? "Was steht davor?" : "Was kommt nach"}</div><div class="q" id="cq"></div><div class="qsub" id="cm"></div></div>
     <div class="combo" id="cc"></div><div class="opts" id="co"></div></div>
@@ -2989,7 +3027,7 @@ function tkErgebnis(id, i, full) {
 }
 function playThemenKette(id) {
   const K = TKETTEN[id], seq = K.items; let i = -1, xp = 0, lock = false, neuAuf = -1, fest = false; const t0 = Date.now();
-  screen.innerHTML = `<div class="stack spielfeld"><div class="topline"><span><span id="cp">1</span> / ${seq.length}</span><span class="small muted">${esc(K.name)}</span><span id="cx">0 XP</span></div>
+  screen.innerHTML = `<div class="stack spielfeld"><div class="topline anz-tafel"><span class="anz" data-l="Frage"><span id="cp">1</span> / ${seq.length}</span><span class="anz lang" data-l="Kette">${esc(K.name)}</span><span class="anz" data-l="Punkte" id="cx">0 XP</span></div>
   <div class="progress"><i id="cbar"></i></div>
   <div id="tkz"></div>
   <div class="card stack tk-karte spielkarte"><div class="qsub" id="cs">${K.frage}</div><div class="q" id="cq"></div><div class="qsub" id="cm"></div>
@@ -3165,7 +3203,7 @@ VIEWS.shop = (tab, wahl) => {
   const ladenZahl = (() => { let h = RUESTUNG.filter(r => S.owned.includes("ar-" + r.id)).length, g = RUESTUNG.length;
     [[AVATARE, "av-"], [RAHMEN, "fr-"], [TITEL, "ti-"], [THEMES, ""]].forEach(([l, p]) => l.filter(i => i.price > 0).forEach(i => { g++; if (S.owned.includes(p + i.id)) h++; })); return `${h}/${g}`; })();
   const ruestN = RUESTUNG.filter(r => S.owned.includes("ar-" + r.id)).length;
-  screen.innerHTML = `${bereichKopf("laden", { ic: "shop", t: "Laden", sub: kaufbarIn(shopTab) || Object.keys(SHOP_KAT).some(kaufbarIn) ? "Es gibt etwas Neues für dich!" : "Sammle Talente für Neues", ring: [pkt(S.tal), "Talente"],
+  screen.innerHTML = `${bereichKopf("laden", { sym: ladenSym("bl"), t: "Laden", sub: kaufbarIn(shopTab) || Object.keys(SHOP_KAT).some(kaufbarIn) ? "Es gibt etwas Neues für dich!" : "Sammle Talente für Neues", ring: [pkt(S.tal), "Talente"],
     tafel: [[`${ruestN}/${RUESTUNG.length}`, "Rüstung"], [ladenZahl, "Gesammelt"], [`${levelOf(S.xp)}`, "Level"]] })}
     ${bkLabel("star", "Vorschau")}
     ${shopTab === "ruestung" ? ruestBuehne() : `<section class="kb-buehne ${shopTab}">
@@ -3274,12 +3312,15 @@ VIEWS.profil = () => {
       <div class="pf2-xp pf3-xp" aria-label="Fortschritt bis Level ${li.n + 1}"><div class="pf2-bar"><i style="width:${li.p.toFixed(1)}%"></i></div><span><b>${pkt(Math.round(S.xp))} XP</b> · noch ${pkt(li.fehlt)} bis Level ${li.n + 1}</span></div>
       ${!S.pid && !S.offlineOnly ? `<div class="small muted pf3-hinw">Erscheint in der Rangliste, sobald Internet da ist.</div>` : ""}
     </section>
+    ${postNeu() ? `<button class="pf2-zeile pf2-k pf3-z pf-post" id="pfBrief"><span class="pf2-ic">${svg("post")}</span><span class="pf2-tx"><b>Post vom Entwickler</b></span><span class="pk-zahl">${postNeu()}</span>${PF_IC.pfeil}</button>` : ""}
+    ${entwickler || pkVorab() ? `<button class="pf2-zeile pf2-k pf3-z pf-post" data-go="postfach"><span class="pf2-ic">${svg("post")}</span><span class="pf2-tx"><b>Postkasten</b></span>${postfachNeu ? `<span class="pk-zahl">${postfachNeu > 99 ? "99+" : postfachNeu}</span>` : pkOffenPruef ? `<small class="pf3-w">zu prüfen</small>` : ""}${PF_IC.pfeil}</button>` : ""}
     ${gemKarteHtml()}
     <section class="pv pv-eigen" id="pvEigen">${pvTeilHtml(true)}</section>
     ${zeile("share", "share", "Mit Freunden teilen", "QR-Code")}
     ${deferredInstall && !S.appBonus ? `<button class="pf2-zeile pf2-k pf3-z" id="pfInstall"><span class="pf2-ic">${svg("down")}</span><span class="pf2-tx"><b>App installieren</b></span><small class="pf3-w">+${APP_BONUS} Talente</small>${PF_IC.pfeil}</button>` : ""}
     ${entwickler ? `<button class="pf2-zeile pf2-k pf3-z" id="edVorschauBtn"><span class="pf2-ic">${svg("biblionaer")}</span><span class="pf2-tx"><b>Sondereditionen</b></span><small class="pf3-w">${ED_REIHE.filter(edVorschau).length ? `${ED_REIHE.filter(edVorschau).length} Vorschau` : "vorab testen"}</small>${PF_IC.pfeil}</button>` : ""}
     ${(BETA || betaDarfLokal()) && online ? `<button class="pf2-zeile pf2-k pf3-z" id="betaSchalter"><span class="pf2-ic">${svg("star")}</span><span class="pf2-tx"><b>Beta-Version</b></span><small class="pf3-w">${BETA ? "an – zurück zu Live" : "aus – Neues testen"}</small>${PF_IC.pfeil}</button>` : ""}
+    <button class="pf2-zeile pf2-k pf3-z gs-schalter" id="tonSchalterP" aria-pressed="${!S.mute}"><span class="pf2-ic">${svg("sound")}</span><span class="pf2-tx"><b>Ton</b></span><small class="pf3-w">${S.mute ? "aus" : "an"}</small><i class="gs-knopf"></i></button>
     <button class="pf2-zeile pf2-k pf3-z gs-schalter" id="dmSchalterP" aria-pressed="${dunkelAn()}"><span class="pf2-ic">${svg("star")}</span><span class="pf2-tx"><b>Dunkelmodus</b></span><small class="pf3-w">${dunkelAn() ? "an" : "aus"}</small><i class="gs-knopf"></i></button>
     <button class="pf2-zeile pf2-k pf3-z gs-schalter pf-gross" id="gsSchalterP" aria-pressed="${grossAn()}"><span class="pf2-ic">${svg("eye")}</span><span class="pf2-tx"><b>Große Schrift</b></span><small class="pf3-w">${grossAn() ? "an" : "aus"}</small><i class="gs-knopf"></i></button>
     ${entwickler && online ? kennungHtml("kennProfil") : ""}
@@ -3294,6 +3335,8 @@ VIEWS.profil = () => {
   if ($("betaSchalter")) $("betaSchalter").onclick = () => { SFX.tap(); kanalFrage(); };
   /* 9.60: Freigabe für die Beta-Version nur hier prüfen (höchstens 1× je Stunde) – erscheint/verschwindet der Schalter, Profil neu zeichnen */
   if (!BETA && online && S.pid) betaPruefen(false).then(neu => { if (neu && current === "profil" && !document.querySelector(".modal")) go("profil"); }).catch(() => {});
+  if ($("pfBrief")) $("pfBrief").onclick = () => { SFX.tap(); dlgFenster(); };
+  $("tonSchalterP").onclick = () => { const b = $("tonSchalterP"); tonSetzen(!!S.mute); b.setAttribute("aria-pressed", !S.mute); b.querySelector("small").textContent = S.mute ? "aus" : "an"; };
   $("dmSchalterP").onclick = () => { SFX.tap(); const b = $("dmSchalterP"); dunkelSetzen(!dunkelAn()); b.setAttribute("aria-pressed", dunkelAn()); b.querySelector("small").textContent = dunkelAn() ? "an" : "aus"; };
   $("gsSchalterP").onclick = () => { SFX.tap(); const b = $("gsSchalterP"); grossSetzen(!grossAn()); b.setAttribute("aria-pressed", grossAn()); b.querySelector("small").textContent = grossAn() ? "an" : "aus"; };
   $("fbLink2").onclick = () => { SFX.tap(); feedbackOeffnen(); };
@@ -4136,7 +4179,7 @@ function dlgMerken() { dlgGezeigt = Date.now(); try { localStorage.setItem("bq-d
 function dlgListeMerken(l) { DLG = l; try { localStorage.setItem("bq-dlgl-" + S.pid, JSON.stringify(l.slice(-30))); } catch (e) {} }
 function dlgListeLaden() { if (DLG || !S.pid) return; try { const l = JSON.parse(localStorage.getItem("bq-dlgl-" + S.pid) || "null"); if (Array.isArray(l)) DLG = l; } catch (e) {} }
 const dlgGelesen = () => { S.dlgGesehen = Math.max(0, S.dlgGesehen || 0, ...(DLG || []).map(m => m.zeit)); save(); renderHud(); };
-/* Neue Nachrichten vom Entwickler als Fenster: Antworten · Als gelesen markieren · Später (Brief bleibt oben rechts) */
+/* Neue Nachrichten vom Entwickler als Fenster: Antworten · Als gelesen markieren · Später (die rote Zahl bleibt) */
 function dlgFenster() {
   const neu = (DLG || []).filter(m => m.von === "dev" && m.zeit > (S.dlgGesehen || 0)); if (!neu.length) { go("dialog"); return; }
   const n = neu.length, zeig = neu.slice(-3);
@@ -4149,7 +4192,7 @@ function dlgFenster() {
 function dlgZeigen() {
   const neu = (DLG || []).filter(m => m.von === "dev" && m.zeit > (S.dlgGesehen || 0)); if (!neu.length || gesperrt) return;
   const z = Math.max(...neu.map(m => m.zeit)); let pop = 0; try { pop = +localStorage.getItem("bq-dlgpop-" + S.pid) || 0; } catch (e) {}
-  if (z <= pop) return; /* dieses Fenster kam schon einmal – danach erinnert nur noch der Brief oben rechts */
+  if (z <= pop) return; /* dieses Fenster kam schon einmal – danach erinnert nur noch die rote Zahl am Bild */
   if (!DLG_RUHIG.includes(current) || document.querySelector(".modal, .sm-ov, .sm-flug, .sm-tour, .truhe-fx, .sb-ov") || document.body.classList.contains("spiel-laeuft")) return;
   try { localStorage.setItem("bq-dlgpop-" + S.pid, String(z)); } catch (e) {}
   dlgFenster(); SFX.coin && SFX.coin();
@@ -5294,7 +5337,7 @@ function duSpielStarten(opt) {
   duSpiel = Object.assign({ i: 0, p: 0, r: 0, f: 0, rest: DU_BLITZ_SEK, gesendet: false }, opt, { art });
   duSpiel.ed = EDITIONEN[opt.ed] ? opt.ed : null; duSpiel.weih = duSpiel.ed === "weihnachten";
   duSpiel.fragen = duFragen(opt.seed, art, opt.k, opt.erstellt ? weekKey(opt.erstellt) : weekKey(), duSpiel.ed, opt.erstellt || Date.now());
-  document.body.classList.add("spiel-laeuft");
+  document.body.classList.add("spiel-laeuft"); if (art === "blitz") document.body.dataset.arc = "blitz";
   if (art === "quiz") { duSpiel.modus = "duell"; countdown(() => bibStart(duSpiel), cdDuell()); return; }
   countdown(() => { duSpiel.t0 = Date.now(); if (art === "blitz") duBlitzUhr(); duZeige(); }, cdDuell());
 }
@@ -5611,7 +5654,7 @@ function bibFragen(seed, stand, pool, meiden, ed) {
 /* Spiel starten. G: { modus: "duell" | "solo" | "woche", fragen, gegner? } – beim Duell ist G das Duell-Objekt selbst */
 function bibStart(G) {
   Object.assign(G, { t0: Date.now(), i: 0, r: 0, gewonnen: 0, joker: { halb: false, gemeinde: false, tel: false }, halbBei: -1, hilfe: "", fertigGrund: "" });
-  document.body.classList.add("spiel-laeuft");
+  document.body.classList.add("spiel-laeuft"); document.body.dataset.arc = "bib";
   bibZeige(G);
 }
 const bibLeiterHtml = (G, kurz) => `<ol class="bib-leiter" aria-label="Gewinnleiter">${BIB_LEITER.map((p, k) => ({ p, k })).reverse().map(({ p, k }) =>
@@ -6247,7 +6290,7 @@ VIEWS.bib = () => {
       ${andere > 0 ? `<button class="ar-mehr bq2-mehr" data-go="duelle">${andere} ${andere === 1 ? "weiteres Duell wartet" : "weitere Duelle warten"} in der Arena</button>` : ""}`;
   const wA = eA === "weihnachten"; edDeko(eA); /* 9.64: Stimmung je Ausgabe (Schnee, Lichtfunken, Glut, Flugblätter) */ /* 9.61: Weihnachts-Ausgabe „Stille Nacht“ – Stern, Schneehaube, Solo/Duell als Christbaumkugeln; 9.63: andere Editionen nur mit Farbe und Symbol */
   screen.innerHTML = `
-    <div class="weih-kopf">${bereichKopf("bib", { bild: "icons/biblionaer-logo.webp", t: "Biblionär", sub: eA ? edKopfZeile(eA) : "15 Bibelfragen bis zur Million" })}${eA ? edEmblem(eA) : ""}</div>
+    <div class="weih-kopf">${bereichKopf("bib", { ic: "biblionaer", t: "Biblionär", sub: eA ? edKopfZeile(eA) : "15 Bibelfragen bis zur Million" })}${eA ? edEmblem(eA) : ""}</div>
     ${edSchalterHtml()}
     <div class="zv"><div class="zv2-buehne bq5-buehne${wA ? " weih" : ""}${eA ? ` ed ed-${eA}` : ""}">${wA ? WEIH_HAUBE : eA ? edHaube(eA) : ""}
       <div class="zv2-reihe"><span class="zv2-tit">${svg("biblionaer")}Spielen</span></div>
@@ -7005,9 +7048,10 @@ setTimeout(() => { try { const v = JSON.parse(sessionStorage.getItem("bq-upd") |
 try { const von = new URLSearchParams(location.search).get("von"); if (von && /^[\w-]{4,64}$/.test(von)) { if (!S.lbName && !S.eingeladenVon) S.eingeladenVon = von; history.replaceState(null, "", location.pathname); } } catch (e) {}
 $("hWer").onclick = () => { SFX.tap(); if (!S.lbName) { go("name"); return; } go("profil"); };
 $("hTalBtn").onclick = () => { SFX.tap(); go("ich"); };
+$("hTruBtn").onclick = () => { SFX.tap(); aufgabenFenster(); };
 /* 9.0: Bestehende Spieler gehören zu den Freien Baptisten Eichstätt */
 if (!S.gem) { if (S.lbName || S.xp > 0) { S.gem = GEM_STANDARD; S.gemGesendet = GEM_STANDARD; } else { S.gem = "gast"; S.gemNeu = false; S.nachAb = Date.now(); } } /* 9.7: neue Spieler sind Gast und treten mit dem Passwort bei */
-neuerTag(); applyTheme(); renderMute(); renderHud(); checkBadges(); geraetSpeichern(); go("home");
+neuerTag(); applyTheme(); renderHud(); checkBadges(); geraetSpeichern(); go("home");
 /* 10.114: Start-Bild endet erst, wenn auch sammel.js/advent.js/schaetz.js geladen sind (index.html) – vorher sah man die Kopfleiste
    ohne Album-Kapsel und die Symbole rutschten beim Nachladen zur Seite. */
 /* Mehrere Spieler auf dem Gerät? Dann beim Start fragen, wer spielt */

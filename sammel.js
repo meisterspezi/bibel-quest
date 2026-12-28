@@ -327,17 +327,14 @@ const SM_ALBUM_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearG
 const SM_KRUG_SVG = `<svg class="sm-kr-ic" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="smKgK" x1="0" x2="1"><stop offset="0" stop-color="#8a5a12"/><stop offset=".45" stop-color="#fff0b0"/><stop offset="1" stop-color="#9a6614"/></linearGradient></defs><path d="M9.5 6.5h5c.2 1 .7 1.6 1.6 2.3 1.9 1.4 2.9 3.6 2.9 6.2 0 4.3-3 7-7 7.3-4-.3-7-3-7-7.3 0-2.6 1-4.8 2.9-6.2.9-.7 1.4-1.3 1.6-2.3z" fill="url(#smKgK)" stroke="#5a3a08" stroke-width="1.1" stroke-linejoin="round"/><path d="M8.6 6.5c.4-1.9 1.9-2.9 3.4-2.9s3 1 3.4 2.9z" fill="url(#smKgK)" stroke="#5a3a08" stroke-width="1"/><circle cx="12" cy="2.6" r="1.1" fill="#ffe48a" stroke="#5a3a08" stroke-width=".7"/><path d="M6.4 14.2c3.7 1.2 7.5 1.2 11.2 0" fill="none" stroke="#fffbe8" stroke-width="1.2"/></svg>`;
 /* 10.4: NEU-Fähnchen an der Album-Kapsel bis zum Start der Weihnachts-Ausgabe von Biblionär (1. Advent 2026 = 29.11.);
    das Funkeln bleibt dauerhaft. edTag() kennt das Testdatum (localhost/Beta, Testlabor). */
-const SM_NEU_BIS = "2026-11-28"; /* 10.88: NEU-Fähnchen ab 28.11. aus (Michael) */
 /* 10.19: Wird eine Karte durch einen Krug besser, wandert die alte (schlechtere) Karte in ihr Tauschsäckchen – ab Do 19.11.2026 08:00 (= Krug-Tag) */
 const SM_ALT_AB = Date.UTC(2026, 10, 19, 7, 0, 0);
 function smAltInBeutel() { try { const t = (typeof BETA !== "undefined" && BETA) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? sessionStorage.getItem("bq-alt-test") : null; if (t === "aus") return false; if (t === "an") return true; } catch (e) {} return Date.now() >= SM_ALT_AB; }
-const smNeuZeigen = () => { try { return (typeof edTag === "function" ? edTag() : dayNum(today())) < dayNum(SM_NEU_BIS); } catch (e) { return false; } };
 function smHud(neu) {
   const b = $("hGoldBtn"); if (!b) return;
   $("hGold").textContent = typeof hudZahl === "function" ? hudZahl(smGold()) : smGold(); b.title = smGold().toLocaleString("de-DE") + " Manna"; b.setAttribute("aria-label", b.title + " – zum Sammelalbum");
   const kann = smKrugMoeglich() === "gold" || smGeschenkBereit();
   const p = $("tbKrug"); if (p) p.hidden = !kann;
-  const nf = $("smNeu"); if (nf) nf.hidden = !smNeuZeigen();
   if (neu > 0) { b.classList.remove("sm-plus"); void b.offsetWidth; b.classList.add("sm-plus"); try { const r = b.getBoundingClientRect(); floatText("+" + neu + " Manna", r.left + r.width / 2, r.top + r.height + 18); } catch (e) {} }
 }
 /* Passt der Name nicht mehr neben die beiden Währungen, werden Laden- und Album-Symbol ausgeblendet (die Anzeigen bleiben antippbar).
@@ -368,10 +365,9 @@ try { document.fonts.ready.then(() => { try { smHudPlatz(); } catch (e) {} }); d
 (function smHudBauen() {
   if (!smFrei()) { setTimeout(() => { try { smHudBauen(); renderHud(); } catch (e) {} }, Math.min(2147000000, SM_START - Date.now() + 1500)); return; } /* 10.0: erscheint um 08:00 auch bei offener App */
   const tal = $("hTalBtn"); if (!tal || $("hGoldBtn")) return;
-  const b = document.createElement("button"); b.className = "pill hud-gold"; b.id = "hGoldBtn"; b.setAttribute("aria-label", "Manna – zum Sammelalbum");
-  b.innerHTML = `${SM_GOLD_SVG}<span id="hGold">0</span><span class="hud-album" aria-hidden="true">${SM_ALBUM_SVG}</span><span class="tb-punkt" id="tbKrug" hidden aria-label="Ein Krug kann geöffnet werden"></span>`
-    + `<span class="sm-funk f1" aria-hidden="true">✦</span><span class="sm-funk f2" aria-hidden="true">✦</span><span class="sm-neu" id="smNeu" hidden>NEU</span>`; /* 10.4: Funkeln immer, NEU bis zum 1. Advent */
-  tal.insertAdjacentElement("afterend", b); /* 9.90: nebeneinander in #hKasse */
+  const b = document.createElement("button"); b.className = "md md-manna"; b.id = "hGoldBtn"; b.setAttribute("aria-label", "Manna – zum Sammelalbum");
+  b.innerHTML = `<span class="mr" aria-hidden="true">${albumSym("ha")}</span><em id="hGold">0</em><span class="tb-punkt" id="tbKrug" hidden aria-label="Ein Krug kann geöffnet werden"></span>`;
+  tal.insertAdjacentElement("beforebegin", b); /* 10.206: Reihenfolge Schatztruhe, Sammelalbum, Laden */
   b.onclick = () => { SFX.tap(); go(smGemischt() && smVoll() ? "personen" : "album"); };
   smHud(0); setTimeout(() => { try { smHudPlatz(); } catch (e) {} }, 300);
 })();
@@ -511,14 +507,13 @@ VIEWS.album = () => {
     : `<button class="sm-krug-kn${art === "gold" || art === "geschenk" ? "" : " aus"}" id="smKrugKn">${smKrugIc(art === "geschenk" ? "silber" : (m.kz + 1) % SM_TREUE === 0 ? smSiebterStil() : "bronze")}<span><b>${art === "geschenk" ? "Geschenk-Krug öffnen" : "Krug öffnen"}</b><small>${art === "geschenk" ? `${smGeschenke()} ${smGeschenke() === 1 ? "Geschenk" : "Geschenke"} bereit` : art === "tag" ? "Heute schon 3 Krüge – morgen wieder" : art === "arm" ? `Noch ${SM_KRUG_PREIS - gold} Manna – spiel eine Runde!` : `${SM_KRUG_KARTEN} Karten · ${SM_KRUG_PREIS} Manna`}</small></span>${art === "gold" ? `<i class="sm-preis">${SM_GOLD_SVG}${SM_KRUG_PREIS}</i>` : ""}</button>`;
   const gruppen = GROUPS.map((g, gi) => { const idx = ALL.map((b, i) => b.gi === gi ? i : -1).filter(i => i >= 0), n = idx.filter(i => m.album[i] > 0).length;
     return `<section class="sm-gruppe"><div class="sm-gk"><b>${esc(g.name)}</b><span>${n} / ${idx.length}</span></div><div class="sm-raster">${idx.map(i => smKarteHtml(i, m.album[i])).join("")}</div></section>`; }).join("");
-  screen.innerHTML = `${bereichKopf("home", { ic: "book", t: "Sammelalbum", sub: smKopfStufen() })}
+  screen.innerHTML = `${bereichKopf("home", { sym: albumSym("ba"), t: "Sammelalbum", sub: smKopfStufen() })}
     ${SM_WEITER && smVoll() ? `<p class="sm-hinw">Alle 66 Karten in Gold – dein Album ist vollendet! Neues Gold sammelst du im Goldsack.</p>` : ""}
     ${krugKarte}
     ${leiste}
     <p class="sm-hinw sm-wahl" id="smWahl" hidden></p>
     ${gruppen}
 `; /* 10.4: Teilen-Knopf und Erklärtext entfernt */
-  { const med = screen.querySelector(".bk-med"); if (med) med.innerHTML = SM_ALBUM_SVG; } /* 9.88: Album-Buch mit „66“ */
   wireGo();
   const kk = $("smKrugKn"); if (kk) kk.onclick = () => { if (kk.classList.contains("aus")) { SFX.tap(); return; } SFX.tap(); const o = smKrugKaufen(); if (o) smKrugBuehne(o, false); };
   const gk = $("smGeschenkKn"); if (gk) gk.onclick = () => { SFX.tap(); const o = smKrugKaufen("geschenk"); if (o) smKrugBuehne(o, false); };
@@ -1115,6 +1110,9 @@ function rbJahr() {
   const t = edTag(), d = datumVon(t), y = d.getFullYear();
   return t >= dayNum(`${y}-12-26`) ? y : 0;
 }
+/* 10.170 (MiDo): Der Rückblick in der Beta zeigt das echte Live-Album (sm2) – nur lesen, nichts wird gespeichert */
+const rbLiveAlbum = () => typeof BETA !== "undefined" && BETA && !!(S.sm2 && Array.isArray(S.sm2.album));
+const rbSm = () => { if (!rbLiveAlbum()) return smInit(); const m = S.sm2; return { album: m.album.slice(0, 66).map(x => Math.max(0, Math.min(SM_MAX, x | 0))), gv: +m.gv || 0, ga: +m.ga || 0 }; };
 const rbSichtbar = () => rbJahr() || (typeof BETA !== "undefined" && BETA ? datumVon(edTag()).getFullYear() : 0);
 function rbDaten() {
   const q = (S.xq && S.xq.q) || {}, ber = {};
@@ -1123,8 +1121,8 @@ function rbDaten() {
   const buecher = GROUPS.reduce((a, g, gi) => a + (S.stars[gi] ? g.books.length : 0), 0);
   const vk = VERS_DES_TAGES[hash("rb|" + (S.pid || S.lbName || "x")) % VERS_DES_TAGES.length];
   return { jahr: rbSichtbar(), right: S.right | 0, xp: Math.round(S.xp), level: levelOf(S.xp), serie: S.bestStreak | 0, buecher, ber: liste.map(([k, v]) => [k, Math.round(v / summe * 100)]), lieb: liste.length ? liste[0][0] : "",
-    kette: S.bestChain | 0, blitz: S.bestBlitz | 0, bib: S.bibRekord | 0, siege: S.duSiege | 0, duelle: S.duSpiele | 0, vers: VERSE[vk] || ["Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.", "Psalm 119,105"], album: smGefunden(), gold: smGold(), manna: Math.max(0, +smInit().gv || 0), /* 10.126: insgesamt gesammeltes Manna */
-    aSt: [3, 2, 1].map(x => smInit().album.filter(v => v === x).length), adv: rbAdvent(), wo: rbWoche(rbSichtbar()) };
+    kette: S.bestChain | 0, blitz: S.bestBlitz | 0, bib: S.bibRekord | 0, siege: S.duSiege | 0, duelle: S.duSpiele | 0, vers: VERSE[vk] || ["Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Weg.", "Psalm 119,105"], album: rbSm().album.filter(v => v > 0).length, gold: Math.max(0, rbSm().gv - rbSm().ga), manna: Math.max(0, +rbSm().gv || 0), /* 10.126: insgesamt gesammeltes Manna */
+    aSt: [3, 2, 1].map(x => rbSm().album.filter(v => v === x).length), adv: rbAdvent(), wo: rbWoche(rbSichtbar()) };
 }
 /* 10.123: Advent in Bethlehem – geöffnete Türchen (eigener Schmuck-Anteil wird seit 10.124 nicht gezeigt, nur die Gemeinde) (Werte aus advent.js, ohne Testmodus) */
 function rbAdvent() {
@@ -2146,7 +2144,7 @@ function rbZumSymbol() {
   const ziel = screen.querySelector('[data-ev="rb"] .ev-ring'); if (!ziel || current !== "home") return;
   const leuchten = () => { const e = ziel.closest(".ev-m"); if (!e) return; e.classList.add("rb-hier");
     const tip = document.createElement("div"); tip.className = "rb-hier-tipp"; tip.textContent = "Hier startet dein Rückblick"; document.body.appendChild(tip);
-    const r = ziel.getBoundingClientRect(); tip.style.left = Math.max(8, Math.min(innerWidth - 8 - tip.offsetWidth, r.left + r.width / 2 - tip.offsetWidth / 2)) + "px"; tip.style.top = (r.bottom + 30 + scrollY) + "px";
+    const r = ziel.getBoundingClientRect(); tip.style.left = Math.max(8, Math.min(innerWidth - 8 - tip.offsetWidth, r.left + r.width / 2 - tip.offsetWidth / 2)) + "px"; tip.style.top = (r.bottom + 12 + scrollY) + "px";
     const fort = () => { tip.classList.add("weg"); e.classList.remove("rb-hier"); setTimeout(() => tip.remove(), 600); };
     const pruef = setInterval(() => { if (document.querySelector(".modal") || current !== "home") { clearInterval(pruef); fort(); } }, 200); /* kein Hinweis über anderen Fenstern */
     setTimeout(() => { clearInterval(pruef); fort(); }, 4200); };
