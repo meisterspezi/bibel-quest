@@ -402,7 +402,7 @@ function edRangTitel() { const x = edRangRunde(); return x ? `${EDITIONEN[x.id].
 const edRangUnter = () => { const x = edRangRunde(); return x ? edRundeName(x.id, x.r) : ""; };
 function edRundenSchalter() {
   const id = edRangId(), R = id ? edRunde(id) : null; if (!R || !R.wk || R.r < 2) return "";
-  return `<div class="rk-var rk-edr" role="group" aria-label="Runde"><button data-edr="vor" aria-pressed="${edRangVor}">${esc(edRundeName(id, R.r - 1))}</button><button data-edr="jetzt" aria-pressed="${!edRangVor}">${esc(edRundeName(id, R.r))}</button></div>`;
+  return `<div class="um text" role="tablist" aria-label="Runde">${umKnopf(`data-edr="vor"`, edRangVor, esc(edRundeName(id, R.r - 1)))}${umKnopf(`data-edr="jetzt"`, !edRangVor, esc(edRundeName(id, R.r)))}</div>`;
 }
 const edStundeText = H => { const d = datumVon(Math.floor(H / 24)), h = H % 24; return `${["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}. ${h} Uhr`; };
 /* Leiste unter dem Podest (gleicher Aufbau wie bei der klassischen Wochenrunde) */

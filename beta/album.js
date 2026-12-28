@@ -52,9 +52,11 @@ const saZaehlen = (k, idx) => [4, 3, 2, 1].map(s => idx.filter(i => saStufe(k, i
 const saOffen = k => k === "b" ? ALL.map((b, i) => i) : pkOffene();
 const saBand = (z, n) => z.map((x, j) => x ? `<i style="width:${x / n * 100}%;background:${j ? SA_F[4 - j] : SA_BAND}"></i>` : "").join("");
 const saInfo = (t, x) => { modal(`<div class="smt-info"><h2>${t}</h2>${x}</div><button class="btn primary" data-close>Verstanden</button>`).dataset.frei = "1"; };
+const bkLabelSym = (sym, t) => `<div class="bk-label">${sym}<span>${t}</span></div>`;
+function saKopfText() { const z = ["b", "p"].map(k => [SA[k].zahl(), saOffen(k).filter(i => saStufe(k, i)).length]); return `${z[0][1] + z[1][1]} von ${z[0][0] + z[1][0]} Karten gefunden`; }
 function saReiter(an) {
   return ["b", "p"].map(k => { const n = SA[k].zahl(), da = saOffen(k).filter(i => saStufe(k, i)).length;
-    return `<button role="tab" aria-selected="${k === an}" aria-label="${SA[k].name}: ${da} von ${n}" class="${k === an ? "an" : ""}" data-album="${k}"><svg viewBox="8 8 20 20" aria-hidden="true">${SA_IC[k]}</svg><b>${SA[k].name}</b><small>${da}/${n}</small></button>`; }).join("");
+    return `<button role="tab" aria-selected="${k === an}" aria-label="${SA[k].name}: ${da} von ${n}" data-album="${k}"><span>${SA[k].name}</span><em>${da}/${n}</em></button>`; }).join("");
 }
 function saBalken(k, idx = saOffen(k)) {
   const z = saZaehlen(k, idx);
@@ -102,9 +104,13 @@ const saRoll = {}; /* Scroll-Stand der Kacheln, damit man nach einer Gruppe an d
 let saGr = "b0", saVon = "";
 function saAnsicht(k) {
   saAutoTausch(); const m = smInit(), gr = SA[k].gruppen();
-  screen.innerHTML = `<h1 class="sa-nurlaut">Sammelalbum</h1><div class="sa-tab" role="tablist" aria-label="Alben">${saReiter(k)}</div>
+  /* 10.221 (MiDo 28.12.2026): Schild und Tafeln wie Laden, Rangliste und Arena. arcTafeln() macht aus den Zwischentiteln die Tafeln. */
+  screen.innerHTML = `${bereichKopf("home", { sym: albumSym("ba"), t: "Sammelalbum", sub: saKopfText() })}
+    ${bkLabelSym(smKrugIc("bronze"), "Krüge")}
     ${saKrugKarte(k)}
     <div class="sa-saecke" id="saLeiste">${saLeiste()}</div>
+    ${bkLabelSym(SM_ALBUM_SVG, "Karten")}
+    <div class="um text" id="saReiter" role="tablist" aria-label="Alben">${saReiter(k)}</div>
     ${saKacheln(k, gr)}`;
   wireGo(); saVerdrahten(k);
   if (saVon === SA[k].ansicht) scrollTo(0, saRoll[k] | 0); saVon = "";
@@ -240,7 +246,7 @@ function saEinsortieren(zug) {
     delete saVor[c.k + c.i]; if (c.a) { saFehlt[c.k + c.v]--; lst(); ploppen(screen.querySelector(`#saLeiste [data-sack="${c.v}"]`)); }
     const alt = ziel(c).closest(".sa-kw"), t = document.createElement("div"); t.innerHTML = saKachel(c.k, SA[c.k].gruppen()[gi(c)], gi(c)); const neu = t.firstElementChild, bild = alt.querySelector("img");
     neu.querySelector("img").replaceWith(bild); /* dasselbe Bild behalten, sonst flackert die Kachel */ alt.replaceWith(neu); saKachelnVerdrahten(neu); ploppen(neu);
-    screen.querySelector(".sa-tab").innerHTML = saReiter(c.k); screen.querySelectorAll("[data-album]").forEach(b => b.onclick = () => { if (!saFliegt && b.dataset.album !== c.k) { SFX.tap(); go(SA[b.dataset.album].ansicht); } });
+    $("saReiter").innerHTML = saReiter(c.k); { const u = screen.querySelector(".bk-t span"); if (u) u.textContent = saKopfText(); } screen.querySelectorAll("[data-album]").forEach(b => b.onclick = () => { if (!saFliegt && b.dataset.album !== c.k) { SFX.tap(); go(SA[b.dataset.album].ansicht); } });
     if (c.s === 3) smKlang("gold"); else if (c.s === 2) smKlang("silber"); };
   const naechste = () => {
     if (ende) return; if (n >= l.length) { setTimeout(abschluss, rm ? 200 : 700); return; }

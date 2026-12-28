@@ -1940,8 +1940,8 @@ function frisch(arg, zeichnen) {
 }
 /* 10.217 Arcade-Stil in Bereichen und Spielen (MiDo 28.12.2026): body[data-arc] bestimmt die Leuchtfarbe (CSS „10.217“ in index.html).
    arcTafeln() legt jeden Abschnitt eines Bereichs samt Überschrift in eine Tafel mit farbiger Kopfleiste. Ausgaben und Weihnachten behalten ihre eigene Bühne. */
-const ARC_VON = { spielen: "solo", lernen: "lern", bib: "bib", duelle: "arena", rank: "rank" }, ARC_TAFELN = ["spielen", "lernen", "bib", "duelle", "shop", "ich"];
-function arcSetzen(name) { document.body.dataset.arc = name === "shop" || name === "ich" ? "shop" : name === "profil" ? "gold" : ARC_VON[document.body.dataset.tab] || ""; }
+const ARC_VON = { spielen: "solo", lernen: "lern", bib: "bib", duelle: "arena", rank: "rank" }, ARC_TAFELN = ["spielen", "lernen", "bib", "duelle", "shop", "ich", "album", "personen"];
+function arcSetzen(name) { document.body.dataset.arc = name === "shop" || name === "ich" ? "shop" : name === "profil" ? "gold" : ["album", "personen", "albumgruppe"].includes(name) ? "album" : ARC_VON[document.body.dataset.tab] || ""; }
 function arcTafeln() {
   if (!ARC_TAFELN.includes(current)) return;
   const packen = (kopf, ende) => {
@@ -1960,7 +1960,7 @@ const SONNE_STRAHLEN = [0, 1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M50 8 L55 27 
 ICONS.sun = `<g class="wr" transform="scale(.24)"><defs><radialGradient id="snM" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#3a4ca8"/><stop offset=".6" stop-color="#1b2250"/><stop offset="1" stop-color="#0e1226"/></radialGradient><linearGradient id="snG" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset=".45" stop-color="#f2c14e"/><stop offset="1" stop-color="#b9821f"/></linearGradient><radialGradient id="snD" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#fff0bf"/><stop offset=".75" stop-color="#f2c14e"/><stop offset="1" stop-color="#b9821f"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#snM)" stroke="url(#snG)" stroke-width="2.5"/><g fill="url(#snG)" stroke="#0e1226" stroke-width=".6" stroke-linejoin="round">${SONNE_STRAHLEN}</g><circle cx="50" cy="50" r="23" fill="url(#snD)" stroke="#8a5d12" stroke-width="1"/><ellipse cx="43" cy="41" rx="8" ry="4.5" fill="#fff" opacity=".45" transform="rotate(-30 43 41)"/></g>`;
 const TABS = [["home", "Start", "sun"], ["lernen", "Lektionen", "book"], ["spielen", "Solo", "user"], ["bib", "Biblionär", "biblionaer"], ["duelle", "Arena", "arena"], ["rank", "Rangliste", "trophy"]]; /* 9.14: Arena + Biblionär statt „Zusammen“ (VIEWS.zusammen bleibt im Code, ist aber nicht mehr im Menü) */
 const TAB_VON = { leseplan: "home", lesetag: "home", lesequiz: "home", duell: "duelle", zusammen: "duelle", verslektion: "lernen", lektion: "lernen", lied: "lernen", lernverse: "lernen", learn: "lernen", path: "lernen", stage: "lernen", bibelsong: "lernen", blitz: "spielen", gap: "spielen", chain: "spielen", biblionaer: "bib",
-  bib: "bib", gemverwaltung: "", betatester: "", rblink: "", lesezaehler: "", gegner: "duelle", duelle: "duelle", rank: "rank", shop: "rank", ich: "", profil: "", stat: "", errung: "", badges: "", wer: "", postfach: "", neuigkeiten: "", nachrichten: "" };
+  bib: "bib", gemverwaltung: "", betatester: "", rblink: "", lesezaehler: "", gegner: "duelle", duelle: "duelle", rank: "rank", shop: "", ich: "", profil: "", stat: "", errung: "", badges: "", wer: "", postfach: "", neuigkeiten: "", nachrichten: "" };
 /* rote Zahl am Duell-Reiter: wartende Herausforderungen */
 function tbDuSetzen() { let a = 0, b = 0; try { a = duFuerMich().length; b = duFuerBib().length; } catch (e) {} [["tbDu", a], ["tbBib", b]].forEach(([id, n]) => { const t = $(id); if (!t) return; t.hidden = !n; t.textContent = n; }); try { edTabSetzen(); } catch (e) {} }
 /* 9.83: Hinweise auf eine laufende Biblionär-Ausgabe (z. B. Weihnachten vom 1. Advent bis 31. Dezember):
@@ -2330,7 +2330,7 @@ VIEWS.lernen = (teil) => {
     tafel: [[atP + "%", "AT"], [ntP + "%", "NT"], [`${S.songHeard.length}/8`, "Lied"]],
     knopf: ni >= 0 ? { ic: "book", t: "Weiterlernen", attr: `data-go="lektion" data-arg="${ni}"` } : null })}
   ${bkLabel("book", "Lektionen")}
-  <div class="kb-tabs lern-tabs" role="tablist" aria-label="Testament"><button role="tab" data-teil="at" aria-selected="${at}">${svg("kette-at")}<span>Altes Testament</span></button><button role="tab" data-teil="nt" aria-selected="${!at}">${svg("kette-nt")}<span>Neues Testament</span></button></div>
+  <div class="um text" role="tablist" aria-label="Testament">${umKnopf(`data-teil="at"`, at, "Altes Testament")}${umKnopf(`data-teil="nt"`, !at, "Neues Testament")}</div>
   <div class="titelzeile"><span class="tag ${lernTeil}">${lernTeil.toUpperCase()}</span> <b>${esc(T[titelIndex(T, P)][1])}</b><span class="tbar"><i style="width:${P}%"></i></span><span class="small muted">${P}%</span></div>
   <div class="stack lek-liste">${(at ? GROUPS.slice(0, 5) : GROUPS.slice(5)).map((g, k) => lektion(g, at ? k : k + 5)).join("")}</div>
   ${lernHilfenHtml()}`;
@@ -2347,7 +2347,7 @@ VIEWS.lernverse = (zurueck) => {
   const jetzt = monatKey(), keys = Object.keys(MONATSVERSE).filter(k => k <= jetzt).sort().reverse();
   const fertig = keys.filter(k => lvStand(k).b).length, ev = evListe(), evFertig = ev.filter(v => lvStand(v.k).b).length;
   const eigen = lvTab === "eigen";
-  const reiter = `<div class="kb-tabs lern-tabs lv-reiter" role="tablist" aria-label="Lernverse"><button role="tab" data-lvtab="gemeinde" aria-selected="${!eigen}">${svg("people")}<span>Gemeinde</span></button><button role="tab" data-lvtab="eigen" aria-selected="${eigen}">${svg("stift")}<span>Meine Verse${ev.length ? ` · ${ev.length}` : ""}</span></button></div>`;
+  const reiter = `<div class="um text lv-reiter" role="tablist" aria-label="Lernverse">${umKnopf(`data-lvtab="gemeinde"`, !eigen, "Gemeinde")}${umKnopf(`data-lvtab="eigen"`, eigen, `Meine Verse${ev.length ? ` · ${ev.length}` : ""}`)}</div>`;
   const neuKnopf = ev.length < EV_MAX ? `<button class="mv-neu" id="evNeu">${svg("stift")}<span><b>Eigenen Vers hinzufügen</b><small>Taufspruch, Predigtvers, Lieblingsvers</small></span></button>` : `<p class="small muted mv-voll">Du hast ${EV_MAX} eigene Verse – lösche einen, um Platz für einen neuen zu machen.</p>`;
   const inhalt = eigen
     ? `<p class="small muted lv-intro">Lerne Verse, die dir wichtig sind – auf demselben Weg wie den Lernvers: fünf Stufen in deinem Tempo – ohne Wartetage –, dann die Prüfung. Deine Verse sieht nur du.</p>
@@ -3119,7 +3119,7 @@ VIEWS.badges = () => {
 };
 
 /* ---------- Talente-Laden ---------- */
-let shopTab = "ruestung";
+let shopTab = "avatar";
 function kaufen(id, preis, el) {
   if (S.tal < preis) { SFX.wrong(); shakeScreen(); toast(`${TAL_MUENZE}<div>Dir fehlen noch <b>${preis - S.tal}</b> Talente.</div>`); return false; }
   S.tal -= preis; if (!S.owned.includes(id)) S.owned.push(id);
@@ -3127,7 +3127,7 @@ function kaufen(id, preis, el) {
   save(); renderHud(); checkBadges(); lbSync(); return true;
 }
 /* Schatz-Laden als „Umkleide“: oben Vorschau am eigenen Avatar, darunter Kategorien (ohne seitliches Wischen) und ein 3er-Raster */
-const SHOP_KAT = { ruestung: ["Rüstung", "ar-schild"], avatar: ["Avatare", "av-taube"], rahmen: ["Rahmen", ""], titel: ["Titel", "scroll"], farbe: ["Farben", "regenbogen"] };
+const SHOP_KAT = { avatar: ["Avatare", "av-taube"], rahmen: ["Rahmen", ""], titel: ["Titel", "scroll"], farbe: ["Farben", "regenbogen"], ruestung: ["Rüstung", "ar-schild"] };
 let shopWahl = {};
 VIEWS.shop = (tab, wahl) => {
   if (tab && SHOP_KAT[tab]) shopTab = tab;
@@ -3212,7 +3212,7 @@ VIEWS.shop = (tab, wahl) => {
         ${text ? `<div class="kb-text">${esc(text)}</div>` : ""}${knopf}</div>
     </section>`}
     ${bkLabel("shop", "Sortiment")}
-    <div class="kb-tabs" role="tablist">${Object.entries(SHOP_KAT).map(([k, [t]]) => `<button role="tab" data-tab="${k}" aria-selected="${shopTab === k}" aria-label="${t}${kaufbarIn(k) ? ", jetzt kaufbar" : ""}">${katIc(k)}${kaufbarIn(k) ? `<i class="kat-punkt" aria-hidden="true"></i>` : ""}<span>${t}</span></button>`).join("")}</div>
+    <div class="um bild" role="tablist">${Object.entries(SHOP_KAT).map(([k, [t]]) => `<button role="tab" data-tab="${k}" aria-selected="${shopTab === k}" aria-label="${t}${kaufbarIn(k) ? ", jetzt kaufbar" : ""}"><i class="ui">${katIc(k)}</i>${kaufbarIn(k) ? `<i class="kat-punkt" aria-hidden="true"></i>` : ""}<span>${t}</span></button>`).join("")}</div>
     ${shopTab === "ruestung" ? `<div class="rl-sum"><span>Veredelt</span><span class="rl-sbar"><i style="width:${(rVeredelt / 12 * 100).toFixed(1)}%"></i></span><b>${rVeredelt} / 12</b></div>` : ""}
     <div class="kb-grid k-${shopTab}">${liste.map(shopTab === "ruestung" ? ruestKachel : kachel).join("")}</div>`;
   wireGo();
@@ -3308,7 +3308,7 @@ VIEWS.profil = () => {
     <section class="pf2-ausweis pf3-ausweis">
       ${avatarHtml({ avatar: S.avatar, frame: S.frame, name: S.lbName || "Du" }, 64)}
       <div class="pf3-id"><div class="pf2-namebox pf3-namebox" id="pfNameBox"><h2>${esc(S.lbName || "Noch ohne Namen")}</h2>${S.lbName ? `<button class="pf2-edit" id="rename" aria-label="Namen ändern">${PF_IC.stift}</button>` : ""}</div>
-        <span class="pf2-rang">${esc(rangVon())} · Level ${li.n}</span></div>
+        <span class="pf2-rang">${esc(rangVon())} · <span style="white-space:nowrap">Level ${li.n}</span></span></div>
       <div class="pf2-xp pf3-xp" aria-label="Fortschritt bis Level ${li.n + 1}"><div class="pf2-bar"><i style="width:${li.p.toFixed(1)}%"></i></div><span><b>${pkt(Math.round(S.xp))} XP</b> · noch ${pkt(li.fehlt)} bis Level ${li.n + 1}</span></div>
       ${!S.pid && !S.offlineOnly ? `<div class="small muted pf3-hinw">Erscheint in der Rangliste, sobald Internet da ist.</div>` : ""}
     </section>
@@ -4323,14 +4323,17 @@ VIEWS.nachrichten = () => {
     L.nachrichtSenden({ art, titel, text, g, ver: art === "patch" ? APP_VERSION : "" }).then(() => { SFX.coin(); $("nText").value = ""; $("nZahl").textContent = "0 / 2000 Zeichen"; b.disabled = false; toast(`${svg("check")}<div>Nachricht gesendet.</div>`); NACH = null; liste(); })
       .catch(() => { b.disabled = false; toast(`${svg("nein")}<div>Das hat nicht geklappt (Firebase-Regeln von Version 9.7 eingespielt?).</div>`); }); };
 };
-const rkSchalterHtml = scope => `<nav class="kb-tabs rk-scope" role="tablist" aria-label="Rangliste für" style="grid-template-columns:repeat(${meineGem() === "gast" ? 1 : 2},1fr)">${(meineGem() === "gast" ? [] : [["gemeinde", "Meine Gemeinde", "people"]]).concat([["welt", "Welt", "star"]]).map(([k, t, ic]) => `<button data-scope="${k}" role="tab" aria-selected="${k === scope}">${svg(ic)}<span>${t}</span></button>`).join("")}</nav>`;
+/* 10.221 Umschalter in zwei festen Größen (MiDos Wahl B, 28.12.2026): „um bild“ = Symbol über Text für Bereiche, „um text“ = flach für Entweder-oder. */
+const umKnopf = (attr, an, text, bild = "") => `<button ${attr} role="tab" aria-selected="${an}">${bild ? `<i class="ui">${bild}</i>` : ""}<span>${text}</span></button>`;
+/* Gäste haben keine Gemeinde und sehen immer alle Spieler, dann entfällt der Umschalter */
+const rkSchalterHtml = scope => meineGem() === "gast" ? "" : `<nav class="um text rk-scope" role="tablist" aria-label="Rangliste für">${[["gemeinde", "Meine Gemeinde"], ["welt", "Welt"]].map(([k, t]) => umKnopf(`data-scope="${k}"`, k === scope, t)).join("")}</nav>`;
 const rankScope = () => { const g = meineGem() === "gast"; const sc = S.rankScope && S.rankScope !== "gemeinden" ? S.rankScope : (g ? "welt" : "gemeinde"); return g && sc === "gemeinde" ? "welt" : sc; }; /* 9.53: Gemeinde-Vergleich entfernt */
 /* Vier Kategorien; Unterteilungen erscheinen als kleiner Umschalter im Listenkopf */
 const RANK_KAT = [
   { id: "erfahrung", name: "Erfahrung", icon: "star", tabs: ["woche", "gesamt"] },
   { id: "kette", name: "Kette", icon: "link", tabs: ["kette"] },
   { id: "blitz", name: "Blitz", icon: "bolt", tabs: ["blitz"] },
-  { id: "biblionaer", name: "Biblionär", icon: "biblionaer", tabs: ["bibSpiele", "bibWoche", "bibRekord"] },
+  { id: "biblionaer", name: "Biblionär", icon: "biblionaer", tabs: ["bibSpiele", "bibWoche"] }, /* 10.221: ohne „Rekord“ (MiDo) */
   { id: "duell", name: "Arena", icon: "duell", tabs: ["duSiege", "duSpiele"] },
   { id: "ausdauer", name: "Ausdauer", icon: "fire", tabs: ["treue", "bewaehrt", "abzeichen"] },
   { id: "album", name: "Album", icon: "album", tabs: ["albumWoche", "album"] } /* 10.2; 10.20: „Diese Woche“ links, „Gesamt“ rechts */
@@ -4340,7 +4343,7 @@ const rankKats = () => RANK_KAT.filter(k => k.id !== "album" || albumKatFrei());
 const katSvg = ic => (ic === "album" && typeof SM_ALBUM_SVG === "string" ? SM_ALBUM_SVG : svg(ic));
 const katVon = tab => RANK_KAT.find(k => k.tabs.includes(tab)) || RANK_KAT[0];
 const letzterTab = {};
-const TAB_LABEL = { woche: "Woche", gesamt: "Gesamt", kette: "Kette", blitz: "Blitz", treue: "Spieltage", bewaehrt: "Bewährt", abzeichen: "Abzeichen", duSiege: "Siege", duSpiele: "Gespielt", bibSpiele: "Gespielt", bibWoche: "Diese Woche", bibRekord: "Rekord", album: "Gesamt", albumWoche: "Diese Woche" };
+const TAB_LABEL = { woche: "Woche", gesamt: "Gesamt", kette: "Kette", blitz: "Blitz", treue: "Spieltage", bewaehrt: "Bewährt", abzeichen: "Abzeichen", duSiege: "Siege", duSpiele: "Gespielt", bibSpiele: "Gespielt", bibWoche: "Woche", bibRekord: "Rekord", album: "Gesamt", albumWoche: "Woche" };
 const BLITZ_SUB = { richtige: ["Richtige", "blitz", "Richtige", "Blitz-Rekord"], folge: ["In Folge", "combo", "in Folge", "Richtige in Folge (60 Sek.)"] };
 let blitzSub = "richtige";
 const KETTE_SUB = { bibel: ["Bibel", "bestChain", 66], at: ["AT", "chainAT", 39], nt: ["NT", "chainNT", 27], rueck: ["Rückwärts", "chainRueck", 66] };
@@ -4364,41 +4367,43 @@ function gkGitter(g, me, o) { o = o || {};
 /* 10.108: Reiter der Sonderedition nur, solange sie nach Datum läuft (Beschriftung = Name der Edition) */
 function edRangTabs() {
   const id = typeof edRangId === "function" ? edRangId() : null, k = RANK_KAT.find(x => x.id === "biblionaer");
-  k.tabs = id ? ["bibSpiele", "bibWoche", "bibEd", "bibRekord"] : ["bibSpiele", "bibWoche", "bibRekord"];
+  k.tabs = id ? ["bibSpiele", "bibWoche", "bibEd"] : ["bibSpiele", "bibWoche"];
   if (id) TAB_LABEL.bibEd = EDITIONEN[id].name;
-  TAB_LABEL.bibWoche = id ? "Woche" : "Diese Woche"; /* vier Knöpfe: kürzer, damit alle Namen ganz lesbar bleiben */
   return id;
 }
+/* Rechts in der Kopfleiste der Liste: Kalenderwoche der Wochenlisten (beim Biblionär ist der Titel dafür zu lang) */
+const rankKopfInfo = wk => ["woche", "albumWoche"].includes(rankTab) ? "KW " + +wk.split("-W")[1] : "";
 VIEWS.rank = (tab) => {
   if (tab && RANK_TABS[tab]) rankTab = tab;
   if (!edRangTabs() && rankTab === "bibEd") rankTab = "bibWoche";
   if (katVon(rankTab).id === "album" && !albumKatFrei()) rankTab = "woche";
   const L = window.LB;
   /* 6.58: Kopf im Arena-Stil – Ring = eigener Platz in der gewählten Liste, Tafel Level/Abzeichen/Spieler (nach dem Laden nachgetragen) */
-  let html = bereichKopf("gemeinde", { ic: "trophy", t: "Rangliste", sub: meineGem() === "gast" ? "Alle Spieler" : esc(gemName(meineGem())), ring: ["–", "Platz"], ringId: "bkPlatz",
-    tafel: [[levelOf(S.xp), "Level"], [`${S.badges.length}`, "Abzeichen"], ["–", "Spieler", "bkSpieler"]] }) + bkLabel("trophy", "Ranglisten");
+  /* 10.221: nur noch eine Überschrift; darunter steht die gewählte Liste (eigene Gemeinde oder alle) */
+  const scope = rankScope();
+  let html = bereichKopf("gemeinde", { ic: "trophy", t: "Rangliste", sub: scope === "gemeinde" ? esc(gemName(meineGem())) : meineGem() === "gast" ? "Alle Spieler" : "Alle Gemeinden", ring: ["–", "Platz"], ringId: "bkPlatz",
+    tafel: [[levelOf(S.xp), "Level"], [`${S.badges.length}`, "Abzeichen"], ["–", "Spieler", "bkSpieler"]] });
   if (!L) { screen.innerHTML = html + `<div class="card"><p class="muted" style="margin:0">Rangliste wird geladen …</p></div>`; wireGo(); return; }
   if (!L.configured) { screen.innerHTML = html + `<div class="card stack"><b>Noch nicht eingerichtet</b><p class="muted small" style="margin:0">Die Rangliste braucht einen gemeinsamen Online-Speicher. Bis dahin kannst du ganz normal spielen – dein Fortschritt wird später übernommen.</p></div>`; wireGo(); return; }
   if (!L.ok) { screen.innerHTML = html + `<div class="card stack"><b>Keine Verbindung</b><p class="muted small" style="margin:0">Für die Rangliste brauchst du Internet. Deine Punkte werden übertragen, sobald du wieder online bist.</p><button class="btn" id="retry">Neu laden</button></div>`; wireGo(); $("retry").onclick = () => location.reload(); return; }
   if (S.offlineOnly) { screen.innerHTML = html + `<div class="card stack"><b>Du bist nicht in der Rangliste</b><p class="muted small" style="margin:0">Du spielst als ${esc(S.lbName)} nur auf diesem Gerät. Du kannst jederzeit wieder beitreten – dein Fortschritt wird übernommen.</p><button class="btn primary" id="wieder">Wieder beitreten</button></div>`; wireGo();
     $("wieder").onclick = () => { SFX.coin(); S.offlineOnly = false; save(); lbStart().then(() => go("rank")); }; return; }
   if (!S.pid && !S.ownersSet) { lbStart(); }
-  const scope = rankScope();
   gemLaden().then(ch => { if (ch && current === "rank") frisch(rankTab); });
   const T = RANK_TABS[rankTab];
   const kat = katVon(rankTab); letzterTab[kat.id] = rankTab;
-  const varianten = kat.tabs.length > 1 ? kat.tabs.map(k => `<button data-tab="${k}" aria-pressed="${k === rankTab}">${TAB_LABEL[k]}</button>`).join("")
-    : rankTab === "kette" ? Object.entries(KETTE_SUB).map(([k, v]) => `<button data-sub="${k}" aria-pressed="${k === ketteSub}">${v[0]}</button>`).join("")
-    : rankTab === "blitz" ? Object.entries(BLITZ_SUB).map(([k, v]) => `<button data-bsub="${k}" aria-pressed="${k === blitzSub}">${v[0]}</button>`).join("") : "";
+  const wahl = kat.tabs.length > 1 ? kat.tabs.map(k => umKnopf(`data-tab="${k}"`, k === rankTab, TAB_LABEL[k]))
+    : rankTab === "kette" ? Object.entries(KETTE_SUB).map(([k, v]) => umKnopf(`data-sub="${k}"`, k === ketteSub, v[0]))
+    : rankTab === "blitz" ? Object.entries(BLITZ_SUB).map(([k, v]) => umKnopf(`data-bsub="${k}"`, k === blitzSub, v[0])) : [];
+  const ort = rkSchalterHtml(scope), varianten = wahl.length ? `<div class="um text" role="tablist" aria-label="Variante">${wahl.join("")}</div>` : "";
   const titel = rankTab === "kette" ? T.titel : rankTab === "blitz" ? "Blitz-Rekord" : T.titel;
   screen.innerHTML = html + `<div class="stack rk">
-    ${rkSchalterHtml(scope)}
-    <nav class="kb-tabs rk-nav${rankKats().length > 6 ? " sieben" : ""}" role="tablist" aria-label="Ranglisten" style="grid-template-columns:repeat(${rankKats().length},minmax(0,1fr))">${rankKats().map(k => `<button data-kat="${k.id}" role="tab" aria-selected="${k.id === kat.id}">${katSvg(k.icon)}<span>${k.name}</span></button>`).join("")}</nav>
-    <div class="card rk-liste">
-      <div class="rk-kopf ${istBibTab(rankTab) ? "rk-bib" : ""}${kat.tabs.length > 3 ? " vier" : ""}"><div><b>${esc(titel)}</b><span class="small muted" id="rcount">${rankTab === "bibEd" ? esc(edRangUnter()) : rankTab === "woche" || rankTab === "bibWoche" || rankTab === "albumWoche" ? weekKey().split("-W")[1] + ". Kalenderwoche" : istBibTab(rankTab) ? "Gemeinde" : ""}</span></div>${varianten ? `<div class="rk-var" role="group" aria-label="Variante">${varianten}</div>` : ""}</div>
+    <section class="tafel"><div class="t-kopf">${svg("trophy")}<span>${esc(titel.replace(/^(\S+-Biblionär) der Woche$/, "$1"))}</span><em id="rcount">${rankKopfInfo(weekKey())}</em></div>
+      <nav class="um bild" role="tablist" aria-label="Ranglisten">${rankKats().map(k => umKnopf(`data-kat="${k.id}"`, k.id === kat.id, k.name, katSvg(k.icon))).join("")}</nav>
+      ${ort && wahl.length === 2 ? `<div class="um-paar">${ort}${varianten}</div>` : ort + varianten}
       ${rankTab === "bibEd" ? edRundenSchalter() : ""}
       <div id="rbody"><p class="muted" data-laedt style="margin:0">Lade Rangliste …</p></div>
-    </div>
+    </section>
     <div class="du-bar" id="rme"></div>
   </div>`;
   wireGo();
@@ -4457,7 +4462,7 @@ VIEWS.rank = (tab) => {
       const rest = rows.map((r, i) => [r, platz[i]]).filter(([, p]) => p > 3).slice(0, 80).map(([r, p], k, arr) => istAlb
         ? `<button class="rrow ap-row ${typeof albumMitPers === "function" && albumMitPers() ? "vier " : ""}${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}"><div class="rk">${k && arr[k - 1][1] === p ? "" : p}</div>${avatarLv(r, 38)}<div class="who"><span class="ap-nz"><b>${esc(r.name)}${glanzHtml(r)}${r.id === me ? '<span class="you">DU</span>' : ""}</b><small class="ap-zz">${albumPunkteHtml(r, albWo)}</small></span>${albumBalken(r, albWo)}</div><div class="val">${pkt(rankWert(r))}</div></button>`
         : `<button class="rrow ${r.id === me ? "me" : ""}" data-pid="${esc(r.id)}"><div class="rk">${k && arr[k - 1][1] === p ? "" : p}</div>${avatarLv(r, 38)}<div class="who"><b>${esc(r.name)}${gl(r)}${r.id === me ? '<span class="you">DU</span>' : ""}</b><span>${esc(rangVon(r))}</span>${rankTab === "bewaehrt" ? siegelReihe(r) : ruestungHtml(r.armor, true, rsVon(r))}</div><div class="val">${pkt(rankWert(r))}</div></button>`).join("");
-      if ($("rcount")) $("rcount").textContent = (rankTab === "bibEd" ? edRangUnter() + " · " : rankTab === "woche" || rankTab === "bibWoche" || rankTab === "albumWoche" ? wk.split("-W")[1] + ". KW · " : istBibTab(rankTab) ? "Gemeinde · " : "") + rows.length + " Spieler";
+      if ($("rcount")) $("rcount").textContent = [rankKopfInfo(wk), rows.length + " Spieler"].filter(Boolean).join(" · ");
       /* 10.8: Leiste der Wochenrunde/des Rekords unter dem Podest – so steht das Podest in allen Ranglisten an derselben Stelle */
       const bw = istBibTab(rankTab) ? bibInfoLeiste() : "";
       body.innerHTML = `${pod}${bw ? `<div id="bwBox" class="rk-bw">${bw}</div>` : ""}${rest ? `<div class="rlist">${rest}</div>` : ""}`;
@@ -4677,7 +4682,7 @@ const pvReiterListe = () => [["ueber", "Überblick", "star"], ["spielen", "Spiel
 function pvTeilHtml(istIch) {
   const REITER = pvReiterListe(), akt = istIch ? pvReiterIch : pvReiter;
   const ic = k => (k === "album" && typeof SM_ALBUM_SVG === "string" ? SM_ALBUM_SVG : svg(k));
-  return `<nav class="kb-tabs pv-tabs" role="tablist" style="grid-template-columns:repeat(${REITER.length},minmax(0,1fr))">${REITER.map(([k, t, i]) => `<button data-pv="${k}" role="tab" aria-selected="${k === akt}">${ic(i)}<span>${t}</span></button>`).join("")}</nav>
+  return `<nav class="um bild pv-tabs" role="tablist">${REITER.map(([k, t, i]) => umKnopf(`data-pv="${k}"`, k === akt, t, ic(i))).join("")}</nav>
     <div class="pv-inhalt"></div>`;
 }
 function pvVerdrahten(m, r, istIch) {
