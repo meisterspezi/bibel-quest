@@ -17,7 +17,7 @@ const BILDER = BETA ? "bibel-quest-beta-personen-2" : "bibel-quest-personen-2";
 // 10.211 Eigene Bilder je Kapitel im Bibelleseplan (lesebilder/k1.webp …): ebenso erst beim Ansehen merken. Ändert sich ein Bild, neue Nummer.
 const LESEBILDER = BETA ? "bibel-quest-beta-lesebilder-1" : "bibel-quest-lesebilder-1";
 // Avatar-Bilder (avatare/, rund 500 KB): ebenso erst beim Ansehen merken. Ändert sich ein Bild, neue Nummer.
-const AVATARE = BETA ? "bibel-quest-beta-avatare-4" : "bibel-quest-avatare-4";
+const AVATARE = BETA ? "bibel-quest-beta-avatare-5" : "bibel-quest-avatare-5";
 // Fremde Dateien, die offline mitgespeichert werden dürfen (Firebase-Bibliothek).
 // Die Ranglisten-Daten selbst (googleapis.com) werden NIE zwischengespeichert.
 const CACHE_HOSTS = ["www.gstatic.com"];
