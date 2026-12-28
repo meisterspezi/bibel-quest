@@ -1789,14 +1789,12 @@ function aufgabenStand() {
 }
 /* 10.212 Grund der Truhe in der Kopfzeile: helles Creme mit Strahlen, geöffnet Gold */
 const TRUHE_STERNE = [[13, 17, 3], [51, 15, 3.4], [9, 34, 2], [55, 33, 2.2]].map(([x, y, r]) => { const k = r * .3; return `<path d="M${x} ${y - r}l${k} ${r - k}l${r - k} ${k}l${k - r} ${k}l${-k} ${r - k}l${-k} ${k - r}l${k - r} ${-k}l${r - k} ${-k}Z"/>`; }).join("");
-const TRUHE_STRAHLEN = Array.from({ length: 12 }, (_, i) => { const p = w => `${(32 + 45 * Math.cos(w)).toFixed(1)} ${(30 + 45 * Math.sin(w)).toFixed(1)}`, w = (i + .25) / 6 * Math.PI; return `M32 30L${p(w)}L${p(w + Math.PI / 12)}Z`; }).join("");
-const truheGrund = auf => `<svg class="tr-grund" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="trGrund" cx=".5" cy=".45" r=".55">${(auf ? [[0, "#fffbd8"], [.45, "#ffcf4a"], [.8, "#e8861a"], [1, "#a04a08"]] : [[0, "#fffdf2"], [.5, "#fbeccb"], [.82, "#ecc98c"], [1, "#c28a48"]]).map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</radialGradient></defs><rect width="64" height="64" fill="url(#trGrund)"/><path d="${TRUHE_STRAHLEN}" fill="${auf ? "#fff6c0" : "#fff"}" opacity=".5"/><g fill="#fffbe0">${TRUHE_STERNE}</g></svg>`;
 function hudTruhe() {
   const b = $("hTruBtn"); if (!b) return;
-  let a; try { a = aufgabenStand(); if (typeof truheZu !== "function") return; } catch (e) { return; } /* beim ersten Zeichnen sind die Bilder noch nicht bereit */
+  let a; try { a = aufgabenStand(); if (typeof START_SYM !== "string") return; } catch (e) { return; } /* beim ersten Zeichnen sind die Bilder noch nicht bereit */
   const st = `${a.n}|${a.geoeffnet}|${a.bereit}`; if (b.dataset.st === st) return; b.dataset.st = st;
   b.style.setProperty("--p", a.geoeffnet || a.bereit ? 100 : Math.round(a.n / 3 * 100)); b.classList.toggle("bereit", a.bereit); b.classList.toggle("fertig", !!a.geoeffnet);
-  $("hTruBild").innerHTML = truheGrund(a.geoeffnet) + (a.geoeffnet ? TRUHE_AUF : truheZu(a.bereit ? 3 : a.n));
+  $("hTruBild").innerHTML = truheSym("ht", a.bereit ? 3 : a.n, a.geoeffnet);
   $("hTru").innerHTML = a.geoeffnet ? "Geschafft" : a.bereit ? "Öffnen" : `${a.n}/3`;
   b.setAttribute("aria-label", a.geoeffnet ? "Tagesaufgaben geschafft, Schatztruhe geöffnet" : a.bereit ? "Schatztruhe öffnen" : `Tagesaufgaben: ${a.n} von 3 geschafft`);
 }
@@ -2037,14 +2035,14 @@ function tabGemSetzen() {
   if (!g && id !== "gast" && window.LB && LB.ok) gemLaden(); /* andere Gemeinde, auf diesem Gerät noch unbekannt: einmal holen, danach zeichnet gemLaden neu */
   const stand = g ? id + "|" + g.name + "|" + (g.logo || "") : "";
   if (b.dataset.gem === stand) return; b.dataset.gem = stand;
-  b.classList.toggle("mit-gem", !!g); b.querySelector(".tb-ic").innerHTML = g ? gemLogoHtml(g, 36).replace(' loading="lazy"', "") : svg("sun");
+  b.classList.toggle("mit-gem", !!g); b.querySelector(".tb-ic").innerHTML = g ? gemLogoHtml(g, 36).replace(' loading="lazy"', "") : START_SYM;
 }
 function tabbarSetzen(name) {
   const nav = $("tabbar"); if (!nav) return;
   const aktiv = name in TAB_VON ? TAB_VON[name] : name;
   document.body.dataset.tab = name === "name" ? "" : (aktiv || "frei");
   if (!nav.dataset.fertig) {
-    nav.innerHTML = TABS.map(([k, t, i]) => `<button data-tab="${k}" aria-label="${t}"><span class="tb-ic">${i === "arena" ? DUELL_LOGO : svg(i)}</span><span>${t}</span>${k === "duelle" ? `<span class="tb-du" id="tbDu" hidden></span>` : k === "bib" ? `<span class="tb-du" id="tbBib" hidden></span><span class="tb-funk" id="tbEd" hidden aria-hidden="true"><i class="f1">❄</i><i class="f2">❄</i></span><span class="tb-neu" id="tbEdNeu" hidden>NEU</span>` : k === "spielen" ? `<span class="tb-neu" id="tbPlNeu"${plNeu() ? "" : " hidden"}>NEU</span>` : ""}</button>`).join("");
+    nav.innerHTML = TABS.map(([k, t, i]) => `<button data-tab="${k}" aria-label="${t}"><span class="tb-ic">${i === "arena" ? DUELL_LOGO : i === "sun" ? START_SYM : svg(i)}</span><span>${t}</span>${k === "duelle" ? `<span class="tb-du" id="tbDu" hidden></span>` : k === "bib" ? `<span class="tb-du" id="tbBib" hidden></span><span class="tb-funk" id="tbEd" hidden aria-hidden="true"><i class="f1">❄</i><i class="f2">❄</i></span><span class="tb-neu" id="tbEdNeu" hidden>NEU</span>` : k === "spielen" ? `<span class="tb-neu" id="tbPlNeu"${plNeu() ? "" : " hidden"}>NEU</span>` : ""}</button>`).join("");
     nav.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.tab); });
     nav.dataset.fertig = "1";
   }
@@ -2163,7 +2161,6 @@ const SCHLUESSEL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 1
 const symVerlauf = (p, id, farben, quer) => `<linearGradient id="${p}${id}" x1="0" y1="0" x2="${quer ? 1 : 0}" y2="1">${farben.map((f, i) => `<stop offset="${i / (farben.length - 1)}" stop-color="${f}"/>`).join("")}</linearGradient>`;
 const symGold = p => symVerlauf(p, "Gold", ["#fff8d6", "#f7c948", "#a86c12"], true);
 const symSvg = (defs, inhalt) => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs>${defs}</defs>${inhalt}</svg>`;
-const symKrone = (p, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-10 6L-12 -6L-5 0L0 -10L5 0L12 -6L10 6Z" fill="url(#${p}Gold)" stroke="#6a3e08" stroke-width="1.4" stroke-linejoin="round"/><circle cy="2" r="1.9" fill="#e0344a"/><circle cx="-5.5" cy="3" r="1.3" fill="#3a8af0"/><circle cx="5.5" cy="3" r="1.3" fill="#3a8af0"/></g>`;
 /* Truhe: Schlösser silbern = Aufgabe offen, golden = geschafft */
 const TRUHE_DEFS = symGold("tr") + symVerlauf("tr", "Deckel", ["#e6ac68", "#b06c34", "#7a4218"]) + symVerlauf("tr", "Holz", ["#b87238", "#8a4e22", "#5a2e10"]) + symVerlauf("tr", "Seite", ["#8a4e22", "#4e260c"], true) + symVerlauf("tr", "Samt", ["#5a0c18", "#a81e30"]) + symVerlauf("tr", "Silber", ["#ffffff", "#aab3cc", "#5c6684"], true)
   + `<radialGradient id="trMuenze" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffbd0"/><stop offset=".5" stop-color="#ffcf45"/><stop offset="1" stop-color="#d08a18"/></radialGradient>`;
@@ -2241,15 +2238,35 @@ const TK = (() => {
 /* Truhe mit Deckel im Winkel g (Grad), lose = Münzen auf dem Boden */
 const truheRaum = (g, lose = false) => `${TK.innenraum}${g > 55 ? TK.deckel(g) : ""}${g > 1 ? TK.HAUFEN : ""}${g <= 55 ? TK.deckel(g) : ""}${TRUHE_KORPUS}${lose ? TK.boden : ""}`;
 const TRUHE_AUF = `<svg viewBox="0 -10 78 78" aria-hidden="true"><defs>${TRUHE_DEFS}</defs>${truheRaum(100, true)}</svg>`;
-/* Sammelalbum: Fächer aus drei Sammelkarten mit Stern */
-function albumSym(p) {
-  const karte = (x, y, dreh, b, h, bild, rand) => `<g transform="translate(${x} ${y}) rotate(${dreh})"><rect x="${-b / 2}" y="${-h / 2}" width="${b}" height="${h}" rx="2.6" fill="${rand}" stroke="#4a2a08" stroke-width="1.2"/><svg x="${2 - b / 2}" y="${2 - h / 2}" width="${b - 4}" height="${h - 4}" viewBox="0 0 20 28" preserveAspectRatio="xMidYMid slice">${bild}</svg><path d="M${1.5 - b / 2} 0V${3 - h / 2}Q${1.5 - b / 2} ${1.5 - h / 2} ${3 - b / 2} ${1.5 - h / 2}" stroke="#fffbe0" stroke-width=".9" fill="none"/></g>`;
-  return symSvg(symGold(p) + symVerlauf(p, "Himmel", ["#ffb27a", "#ffe6a6"]) + symVerlauf(p, "Meer", ["#7ad0f0", "#1c6cae"]),
-    karte(17, 34, -17, 25, 38, `<rect width="20" height="28" fill="url(#${p}Meer)"/><path d="M10 5V18M10.8 6Q17 11 16 17H10.8Z" fill="#fff" stroke="#5a3414"/><path d="M3 18H17Q15 23 12 23H7Q4 22 3 18Z" fill="#7a4420"/><path d="M-1 24Q4 21 9 24T21 23V29H-1Z" fill="#0f3f7a"/>`, "#dfe6f5")
-    + karte(47, 34, 17, 25, 38, `<rect width="20" height="28" fill="url(#${p}Himmel)"/><circle cx="13" cy="9" r="4" fill="#fffbe0"/><path d="M-2 24L7 11L13 19L16 15L24 25V30H-2Z" fill="#8a4a78"/><path d="M-2 28V22Q8 18 22 24V28Z" fill="#4a2a5c"/>`, "#e0a070")
-    + karte(32, 32, 0, 30, 46, `<rect width="20" height="28" fill="#f6d9a0"/><circle cx="10" cy="11" r="8.5" fill="#fff4c8"/><path d="M1 29Q1 18 10 18T19 29Z" fill="#c8343c"/><path d="M5 12Q4 4 10 4T15.5 12Q16 18 14 20H6Q4 17 5 12Z" fill="#2f6fd0"/><ellipse cx="10" cy="11.5" rx="3.7" ry="4.7" fill="#c98a5a"/><path d="M6.4 13Q7 18.5 10 18.5T13.6 13Q12 15 10 15T6.4 13Z" fill="#4a2814"/>`, `url(#${p}Gold)`)
-    + `<path d="M32 3l1.9 4.4 4.7.4-3.6 3.1 1.1 4.6-4.1-2.5-4.1 2.5 1.1-4.6-3.6-3.1 4.7-.4Z" fill="#fff3b0" stroke="#7a4408" stroke-width="1.1" stroke-linejoin="round"/>`);
+/* 10.251 Symbole in Weißgold auf Emaille (MiDos Wahl „Wappen“, ohne Lorbeer, Motiv groß): Schatztruhe, Sammelalbum, Laden und Startsonne der Gäste.
+   Der farbige Grund kommt aus index.html (.md-truhe, .md-manna, .md-tal, .bk-med). p = Vorsilbe der Verläufe, je Stelle eine eigene. */
+const WG_RAND = "#1b2a55";
+const wgVerlauf = (id, st, schraeg = 1) => `<linearGradient id="${id}" x2="${schraeg}" y2="1">${st.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+const wgSvg = (p, inhalt) => symSvg(wgVerlauf(p + "G", [[0, "#ffffff"], [.3, "#f6ebc4"], [.55, "#c99c3e"], [.68, "#fff8dc"], [1, "#a07020"]]) + wgVerlauf(p + "H", [[0, "#ffffff"], [.45, "#f3dfa4"], [1, "#b0812c"]], 0) + wgVerlauf(p + "L", [[0, "#ddc4ff"], [.5, "#8f5fe0"], [1, "#4a1fa0"]]) + wgVerlauf(p + "R", [[0, "#ff9aa2"], [.5, "#d8263f"], [1, "#7a0c24"]], 0), inhalt).replace("<svg ", '<svg class="wg-sym" ');
+const wgForm = (d, fill, w = 1.6) => `<path d="${d}" fill="${fill}" stroke="${WG_RAND}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const wgGlanz = (d, w = 1.8) => `<path d="${d}" stroke="#fff" stroke-opacity=".75" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+const WG_STERN = "M0 -9.5L2.51 -3.46L9.03 -2.94L4.06 1.32L5.58 7.69L0 4.28L-5.58 7.69L-4.06 1.32L-9.03 -2.94L-2.51 -3.46Z";
+const wgMuenze = (p, x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 16})"><circle r="16" fill="url(#${p}G)" stroke="${WG_RAND}" stroke-width="${(1.6 * 16 / r).toFixed(2)}"/><circle r="12.2" fill="none" stroke="#8a5f1c" stroke-width="1.1"/><path d="M-2.3 -8.6H2.3V-3.6H6V.5H2.3V8.6H-2.3V.5H-6V-3.6H-2.3Z" fill="#fffdf0" stroke="${WG_RAND}" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+const wgStapel = (p, x, y, n) => Array.from({ length: n }, (_, i) => `<path d="M${x - 10} ${y - i * 5.4}v-4a10 3.2 0 0 1 20 0v4a10 3.2 0 0 1 -20 0z" fill="url(#${p}G)" stroke="${WG_RAND}" stroke-width="1.2"/><ellipse cx="${x}" cy="${y - i * 5.4 - 4}" rx="10" ry="3.2" fill="url(#${p}H)" stroke="${WG_RAND}" stroke-width="1"/>`).join("");
+/* Truhe: k = geschaffte Aufgaben (0–3), je Aufgabe leuchtet ein Rubin auf dem Deckel; auf = geöffnet mit Münzen */
+function truheSym(p, k, auf) {
+  const G = `url(#${p}G)`, H = `url(#${p}H)`;
+  const kasten = wgForm("M8 32H56V54Q56 57 53 57H11Q8 57 8 54Z", G) + wgForm("M14 32H22V57H14Z", H, 1.3) + wgForm("M42 32H50V57H42Z", H, 1.3);
+  const schloss = y => wgForm(`M25 ${y}H39V${y + 13}Q39 ${y + 17} 32 ${y + 20}Q25 ${y + 17} 25 ${y + 13}Z`, H) + `<path d="M32 ${y + 5}a2.4 2.4 0 0 1 1.2 4.4l.9 4.1h-4.2l.9 -4.1a2.4 2.4 0 0 1 1.2 -4.4z" fill="${WG_RAND}"/>`;
+  if (auf) return wgSvg(p, `<path d="M32 30L6 6M32 30L58 6M32 30V0M32 30L18 1M32 30L46 1" stroke="#fff3b8" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>` + wgForm("M9 24V17Q10 5 22 5H42Q54 5 55 17V24Z", G) + wgForm("M12 24V18Q14 10 23 10H41Q50 10 52 18V24Z", "#5a1030", 1.2)
+    + [[17, 27, 6], [47, 27, 6], [27, 24, 6.5], [38, 24, 6.5], [32, 29, 7]].map(m => wgMuenze(p, ...m)).join("") + kasten + wgForm("M6 30H58V37H6Z", G, 1.5) + schloss(31));
+  return wgSvg(p, kasten + wgForm("M7 32V25Q8 8 22 8H42Q56 8 57 25V32Z", G) + wgForm("M14 32V13Q17 8 22 8V32Z", H, 1.3) + wgForm("M50 32V13Q47 8 42 8V32Z", H, 1.3) + wgGlanz("M26 12H38") + wgForm("M6 29H58V36H6Z", G, 1.5) + schloss(29)
+    + [18, 32, 46].map((x, i) => `<circle cx="${x}" cy="20.5" r="4" fill="${i < k ? `url(#${p}R)` : "#3a4468"}" stroke="${WG_RAND}" stroke-width="1.4"/>${i < k ? `<circle cx="${x - 1.2}" cy="19" r="1.2" fill="#fff"/>` : ""}`).join(""));
 }
+/* Sammelalbum: Fächer aus drei Karten, die vordere mit Stern */
+function albumSym(p) {
+  const karte = (x, y, w, fill, b, h) => `<g transform="translate(${x} ${y}) rotate(${w})"><rect x="${-b}" y="${-h}" width="${2 * b}" height="${2 * h}" rx="3" fill="url(#${p}G)" stroke="${WG_RAND}" stroke-width="1.6"/><rect x="${3 - b}" y="${3 - h}" width="${2 * b - 6}" height="${2 * h - 6}" rx="1.2" fill="url(#${p}${fill})" stroke="${WG_RAND}" stroke-width=".9"/></g>`;
+  return wgSvg(p, karte(16.5, 34, -15, "H", 12, 19) + karte(47.5, 34, 15, "H", 12, 19) + karte(32, 31.5, 0, "L", 15, 24.5) + `<g transform="translate(32 32) scale(1.12)">${wgForm(WG_STERN, `url(#${p}G)`, 1.3)}</g>` + wgGlanz("M21.5 13V29"));
+}
+/* Laden: Talente mit Kreuz */
+const ladenSym = p => wgSvg(p, wgStapel(p, 15, 57, 3) + wgStapel(p, 49, 57, 4) + wgMuenze(p, 32, 26, 21) + wgGlanz("M17.5 20A16 16 0 0 1 27 11.500", 2));
+/* Start der Gäste: Sonnenaufgang */
+const START_SYM = wgSvg("st", Array.from({ length: 7 }, (_, i) => `<path d="M-2.700 -21L0 -32L2.700 -21Z" transform="translate(32 43) rotate(${i * 30 - 90})" fill="url(#stH)" stroke="${WG_RAND}" stroke-width="1.200" stroke-linejoin="round"/>`).join("") + wgForm("M15 43A17 17 0 0 1 49 43Z", "url(#stG)") + wgGlanz("M20 38A13 13 0 0 1 27 31", 2) + wgForm("M4 43H60V49H4Z", "url(#stH)") + wgForm("M13 52.500H51V57H13Z", "url(#stH)", 1.300));
 /* 10.213 Kalender mit Stern: Symbol der Events-Karte (MiDo 28.12.2026) */
 function kalenderSym(p) {
   const kaestchen = [14, 45].map(x => [29, 38, 47].map(y => `<rect x="${x}" y="${y}" width="5" height="4.5" rx="1"/>`).join("")).join("");
@@ -2259,17 +2276,6 @@ function kalenderSym(p) {
     ${[17, 41].map(x => `<rect x="${x}" y="5" width="6" height="13" rx="3" fill="url(#${p}Gold)" stroke="#6a3e08" stroke-width="1.2"/>`).join("")}<g fill="#c9b17e">${kaestchen}</g>
     <path d="M32.0 27.0L35.7 35.5L44.8 36.3L37.9 42.4L39.9 51.4L32.0 46.7L24.1 51.4L26.1 42.4L19.2 36.3L28.3 35.5Z" fill="url(#${p}Gold)" stroke="#6a3e08" stroke-width="1.6" stroke-linejoin="round"/><path d="M27.5 36L32 31" stroke="#fffbe0" stroke-width="1.6" stroke-linecap="round"/>`);
 }
-/* Marktstand mit Schild, Krone, Schriftrolle und Talent-Münze */
-function ladenSym(p) {
-  const markise = Array.from({ length: 6 }, (_, i) => { const o = i * 50 / 6 + 7, u = i * 56 / 6 + 4, b = 56 / 6; return `<path d="M${o.toFixed(2)} 8H${(o + 50 / 6).toFixed(2)}L${(u + b).toFixed(2)} 23A${(b / 2).toFixed(2)} 4.9 0 0 1 ${u.toFixed(2)} 23Z" fill="${i % 2 ? "#fffaf0" : `url(#${p}Rot)`}" stroke="#5a1420"/>`; }).join("");
-  return symSvg(symGold(p) + symVerlauf(p, "Rot", ["#ff8a72", "#d8342e", "#8a1420"], true) + symVerlauf(p, "Blau", ["#8fc4ff", "#2f6fd0", "#143a86"], true) + symVerlauf(p, "Holz", ["#d89a58", "#a0622c", "#5e3412"], true) + symVerlauf(p, "Papier", ["#fffdf4", "#ead9b4"]),
-    `<rect x="10" y="26" width="44" height="30" fill="#4a2410"/><rect x="10" y="24" width="44" height="18" fill="#ffdf92"/>
-    <g transform="translate(20 34) scale(.72)"><path d="M0 -10Q6 -7 9 -8Q10 4 0 11Q-10 4 -9 -8Q-6 -7 0 -10Z" fill="url(#${p}Gold)" stroke="#5a3408" stroke-width="1.4"/><path d="M0 -7Q4 -5 6.5 -5.5Q7 3 0 8Q-7 3 -6.5 -5.5Q-4 -5 0 -7Z" fill="url(#${p}Blau)"/><path d="M0 -5V6M-4 -1H4" stroke="#fff8d6" stroke-width="1.8"/></g>${symKrone(p, 33, 36, .72)}
-    <rect x="41" y="29" width="9" height="13" rx="1.5" fill="url(#${p}Papier)" stroke="#7a4e1c"/><path d="M43 33h5M43 36h5" stroke="#a87a3c"/><path d="M7 24H11V57H7ZM53 24H57V57H53Z" fill="url(#${p}Holz)"/>
-    <rect x="6" y="41" width="52" height="17" rx="2" fill="url(#${p}Holz)" stroke="#3e1f08" stroke-width="1.4"/><path d="M6 45H58" stroke="#ffd9a0" stroke-width="1.6"/><g transform="translate(32 51)"><circle r="5.6" fill="url(#${p}Gold)" stroke="#7a4408" stroke-width="1.1"/><circle r="4" fill="none" stroke="#a8690f" stroke-width=".8"/><path d="M0 -2.5V2.5M-1.7 -.7H1.7" stroke="#7a4408" stroke-width="1.1" stroke-linecap="round"/></g>
-    ${markise}<rect x="6" y="5" width="52" height="4.5" rx="2" fill="url(#${p}Gold)" stroke="#6a3e08"/>`);
-}
-
 /* Nächste Lektion für die „Weiter“-Karte: zuerst eine noch nicht geschaffte, dann eine ohne 3 Sterne */
 function naechsteLektion() {
   let i = GROUPS.findIndex((_, k) => !S.stars[k]);
