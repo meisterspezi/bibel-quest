@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.222">
+<html lang="de" data-v="10.223">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -4954,7 +4954,7 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 .um.text>button{gap:7px;min-height:44px}
 .um.bild>button{flex-direction:column;gap:3px;min-height:54px;font-size:.7rem}
 .um .ui{display:grid;place-items:center;width:26px;height:26px;flex:none}.um .ui>svg{width:26px;height:26px}.um .ui>.av{--s:17px!important;margin:0}
-.um>button:not([aria-selected="true"]) .ui{filter:saturate(.55) brightness(.85)}
+.um:not(.rk-scope)>button:not([aria-selected="true"]) .ui{filter:saturate(.55) brightness(.85)}
 .um .kat-punkt{position:absolute;top:3px;left:calc(50% + 11px);width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,#f2c14e 60%);box-shadow:0 0 0 2px #0b0f2e;pointer-events:none}
 /* sieben Ranglisten: Breite nach Wort, damit jeder Name ganz dasteht */
 .um.bild:has(>:nth-child(6)){gap:1px;padding-inline:2px}.um.bild:has(>:nth-child(6))>button{min-width:max-content;padding:0 1px;font-size:.585rem;letter-spacing:-.015em}
@@ -4979,6 +4979,10 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 .rrow.wahl:has(.av-fr){grid-template-columns:auto minmax(0,1fr) auto!important}.rrow.wahl>.av:has(.av-fr){margin:calc(var(--s)*.36) calc(var(--s)*.34) calc(var(--s)*.32) calc(var(--s)*.2)}
 .pf3-ausweis .pf2-rang{white-space:normal;line-height:1.3;border-radius:12px;padding:2px 10px}.im-kopf>div{text-align:left}
 .pf3-ausweis:has(.av-fr),.im-kopf:has(.av-fr),.vg-kopf:has(.av-fr){column-gap:4px}
+.rk-scope>button:first-child{flex-grow:1.35}
+.rk-scope .ui,.rk-scope .ui>svg{width:34px;height:34px}.rk-scope .ui{margin-block:-3px;border-radius:50%;background:linear-gradient(135deg,#fff3bd,#f2c14e 45%,#9a6410)}
+.rk-scope .gem-logo{border:0}.rk-scope .gem-logo:has(img){background:#fff}
+@media (max-width:340px){.rk-scope>button{gap:5px;font-size:.74rem}.rk-scope .ui,.rk-scope .ui>svg{width:30px;height:30px}.rk-scope .gem-logo{--s:25px!important}}
 </style>
 </head>
 <body>
