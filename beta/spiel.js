@@ -2240,7 +2240,7 @@ const truheRaum = (g, lose = false) => `${TK.innenraum}${g > 55 ? TK.deckel(g) :
 const TRUHE_AUF = `<svg viewBox="0 -10 78 78" aria-hidden="true"><defs>${TRUHE_DEFS}</defs>${truheRaum(100, true)}</svg>`;
 /* 10.251 Symbole in Weißgold auf Emaille (MiDos Wahl „Wappen“, ohne Lorbeer, Motiv groß): Schatztruhe, Sammelalbum, Laden und Startsonne der Gäste.
    Der farbige Grund kommt aus index.html (.md-truhe, .md-manna, .md-tal, .bk-med). p = Vorsilbe der Verläufe, je Stelle eine eigene. */
-const WG_RAND = "#1b2a55";
+const WG_RAND = "#1b2a55", WG_HOLZ = [[0, "#c98448"], [.5, "#96562a"], [1, "#5e3014"]];
 const wgVerlauf = (id, st, schraeg = 1) => `<linearGradient id="${id}" x2="${schraeg}" y2="1">${st.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
 const wgSvg = (p, inhalt) => symSvg(wgVerlauf(p + "G", [[0, "#ffffff"], [.3, "#f6ebc4"], [.55, "#c99c3e"], [.68, "#fff8dc"], [1, "#a07020"]]) + wgVerlauf(p + "H", [[0, "#ffffff"], [.45, "#f3dfa4"], [1, "#b0812c"]], 0) + wgVerlauf(p + "L", [[0, "#ddc4ff"], [.5, "#8f5fe0"], [1, "#4a1fa0"]]), inhalt).replace("<svg ", '<svg class="wg-sym" ');
 const wgForm = (d, fill, w = 1.6) => `<path d="${d}" fill="${fill}" stroke="${WG_RAND}" stroke-width="${w}" stroke-linejoin="round"/>`;
@@ -2252,7 +2252,7 @@ const wgStapel = (p, x, y, n) => Array.from({ length: n }, (_, i) => `<path d="M
 const wgSchluessel = (x, y, fill, rand) => `<g transform="translate(${x} ${y})"><path d="M0 -9.500A5 5 0 0 1 1.700 .2V9.500H-1.700V.2A5 5 0 0 1 0 -9.500ZM0 -6.600A2 2 0 1 0 0 -2.600A2 2 0 0 0 0 -6.600Z" fill-rule="evenodd" fill="${fill}" stroke="${rand}" stroke-width="1.200" stroke-linejoin="round"/><path d="M1.700 3.600H5V5.600H1.700M1.700 7.200H5.800V9.500H1.700" fill="${fill}" stroke="${rand}" stroke-width="1" stroke-linejoin="round"/></g>`;
 function truheSym(p, k, auf) {
   const G = `url(#${p}G)`, H = `url(#${p}H)`, W = `url(#${p}W)`;
-  const holz = `<defs>${wgVerlauf(p + "W", [[0, "#c98448"], [.5, "#96562a"], [1, "#5e3014"]], 0)}</defs>`;
+  const holz = `<defs>${wgVerlauf(p + "W", WG_HOLZ, 0)}</defs>`;
   const fugen = d => `<path d="${d}" stroke="#4a240c" stroke-width="1.300" fill="none"/>`;
   const kasten = wgForm("M7 32H57V54Q57 57 54 57H10Q7 57 7 54Z", W) + fugen("M8 43H56M8 50H56") + `<path d="M15 39.500H23M42 46.500H49M16 53.500H22" stroke="#e0a468" stroke-opacity=".7" stroke-width="1" stroke-linecap="round"/>` + wgForm("M7 32H13V57H10Q7 57 7 54Z", G, 1.3) + wgForm("M51 32H57V54Q57 57 54 57H51Z", G, 1.3);
   const schloss = y => wgForm(`M25.500 ${y}H38.500V${y + 12}Q38.500 ${y + 16} 32 ${y + 18.5}Q25.500 ${y + 16} 25.500 ${y + 12}Z`, H) + `<path d="M32 ${y + 4.5}a2.400 2.400 0 0 1 1.200 4.400l.9 4.100h-4.200l.9 -4.100a2.400 2.400 0 0 1 1.200 -4.400z" fill="${WG_RAND}"/>`;
@@ -2266,8 +2266,10 @@ function albumSym(p) {
   const karte = (x, y, w, fill, b, h) => `<g transform="translate(${x} ${y}) rotate(${w})"><rect x="${-b}" y="${-h}" width="${2 * b}" height="${2 * h}" rx="3" fill="url(#${p}G)" stroke="${WG_RAND}" stroke-width="1.6"/><rect x="${3 - b}" y="${3 - h}" width="${2 * b - 6}" height="${2 * h - 6}" rx="1.2" fill="url(#${p}${fill})" stroke="${WG_RAND}" stroke-width=".9"/></g>`;
   return wgSvg(p, karte(16.5, 34, -15, "H", 12, 19) + karte(47.5, 34, 15, "H", 12, 19) + karte(32, 31.5, 0, "L", 15, 24.5) + `<g transform="translate(32 32) scale(1.12)">${wgForm(WG_STERN, `url(#${p}G)`, 1.3)}</g>` + wgGlanz("M21.5 13V29"));
 }
-/* Laden: Talente mit Kreuz */
-const ladenSym = p => wgSvg(p, wgStapel(p, 15, 57, 3) + wgStapel(p, 49, 57, 4) + wgMuenze(p, 32, 26, 21) + wgGlanz("M17.5 20A16 16 0 0 1 27 11.500", 2));
+/* Laden: kleine Verkaufstheke aus Holz mit Beschlägen in Weißgold, darauf die Talente mit Kreuz (MiDo 28.12.2026) */
+const ladenSym = p => wgSvg(p, `<defs>${wgVerlauf(p + "W", WG_HOLZ, 0)}</defs>` + wgStapel(p, 13, 37, 2) + wgStapel(p, 51, 37, 3) + wgMuenze(p, 32, 20, 18) + wgGlanz("M19.500 14.500A14 14 0 0 1 27.500 7.600", 1.900)
+  + wgForm("M7 41H57V58Q57 60 55 60H9Q7 60 7 58Z", `url(#${p}W)`) + `<path d="M19.500 43V59M32 43V59M44.500 43V59" stroke="#4a240c" stroke-width="1.300"/>` + wgForm("M7 41H12V60H9Q7 60 7 58Z", `url(#${p}G)`, 1.2) + wgForm("M52 41H57V58Q57 60 55 60H52Z", `url(#${p}G)`, 1.2)
+  + wgForm("M3.500 36.500H60.500Q61.500 36.500 61.500 37.500V41.500Q61.500 43 60 43H4Q2.500 43 2.500 41.500V37.500Q2.500 36.500 3.500 36.500Z", `url(#${p}G)`, 1.5) + wgForm("M26 47H38V53Q38 56 32 58Q26 56 26 53Z", `url(#${p}H)`, 1.2) + `<path d="M32 48.800V55.500M29.600 51.200H34.400" stroke="${WG_RAND}" stroke-width="1.500" stroke-linecap="round"/>`);
 /* Start der Gäste: Sonnenaufgang */
 const START_SYM = wgSvg("st", Array.from({ length: 7 }, (_, i) => `<path d="M-2.700 -21L0 -32L2.700 -21Z" transform="translate(32 43) rotate(${i * 30 - 90})" fill="url(#stH)" stroke="${WG_RAND}" stroke-width="1.200" stroke-linejoin="round"/>`).join("") + wgForm("M15 43A17 17 0 0 1 49 43Z", "url(#stG)") + wgGlanz("M20 38A13 13 0 0 1 27 31", 2) + wgForm("M4 43H60V49H4Z", "url(#stH)") + wgForm("M13 52.500H51V57H13Z", "url(#stH)", 1.300));
 /* 10.213 Kalender mit Stern: Symbol der Events-Karte (MiDo 28.12.2026) */
