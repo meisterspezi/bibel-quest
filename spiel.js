@@ -1967,7 +1967,7 @@ function arcTafeln() {
     let n = kopf; do { const x = n.nextElementSibling; t.append(n); n = x; } while (n && !ende(n));
     kopf.classList.add("t-kopf");
   };
-  screen.querySelectorAll(".zv2-buehne:not(.weih,.ed,.auf)").forEach(b => { b.classList.add("auf"); b.querySelectorAll(":scope>.zv2-reihe").forEach(k => packen(k, n => n.classList.contains("zv2-reihe"))); });
+  screen.querySelectorAll(".zv2-buehne:not(.auf)").forEach(b => { b.classList.add("auf"); b.querySelectorAll(":scope>.zv2-reihe").forEach(k => packen(k, n => n.classList.contains("zv2-reihe"))); });
   screen.querySelectorAll(".bk-label").forEach(k => { if (!k.closest(".tafel,details,.card")) packen(k, n => n.matches(".bk-label,.bk-kopf,.fusszeile")); });
 }
 /* Untere Menüleiste: zu welchem Reiter gehört eine Ansicht? */
