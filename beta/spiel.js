@@ -2042,15 +2042,12 @@ function tabGemSetzen() {
   if (b.dataset.gem === stand) return; b.dataset.gem = stand;
   b.classList.toggle("mit-gem", !!g); b.querySelector(".tb-ic").innerHTML = g ? gemLogoHtml(g, 36).replace(' loading="lazy"', "") : svg("sun");
 }
-/* 10.242: Lektionen und Solo haben gemalte Symbole (MiDos Wahl): blaue Bibel mit Goldkreuz und Kind mit goldenem Stern, in Fußleiste und Seitenkopf gleich. */
-const TAB_BILD = { lernen: "symbole/tab-lektionen.webp", spielen: "symbole/tab-solo2.webp" };
-const tabBild = k => `<img class="tab-bild" src="${TAB_BILD[k]}" alt="" width="176" height="176" draggable="false">`;
 function tabbarSetzen(name) {
   const nav = $("tabbar"); if (!nav) return;
   const aktiv = name in TAB_VON ? TAB_VON[name] : name;
   document.body.dataset.tab = name === "name" ? "" : (aktiv || "frei");
   if (!nav.dataset.fertig) {
-    nav.innerHTML = TABS.map(([k, t, i]) => `<button data-tab="${k}" aria-label="${t}"><span class="tb-ic">${TAB_BILD[k] ? tabBild(k) : i === "arena" ? DUELL_LOGO : svg(i)}</span><span>${t}</span>${k === "duelle" ? `<span class="tb-du" id="tbDu" hidden></span>` : k === "bib" ? `<span class="tb-du" id="tbBib" hidden></span><span class="tb-funk" id="tbEd" hidden aria-hidden="true"><i class="f1">❄</i><i class="f2">❄</i></span><span class="tb-neu" id="tbEdNeu" hidden>NEU</span>` : k === "spielen" ? `<span class="tb-neu" id="tbPlNeu"${plNeu() ? "" : " hidden"}>NEU</span>` : ""}</button>`).join("");
+    nav.innerHTML = TABS.map(([k, t, i]) => `<button data-tab="${k}" aria-label="${t}"><span class="tb-ic">${i === "arena" ? DUELL_LOGO : svg(i)}</span><span>${t}</span>${k === "duelle" ? `<span class="tb-du" id="tbDu" hidden></span>` : k === "bib" ? `<span class="tb-du" id="tbBib" hidden></span><span class="tb-funk" id="tbEd" hidden aria-hidden="true"><i class="f1">❄</i><i class="f2">❄</i></span><span class="tb-neu" id="tbEdNeu" hidden>NEU</span>` : k === "spielen" ? `<span class="tb-neu" id="tbPlNeu"${plNeu() ? "" : " hidden"}>NEU</span>` : ""}</button>`).join("");
     nav.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.tab); });
     nav.dataset.fertig = "1";
   }
@@ -2485,7 +2482,7 @@ VIEWS.lernen = (teil) => {
   const sterne = Object.values(S.stars).reduce((a, b) => a + b, 0);
   const lektion = (g, i) => { const st = S.stars[i] || 0, jetzt = i === ni; return `<button class="lek ${st ? "done" : ""} ${jetzt ? "jetzt" : ""}" data-go="lektion" data-arg="${i}"><span class="lek-nr" aria-label="Lektion ${i + 1}">${svg("lek-" + (i + 1))}</span><span class="lek-tx"><b>${g.name}</b><span>${g.books.length} Bücher · ${g.books[0]} – ${g.books[g.books.length - 1]}</span></span>${jetzt ? `<span class="jetzt-chip">${st ? "Sterne holen" : "Weiter"} ›</span>` : `<span class="stars">${STAR(st >= 1)}${STAR(st >= 2)}${STAR(st >= 3)}</span>`}</button>`; };
   const at = lernTeil === "at", P = at ? atP : ntP, T = at ? AT_TITEL : NT_TITEL;
-  screen.innerHTML = `${bereichKopf("lernen", { sym: tabBild("lernen"), t: "Lektionen", sub: ni >= 0 ? `Weiter mit: ${esc(GROUPS[ni].name)}` : "Alles geschafft!", ring: [sterne, sterne === 1 ? "Stern" : "Sterne"],
+  screen.innerHTML = `${bereichKopf("lernen", { ic: "book", t: "Lektionen", sub: ni >= 0 ? `Weiter mit: ${esc(GROUPS[ni].name)}` : "Alles geschafft!", ring: [sterne, sterne === 1 ? "Stern" : "Sterne"],
     tafel: [[atP + "%", "AT"], [ntP + "%", "NT"], [`${S.songHeard.length}/8`, "Lied"]],
     knopf: ni >= 0 ? { ic: "book", t: "Weiterlernen", attr: `data-go="lektion" data-arg="${ni}"` } : null })}
   ${bkLabel("book", "Lektionen")}
@@ -2593,7 +2590,7 @@ const soloKachel = s => spKachel2(s, soloAttr(s));
 const spKachel2 = (s, attr, an) => `<button class="sok-k${an ? " an" : ""}" ${attr} style="--c:${ZV_FARBE[s.grp]};--p:${zvPr(s.pct)}">${s.id === "kette-plagen" && plNeu() ? `<span class="pl-neu">NEU</span>` : ""}<span class="zv2-ring"><span class="zv2-in">${svg(s.ic)}</span></span><small class="sok-pl">${esc(s.sub)}</small><b>${s.mini && s.mini !== s.kurz ? `<span class="lang">${esc(s.kurz)}</span><span class="kurz">${esc(s.mini)}</span>` : esc(s.kurz)}</b></button>`; /* 9.73: Variante „Medaille“ – Symbol zentriert und groß, Stand als Plakette am Ring, kein Balken, kein Haken */
 VIEWS.spielen = () => {
   const g = zvSpiele();
-  screen.innerHTML = `${bereichKopf("spielen", { sym: tabBild("spielen"), t: "Solo", sub: "Wie weit kommst du heute?" })}
+  screen.innerHTML = `${bereichKopf("spielen", { ic: "user", t: "Solo", sub: "Wie weit kommst du heute?" })}
   <div class="zv"><div class="zv2-buehne sok-solo">
     <div class="zv2-reihe"><span class="zv2-tit">${svg("link")}Ketten</span></div><div class="sok-gitter sok-ketten">${[g[1], g[2], g[0], g[3]].map(soloKachel).join("")}</div>
     <div class="zv2-reihe"><span class="zv2-tit">${svg("star")}Themen</span></div><div class="sok-gitter sok-themen">${g.filter(s => s.grp in TKETTEN).map(soloKachel).join("")}</div>
