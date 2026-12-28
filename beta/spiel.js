@@ -771,7 +771,26 @@ function lvKarte(k, ort = "home") {
     ${ort === "home" ? "" : `${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
     <div class="lv-fuss">${fuss}</div>`}</section>`;
 }
+/* 10.228: Der Vers auf der Startseite wird so groß gesetzt, dass er die Schriftrolle füllt (die Karte bleibt jeden Monat gleich hoch) */
+function lvPassen(wurzel) {
+  wurzel.querySelectorAll(".lvd-rolle").forEach(rolle => {
+    if (!rolle.closest(".lvd.kompakt") || !rolle.clientHeight) return;
+    const text = rolle.querySelector(".lv-text"), stelle = rolle.querySelector(".lv-ref");
+    text.style.fontSize = "10px";
+    const cs = getComputedStyle(rolle), platz = rolle.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - stelle.offsetHeight - parseFloat(getComputedStyle(stelle).marginTop);
+    let von = 12, bis = 27;
+    while (bis - von > .25) {
+      const m = (von + bis) / 2; text.style.fontSize = m + "px";
+      if (text.offsetHeight <= platz && text.scrollWidth <= text.clientWidth) von = m; else bis = m;
+    }
+    text.style.fontSize = von + "px";
+  });
+}
+const lvPassenAlle = () => { try { lvPassen(screen); } catch (e) {} };
+window.addEventListener("resize", lvPassenAlle);
+if (document.fonts && document.fonts.ready) { document.fonts.ready.then(lvPassenAlle); document.fonts.addEventListener("loadingdone", lvPassenAlle); }
 function lvVerdrahten() {
+  lvPassen(screen);
   screen.querySelectorAll("[data-lvk]").forEach(karte => {
     const k = karte.dataset.lvk, v = lvV(k); if (!v) return;
     karte.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { SFX.tap(); go(b.dataset.go, b.dataset.arg); });
@@ -806,7 +825,7 @@ function lvStartVerdrahten(box) {
   const nachbar = k => {
     const t = document.createElement("div"); t.innerHTML = lvKarte(k);
     const el = t.firstElementChild; el.classList.add("lv-nachbar"); el.setAttribute("aria-hidden", "true"); el.inert = true;
-    buehne().appendChild(el); return el;
+    buehne().appendChild(el); lvPassen(el); return el;
   };
   const setze = (el, x, p) => { /* x = Verschiebung in px, p = Anteil 0…1 der Bewegung (für Tiefe und Licht) */
     if (!el) return; const q = Math.min(1, Math.abs(p));
