@@ -1800,9 +1800,16 @@ function hudTruhe() {
   $("hTru").innerHTML = a.geoeffnet ? "Geschafft" : a.bereit ? "Öffnen" : `${a.n}/3`;
   b.setAttribute("aria-label", a.geoeffnet ? "Tagesaufgaben geschafft, Schatztruhe geöffnet" : a.bereit ? "Schatztruhe öffnen" : `Tagesaufgaben: ${a.n} von 3 geschafft`);
 }
+/* 10.250: Gemeindelogo wieder klein am Avatar in der Kopfzeile (fehlte seit dem neuen Startseiten-Kopf 10.219); Gäste haben keines */
+function hudGemeinde() {
+  const e = $("hGem"); if (!e) return;
+  const g = meineGem() === "gast" ? null : gemInfo(meineGem());
+  e.hidden = !g; e.innerHTML = g ? gemLogoHtml(g, 22) : "";
+}
 function renderHud() {
   const n = levelOf(S.xp), lo = cum(n), hi = cum(n + 1);
   $("hAvatar").innerHTML = avatarHtml({ avatar: S.avatar, frame: S.frame, name: S.lbName || "?" }, 44);
+  hudGemeinde();
   const rang = entwickler ? ENTW_RANG : titleOf(n);
   $("hTitle").textContent = S.lbName || rang; $("hXp").textContent = S.lbName ? rang : "Level " + n; $("hXpZ").textContent = `${S.xp - lo} / ${hi - lo} XP`;
   const serie = streakNow(); $("hStreak").textContent = serie === 1 ? "1 Tag" : serie + " Tage"; $("hStreak").parentElement.classList.toggle("null", !serie);
@@ -2019,6 +2026,7 @@ function edNeuPruefen() {
    Das zuletzt gezeigte Logo merkt sich das Gerät, damit beim Start nichts umspringt, solange die Gemeinden noch laden. */
 const TAB_GEM_LS = "bq-tabgem";
 function tabGemSetzen() {
+  hudGemeinde();
   const b = document.querySelector('#tabbar [data-tab="home"]'); if (!b) return;
   const id = S.gem || (S.lbName ? GEM_STANDARD : "gast");
   let g = id === "gast" ? null : gemInfo(id);
@@ -4197,7 +4205,9 @@ VIEWS.gemverwaltung = () => {
       <div class="card stack" style="margin-top:12px"><b>Spieler zuordnen</b><select class="du-suche" id="gvSp" aria-label="Spieler auswählen">${spieler.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "de")).map(r => `<option value="${esc(r.id)}">${esc(r.name)} · ${esc(gemName(gemVon(r.id)))}</option>`).join("")}</select>
         <select class="du-suche" id="gvZiel" aria-label="Neue Gemeinde">${GEM.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("")}<option value="gast">Gast</option></select><button class="btn" id="gvZu">Zuordnen</button></div>
       <div class="card stack" style="margin-top:12px"><b>Telefonjoker-Schlüssel</b><p class="small muted" style="margin:0" id="jkStatus">Prüfe …</p>
-        <input class="du-suche" id="jkNeu" placeholder="Schlüssel einfügen (aus joker-schluessel.txt)" maxlength="120" autocomplete="off" spellcheck="false"><button class="btn" id="jkSet">Schlüssel speichern</button></div>`;
+        <input class="du-suche" id="jkNeu" placeholder="Schlüssel einfügen (aus joker-schluessel.txt)" maxlength="120" autocomplete="off" spellcheck="false"><button class="btn" id="jkSet">Schlüssel speichern</button>
+        <p class="small muted" style="margin:0">Jemand erreicht nur noch „Pastor“ statt Willi? Dann hat sein Gerät eine neue Kennung bekommen.</p><button class="btn primary" id="jkAlle">Für alle Mitglieder freigeben</button></div>`;
+    $("jkAlle").onclick = () => { SFX.tap(); jokerFreigabenErneuern($("jkAlle")); };
     L.jokerSchluessel().then(k => { const e = $("jkStatus"); if (e) e.textContent = k ? `Gespeichert – freigeschaltete Mitglieder können ${aaronWeg() ? "Willi" : "Willi und Aaron"} anrufen.` : "Noch kein Schlüssel gespeichert – alle sehen nur den Gastprediger."; }).catch(() => { const e = $("jkStatus"); if (e) e.textContent = "Nicht lesbar (Firebase-Regeln von 9.11 eingespielt?)."; });
     $("jkSet").onclick = () => { const k = $("jkNeu").value.trim(); if (!/^[A-Za-z0-9+/]{43}=$/.test(k)) { fehler("Das sieht nicht wie der Schlüssel aus (44 Zeichen, endet mit =)."); return; }
       L.jokerSchluesselSetzen(k).then(() => { SFX.coin(); $("jkNeu").value = ""; toast(`${svg("check")}<div>Schlüssel gespeichert.</div>`); const e = $("jkStatus"); if (e) e.textContent = `Gespeichert – freigeschaltete Mitglieder können ${aaronWeg() ? "Willi" : "Willi und Aaron"} anrufen.`; }).catch(() => fehler("Das hat nicht geklappt (Firebase-Regeln von 9.11 eingespielt?).")); };
@@ -4233,6 +4243,17 @@ async function freigabeAbgleich(pid, g, vorher) {
   const sp = L.holeSpieler ? await L.holeSpieler(pid).catch(() => null) : null, owners = (sp && Array.isArray(sp.owners) && sp.owners.length ? sp.owners : [pid]).filter(x => typeof x === "string" && x);
   if (gemPruef(g)) await L.freigabeSetzen(owners, g, pid);
   else if (gemPruef(vorher)) await L.freigabeEntfernen(owners);
+}
+/* 10.250: Freigaben hängen an der Gerätekennung. Neue Geräte im Profil (neues Handy, gelöschte Browserdaten) bekommen sie hier auf einen Tipp nachgetragen. */
+async function jokerFreigabenErneuern(b) {
+  const L = window.LB; if (!entwickler || !L || !L.ok || b.disabled) return; b.disabled = true;
+  try {
+    const mit = (await L.alleSpielerVoll()).filter(r => gemVon(r.id) !== "gast" && gemPruef(gemVon(r.id)));
+    let n = 0;
+    for (const r of mit) { const u = (Array.isArray(r.owners) && r.owners.length ? r.owners : [r.id]).filter(x => typeof x === "string" && x); await L.freigabeSetzen(u, gemVon(r.id), r.id); n += u.length; }
+    SFX.coin(); toast(`${svg("check")}<div><b>Freigegeben</b><div class="small muted">${mit.length} Mitglieder mit ${n} Geräten können Pastor Willi anrufen.</div></div>`);
+  } catch (e) { toast(`${svg("nein")}<div>Das hat nicht geklappt (${esc(String((e && e.code) || "Fehler"))}).</div>`); }
+  b.disabled = false;
 }
 /* Verwalter: Freischaltung für die Standardgemeinde einschalten – alle bisherigen Spieler bleiben Mitglied (Eintrag + Freigabe), dann gilt pruef */
 function freischaltungEinschalten(g, idx, spieler, pw) {
@@ -6266,7 +6287,11 @@ function jokerLaden(neu) {
     const L = window.LB;
     if (L && L.ok && L.jokerSchluessel) {
       try { const sk = await L.jokerSchluessel(); if (sk) { k = sk; try { localStorage.setItem(JK_KEY, sk); } catch (e) {} } }
-      catch (e) { if (e && e.code === "permission-denied") { jokerSperren(); return false; } }
+      catch (e) { if (e && e.code === "permission-denied") {
+        jokerSperren();
+        /* 10.250: Mitglied, aber dieses Gerät hat (noch) keine Freigabe, z. B. nach einer neuen Anmeldung oder am neuen Handy – der Verwalter erfährt es */
+        if (GEM_ZUORD[S.pid] === GEM_STANDARD) postkastenMelden("datenbank", `Pastor Willi fehlt auf einem Gerät – Spieler ${S.lbName || "?"}, Profil ${S.pid}, Gerät ${L.uid || "?"}. Abhilfe: Postkasten, Gemeinden, „Für alle Mitglieder freigeben“.`, "jk-" + S.pid + "-" + L.uid);
+        return false; } }
     }
     if (!k) return false;
     try { await jokerEntschluesseln(k); return true; } catch (e) { return false; }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.249">
+<html lang="de" data-v="10.250">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -5001,6 +5001,8 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 .start9 .lampen{flex:none;height:29px;margin-bottom:8px}.start9 .lp-karte .lampen,.evk .lampen{margin-bottom:3px}
 .start9 section.lv.lvd.kompakt{height:calc(15.9rem + 11px)}.start9 .lvd.kompakt .lvd-rolle{min-height:0}
 @media (max-height:760px) and (min-width:350px){.start9 section.lv.lvd.kompakt{height:calc(14.95rem + 11px)}}
+/* 10.250: Gemeindelogo sitzt am Avatar in der Kopfzeile */
+.hud .hav .gem-mini{left:1px;bottom:1px}.hud .hav .gem-mini[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -5053,7 +5055,7 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 <div class="app" id="app">
   <div class="hud">
     <button class="hud-wer" id="hWer" aria-label="Wer spielt? Spieler wechseln">
-      <span class="hav" id="hRing"><span class="hav-in" id="hAvatar"></span><i class="h-post" id="hPost" hidden></i></span>
+      <span class="hav" id="hRing"><span class="hav-in" id="hAvatar"></span><span class="gem-mini" id="hGem" aria-hidden="true"></span><i class="h-post" id="hPost" hidden></i></span>
       <span class="xpbox">
         <span class="xptitle" id="hTitle">Schriftrollen-Lehrling</span>
         <span class="xpnum" id="hXp">0 / 100 XP</span><span class="hlvl-t" id="hLvlT">Level 1</span>
