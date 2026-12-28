@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.225">
+<html lang="de" data-v="10.226">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -5003,6 +5003,16 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 .vk-st:not(.ok) .rl-ic{opacity:.5}.vk-st.jetzt{background:#5fe0b022;border-color:#5fe0b0}.vk-st.next{border:1.5px dashed #f2c14e}.vk-st.next small{color:#f2c14e}
 .vk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:340px){.vk:not(.ruestung){grid-template-columns:76px minmax(0,1fr)}.vk .kb-av>.av{--s:44px!important}.vk-name{font-size:.98rem}.btn.vk-knopf{min-width:74px;padding-inline:8px}.vk-st .rl-ic{display:none}}
+/* ===== 10.226 (MiDo 28.12.2026): Fragekarten „Eine Karte“ – kein Rahmen im Rahmen, nur eine Lichtkante oben in der Bereichsfarbe · Antwortkarten dunkler, damit die Schrift gut lesbar ist ===== */
+#screen .spielkarte,#screen .lp-f,#screen .bib-frage-box,#screen .du-fr{border:0!important;border-radius:22px!important;background:linear-gradient(90deg,var(--k),#f2c14e,var(--k)) 0 0/100% 3px no-repeat,radial-gradient(120% 90% at 50% 0,#34479f,#1f2966 52%,#161c49)!important;box-shadow:0 8px 20px #0009!important}
+#screen .spielkarte{padding:23px 20px!important}#screen .lp-f{padding:21px 19px}#screen .bib-frage-box{padding:19px 17px 17px}#screen .du-fr{padding:21px 17px}
+#screen .du-fr .vl-frage{text-align:center;color:#f7d987;text-shadow:none;font-size:1.12rem}
+#screen .du-fr .vl-frage::after{content:"";display:block;width:62px;height:1.5px;margin:9px auto 10px;background:linear-gradient(90deg,transparent,#f2c14e,transparent)}
+#screen .du-fr .vl-vers{padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:center;text-wrap:balance;line-height:1.5;color:#fff8e4}
+#screen .du-fr .vl-vers::before,#screen .du-fr .vl-vers::after{display:none}
+#screen .opts .opt:not(.right,.wrong),#screen .lp-a .bib-opt:not(.richtig,.falsch),#screen .bib-antw .bib-opt:not(.richtig,.falsch,.eingeloggt),#screen .vl-wahl .vl-opt:not(.richtig,.falsch,.gewaehlt){color:#fff;border-color:#5566b8!important;background:linear-gradient(180deg,#2b3678,#1c2455)!important;box-shadow:0 4px 0 #0b0e26,0 8px 12px #0007!important}
+#screen .vl-wahl .vl-opt{font-size:1.08rem}
+@media (max-width:340px){#screen .spielkarte{padding:20px 10px!important}#screen .spielkarte .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px!important}#screen .spielkarte .opt{padding-left:3px;padding-right:3px;font-size:.95rem}}
 </style>
 </head>
 <body>
