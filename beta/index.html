@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.233">
+<html lang="de" data-v="10.235">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -318,6 +318,12 @@ summary svg{width:14px;height:14px;vertical-align:-2px}
 .kette-karte.voll{border-color:color-mix(in srgb,var(--good) 60%,var(--line))}
 .av{--s:44px;width:var(--s);height:var(--s);flex:0 0 auto;border-radius:50%;display:inline-grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3d499c,#232a5c);color:#f6e7b8;position:relative;font:900 calc(var(--s)*.42)/1 var(--body);box-sizing:border-box}
 .av>svg:not(.av-fr){width:60%;height:60%}
+/* Comic-Bilder (avatare/): füllen den Kreis, ohne Rahmen mit feinem Goldrand */
+.av.avb{background:none}
+.av>img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;box-sizing:border-box;grid-area:1/1}
+.av.avb.fr-none>img{border:max(1.5px,calc(var(--s)*.04)) solid #e9c367;box-shadow:0 0 0 1px #6b4a10,0 calc(var(--s)*.05) calc(var(--s)*.14) #0008}
+.av>svg.av-bu{grid-area:1/1;position:relative;width:100%;height:100%;overflow:visible}
+.av-bu text{font:800 66px/1 var(--display);text-anchor:middle;stroke-linejoin:round}.av-bu .u{fill:#fff;stroke:#fff;stroke-width:13}.av-bu .v{fill:#12163e;stroke:#12163e;stroke-width:8}.av-bu .w{fill:#ffc93c}
 /* Rahmen: SVG-Ornament über dem Avatar (aus symbole.js) */
 .av .av-fr{position:absolute;left:-30.65%;top:-30.65%;width:161.3%;height:161.3%;pointer-events:none;overflow:visible}
 .av:has(.av-fr){margin:calc(var(--s)*.12)}
@@ -4999,6 +5005,10 @@ body[data-arc="album"]{--k:#c9a6ff;--ka:#8a5fd6;--kb:#3a1f7c}
 /* 10.232: Halb und halb passt auch auf schmalen Handys: Logo und Schrift dort etwas kleiner */
 @media (max-width:379px){.rk-scope>button{gap:5px;font-size:.76rem;letter-spacing:-.01em}.rk-scope .ui,.rk-scope .ui>svg{width:28px;height:28px}.rk-scope .gem-logo{--s:23px!important}}
 @media (max-width:340px){.rk-scope>button{gap:4px;font-size:.7rem}.rk-scope .ui,.rk-scope .ui>svg{width:24px;height:24px}.rk-scope .gem-logo{--s:20px!important}}
+/* ===== Avatare als Comic-Bilder (MiDo 28.12.2026) ===== */
+.kb-item.gesperrt .vor:has(>.avb){filter:grayscale(.55) brightness(.62)}
+.kb-tabs button>.avb.fr-none{--s:25px!important;margin:0}
+.hud .hav-in .av.avb{background:none}.hud .hav-in .av.avb::before{display:none}
 </style>
 </head>
 <body>

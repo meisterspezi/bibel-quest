@@ -2,7 +2,7 @@
 // 9.60 Beta-Kanal: Dieselbe Datei liegt auch unter beta/ – dort bekommt sie einen eigenen Speicher („bibel-quest-beta-v…“),
 // damit sich Live und Beta nicht gegenseitig die Offline-Kopien löschen.
 const BETA = self.location.pathname.includes("/beta/");
-const VERSION = "bibel-quest-v10-231".replace("-v", BETA ? "-beta-v" : "-v");
+const VERSION = "bibel-quest-v10-234".replace("-v", BETA ? "-beta-v" : "-v");
 const APP = ["index.html", "uhr.js", "daten.js", "rechtliches.js", "bibelquiz.js", "symbole.js", "editionen-daten.js", "editionen.js", "tk-bilder.js", "erlebnis.js", "leseplan.js", "lernvers-symbole.js", "spiel.js", "karten-motive.js", "sammel.js", "personen-daten.js", "personen.js", "album.js", "regenbogen.js", "advent-daten.js", "advent.js", "schaetz.js", "bau.js", "testlabor.js", "bedienung.js", "mp4-muxer.js", "logo.png", "qrcode.js", "firebase-config.js", "leaderboard.js", "joker.enc", "manifest.webmanifest",
   "icons/icon-192.png", "icons/splash.webp", "icons/icon-180.png", "icons/favicon-32.png", "icons/biblionaer-logo.webp", "icons/gem-fbg.png", "ci/ci.css", "schrift/schrift.css",
   ...["baum", "berg", "boot", "brunnen", "grab", "haus", "kreuz", "lamm", "licht", "mahl", "patmos", "paulus", "pfingsten", "schiff", "stadt", "tempel", "tuer"].map(b => `lesebilder/${b}.webp`)]; // 10.206: Bilder der Lesekarte (35 KB)
@@ -16,6 +16,8 @@ const schriftMerken = (c, u) => caches.match(u).then(alt => alt || fetch(new Req
 const BILDER = BETA ? "bibel-quest-beta-personen-2" : "bibel-quest-personen-2";
 // 10.211 Eigene Bilder je Kapitel im Bibelleseplan (lesebilder/k1.webp …): ebenso erst beim Ansehen merken. Ändert sich ein Bild, neue Nummer.
 const LESEBILDER = BETA ? "bibel-quest-beta-lesebilder-1" : "bibel-quest-lesebilder-1";
+// Avatar-Bilder (avatare/, rund 500 KB): ebenso erst beim Ansehen merken. Ändert sich ein Bild, neue Nummer.
+const AVATARE = BETA ? "bibel-quest-beta-avatare-1" : "bibel-quest-avatare-1";
 // Fremde Dateien, die offline mitgespeichert werden dürfen (Firebase-Bibliothek).
 // Die Ranglisten-Daten selbst (googleapis.com) werden NIE zwischengespeichert.
 const CACHE_HOSTS = ["www.gstatic.com"];
@@ -34,7 +36,7 @@ self.addEventListener("install", e => {
     .then(() => standPruefen()).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== BILDER && k !== LESEBILDER && k.startsWith("bibel-quest-beta-") === BETA).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== BILDER && k !== LESEBILDER && k !== AVATARE && k.startsWith("bibel-quest-beta-") === BETA).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 function holenUndMerken(req, key) {
@@ -54,7 +56,7 @@ self.addEventListener("fetch", e => {
 
   if (same) {
     if (url.pathname.endsWith("/sw.js") || req.cache === "no-store") return; // Versions-Prüfung (Auto-Update) immer live
-    const bilder = /\/personen\/.*\.webp$/.test(url.pathname) ? BILDER : /\/lesebilder\/k\d+\.webp$/.test(url.pathname) ? LESEBILDER : "";
+    const bilder = /\/personen\/.*\.webp$/.test(url.pathname) ? BILDER : /\/lesebilder\/k\d+\.webp$/.test(url.pathname) ? LESEBILDER : /\/avatare\/.*\.webp$/.test(url.pathname) ? AVATARE : "";
     if (bilder) {
       e.respondWith(caches.open(bilder).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()).catch(() => {}); return r; }))));
       return;

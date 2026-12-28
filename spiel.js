@@ -1843,11 +1843,18 @@ new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(talMarken))).obs
 function applyTheme() { document.body.dataset.acc = S.theme; }
 
 /* ---------- Spieler-Optik (Avatar, Rahmen, Titel, Rüstung) ---------- */
+/* Avatare als Comic-Bilder (avatare/<id>.webp, 256 px). Neues Bild: hier eintragen. Lädt eines nicht (offline, noch nie gesehen), kommt das alte Symbol. */
+const AV_BILDER = new Set("fisch rolle taube lampe lamm harfe anker loewe krone hirtenstab tafeln arche weinstock brote menora leiter palme stern dornbusch adler alb-gesetz alb-geschichte alb-weisheit alb-grossprop alb-kleinprop alb-evangelien alb-paulus alb-briefe alb-wort adv-krippe".split(" "));
+const avBild = id => AV_BILDER.has(id) ? `avatare/${id}.webp` : "";
+function avOhneBild(im) { const av = im.parentElement, id = im.dataset.av; if (!av) return; av.classList.remove("avb"); if (id === "initial") im.remove(); else im.outerHTML = svg("av-" + id); }
 function avatarHtml(p, size = 44) {
-  const av = p.avatar || "initial", fr = p.frame || "none";
-  const inner = av === "initial" || !ICONS["av-" + av] ? `<b>${esc(String(p.name || "?").trim().charAt(0).toUpperCase() || "?")}</b>` : svg("av-" + av);
+  const av = p.avatar || "initial", fr = p.frame || "none", b = avBild(av);
+  const img = id => `<img src="avatare/${id}.webp" data-av="${id}" alt="" decoding="sync" draggable="false" onerror="avOhneBild(this)">`;
+  const z = esc(String(p.name || "?").trim().charAt(0).toUpperCase() || "?");
+  const buchstabe = `${img("initial")}<svg class="av-bu" viewBox="0 0 100 100" aria-hidden="true"><text class="u" x="50" y="73">${z}</text><text class="v" x="50" y="73">${z}</text><text class="w" x="50" y="73">${z}</text></svg>`;
+  const alt = b || av === "initial" || !ICONS["av-" + av] ? "" : svg("av-" + av);
   const rahmen = fr !== "none" && window.RAHMEN_SVG && RAHMEN_SVG[fr] ? RAHMEN_SVG[fr] : "";
-  return `<span class="av fr-${esc(fr)}" style="--s:${size}px">${inner}${rahmen}</span>`;
+  return `<span class="av ${alt ? "" : "avb "}fr-${esc(fr)}" style="--s:${size}px">${b ? img(av) : alt || buchstabe}${rahmen}</span>`;
 }
 /* Avatar mit Rahmen und Level-Münze (Rangliste) */
 /* 9.11.1: Gemeindelogo als Kreis links unten (gleiche Größe wie die Level-Münze rechts unten) */
@@ -3320,9 +3327,9 @@ VIEWS.shop = (tab, wahl) => {
   const vZu = zs.art === "zu" ? `<span class="vk-zu">${svg("lock")}<span>${zs.need ? esc(needText(zs.need)) : esc(zs.text)}</span></span>` : "";
   const vStand = shopTab === "ruestung" ? `Teil ${RUESTUNG.indexOf(sel) + 1} von 6` : zs.art === "aktiv" ? "Trägst du gerade" : shopTab === "farbe" ? "Auf der ganzen App" : "";
   const vText = text ? `<p class="vk-text">${esc(text)}</p>` : "";
-  const katIc = k => k === "rahmen" ? avatarHtml({ avatar: "initial", frame: "gold", name: "M" }, 22) : svg(SHOP_KAT[k][1]);
+  const katIc = k => k === "rahmen" ? avatarHtml({ avatar: "initial", frame: "gold", name: "M" }, 22) : k === "avatar" ? avatarHtml({ avatar: "taube" }, 24) : svg(SHOP_KAT[k][1]);
   const kachel = it => { const z = zustand(shopTab, it, shopTab !== "ruestung" && istAktiv(it));
-    const bild = shopTab === "ruestung" ? `<span class="rst-${S.owned.includes("ar-" + it.id) ? ruestStufe(it.id) : 0}">${svg("ar-" + it.id)}</span>` : shopTab === "avatar" ? avatarHtml({ avatar: it.id, frame: "none", name: S.lbName || "?" }, 46)
+    const bild = shopTab === "ruestung" ? `<span class="rst-${S.owned.includes("ar-" + it.id) ? ruestStufe(it.id) : 0}">${svg("ar-" + it.id)}</span>` : shopTab === "avatar" ? avatarHtml({ avatar: it.id, frame: "none", name: S.lbName || "?" }, 60)
       : shopTab === "rahmen" ? avatarHtml({ avatar: S.avatar, frame: it.id, name: S.lbName || "?" }, 40)
       : shopTab === "farbe" ? `<span class="swatch" style="background:radial-gradient(circle at 35% 30%,#fff8,${it.c} 45%,#1b2146)"></span>`
       : `<span class="kb-titel-ic">${svg(it.id === "none" ? "user" : "scroll")}</span>`;
