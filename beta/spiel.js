@@ -4485,7 +4485,7 @@ const RANK_KAT = [
   { id: "blitz", name: "Blitz", icon: "bolt", tabs: ["blitz"] },
   { id: "biblionaer", name: "Biblionär", icon: "biblionaer", tabs: ["bibSpiele", "bibWoche"] }, /* 10.221: ohne „Rekord“ (MiDo) */
   { id: "duell", name: "Arena", icon: "duell", tabs: ["duSiege", "duSpiele"] },
-  { id: "ausdauer", name: "Ausdauer", icon: "fire", tabs: ["treue", "bewaehrt", "abzeichen"] },
+  { id: "ausdauer", name: "Ausdauer", icon: "fire", tabs: ["treue", "abzeichen"] }, /* 10.233: ohne „Bewährt“ (MiDo) */
   { id: "album", name: "Album", icon: "album", tabs: ["albumWoche", "album"] } /* 10.2; 10.20: „Diese Woche“ links, „Gesamt“ rechts */
 ];
 const albumKatFrei = () => typeof smFrei === "function" && smFrei();
