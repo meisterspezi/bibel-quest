@@ -2272,7 +2272,7 @@ const ringSvg = (anteil, farbe, text = "", gr = 36) => { const r = gr / 2 - 4, C
   return `<svg class="mring" viewBox="0 0 ${gr} ${gr}" style="width:${gr}px;height:${gr}px" aria-hidden="true"><circle cx="${gr / 2}" cy="${gr / 2}" r="${r}" fill="none" stroke="#ffffff17" stroke-width="5"/><circle cx="${gr / 2}" cy="${gr / 2}" r="${r}" fill="none" stroke="${farbe}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, anteil))}" transform="rotate(-90 ${gr / 2} ${gr / 2})"/>${text ? `<text x="${gr / 2}" y="${gr / 2 + 4.2}" text-anchor="middle" font-size="${gr > 40 ? 13 : 11.5}" font-weight="900" fill="currentColor" font-family="Lexend, sans-serif">${text}</text>` : ""}</svg>`; };
 const TAL_MUENZE = svg("tal"); /* das eine Talente-Symbol (Licht-Münze, definiert in index.html) */
 
-/* Schatztruhe öffnen (10.227, MiDos Wahl C „Selbst aufschließen“): drei Schlösser antippen, dann springt die Truhe auf */
+/* Schatztruhe öffnen: ein Tipp genügt (10.249, MiDo). Die drei Schlösser springen von selbst nacheinander auf, dann der Deckel (Bild: 10.227). */
 function truheOeffnen(von) {
   if (S.dq.bonus || document.querySelector(".truhe-fx") || truheLaeuft) return;
   truheLaeuft = true;
@@ -2290,9 +2290,8 @@ function truheAnimation() {
   const B = innerWidth, HO = innerHeight, GR = Math.min(236, B * .6), E = GR / 64, L = B / 2 - GR * .56, O = Math.max(84, Math.min(HO * .28, HO - GR - 330)), OFFEN = 103;
   const kl = (t, a, b) => t <= a ? 0 : t >= b ? 1 : (t - a) / (b - a), mi = (a, b, k) => a + (b - a) * k, raus = k => 1 - (1 - k) ** 3, z = Math.random, bogen = k => Math.sin(k * Math.PI);
   const auf = p => [L + p[0] * E, O + p[1] * E], MUND = auf(TK.pt(.5, .5, 3)), BODEN = O + 60 * E;
-  const ov = document.createElement("div"); ov.className = "truhe-fx"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Schatztruhe aufschließen");
+  const ov = document.createElement("div"); ov.className = "truhe-fx"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Schatztruhe");
   ov.innerHTML = `<canvas></canvas><svg class="trs-bild" viewBox="0 0 64 64" aria-hidden="true" style="left:${L}px;top:${O}px;width:${GR}px;height:${GR}px"><defs>${TRUHE_DEFS}${TK.defs}</defs><g></g></svg><canvas class="trs-vorn"></canvas>
-    <button class="trs-tippen" style="left:${L - 14}px;top:${O + 6 * E}px;width:${GR + 24}px;height:${GR}px" aria-label="Schloss aufschließen, noch 3"></button><p class="trs-tipp" style="top:${O + GR + 40}px">Tippe auf die Schlösser!</p>
     <div class="tf-lohn" style="top:${O + GR + 40}px"><div class="tf-titel">Schatz gefunden!</div>
       <div class="trs-karten"><div class="tf-karte tf-xp"><b>+${AUFGABE_BONUS_XP}</b><span>XP</span></div><div class="tf-karte tf-tal">${TAL_MUENZE}<b>+${AUFGABE_BONUS}</b><span>Talente</span></div></div>
       ${typeof smTruheKarte === "function" ? smTruheKarte() : ""}
@@ -2300,7 +2299,7 @@ function truheAnimation() {
       <button class="btn gold tf-ok">Super!</button></div>`;
   { const m = ov.querySelector(".tf-manna"); if (m) ov.querySelector(".trs-karten").appendChild(m); }
   document.body.appendChild(ov);
-  const bild = ov.querySelector(".trs-bild g"), tipp = ov.querySelector(".trs-tipp"), taste = ov.querySelector(".trs-tippen");
+  const bild = ov.querySelector(".trs-bild g");
   const dpr = Math.min(2, devicePixelRatio || 1), [g1, g2] = [...ov.querySelectorAll("canvas")].map(c => { c.width = B * dpr; c.height = HO * dpr; c.style.width = B + "px"; c.style.height = HO + "px"; const x = c.getContext("2d"); x.scale(dpr, dpr); return x; });
   /* Belohnung genau einmal gutschreiben: beim Aufspringen, spätestens beim Schließen oder wenn die App in den Hintergrund geht */
   let gebucht = false;
@@ -2320,7 +2319,7 @@ function truheAnimation() {
     g2.save(); g2.globalCompositeOperation = "lighter"; g2.fillStyle = v; g2.beginPath(); g2.moveTo(a[0], a[1]); g2.lineTo(a[0] - f, a[1] - h); g2.lineTo(b[0] + f * .8, a[1] - h); g2.lineTo(b[0], b[1]); g2.lineTo(e[0], e[1]); g2.fill(); g2.restore(); };
   const schlossOffen = `<g transform="rotate(38 3 -3) translate(0 -1.5)"><path d="M-3 -3V-5.5A3 3 0 0 1 3 -5.5V-3" fill="none" stroke="#7a4408" stroke-width="3.4"/><path d="M-3 -3V-5.5A3 3 0 0 1 3 -5.5V-3" fill="none" stroke="#ffe28a" stroke-width="1.7"/></g><rect x="-5" y="-3.5" width="10" height="9" rx="2" fill="url(#trGold)" stroke="#6a3e08" stroke-width="1.2"/><circle cy=".2" r="1.3" fill="#2a1808"/>`;
   const schluesselBild = SCHLUESSEL.replace(/<\/?svg[^>]*>/g, "");
-  /* Zeitpunkte (Sekunden) entstehen durch die Tipper: Schlüssel kommt an[i], dreht dr[i], Schloss springt ab[i] */
+  /* Zeitpunkte (Sekunden) setzt aufschliessen(): Schlüssel kommt an[i], dreht dr[i], Schloss springt ab[i] */
   const an = [Infinity, Infinity, Infinity], dr = [...an], ab = [...an], staerke = [0, 0, 0]; let folge = 0, Z = Infinity, T0 = 0, tStand = 0, ende = false, muenzen = [], funken = [];
   const schlossSvg = (i, t) => { const x = SCHLOSS_X[i], y = SCHLOSS_Y[i], f = kl(t, ab[i], ab[i] + .75); let s = "";
     if (f < 1) { const dy = f ? -9 * Math.sin(Math.min(1, f * 2.2) * Math.PI / 2) + 62 * f * f : 0, dreh = (i - 1.2) * f;
@@ -2347,8 +2346,7 @@ function truheAnimation() {
     if (neu !== zeichnen.alt) bild.innerHTML = zeichnen.alt = neu;
     lichtkegel((t < Z ? .7 * Math.min(1, g / 9) : .55 * (1 - .45 * kl(t, Z + .6, Z + 2))), offen, ty, t);
     [0, 1, 2].forEach(i => { const c = auf([SCHLOSS_X[i], SCHLOSS_Y[i] + .5]), k = kl(t, dr[i] + .1, dr[i] + .45); c[1] += ty; if (k > 0 && k < 1) stern(g2, c[0], c[1], 30 * (1 - k), 1 - k);
-      const q = kl(t, ab[i], ab[i] + .5); if (q > 0 && q < 1 && !reduced) for (let j = 0; j < 10; j++) { const w = j * .628 + i, r = raus(q) * (40 + 14 * staerke[i] + (j % 3) * 12); stern(g2, c[0] + Math.cos(w) * r, c[1] + Math.sin(w) * r + 30 * q * q, 7 * (1 - q), 1 - q); }
-      if (t > .6 && an[i] === Infinity) { const p = reduced ? .3 : (t * .9 + i * .33) % 1; g2.strokeStyle = `rgba(255,240,180,${.9 * (1 - p)})`; g2.lineWidth = 2.5; g2.beginPath(); g2.arc(c[0], c[1], 15 + 16 * p, 0, 7); g2.stroke(); } });
+      const q = kl(t, ab[i], ab[i] + .5); if (q > 0 && q < 1 && !reduced) for (let j = 0; j < 10; j++) { const w = j * .628 + i, r = raus(q) * (40 + 14 * staerke[i] + (j % 3) * 12); stern(g2, c[0] + Math.cos(w) * r, c[1] + Math.sin(w) * r + 30 * q * q, 7 * (1 - q), 1 - q); } });
     muenzen.forEach(q => { const d = t - q.t; if (d < 0) return; const tb = (-q.vy + Math.sqrt(q.vy * q.vy + 2 * G * (q.b - q.y))) / G, e = d - tb, v = 210, tb2 = 2 * v / G; let x, y;
       if (e < 0) { x = q.x + q.vx * d; y = q.y + q.vy * d + G * d * d / 2; } else { x = q.x + q.vx * tb + q.vx * .3 * Math.min(e, tb2); y = e < tb2 ? q.b - v * e + G * e * e / 2 : q.b; }
       if (x < -30 || x > B + 30) return;
@@ -2367,12 +2365,10 @@ function truheAnimation() {
     SFX.win(); vibrate([30, 40, 80]); buchen();
     spaeter(reduced ? 0 : 900, () => { ov.classList.add("lohn"); SFX.coin(); ov.querySelector(".tf-ok").focus({ preventScroll: true }); }); spaeter(reduced ? 100 : 1250, () => SFX.coin()); };
   const klick = () => { tone(1800, 0, .04, "square", .07); tone(900, .04, .08, "square", .06); };
-  const aufschliessen = i => { if (i < 0 || an[i] < Infinity || tStand < .45) return; const t = tStand; staerke[i] = folge++; an[i] = t; dr[i] = t + .3; ab[i] = t + .52;
+  const aufschliessen = i => { const t = Math.max(tStand, .45); staerke[i] = folge++; an[i] = t; dr[i] = t + .3; ab[i] = t + .52;
     SFX.tick(); spaeter(340, () => { klick(); vibrate(15); }); spaeter(520, () => vibrate(25));
-    taste.setAttribute("aria-label", folge < 3 ? `Schloss aufschließen, noch ${3 - folge}` : "Truhe öffnet sich"); tipp.textContent = folge === 1 ? "Noch zwei!" : folge === 2 ? "Noch eins!" : "";
-    if (folge === 3) { taste.remove(); SFX.badge(); Z = t + 1.05; spaeter(1050, aufspringen); } };
-  /* Der ganze Kasten ist Tippfläche: das nächstliegende noch geschlossene Schloss geht auf */
-  taste.onclick = e => { const frei = [0, 1, 2].filter(i => an[i] === Infinity); if (!frei.length) return; const fern = i => e.detail ? Math.abs(auf([SCHLOSS_X[i], 0])[0] - e.clientX) : i; aufschliessen(frei.reduce((a, b) => fern(b) < fern(a) ? b : a)); };
+    if (folge === 3) { SFX.badge(); Z = t + .8; spaeter(800, aufspringen); } };
+  [0, 1, 2].forEach(i => spaeter(560 + i * 140, () => aufschliessen(i)));
   const zu = () => { if (ende) return; ende = true; buchen(); ov.classList.add("weg"); setTimeout(() => { ov.remove(); hudTruhe(); if (current === "home") go("home"); }, 350); };
   ov.querySelector(".tf-ok").onclick = () => { SFX.tap(); zu(); };
   SFX.tap(); requestAnimationFrame(t => { ov.classList.add("an"); takt(t); });
