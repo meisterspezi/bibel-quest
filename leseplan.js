@@ -55,9 +55,11 @@ function lpDran() {
    10.187 (MiDo): Hier wird nicht abgehakt. Ein Tipp öffnet das Kapitel, der Haken kommt nach dem Lesen am Ende des Textes.
    d = { k: Zeile oben, i: Kapitel } oder { k, t } an Tagen ohne Kapitel */
 const LP_SCHLOSS = `<svg viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="9" width="16" height="12" rx="3" fill="#cfd6ff"/><path d="M5.5 9V6.500a4.500 4.500 0 0 1 9 0V9" fill="none" stroke="#cfd6ff" stroke-width="2.600"/></svg>`.replace(/(\.\d)00/g, "$1");
-/* 10.211: eigenes Bild je Kapitel (MiDo 27.12.2026), lesebilder/k<Nr>.webp in der Reihenfolge des Plans. So viele Kapitel haben schon eines, die übrigen
+/* 10.211: eigenes Bild je Kapitel (MiDo 27.12.2026), lesebilder/k<Nr>.webp in der Reihenfolge des Plans. Seit 10.259 haben alle 260 eines, die übrigen
    zeigen das bisherige Bild. Es liegt auch darunter, falls das neue offline noch fehlt. Das Bild vom nächsten Kapitel wird schon geladen. */
-const LP_BILDER_BIS = 21;
+const LP_BILDER_BIS = 260;
+/* 10.258 (MiDo 29.12.): Bild auch in der Wochenliste und groß über dem Bibeltext, nur bei Kapiteln mit eigenem Bild */
+const lpEigenBild = (i, kl) => i < LP_BILDER_BIS ? `<i class="${kl}" style="background-image:${lpBildCss(i)}" aria-hidden="true"></i>` : "";
 function lpBildCss(i) {
   const n = (i || 0) + 1, alt = `url(lesebilder/${lpBild(i)}.webp)`;
   if (n < LP_BILDER_BIS) new Image().src = `lesebilder/k${n + 1}.webp`;
@@ -117,7 +119,7 @@ function lpAnsichtPlan(arg) {
     if (i < 0) return n === LP_ENDE ? `<div class="lp-z ruhe"><span class="lp-d">Fr<b>31</b></span><span class="lp-n">Freu dich!</span></div>`
       : w === 6 || n === von ? `<div class="lp-z ruhe"><span class="lp-d">${w === 6 ? n < bis ? "Sa/So" : "Sa" : "So"}</span><span class="lp-n">Reflektieren</span></div>` : "";
     const ok = lpGelesen(i), q = lpBestanden(i);
-    return `<div class="lp-z${n === t ? " lp-hz" : ""}"><button class="lp-zl" data-go="lesetag" data-arg="${i}"><span class="lp-d">${["", "Mo", "Di", "Mi", "Do", "Fr"][w]}<b>${tag}</b></span><span class="lp-n">${lpNameH(i)}</span></button>${ok && lpHatQuiz(i) ? `<button class="lp-q${q ? " ok" : ""}" data-go="lesequiz" data-arg="${i}" aria-label="Quiz zu ${esc(lpName(i))}${q ? ", bestanden" : ""}"><span>Quiz ${q ? "✓" : "›"}</span></button>` : ""}<button class="lp-c" data-lph="${i}" role="checkbox" aria-checked="${ok}" aria-label="${esc(lpName(i))} gelesen"><i>✓</i></button></div>`;
+    return `<div class="lp-z${n === t ? " lp-hz" : ""}"><button class="lp-zl" data-go="lesetag" data-arg="${i}"><span class="lp-d">${["", "Mo", "Di", "Mi", "Do", "Fr"][w]}<b>${tag}</b></span>${lpEigenBild(i, "lp-zb")}<span class="lp-n">${lpNameH(i)}</span></button>${ok && lpHatQuiz(i) ? `<button class="lp-q${q ? " ok" : ""}" data-go="lesequiz" data-arg="${i}" aria-label="Quiz zu ${esc(lpName(i))}${q ? ", bestanden" : ""}"><span>Quiz ${q ? "✓" : "›"}</span></button>` : ""}<button class="lp-c" data-lph="${i}" role="checkbox" aria-checked="${ok}" aria-label="${esc(lpName(i))} gelesen"><i>✓</i></button></div>`;
   };
   const wochen = []; for (let n = von; n <= bis; n++) { const w = wochen[wochen.length - 1]; if (w && w.mo === mo(n)) w.tage.push(n); else wochen.push({ mo: mo(n), tage: [n] }); }
   const block = w => {
@@ -153,7 +155,7 @@ async function lpTextZeigen(i, el) {
 function lpAnsichtTag(arg, text) { /* text = schon geladenes Kapitel beim Abhaken, damit nichts springt */
   const i = Math.max(0, Math.min(LP_PLAN.length - 1, +arg | 0)), ok = lpGelesen(i), q = lpBestanden(i), n = LP_TAGE[i];
   screen.innerHTML = `<div class="stack lp-seite">${lpKopf(lpNameH(i), lpDatum(n, { weekday: "long", day: "numeric", month: "long" }), "leseplan", lpMonat(n))}
-    <div id="lpText">${LP_TEXT ? `<p class="lp-hin">Das Kapitel wird geladen …</p>` : lpLinkKnopf(i)}</div>
+    ${lpEigenBild(i, "lp-gb")}<div id="lpText">${LP_TEXT ? `<p class="lp-hin">Das Kapitel wird geladen …</p>` : lpLinkKnopf(i)}</div>
     <button class="lp-b voll${ok ? " ok" : ""}" id="lpOk" aria-pressed="${ok}"${LP_TEXT && !text ? " disabled" : ""}>${ok ? "✓ Gelesen" : "Als gelesen abhaken"}</button>
     ${lpHatQuiz(i) ? `<button class="lp-sek" data-go="lesequiz" data-arg="${i}"${ok ? "" : " disabled"}>${q ? "Quiz bestanden ✓ Noch einmal spielen" : ok ? "Zum Quiz: 5 Fragen" : "Quiz: erst nach dem Lesen"}</button>` : `<p class="lp-hin">Das Quiz zu diesem Kapitel folgt.</p>`}</div>`;
   wireGo();
