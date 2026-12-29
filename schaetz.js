@@ -9,7 +9,7 @@
    - 10.107: Eingetippte Zahl (S.szEntwurf) zählt bei Zeitablauf automatisch, auch wenn die App zwischendurch verlassen wurde.
    - 10.116: Auflösung der Vorwoche bleibt sichtbar, wenn montags schon die neue Frage läuft (Karte „Letzte Woche“ unter der neuen Frage,
      Animation + Preise beim ersten Öffnen, „!“ am Event-Ring). Vorher sah man sie nur So 20 Uhr bis Mo 7 Uhr.
-   - 10.260: neue Ansicht „Leuchttafel“, je Schritt nur eine Sache, eigene Zifferntasten.
+   - 10.261: neue Ansicht „Leuchttafel“, je Schritt nur eine Sache, eigene Zifferntasten.
    - Live ab Mo 7.12.2026 07:00 (SZ_START), Beta sofort. Ankündigung „Infografik“ einmal je Spieler, NEU an der Kachel bis 20.12. */
 const SZ_START = Date.UTC(2026, 11, 7, 6, 0, 0), SZ_NEU_BIS = Date.UTC(2026, 11, 20, 19, 0, 0);
 const SZ_TALENTE = [0, 30, 20, 10], SZ_MANNA_DABEI = 2, SZ_MANNA_NAH = 3, SZ_NAH = 0.1;
@@ -193,7 +193,7 @@ async function szKachel() {
 }
 
 /* ---------- Ansicht „schaetz“ ----------
-   10.260 „Leuchttafel“ (MiDo 29.12.2026: weniger ist mehr): je Schritt nur EINE Tafel – aufdecken · Zahl tippen (eigene Tasten statt Handytastatur) ·
+   10.261 „Leuchttafel“ (MiDo 29.12.2026: weniger ist mehr): je Schritt nur EINE Tafel – aufdecken · Zahl tippen (eigene Tasten statt Handytastatur) ·
    abgegeben · Auflösung. Keine Regelkästen, kein Countdown; die Vorwoche ist eine Zeile zum Aufklappen. */
 const szTafel = (html, f) => `<div class="szn-k"><header>${SZ_SYM(46)}<h1>Schätzfrage</h1>${f && f.t ? "<em>Test</em>" : ""}</header>${html}</div>`;
 const szGross = (v, e) => { const z = szZahl(v); return `<div class="szn-z${z.length > 6 ? " lang" : ""}"><b>${z}</b><i>${esc(e)}</i></div>`; };
