@@ -9,6 +9,7 @@
    - 10.107: Eingetippte Zahl (S.szEntwurf) zählt bei Zeitablauf automatisch, auch wenn die App zwischendurch verlassen wurde.
    - 10.116: Auflösung der Vorwoche bleibt sichtbar, wenn montags schon die neue Frage läuft (Karte „Letzte Woche“ unter der neuen Frage,
      Animation + Preise beim ersten Öffnen, „!“ am Event-Ring). Vorher sah man sie nur So 20 Uhr bis Mo 7 Uhr.
+   - 10.260: neue Ansicht „Leuchttafel“, je Schritt nur eine Sache, eigene Zifferntasten.
    - Live ab Mo 7.12.2026 07:00 (SZ_START), Beta sofort. Ankündigung „Infografik“ einmal je Spieler, NEU an der Kachel bis 20.12. */
 const SZ_START = Date.UTC(2026, 11, 7, 6, 0, 0), SZ_NEU_BIS = Date.UTC(2026, 11, 20, 19, 0, 0);
 const SZ_TALENTE = [0, 30, 20, 10], SZ_MANNA_DABEI = 2, SZ_MANNA_NAH = 3, SZ_NAH = 0.1;
@@ -191,54 +192,64 @@ async function szKachel() {
   }
 }
 
-/* ---------- Ansicht „schaetz“: schätzen · warten · Auflösung ---------- */
+/* ---------- Ansicht „schaetz“ ----------
+   10.260 „Leuchttafel“ (MiDo 29.12.2026: weniger ist mehr): je Schritt nur EINE Tafel – aufdecken · Zahl tippen (eigene Tasten statt Handytastatur) ·
+   abgegeben · Auflösung. Keine Regelkästen, kein Countdown; die Vorwoche ist eine Zeile zum Aufklappen. */
+const szTafel = (html, f) => `<div class="szn-k"><header>${SZ_SYM(46)}<h1>Schätzfrage</h1>${f && f.t ? "<em>Test</em>" : ""}</header>${html}</div>`;
+const szGross = (v, e) => { const z = szZahl(v); return `<div class="szn-z${z.length > 6 ? " lang" : ""}"><b>${z}</b><i>${esc(e)}</i></div>`; };
+const szHinweis = t => szTafel(`<p>${t}</p>`);
+/* „heute um 20 Uhr“ · „am Sonntag um 20 Uhr“ */
+function szWann(ms0) {
+  try {
+    const d = BQ_UHR.wand(ms0), h = BQ_UHR.wand(Date.now()), uhr = `um ${d.getHours()}${d.getMinutes() ? ":" + String(d.getMinutes()).padStart(2, "0") : ""} Uhr`;
+    return (d.toDateString() === h.toDateString() ? "heute " : `am ${["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"][d.getDay()]} `) + uhr;
+  } catch (e) { return szZeitText(ms0); }
+}
+/* neuer Inhalt; während die Uhr läuft (laeuft), ist nur die Frage zu sehen */
+function szZeigen(html, laeuft) {
+  const x = $("szInhalt"), z = screen.querySelector(".back"); if (!x) return;
+  if (z) z.style.display = laeuft ? "none" : "";
+  x.innerHTML = html;
+}
 VIEWS.schaetz = () => {
   if (!szFrei()) { go("home"); return; }
-  screen.innerHTML = `${backBtn("home", "Start")}<div class="sz-seite"><div class="sz-kopf">${SZ_SYM(52)}<div><h1 class="sz-h">Schätzfrage der Woche</h1><div class="sz-sub" id="szSub">wird geladen …</div></div></div><div id="szInhalt"><div class="card small muted">Einen Moment …</div></div></div>`;
+  screen.innerHTML = `${backBtn("home", "Start")}<div class="szn" id="szInhalt">${szHinweis("Einen Moment …")}</div>`;
   wireGo();
-  szSeiteFuellen().catch(() => { const x = $("szInhalt"); if (x) x.innerHTML = `<div class="card small muted">Die Schätzfrage konnte nicht geladen werden – bitte kurz mit dem Internet verbinden.</div>`; });
+  szSeiteFuellen().catch(() => szZeigen(szHinweis("Die Schätzfrage konnte nicht geladen werden. Bitte kurz mit dem Internet verbinden.")));
 };
 async function szSeiteFuellen() {
-  if (!S.lbName || S.offlineOnly) { $("szInhalt").innerHTML = `<div class="card small muted">Mitschätzen geht nur mit Eintrag in der Rangliste.</div>`; $("szSub").textContent = ""; return; }
+  if (!S.lbName || S.offlineOnly) { szZeigen(szHinweis("Mitschätzen geht nur mit Eintrag in der Rangliste.")); return; }
   const w = szWahl(await szListeHolen(true)); if (current !== "schaetz") return;
-  if (!w) { $("szSub").textContent = "Jeden Montag ab 7 Uhr eine neue Frage"; $("szInhalt").innerHTML = `<div class="card sz-leer">${SZ_SYM(64)}<p>Gerade läuft keine Schätzfrage.<br>Die nächste kommt am <b>Montag um 7 Uhr</b>.</p></div>`; return; }
-  const f = w.f, kw = f.t ? "Testfrage" : "KW " + (+f.wk.slice(6) || "");
+  if (!w) { szZeigen(szTafel(`<h2>Gerade Pause</h2><p>Die nächste Frage kommt am Montag um 7 Uhr.</p>`)); return; }
+  const f = w.f;
   if (w.lauf) {
-    $("szSub").textContent = `${kw} · Auflösung ${szZeitText(f.ende)}`;
-    const meine = await szMeineHolen(f.wk), n = await szAnzahlHolen(f.wk, true); if (current !== "schaetz") return;
-    const uhr = szLaufZeigen(f, meine, n);
+    const meine = await szMeineHolen(f.wk); if (current !== "schaetz") return;
+    const uhr = szLaufZeigen(f, meine);
     if (w.vor && !uhr) szVorwocheZeigen(w.vor).catch(() => {});
     return;
   }
-  $("szSub").textContent = `${kw} · aufgelöst ${szZeitText(f.ende)}`;
   const e = await szErgebnisHolen(f.wk); if (current !== "schaetz") return;
-  if (!e) { $("szInhalt").innerHTML = `<div class="card sz-leer">${SZ_SYM(64)}<p>Die Schätzungen werden gerade ausgewertet.<br><span class="small muted">Spätestens in einer halben Stunde ist die Auflösung da.</span></p></div>`; return; }
+  if (!e) { szZeigen(szTafel(`<h2>Wird ausgewertet</h2><p>Die Auflösung ist in spätestens einer halben Stunde da.</p>`, f)); return; }
   const ersteMal = !(S.szGesehen || []).includes(f.wk);
   if (ersteMal) { S.szGesehen = [...(S.szGesehen || []), f.wk].slice(-30); save(); rvSchaetz(f, e, () => szLohnPruefen(f.wk, e)); }
   else szLohnPruefen(f.wk, e);
-  $("szSub").textContent = `${kw} · aufgelöst ${szZeitText(f.ende)} · ${e.n} ${e.n === 1 ? "Schätzung" : "Schätzungen"}`;
-  $("szInhalt").innerHTML = szAufloesungHtml(e);
+  szZeigen(szTafel(szAntwortHtml(e), f) + szPlaetzeHtml(e));
 }
 /* laufende Frage: richtige Stufe zeigen; true = die 20-Sekunden-Uhr läuft gerade (dann nichts ablenkendes darunter) */
-function szLaufZeigen(f, meine, n) {
-  if (meine != null) { szWartenZeigen(f, meine, n); return false; }
-  const off = szOffen(f.wk); if (off) { szNachsendenZeigen(f, off, n); return false; }
+function szLaufZeigen(f, meine) {
+  if (meine != null) { szWartenZeigen(f, meine); return false; }
+  const off = szOffen(f.wk); if (off) { szNachsendenZeigen(f, off); return false; }
   const st = szVersuch(f.wk);
-  if (st && Date.now() > st + SZ_SEK * 1000 + SZ_GNADE) { const o = szEntwurfNehmen(f); if (o) { szNachsendenZeigen(f, o, n); szAbgeben(f, o.v); return true; } szUngueltigZeigen(f, n); return false; }
-  if (st) { szFrageZeigen(f, n, st); return true; }
-  szBereitZeigen(f, n); return false;
+  if (st && Date.now() > st + SZ_SEK * 1000 + SZ_GNADE) { const o = szEntwurfNehmen(f); if (o) { szNachsendenZeigen(f, o); szAbgeben(f, o.v); return true; } szUngueltigZeigen(f); return false; }
+  if (st) { szFrageZeigen(f, st); return true; }
+  szBereitZeigen(f); return false;
 }
-/* 10.116: Auflösung der Vorwoche unter der neuen Frage (aufklappbar); beim ersten Mal mit Animation und Preisen */
+/* 10.116: Auflösung der Vorwoche unter der neuen Frage (eine Zeile, aufklappbar); beim ersten Mal offen, mit Animation und Preisen */
 async function szVorwocheZeigen(vf) {
   const e = await szErgebnisHolen(vf.wk), box = $("szInhalt");
-  if (current !== "schaetz" || !box || $("szLauf") || box.querySelector(".sz-vw")) return;
-  const kw = vf.t ? "Testfrage" : "KW " + (+String(vf.wk).slice(6) || ""), ersteMal = !!e && !(S.szGesehen || []).includes(vf.wk);
-  const ich = e ? szListe(e).find(x => x.pid === S.pid) : null;
-  const unter = !e ? "" : ich ? `Du: Platz ${ich.pl}${ich.pl <= 3 ? " " + ["🥇", "🥈", "🥉"][ich.pl - 1] : ""} · ${szZahl(ich.w)} geschätzt` : `${e.n} ${e.n === 1 ? "Schätzung" : "Schätzungen"} · du warst nicht dabei`;
-  box.insertAdjacentHTML("beforeend", `<div class="sz-vw"><div class="sz-lt">Letzte Woche · ${kw}</div>${e
-    ? `<details class="sz-vw-k"${ersteMal ? " open" : ""}><summary><span class="sz-vw-ic">🏆</span><span class="sz-vw-t"><small>${esc(e.f)}</small><b>Antwort: ${szZahl(e.a)} ${esc(e.e)}</b><small>${unter}</small></span><span class="sz-vw-pf" aria-hidden="true">›</span></summary><div class="sz-vw-in">${szAufloesungHtml(e)}</div></details>`
-    : `<div class="card small muted">Die Auflösung von ${kw} wird gerade ausgewertet – spätestens in einer halben Stunde ist sie da.</div>`}</div>`);
-  if (!e) return;
+  if (!e || current !== "schaetz" || !box || $("szLauf") || box.querySelector(".szn-v")) return;
+  const ersteMal = !(S.szGesehen || []).includes(vf.wk), ich = szListe(e).find(x => x.pid === S.pid);
+  box.insertAdjacentHTML("beforeend", `<details class="szn-v"${ersteMal ? " open" : ""}><summary><span>Letzte Woche: <b>${szZahl(e.a)} ${esc(e.e)}</b>${ich ? ` · Du: <b>Platz ${ich.pl}</b>` : ""}</span><i aria-hidden="true">›</i></summary><div class="szn-vi"><div class="szn-va">${szAntwortHtml(e)}</div>${szPlaetzeHtml(e)}</div></details>`);
   if (ersteMal && !document.querySelector(".modal, .sm-ov, .rv-ov")) { S.szGesehen = [...(S.szGesehen || []), vf.wk].slice(-30); save(); rvSchaetz(vf, e, () => szLohnPruefen(vf.wk, e)); }
   else szLohnPruefen(vf.wk, e);
 }
@@ -271,139 +282,111 @@ async function szAbgeben(f, v) {
   toast(`${SZ_SYM(34)}<div><b>Schätzung abgegeben!</b><div class="small muted">${szZahl(v)} ${esc(f.e)} · Auflösung ${szZeitText(f.ende)}</div></div>`);
   go("schaetz");
 }
-const szWer = (n, f) => `<p class="sz-wer">👥 ${n != null ? `${n} ${n === 1 ? "hat" : "haben"} schon geschätzt` : "Die anderen schätzen noch"} – was, bleibt bis zur Auflösung ${f.t ? "" : "am Sonntag "}geheim.</p>`;
-
-/* Schritt 1: Bereit? – Frage noch verdeckt */
-function szBereitZeigen(f, n) {
+/* Schritt 1: Frage noch verdeckt */
+function szBereitZeigen(f) {
   szUhrStopp();
-  $("szInhalt").innerHTML = `<div class="card sz-bereit">
-      <div class="sz-b-uhr" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg"/></svg><b>${SZ_SEK}</b><small>Sek.</small></div>
-      <h2>Bereit für die Frage?</h2>
-      <div class="sz-regeln">
-        <div style="--c:#ff9f5a"><span>⏱</span><p><b>${SZ_SEK} Sekunden</b> für deine Zahl – die Uhr startet, sobald die Frage aufgedeckt ist.</p></div>
-        <div style="--c:#7fc8ff"><span>1×</span><p><b>Ein Versuch</b> pro Woche. Deine Zahl kannst du danach nicht mehr ändern.</p></div>
-        <div style="--c:#ff6b7a"><span>✕</span><p><b>Eingetippt zählt!</b> Auch ohne „Abgeben“ gilt deine Zahl, wenn die Zeit um ist. Ohne Zahl ist die Runde ungültig.</p></div>
-      </div>
-      <button class="btn primary sz-los sz-aufdecken" id="szAuf">Frage aufdecken · Uhr startet</button>
-    </div>${szWer(n, f)}`;
+  szZeigen(szTafel(`<h2>Schätz mal!</h2><p>${SZ_SEK} Sekunden. Ein Versuch.</p><button class="szn-b" id="szAuf">Frage aufdecken</button>`, f));
   $("szAuf").onclick = () => {
     if (szVersuch(f.wk)) { szSeiteFuellen().catch(() => {}); return; }
     try { SFX.tap(); } catch (e) {}
     const st = Date.now(); S.szV = Object.assign({}, S.szV || {}, { [f.wk]: st });
     const ks = Object.keys(S.szV).sort(); if (ks.length > 30) ks.slice(0, ks.length - 30).forEach(k => delete S.szV[k]);
     save(); try { cloudSync(true); } catch (e) {}
-    szFrageZeigen(f, n, st);
+    szFrageZeigen(f, st);
   };
 }
-/* Schritt 2: Frage mit laufender Uhr */
-function szFrageZeigen(f, n, st) {
+/* Schritt 2: Frage mit laufender Uhr und eigenen Zifferntasten (am PC geht auch die Tastatur) */
+function szFrageZeigen(f, st) {
   szUhrStopp();
-  const bis = st + SZ_SEK * 1000;
-  $("szInhalt").innerHTML = `<div class="card sz-karte sz-lauf" id="szLauf">
-      <div class="sz-tz"><span class="sz-tz-p" id="szTzP">⏱ <b id="szSek">${SZ_SEK}</b> Sek.</span><span class="sz-tz-bar"><i id="szTzBar"></i></span></div>
-      <div class="sz-frage">${esc(f.f)}</div><span class="sz-einh">in ${esc(f.e)}</span>
-      <label class="sz-feld"><input id="szWert" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Deine Schätzung in ${esc(f.e)}"><i>${esc(f.e)}</i></label>
-      <button class="btn primary sz-los" id="szLos" disabled>Schätzung abgeben</button><p class="sz-hinw">Bei Zeitablauf zählt die eingetippte Zahl automatisch.</p></div>`;
-  const inp = $("szWert"), los = $("szLos"), karte = $("szLauf");
-  const lesen = () => { const z = String(inp.value).replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 10); return z ? Math.min(1e9, +z) : null; };
-  inp.oninput = () => { const v = lesen(); inp.value = v == null ? "" : szZahl(v); los.disabled = v == null;
-    if (!fertig && Date.now() <= bis + SZ_GNADE) { S.szEntwurf = v == null ? null : { wk: f.wk, v, z: Date.now() }; save(); } };
-  inp.onkeydown = ev => { if (ev.key === "Enter" && !los.disabled) los.click(); };
-  let fertig = false, zuletzt = -1;
-  const alt = szEntwurf(f.wk); if (alt) { inp.value = szZahl(alt.v); los.disabled = false; }
+  const bis = st + SZ_SEK * 1000, taste = (k, t = k, kl = "", l = "") => `<button data-t="${k}"${kl ? ` class="${kl}"` : ""}${l ? ` aria-label="${l}"` : ""}>${t}</button>`;
+  szZeigen(`<div class="szn-k szn-lauf" id="szLauf">
+      <div class="szn-uhr"><span><i id="szTzBar"></i></span><b id="szSek">${SZ_SEK}</b></div>
+      <p class="szn-f">${esc(f.f)}</p>
+      <div class="szn-z leer" id="szWert" role="status"><b>0</b><i>${esc(f.e)}</i></div>
+      <div class="szn-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => taste(n)).join("")}${taste("weg", "⌫", "weg", "Letzte Ziffer löschen")}${taste(0)}${taste("los", "Fertig", "los")}</div></div>`, true);
+  try { window.scrollTo(0, 0); } catch (e) {}
+  const karte = $("szLauf"), feld = $("szWert"), los = karte.querySelector(".los");
+  const alt = szEntwurf(f.wk); let z = alt ? String(alt.v) : "", fertig = false, zuletzt = -1;
+  const wert = () => z === "" ? null : Math.min(1e9, +z);
+  const zeigen = () => { const t = szZahl(wert() || 0); feld.firstElementChild.textContent = t; feld.classList.toggle("leer", z === ""); feld.classList.toggle("lang", t.length > 6); los.disabled = z === ""; };
+  const sperren = t => { karte.querySelectorAll("button").forEach(b => { b.disabled = true; }); los.textContent = t; };
   const ablauf = () => {
-    if (fertig) return; fertig = true; szUhrStopp(); try { inp.blur(); } catch (e) {}
+    if (fertig) return; fertig = true; szUhrStopp();
     const o = szEntwurfNehmen(f);
-    if (o) { inp.disabled = true; los.disabled = true; los.textContent = "Zeit um – deine Zahl wird gesendet …"; szAbgeben(f, o.v); return; }
+    if (o) { sperren("Sendet …"); szAbgeben(f, o.v); return; }
     try { SFX.wrong(); } catch (e) {}
-    szUngueltigZeigen(f, n, true);
+    szUngueltigZeigen(f);
   };
-  los.onclick = () => {
-    const v = lesen(); if (v == null || fertig) return;
+  const druck = k => {
+    if (fertig) return;
     if (Date.now() > bis + SZ_GNADE) { ablauf(); return; }
-    fertig = true; szUhrStopp(); los.disabled = true; los.textContent = "Wird gesendet …"; inp.disabled = true;
-    S.szOffen = { wk: f.wk, v, z: Date.now() }; S.szEntwurf = null; save();
-    szAbgeben(f, v);
+    if (k === "los") {
+      const v = wert(); if (v == null) return;
+      fertig = true; szUhrStopp(); sperren("Sendet …");
+      S.szOffen = { wk: f.wk, v, z: Date.now() }; S.szEntwurf = null; save(); szAbgeben(f, v); return;
+    }
+    if (k === "weg") z = z.slice(0, -1); else if (z.length < 9) z = (z + k).replace(/^0+(?=\d)/, "");
+    try { SFX.tap(); } catch (e) {}
+    zeigen(); const v = wert(); S.szEntwurf = v == null ? null : { wk: f.wk, v, z: Date.now() }; save();
   };
+  karte.querySelectorAll("[data-t]").forEach(b => b.onclick = () => druck(b.dataset.t));
+  const tasten = ev => {
+    if (!document.body.contains(karte)) { document.removeEventListener("keydown", tasten); return; }
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const k = /^\d$/.test(ev.key) ? ev.key : ev.key === "Backspace" ? "weg" : ev.key === "Enter" ? "los" : ""; if (k) { ev.preventDefault(); druck(k); }
+  };
+  document.addEventListener("keydown", tasten);
+  zeigen();
   const tick = () => {
     if (fertig) return;
     if (current !== "schaetz" || !document.body.contains(karte)) { szUhrStopp(); return; }
     const rest = bis - Date.now(), sek = Math.max(0, Math.ceil(rest / 1000)), anteil = Math.max(0, Math.min(1, rest / (SZ_SEK * 1000)));
-    $("szSek").textContent = sek; $("szTzBar").style.width = (anteil * 100).toFixed(1) + "%";
+    $("szSek").textContent = sek; $("szTzBar").style.transform = `scaleX(${anteil.toFixed(3)})`;
     karte.classList.toggle("knapp", sek <= 10 && sek > 5); karte.classList.toggle("eng", sek <= 5);
     if (sek !== zuletzt) { if (sek <= 5 && sek > 0 && zuletzt !== -1) { try { SFX.tick(); } catch (e) {} } zuletzt = sek; }
-    if (rest <= 0) setTimeout(() => { if (!fertig && Date.now() > bis + SZ_GNADE) ablauf(); }, SZ_GNADE + 20);
+    if (rest <= 0) setTimeout(() => { if (!fertig && current === "schaetz" && document.body.contains(karte) && Date.now() > bis + SZ_GNADE) ablauf(); }, SZ_GNADE + 20);
   };
   tick(); szUhrT = setInterval(tick, 100);
-  setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
 }
 /* Rechtzeitig getippt, aber nicht angekommen → ohne Uhr nachsenden */
-function szNachsendenZeigen(f, off, n) {
+function szNachsendenZeigen(f, off) {
   szUhrStopp();
-  $("szInhalt").innerHTML = `<div class="card sz-karte"><div class="sz-frage">${esc(f.f)}</div>
-      <div class="sz-deine"><small>Deine Schätzung (rechtzeitig getippt${off.auto ? " · zählt automatisch" : ""})</small><b>${szZahl(off.v)}</b><i>${esc(f.e)}</i></div>
-      <button class="btn primary sz-los" id="szNach">Jetzt senden</button><p class="sz-hinw">Sie ist noch nicht angekommen – bitte mit dem Internet verbinden.</p></div>${szWer(n, f)}`;
-  $("szNach").onclick = () => { const b = $("szNach"); b.disabled = true; b.textContent = "Wird gesendet …"; szAbgeben(f, off.v); };
+  szZeigen(szTafel(`<p class="szn-f k">${esc(f.f)}</p>${szGross(off.v, f.e)}<p>Deine Zahl ist gemerkt, aber noch nicht gesendet.</p><button class="szn-b" id="szNach">Jetzt senden</button>`, f));
+  $("szNach").onclick = () => { const b = $("szNach"); b.disabled = true; b.textContent = "Sendet …"; szAbgeben(f, off.v); };
 }
-/* Uhr abgelaufen → Runde ungültig */
-function szUngueltigZeigen(f, n, eben) {
+/* Uhr abgelaufen, keine Zahl getippt → diese Woche keine Schätzung */
+function szUngueltigZeigen(f) {
+  szZeigen(szTafel(`<p class="szn-f k">${esc(f.f)}</p><h2>Zeit abgelaufen</h2><p>Auflösung ${szWann(f.ende)}</p>`, f));
+  szEndeAbwarten(f);
+}
+/* Schätzung abgegeben */
+function szWartenZeigen(f, meine) {
+  szZeigen(szTafel(`<p class="szn-f k">${esc(f.f)}</p>${szGross(meine, f.e)}<div class="szn-ok">✓ Abgegeben</div><p>Auflösung ${szWann(f.ende)}</p>`, f));
+  szEndeAbwarten(f);
+}
+/* offene Seite: am Ende der Frage von selbst zur Auflösung wechseln */
+function szEndeAbwarten(f) {
   szUhrStopp();
-  $("szInhalt").innerHTML = `<div class="sz-band aus${eben ? " frisch" : ""}"><span class="sz-band-ic">⏱</span><div><b>Zeit abgelaufen</b><small>Runde ungültig – diese Woche keine Schätzung</small></div></div>
-    <div class="card sz-karte sz-ung"><div class="sz-frage">${esc(f.f)}</div><p class="sz-hinw">Es wurde keine Zahl eingetippt. Ein neuer Versuch ist erst mit der nächsten Frage möglich.</p></div>
-    ${szUhrKarte(f, "Die Auflösung kannst du trotzdem ansehen")}${szWer(n, f)}`;
-  szCountdownStarten(f);
+  szUhrT = setInterval(() => {
+    if (current !== "schaetz" || !$("szInhalt")) { szUhrStopp(); return; }
+    if (Date.now() > f.ende + 1500) { szUhrStopp(); szSeiteFuellen().catch(() => {}); }
+  }, 1000);
 }
-/* Schätzung abgegeben → klare Statusseite mit Countdown zur Auflösung */
-function szWartenZeigen(f, meine, n) {
-  szUhrStopp();
-  const z = (S.szZ || {})[f.wk];
-  $("szInhalt").innerHTML = `<div class="sz-band ja"><span class="sz-band-ic">✓</span><div><b>Du hast schon geschätzt</b><small>Diese Woche bist du dabei – viel Glück!</small></div></div>
-    <div class="card sz-karte sz-warten"><div class="sz-frage">${esc(f.f)}</div>
-      <div class="sz-deine"><small>Deine Schätzung</small><b>${szZahl(meine)}</b><i>${esc(f.e)}</i></div>
-      <p class="sz-hinw">🔒 Festgelegt${z ? " · abgegeben " + szZeitText(z) : ""}</p></div>
-    ${szUhrKarte(f, "Dann siehst du Antwort, Podest und alle Schätzungen")}
-    <div class="sz-weg"><span class="ok">✓<small>Geschätzt</small></span><i></i><span class="jetzt">⏳<small>Warten</small></span><i></i><span>🏆<small>Auflösung</small></span>${f.t ? "" : `<i></i><span>📅<small>Neue Frage Mo</small></span>`}</div>
-    ${szWer(n, f)}`;
-  szCountdownStarten(f);
+/* Auflösung, oberer Teil: Frage, Antwort, eigener Platz */
+function szAntwortHtml(e) {
+  const ich = szListe(e).find(x => x.pid === S.pid), info = [e.s, e.i].filter(Boolean).map(esc).join(" · ");
+  return `<p class="szn-f k">${esc(e.f)}</p>${szGross(e.a, e.e)}${ich ? `<div class="szn-ok">Du: Platz ${ich.pl}${ich.pl <= 3 && !e.t ? " · " + ["Goldkrug", "Silberkrug", "Bronzekrug"][ich.pl - 1] : ""}</div>` : ""}${info ? `<p class="szn-i">${info}</p>` : ""}`;
 }
-function szUhrKarte(f, unter) {
-  return `<div class="sz-auf"><div class="sz-auf-k"><span class="sz-auf-ic">🏆</span><div><small>Auflösung</small><b>${szZeitText(f.ende)}</b></div></div>
-    <div class="sz-cd" id="szCd" role="timer" aria-live="off"></div>
-    <div class="sz-wb"><i id="szWb"></i></div><div class="sz-wb-l"><span>${f.t ? "Start" : "Mo 7 Uhr"}</span><span>${f.t ? "Ende" : "So 20 Uhr"}</span></div>
-    <p class="sz-auf-u">${unter}</p></div>`;
-}
-function szCountdownStarten(f) {
-  const z = () => {
-    const el = $("szCd"); if (!el || current !== "schaetz") { szUhrStopp(); return; }
-    const t = Math.max(0, f.ende - Date.now()), T = Math.floor(t / 864e5), H = Math.floor(t / 36e5) % 24, M = Math.floor(t / 6e4) % 60, Sk = Math.floor(t / 1e3) % 60;
-    const teile = T > 0 ? [[T, T === 1 ? "Tag" : "Tage"], [H, "Std."], [M, "Min."]] : [[H, "Std."], [M, "Min."], [Sk, "Sek."]];
-    el.innerHTML = teile.map(([v, l]) => `<span><b>${String(v).padStart(2, "0")}</b><small>${l}</small></span>`).join("");
-    const g = Math.max(1, f.ende - f.start), w = $("szWb"); if (w) w.style.width = Math.max(2, Math.min(100, (Date.now() - f.start) / g * 100)).toFixed(1) + "%";
-    if (t <= 0) { szUhrStopp(); setTimeout(() => { if (current === "schaetz") szSeiteFuellen().catch(() => {}); }, 1500); }
-  };
-  szUhrStopp(); z(); szUhrT = setInterval(z, 1000);
-}
-function szAufloesungHtml(e) {
-  const l = szListe(e), ich = l.find(x => x.pid === S.pid), plN = p => l.filter(x => x.pl === p);
-  const av = (x, gr) => `<span class="sz-av${x.pid === S.pid ? " ich" : ""}" style="--c:${szFarbe(x.pid)}${gr ? ";width:" + gr + "px;height:" + gr + "px" : ""}">${esc(szIni(x.name))}</span>`;
-  const preis = p => e.t ? "Test – ohne Preise" : p === 1 ? `Goldkrug · ${SZ_TALENTE[1]} T<br>Titel „Schätzmeister“` : p === 2 ? `Silberkrug · ${SZ_TALENTE[2]} T` : `Bronzekrug · ${SZ_TALENTE[3]} T`;
-  const platz = p => { const g = plN(p); if (!g.length) return `<div class="sz-p sz-p${p} leer"><div class="sz-r">${p}</div><div class="sz-w">–</div></div>`;
-    /* 10.117 (Michaels Vorgabe): bei Gleichstand ALLE Namen auf dem Podest, kein „u. 3 weitere“ */
-    const namen = g.map(x => `<span${x.pid === S.pid ? ' class="ich"' : ""}>${esc(x.name)}</span>`).join("");
-    const werte = [...new Set(g.map(x => x.w))].map(szZahl).join(" / ");
-    return `<div class="sz-p sz-p${p}"><div class="sz-avs${g.length > 3 ? " viele" : ""}">${g.map(x => av(x, g.length > 3 ? 24 : g.length > 1 ? 30 : 34)).join("")}</div><div class="sz-r">${p}</div><div class="sz-n">${namen}</div>
-      <div class="sz-w">${werte} · ${g.length > 1 ? "je " : ""}± ${szZahl(g[0].d)}</div><div class="sz-krug">${preis(p)}</div></div>`; };
-  const dG = e.med == null ? null : Math.abs(e.med - e.a);
-  const zeilen = l.map(x => { const med = x.pl <= 3 ? ["🥇", "🥈", "🥉"][x.pl - 1] : x.pl, bw = Math.max(4, 100 - (e.a ? Math.min(100, x.d / Math.max(1, e.a) * 100) : x.d ? 100 : 0));
-    return `<div class="sz-li${x.pid === S.pid ? " ich" : ""}"><span class="sz-pl">${med}</span><span><b>${esc(x.name)}</b><span class="sz-bar"><i style="width:${bw}%${x.pl <= 3 ? ";background:#f2c14e" : ""}"></i></span></span><span class="sz-wt">${szZahl(x.w)}</span><span class="sz-ab">${x.d ? "± " + szZahl(x.d) : "genau!"}</span></div>`; });
-  if (dG != null) { const i = l.findIndex(x => x.d > dG); const g = `<div class="sz-li sz-gem"><span class="sz-pl">◆</span><span><b>Gemeinde</b><small>Mitte aller Schätzungen</small></span><span class="sz-wt">${szZahl(e.med)}</span><span class="sz-ab">${dG ? "± " + szZahl(dG) : "genau!"}</span></div>`; zeilen.splice(i < 0 ? zeilen.length : i, 0, g); }
-  const gemText = dG == null ? "" : dG === 0 ? "Die Mitte aller Schätzungen lag genau richtig!" : l.length && dG <= l[0].d ? `Die Mitte aller Schätzungen lag nur ${szZahl(dG)} ${esc(e.e)} daneben – so gut wie Platz 1!` : `Die Mitte aller Schätzungen lag ${szZahl(dG)} ${esc(e.e)} daneben.`;
-  const meinGewinn = ich ? (e.t ? `Du: Platz ${ich.pl} · Testfrage ohne Preise` : `Du: Platz ${ich.pl}${ich.pl <= 3 ? " · " + ["Goldkrug", "Silberkrug", "Bronzekrug"][ich.pl - 1] + ", " + SZ_TALENTE[ich.pl] + " Talente" : ""}, +${SZ_MANNA_DABEI}${e.a > 0 && ich.d <= e.a * SZ_NAH ? "+" + SZ_MANNA_NAH : ""} Manna`) : "Du hast diesmal nicht mitgeschätzt.";
-  return `<div class="sz-antw"><small>${esc(e.f)}</small><div class="sz-z">${szZahl(e.a)} <i>${esc(e.e)}</i></div>${e.s ? `<div class="sz-st">${esc(e.s)}</div>` : ""}${e.i ? `<p>${esc(e.i)}</p>` : ""}</div>
-    ${l.length ? `<div class="sz-pod">${platz(2)}${platz(1)}${platz(3)}</div>` : `<div class="card small muted">Diesmal hat niemand geschätzt.</div>`}
-    ${dG != null ? `<div class="sz-gemz"><span class="sz-d"></span><div><b>Gemeinde-Schätzung: ${szZahl(e.med)}</b><small>${gemText}</small></div></div>` : ""}
-    <p class="sz-ich">${meinGewinn}</p>
-    ${l.length ? `<div class="sz-lt">Alle Schätzungen</div><div class="sz-liste">${zeilen.join("")}</div>` : ""}`;
+/* darunter: Podest (10.117, Michaels Vorgabe: bei Gleichstand ALLE Namen) und alle Schätzungen samt Gemeinde zum Aufklappen */
+function szPlaetzeHtml(e) {
+  const l = szListe(e); if (!l.length) return `<p class="szn-i">Diesmal hat niemand geschätzt.</p>`;
+  const wer = x => `<b${x.pid === S.pid ? ' class="ich"' : ""}>${esc(x.name)}</b>`;
+  const platz = p => { const g = l.filter(x => x.pl === p); return `<div class="p${p}"><em>${p}</em>${g.length ? g.map(wer).join("") + `<small>${[...new Set(g.map(x => x.w))].map(szZahl).join(" / ")}</small>` : "<small>–</small>"}</div>`; };
+  const zeile = (nr, name, w, d, kl) => `<div class="szn-li${kl}"><span>${nr}</span>${name}<span>${szZahl(w)}</span><small>${d ? "± " + szZahl(d) : "genau!"}</small></div>`;
+  const zeilen = l.map(x => zeile(x.pl, `<b>${esc(x.name)}</b>`, x.w, x.d, x.pid === S.pid ? " ich" : ""));
+  if (e.med != null) { const d = Math.abs(e.med - e.a), i = l.findIndex(x => x.d > d); zeilen.splice(i < 0 ? zeilen.length : i, 0, zeile("◆", "<b>Gemeinde (Mitte)</b>", e.med, d, " gem")); }
+  return `<div class="szn-pod">${platz(2)}${platz(1)}${platz(3)}</div>
+    <details class="szn-v"><summary><span><b>${l.length === 1 ? "Eine Schätzung" : `Alle ${l.length} Schätzungen`}</b></span><i aria-hidden="true">›</i></summary><div class="szn-vi">${zeilen.join("")}</div></details>`;
 }
 
 /* ---------- Ankündigung (Infografik), einmal je Spieler ---------- */
