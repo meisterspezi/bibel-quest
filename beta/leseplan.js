@@ -55,9 +55,9 @@ function lpDran() {
    10.187 (MiDo): Hier wird nicht abgehakt. Ein Tipp öffnet das Kapitel, der Haken kommt nach dem Lesen am Ende des Textes.
    d = { k: Zeile oben, i: Kapitel } oder { k, t } an Tagen ohne Kapitel */
 const LP_SCHLOSS = `<svg viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="9" width="16" height="12" rx="3" fill="#cfd6ff"/><path d="M5.5 9V6.500a4.500 4.500 0 0 1 9 0V9" fill="none" stroke="#cfd6ff" stroke-width="2.600"/></svg>`.replace(/(\.\d)00/g, "$1");
-/* 10.211: eigenes Bild je Kapitel (MiDo 27.12.2026), lesebilder/k<Nr>.webp in der Reihenfolge des Plans. So viele Kapitel haben schon eines, die übrigen
+/* 10.211: eigenes Bild je Kapitel (MiDo 27.12.2026), lesebilder/k<Nr>.webp in der Reihenfolge des Plans. Seit 10.259 haben alle 260 eines, die übrigen
    zeigen das bisherige Bild. Es liegt auch darunter, falls das neue offline noch fehlt. Das Bild vom nächsten Kapitel wird schon geladen. */
-const LP_BILDER_BIS = 41;
+const LP_BILDER_BIS = 260;
 /* 10.258 (MiDo 29.12.): Bild auch in der Wochenliste und groß über dem Bibeltext, nur bei Kapiteln mit eigenem Bild */
 const lpEigenBild = (i, kl) => i < LP_BILDER_BIS ? `<i class="${kl}" style="background-image:${lpBildCss(i)}" aria-hidden="true"></i>` : "";
 function lpBildCss(i) {
