@@ -186,7 +186,7 @@ async function szKachel() {
   const ich = e ? szListe(e).find(x => x.pid === S.pid) : null, neu = Date.now() < SZ_NEU_BIS;
   /* 10.53: als Medaillon */
   { const verpasst = w.lauf && meine == null && szVerpasst(f.wk), offen = w.lauf && meine == null && !verpasst, wartet = w.lauf ? offen || vorNeu : !!(e && !(S.szGesehen || []).includes(f.wk));
-    evSetzen("sz", { ord: 2, farbe: "#ff9f5a", sym: SZ_SYM(46), titel: "Schätzfrage",
+    evSetzen("sz", { ord: 2, farbe: "#ff8ac4", sym: SZ_SYM(46), titel: "Schätzfrage",
       oben: EV_WOCHE, sub: vorNeu && !offen ? "Auflösung!" : w.lauf ? evRest(szResttage(f.ende)) : e ? (wartet ? "Auflösung!" : ich ? `Platz ${ich.pl}` : "Ergebnis ansehen") : "wird ausgewertet",
       grau: !wartet, neu, klick: () => go("schaetz") });
   }
