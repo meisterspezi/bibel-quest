@@ -2114,8 +2114,8 @@ function rbGesehen() { const j = rbJahr(), m = smInit(); if (j && m.rb.p !== j) 
 function rbEv() {
   const jahr = rbJahr(); if (!jahr || !S.lbName || current !== "home") return 0;
   const m = smInit();
-  const rest = dayNum(`${jahr}-12-31`) - edTag() + 1; /* 10.123, 10.179: ab 29.12. „noch 3 Tage“ als rote Bubble am Ring */
-  if (typeof evSetzen === "function") evSetzen("rb", { ord: 0.5, farbe: "#b38cff", sym: SM_ALBUM_SVG, titel: "Bibeljahr", sub: rest > 0 && rest <= 3 ? `noch ${rest} ${rest === 1 ? "Tag" : "Tage"}` : String(jahr), grau: m.rb.p === jahr || m.rb.g === jahr, neu: m.rb.p !== jahr && !(rest > 0 && rest <= 3), klick: () => { rbSeite = 0; go("rueckblick"); } }); /* 10.75: direkt in den Rückblick */
+  const rest = dayNum(`${jahr}-12-31`) - edTag(); /* 10.265: Tage bis zum 31.12., ab 28.12. sichtbar (noch 3 Tage), am 31.12. „nur noch heute“ */
+  if (typeof evSetzen === "function") evSetzen("rb", { ord: 0.5, farbe: "#b38cff", sym: SM_ALBUM_SVG, titel: "Bibeljahr", sub: rest >= 0 && rest <= 3 ? restTage(rest) : String(jahr), grau: m.rb.p === jahr || m.rb.g === jahr, neu: m.rb.p !== jahr && !(rest >= 0 && rest <= 3), klick: () => { rbSeite = 0; go("rueckblick"); } }); /* 10.75: direkt in den Rückblick */
   return jahr;
 }
 /* ---------- 10.76: Start des Bibeljahrs (26.12. 0 Uhr) – einmalige Infografik beim ersten Öffnen, danach fliegt das Symbol in die Kopfzeile ---------- */
