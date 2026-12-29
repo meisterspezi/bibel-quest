@@ -1991,11 +1991,13 @@ function tbDuSetzen() { let a = 0, b = 0; try { a = duFuerMich().length; b = duF
 const ED_NEU_TAGE = 14, ED_REST_TAGE = 7;
 const ED_STERN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3l-5.9 3.1 1.2-6.5L2.5 9.3l6.6-.9z" fill="#ffe27a" stroke="#1b2a55" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.6 9.6l1.6-.3" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></svg>`;
 function edLaufend() {
-  try { const t = edTag(); for (const id of ED_REIHE) { const z = edFensterBei(id, t); if (z && EDITIONEN[id]) return { id, E: EDITIONEN[id], z, t, key: id + "-" + z.jahr, rest: z.bis - t + 1, seit: t - z.von }; } } catch (e) {}
+  try { const t = edTag(); for (const id of ED_REIHE) { const z = edFensterBei(id, t); if (z && EDITIONEN[id]) return { id, E: EDITIONEN[id], z, t, key: id + "-" + z.jahr, rest: z.bis - t, seit: t - z.von }; } } catch (e) {}
   return null;
 }
 const edBisText = z => { const d = datumVon(z.bis); return `${d.getDate()}. ${MONATE[d.getMonth()]}`; };
-const edRestText = L => L.rest <= 1 ? "letzter Tag" : `noch ${L.rest} Tage`;
+/* 10.265 (MiDo 29.12.2026): Resttage überall gleich – gezählt wird von heute bis zum letzten Tag (29. → 31. = „noch 2 Tage“), am letzten Tag „nur noch heute“ */
+function restTage(n) { return n <= 0 ? "nur noch heute" : `noch ${n} ${n === 1 ? "Tag" : "Tage"}`; }
+const edRestText = L => restTage(L.rest);
 function edMerkLesen() { try { const o = JSON.parse(localStorage.getItem(LS + ":edneu") || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
 const edGemerkt = (feld, key) => (edMerkLesen()[feld] || []).includes(key);
 function edMerken(feld, key) { try { const o = edMerkLesen(), l = (o[feld] || []).filter(k => k !== key); l.push(key); o[feld] = l.slice(-8); localStorage.setItem(LS + ":edneu", JSON.stringify(o)); } catch (e) {} }
@@ -5684,7 +5686,7 @@ const bwAufloesWoche = () => { const d = BQ_UHR.kalDatum(); return d.getDay() ==
 /* Woche für die Wochen-Rangliste: in der Pause die aufgelöste Woche (Montag 0–7 Uhr sonst leer) */
 const bwAnzeigeWoche = () => (bwPause() ? bwAufloesWoche() : weekKey());
 const bwNeuText = n => (bwPause() ? "Neue Fragen Mo 7 Uhr" : `Neue Fragen in ${n} ${n === 1 ? "Tag" : "Tagen"}`);
-const bibWocheTage = () => { const d = BQ_UHR.kalDatum(), wt = (d.getDay() + 6) % 7; return 7 - wt; }; // inkl. heute bis Sonntag
+const bibWocheTage = () => { const d = BQ_UHR.kalDatum(), wt = (d.getDay() + 6) % 7; return 6 - wt; }; // von heute bis Sonntag (am Sonntag 0)
 
 /* Fragen aus dem Startwert: Auswahl, Antwort-Reihenfolge und die Joker-Ergebnisse sind für alle gleich */
 /* stand: Kalenderwoche, aus deren Fragenpool gezogen wird (Duell: Woche der Herausforderung) – neue Fragen mit ab: … ändern so keine alten Runden */
@@ -6047,9 +6049,9 @@ function bibInfoLeiste() {
   const sieger = v && v.length ? v.filter(r => r.p === v[0].p) : [];
   const vor = sieger.length ? `Letzte Woche: ${sieger.slice(0, 2).map(r => esc(r.name)).join(", ")}${sieger.length > 2 ? " u. a." : ""} · ${pkt(sieger[0].p)}` : "";
   if (!online) return leiste("crown", "Wochenrunde", "Nur mit Eintrag in der Rangliste", "");
-  if (bibWocheGespielt()) return leiste("crown", "Deine Runde", vor || bwNeuText(n), wert(pkt(S.bwP)));
+  if (bibWocheGespielt()) return leiste("crown", "Deine Runde", vor || bwNeuText(n + 1), wert(pkt(S.bwP)));
   if (bwPause()) return leiste("crown", "Aufgelöst", vor || "Neue Fragen Mo 7 Uhr", "");
-  return leiste("crown", "Wochenrunde", vor || `1 Versuch · noch ${n} ${n === 1 ? "Tag" : "Tage"}`, `<button class="bi-los" id="bwLos">${svg("biblionaer")}Spielen</button>`);
+  return leiste("crown", "Wochenrunde", vor || `1 Versuch · ${restTage(n)}`, `<button class="bi-los" id="bwLos">${svg("biblionaer")}Spielen</button>`);
 }
 function bibWocheKarte() {
   const online = !!(S.lbName && !S.offlineOnly);
@@ -6058,9 +6060,9 @@ function bibWocheKarte() {
   const vor = sieger.length ? `<div class="bw-vor">${svg("crown", "#f2c14e")}<span>Letzte Woche: <b>${sieger.slice(0, 3).map(r => esc(r.name)).join(", ")}</b>${sieger.length > 3 ? " u. a." : ""} · ${pkt(sieger[0].p)}</span></div>` : "";
   const n = bibWocheTage();
   const knopf = !online ? `<p class="small muted" style="margin:0">Für die Wochenrunde brauchst du einen Eintrag in der Gemeinde-Rangliste.</p>`
-    : bibWocheGespielt() ? `<div class="bw-ich"><span>Deine Runde</span><b>${pkt(S.bwP)}</b><small>${bwNeuText(n)}</small></div>`
+    : bibWocheGespielt() ? `<div class="bw-ich"><span>Deine Runde</span><b>${pkt(S.bwP)}</b><small>${bwNeuText(n + 1)}</small></div>`
     : bwPause() ? `<div class="bw-ich"><span>Aufgelöst</span><b>👑</b><small>Neue Fragen Mo 7 Uhr</small></div>`
-    : `<button class="btn primary bw-los" id="bwLos">${svg("biblionaer")} Wochenrunde spielen</button><span class="small muted">1 Versuch · noch ${n} ${n === 1 ? "Tag" : "Tage"}</span>`;
+    : `<button class="btn primary bw-los" id="bwLos">${svg("biblionaer")} Wochenrunde spielen</button><span class="small muted">1 Versuch · ${restTage(n)}</span>`;
   return `<div class="card bw-karte">${knopf}${vor}</div>`;
 }
 
@@ -6393,7 +6395,7 @@ VIEWS.bib = () => {
         : `<div class="bq4-woche aus"><span class="bq4-kr">${eN.sym}</span><span><b>Biblionär der Woche</b><small>die Runden sind vorbei</small></span><span></span></div>`)
     : !wocheAn
     ? `<div class="bq4-woche aus"><span class="bq4-kr">${svg("crown")}</span><span><b>Biblionär der Woche</b><small>nur mit Eintrag in der Rangliste</small></span><span></span></div>`
-    : `<button class="bq4-woche${typeof bwPreisAn === "function" && bwPreisAn() ? " mit-preis" : ""}" id="bqWoche" aria-label="${gespielt ? `Biblionär der Woche: deine Runde ${pkt(S.bwP)} Punkte – Rangliste` : `Biblionär der Woche starten – noch ${n} ${n === 1 ? "Tag" : "Tage"}`}"><span class="bq4-kr">${svg("crown")}</span><span><b>Biblionär der Woche</b><small>${gespielt ? `deine Runde · ${pkt(S.bwP)} Punkte` : bwPause() ? "aufgelöst · neue Fragen Mo 7 Uhr" : `${wk.split("-W")[1]}. KW · gleiche Fragen für alle · 1 Versuch`}</small></span>${typeof bwPreisHtml === "function" ? bwPreisHtml("marke") : ""}${gespielt ? `<span class="bq4-uhr">${svg("trophy")}<small>Liste</small></span>` : (bwPause() ? `<span class="bq4-uhr">${svg("crown")}<small>Sieger</small></span>` : `<span class="bq4-uhr">${n}<small>${n === 1 ? "Tag" : "Tage"}</small></span>`)}</button>`;
+    : `<button class="bq4-woche${typeof bwPreisAn === "function" && bwPreisAn() ? " mit-preis" : ""}" id="bqWoche" aria-label="${gespielt ? `Biblionär der Woche: deine Runde ${pkt(S.bwP)} Punkte – Rangliste` : `Biblionär der Woche starten – ${restTage(n)}`}"><span class="bq4-kr">${svg("crown")}</span><span><b>Biblionär der Woche</b><small>${gespielt ? `deine Runde · ${pkt(S.bwP)} Punkte` : bwPause() ? "aufgelöst · neue Fragen Mo 7 Uhr" : `${wk.split("-W")[1]}. KW · gleiche Fragen für alle · 1 Versuch`}</small></span>${typeof bwPreisHtml === "function" ? bwPreisHtml("marke") : ""}${gespielt ? `<span class="bq4-uhr">${svg("trophy")}<small>Liste</small></span>` : (bwPause() ? `<span class="bq4-uhr">${svg("crown")}<small>Sieger</small></span>` : `<span class="bq4-uhr">${n || svg("play")}<small>${n ? (n === 1 ? "Tag" : "Tage") : "heute"}</small></span>`)}</button>`;
   const ichKurz = esc(duInitialen(S.lbName || "Ich"));
   const dranZeile = d => `<li class="bq2-z"><span class="bq2-av">${esc(duInitialen(d.vonName))}</span><span class="bq2-tx"><b>${esc(d.vonName)}${edMarke(d)}</b><small>fordert dich heraus · noch ${Math.max(0, Math.ceil((d.ablauf - Date.now()) / 864e5))} T.</small></span>
       <span class="bq2-p du-verdeckt" aria-label="Punkte verdeckt">?</span><span class="bq2-kn"><button class="bq2-an" data-bqan="${d.id}">${svg("bolt")}Antreten</button><button class="bq2-x" data-bqab="${d.id}" aria-label="Duell von ${esc(d.vonName)} ablehnen">${svg("nein")}</button></span></li>`;

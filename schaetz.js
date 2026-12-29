@@ -37,9 +37,9 @@ const SZ_FARBEN = ["#7a5cc8", "#3c8ac8", "#c85c7a", "#4ab08a", "#c8a24a", "#4ab0
 const szFarbe = id => SZ_FARBEN[Math.abs(typeof hash === "function" ? hash(String(id)) : String(id).length) % SZ_FARBEN.length];
 const SZ_TAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 function szZeitText(ms0) { try { const d = BQ_UHR.wand(ms0); return `${SZ_TAGE[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}., ${d.getHours()}${d.getMinutes() ? ":" + String(d.getMinutes()).padStart(2, "0") : ""} Uhr`; } catch (e) { return ""; } }
-/* Resttage bis zum Ende der Frage, der heutige Tag zählt mit (wie bibWocheTage) */
-const szResttage = ende => { try { const d = new Date(ende).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }).split("-"); return Math.max(1, Math.round(Date.UTC(d[0], d[1] - 1, d[2]) / 864e5) - edTag() + 1); } catch (e) { return Math.max(1, Math.ceil((ende - Date.now()) / 864e5)); } };
-function szRestText(ende) { const t = ende - Date.now(); if (t <= 0) return "beendet"; const h = t / 36e5; return h >= 24 ? `noch ${szResttage(ende)} Tage` : h >= 1 ? `noch ${Math.floor(h)} Std.` : `noch ${Math.max(1, Math.ceil(t / 60000))} Min.`; }
+/* Tage von heute bis zum letzten Tag der Frage (wie bibWocheTage), am letzten Tag 0 */
+const szResttage = ende => { try { const d = new Date(ende).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }).split("-"); return Math.max(0, Math.round(Date.UTC(d[0], d[1] - 1, d[2]) / 864e5) - edTag()); } catch (e) { return Math.max(0, Math.floor((ende - Date.now()) / 864e5)); } };
+function szRestText(ende) { const t = ende - Date.now(); if (t <= 0) return "beendet"; const h = t / 36e5; return h >= 24 ? restTage(szResttage(ende)) : h >= 1 ? `noch ${Math.floor(h)} Std.` : `noch ${Math.max(1, Math.ceil(t / 60000))} Min.`; }
 /* deutsche Uhrzeit → UTC-Millisekunden (Winter-/Sommerzeit über Intl) */
 function szBerlin(y, mo, d, h) {
   const g = Date.UTC(y, mo - 1, d, h, 0, 0);
@@ -157,16 +157,15 @@ function evSetzen(id, o) {
   if (!r.querySelector("[data-alt]")) evFertig(); else evZaehlen(r);
 }
 /* 10.206 (MiDo): Schätzfrage und Biblionär heißen sichtbar „Wochenaufgabe“ und zeigen beide die Resttage, auch wenn man schon fertig ist.
-   Gezählt wird bei beiden gleich: der heutige Tag zählt mit, am Sonntag „letzter Tag“. */
+   Gezählt wird bei allen Events gleich (10.265): Tage von heute bis zum letzten Tag, am letzten Tag „nur noch heute“ (restTage in spiel.js). */
 const EV_WOCHE = "Wochenaufgabe";
-const evRest = n => n <= 1 ? "letzter Tag" : `noch ${n} Tage`;
 function bibEv() {
   if (!S.lbName || S.offlineOnly || current !== "home" || typeof bibWocheGespielt !== "function") return;
   const pause = typeof bwPause === "function" && bwPause(), neuAufl = pause && bibAufloesungFaellig();
   const fertig = !neuAufl && (pause || bibWocheGespielt()), n = bibWocheTage();
   /* 10.54: offen → direkt zur Wochenrunde; Sonntag 20 Uhr bis Montag 7 Uhr: Auflösung (Animation) bzw. die Sieger */
   evSetzen("bib", { ord: 3, farbe: "#66e0d0", sym: `<img src="icons/biblionaer-logo.webp" alt="" width="48" height="46">`, titel: "Biblionär", oben: EV_WOCHE,
-    sub: neuAufl ? "Auflösung!" : pause ? "Sieger ansehen" : evRest(n), grau: fertig,
+    sub: neuAufl ? "Auflösung!" : pause ? "Sieger ansehen" : restTage(n), grau: fertig,
     klick: () => neuAufl ? bibAufloesungPruefen(true).catch(() => {}) : (typeof bibWocheStarten === "function" ? bibWocheStarten() : go("bib")) });
 }
 
@@ -187,7 +186,7 @@ async function szKachel() {
   /* 10.53: als Medaillon */
   { const verpasst = w.lauf && meine == null && szVerpasst(f.wk), offen = w.lauf && meine == null && !verpasst, wartet = w.lauf ? offen || vorNeu : !!(e && !(S.szGesehen || []).includes(f.wk));
     evSetzen("sz", { ord: 2, farbe: "#ff8ac4", sym: SZ_SYM(46), titel: "Schätzfrage",
-      oben: EV_WOCHE, sub: vorNeu && !offen ? "Auflösung!" : w.lauf ? evRest(szResttage(f.ende)) : e ? (wartet ? "Auflösung!" : ich ? `Platz ${ich.pl}` : "Ergebnis ansehen") : "wird ausgewertet",
+      oben: EV_WOCHE, sub: vorNeu && !offen ? "Auflösung!" : w.lauf ? restTage(szResttage(f.ende)) : e ? (wartet ? "Auflösung!" : ich ? `Platz ${ich.pl}` : "Ergebnis ansehen") : "wird ausgewertet",
       grau: !wartet, neu, klick: () => go("schaetz") });
   }
 }
