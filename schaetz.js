@@ -9,7 +9,7 @@
    - 10.107: Eingetippte Zahl (S.szEntwurf) zählt bei Zeitablauf automatisch, auch wenn die App zwischendurch verlassen wurde.
    - 10.116: Auflösung der Vorwoche bleibt sichtbar, wenn montags schon die neue Frage läuft (Karte „Letzte Woche“ unter der neuen Frage,
      Animation + Preise beim ersten Öffnen, „!“ am Event-Ring). Vorher sah man sie nur So 20 Uhr bis Mo 7 Uhr.
-   - 10.261: neue Ansicht „Leuchttafel“, je Schritt nur eine Sache, eigene Zifferntasten.
+   - 10.261: neue Ansicht „Schild und Karte“, je Schritt nur eine Sache, eigene Zifferntasten.
    - Live ab Mo 7.12.2026 07:00 (SZ_START), Beta sofort. Ankündigung „Infografik“ einmal je Spieler, NEU an der Kachel bis 20.12. */
 const SZ_START = Date.UTC(2026, 11, 7, 6, 0, 0), SZ_NEU_BIS = Date.UTC(2026, 11, 20, 19, 0, 0);
 const SZ_TALENTE = [0, 30, 20, 10], SZ_MANNA_DABEI = 2, SZ_MANNA_NAH = 3, SZ_NAH = 0.1;
@@ -193,9 +193,9 @@ async function szKachel() {
 }
 
 /* ---------- Ansicht „schaetz“ ----------
-   10.261 „Leuchttafel“ (MiDo 29.12.2026: weniger ist mehr): je Schritt nur EINE Tafel – aufdecken · Zahl tippen (eigene Tasten statt Handytastatur) ·
+   10.261 „Schild und Karte“ (MiDo 29.12.2026: weniger ist mehr): je Schritt nur EINE Karte – aufdecken · Zahl tippen (eigene Tasten statt Handytastatur) ·
    abgegeben · Auflösung. Keine Regelkästen, kein Countdown; die Vorwoche ist eine Zeile zum Aufklappen. */
-const szTafel = (html, f) => `<div class="szn-k"><header>${SZ_SYM(46)}<h1>Schätzfrage</h1>${f && f.t ? "<em>Test</em>" : ""}</header>${html}</div>`;
+const szTafel = (html, f, unter) => `<header class="bk-kopf szn-s">${SZ_SYM(54)}<div class="bk-t"><h1>Schätzfrage</h1><span>${unter || (f && f.t ? "Testfrage" : "Frage der Woche")}</span></div></header><div class="szn-k">${html}</div>`;
 const szGross = (v, e) => { const z = szZahl(v); return `<div class="szn-z${z.length > 6 ? " lang" : ""}"><b>${z}</b><i>${esc(e)}</i></div>`; };
 const szHinweis = t => szTafel(`<p>${t}</p>`);
 /* „heute um 20 Uhr“ · „am Sonntag um 20 Uhr“ */
@@ -233,7 +233,7 @@ async function szSeiteFuellen() {
   const ersteMal = !(S.szGesehen || []).includes(f.wk);
   if (ersteMal) { S.szGesehen = [...(S.szGesehen || []), f.wk].slice(-30); save(); rvSchaetz(f, e, () => szLohnPruefen(f.wk, e)); }
   else szLohnPruefen(f.wk, e);
-  szZeigen(szTafel(szAntwortHtml(e), f) + szPlaetzeHtml(e));
+  szZeigen(szTafel(szAntwortHtml(e), f, "Auflösung") + szPlaetzeHtml(e));
 }
 /* laufende Frage: richtige Stufe zeigen; true = die 20-Sekunden-Uhr läuft gerade (dann nichts ablenkendes darunter) */
 function szLaufZeigen(f, meine) {
@@ -356,12 +356,12 @@ function szNachsendenZeigen(f, off) {
 }
 /* Uhr abgelaufen, keine Zahl getippt → diese Woche keine Schätzung */
 function szUngueltigZeigen(f) {
-  szZeigen(szTafel(`<p class="szn-f k">${esc(f.f)}</p><h2>Zeit abgelaufen</h2><p>Auflösung ${szWann(f.ende)}</p>`, f));
+  szZeigen(szTafel(`<p class="szn-f k">${esc(f.f)}</p><h2>Zeit abgelaufen</h2><p>Die nächste Frage kommt am Montag.</p>`, f, "Auflösung " + szWann(f.ende)));
   szEndeAbwarten(f);
 }
 /* Schätzung abgegeben */
 function szWartenZeigen(f, meine) {
-  szZeigen(szTafel(`<p class="szn-f k">${esc(f.f)}</p>${szGross(meine, f.e)}<div class="szn-ok">✓ Abgegeben</div><p>Auflösung ${szWann(f.ende)}</p>`, f));
+  szZeigen(szTafel(`<p class="szn-f k">${esc(f.f)}</p>${szGross(meine, f.e)}<div class="szn-ok">✓ Abgegeben</div>`, f, "Auflösung " + szWann(f.ende)));
   szEndeAbwarten(f);
 }
 /* offene Seite: am Ende der Frage von selbst zur Auflösung wechseln */
