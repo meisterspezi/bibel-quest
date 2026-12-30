@@ -22,12 +22,14 @@ function edFlocke(voll, klasse) {
     <circle cx="12" cy="12" r="2.3" fill="url(#edgGold)" stroke="${ED_UM}" stroke-width="1"/><circle cx="11.3" cy="11.3" r=".6" fill="#fff"/></svg>`;
 }
 const WEIH_FLOCKE = edFlocke(false);
-const ED_WEIH_SYM = edFlocke(true, "ed-fl ed-fl-weihnachten");
-/* Ostern: Golgatha – drei Kreuze auf dem Hügel vor dem Abendhimmel, das mittlere Kreuz (Jesus) größer und golden, kein Tuch */
-const ED_OSTER_SYM = `<svg class="weih-fl ed-fl ed-fl-ostern" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="9" fill="url(#edgSun)" opacity=".9"/>
-  <path d="M3.9 8.6h1.5v1.9h1.8v1.4H5.4v7.600H3.9v-7.600H2.1v-1.400h1.8z" fill="#d7b46b" stroke="${ED_UM}" stroke-width=".8" stroke-linejoin="round"/><path d="M18.6 8.600h1.500v1.900h1.8v1.400h-1.8v7.600h-1.500v-7.600h-1.8v-1.400h1.8z" fill="#d7b46b" stroke="${ED_UM}" stroke-width=".8" stroke-linejoin="round"/>
-  <path d="M10.700 2.400h2.600v3.300h3.300v2.500h-3.300v10.400h-2.600V8.200H7.400V5.700h3.300z" fill="url(#edgGold)" stroke="${ED_UM}" stroke-width="1.1" stroke-linejoin="round"/><path d="M11.600 3.600v13M8.400 6.600h2.300" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".7"/>
-  <path d="M0.8 23c3-4.600 7.2-6.2 11.2-6.2S20.2 18.400 23.2 23z" fill="url(#edgHill)" stroke="${ED_UM}" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+/* 10.269 (MiDo 30.12.2026): Weihnachten zeigt den Stern von Bethlehem über dem Stall, nicht nur eine Schneeflocke */
+const ED_WEIH_SYM = `<svg class="weih-fl ed-fl ed-fl-weihnachten" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8l1.900 6 6 1.900-6 1.900-1.900 6-1.900-6-6-1.900 6-1.900z" fill="url(#edgGold)" stroke="${ED_UM}" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 4.500l1 3.200 3.200 1-3.200 1-1 3.200-1-3.200-3.200-1 3.200-1z" fill="#fff"/>
+  <path d="M3.500 17.800L12 13.200l8.500 4.600-1 1.600-1-.5V23h-13v-4.100l-1 .5z" fill="#8a5a2c" stroke="${ED_UM}" stroke-width="1.1" stroke-linejoin="round"/><path d="M8.600 23v-3.400a3.400 3.400 0 0 1 6.800 0V23z" fill="#ffd97a"/><path d="M3.700 17.500L12 13l8.300 4.500" fill="none" stroke="#fff" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></svg>`.replace(/(\d?)\.(\d)00/g, "$1.$2");
+/* Ostern (10.269, MiDo 30.12.2026): Karfreitag und Ostersonntag – links das Kreuz, rechts das leere Grab mit weggewälztem Stein im Morgenlicht */
+const ED_OSTER_SYM = `<svg class="weih-fl ed-fl ed-fl-ostern" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14.5" cy="12.500" r="9.300" fill="url(#edgSun)" opacity=".9"/>
+  <path d="M5 1.800h2.800v3.600h3.300v2.700H7.800V22H5V8.100H1.700V5.400H5z" fill="url(#edgGold)" stroke="${ED_UM}" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M8.800 22.500v-4a6.600 6.600 0 0 1 13.200 0v4z" fill="url(#edgHill)" stroke="${ED_UM}" stroke-width="1.1" stroke-linejoin="round"/><path d="M11.300 22.500v-3.600a3.300 3.300 0 0 1 6.600 0v3.600z" fill="#fffbe0"/>
+  <circle cx="19.700" cy="19.500" r="3.200" fill="#cdb38a" stroke="${ED_UM}" stroke-width="1.1"/></svg>`.replace(/(\d?)\.(\d)00/g, "$1.$2");
 /* Pfingsten: dreifarbige Feuerflamme (Apg 2,3) */
 const ED_PFINGST_SYM = `<svg class="weih-fl ed-fl ed-fl-pfingsten" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.600 1.5c.9 3.8 6.3 6.5 6.3 12.4a6.9 6.9 0 0 1-13.8 0c0-3 1.600-5.2 3.4-7.2.3 2.2 1.2 3.4 2.5 4.1-.8-3.5-.3-6.9 1.600-9.3z" fill="url(#edgFlameA)" stroke="${ED_UM}" stroke-width="1.3" stroke-linejoin="round"/>
   <path d="M12.2 8.2c.6 2.7 4.2 4.4 4.2 8a4.4 4.4 0 0 1-8.8 0c0-1.9 1-3.2 2.2-4.5.2 1.4.8 2.2 1.600 2.7-.5-2.3-.2-4.5.8-6.2z" fill="url(#edgFlameB)"/>
@@ -37,9 +39,8 @@ const ED_REFO_SYM = `<svg class="weih-fl ed-fl ed-fl-reformation" viewBox="0 0 2
   <rect x="3.2" y="2" width="17.600" height="3.8" rx="1.9" fill="url(#edgParch)" stroke="${ED_UM}" stroke-width="1.2"/><rect x="3.2" y="18.2" width="17.600" height="3.8" rx="1.9" fill="url(#edgParch)" stroke="${ED_UM}" stroke-width="1.2"/>
   <g stroke-linecap="round" stroke-width="1.1">${[[7.7, 16.8], [9.5, 15.2], [11.3, 16.8], [13.1, 14.2], [14.9, 15.8]].map(([y, x]) => `<path d="M7.4 ${y}h1.3" stroke="#c0262d"/><path d="M9.7 ${y}H${x}" stroke="#5b3a1e"/>`).join("")}</g>
   <circle cx="16.8" cy="16.600" r="2.7" fill="url(#edgRed)" stroke="${ED_UM}" stroke-width="1"/><path d="M16.8 15.2v2.8M15.5 16.2h2.600" stroke="#ffe9a8" stroke-width="1" stroke-linecap="round"/></svg>`;
-/* Ausschnitt oben am Rahmen, Stern: bleibt wie in 9.61 */
+/* Schneehaube oben am Rahmen */
 const WEIH_HAUBE = `<span class="weih-haube" aria-hidden="true"><svg viewBox="0 0 340 20" preserveAspectRatio="none"><path d="M8 12C8 5 14 3 24 3h292c10 0 16 2 16 9 0 4-4 5-7 3s-7-2-10 1-8 4-12 1-9-3-13 0-9 5-14 1-10-2-14 1-10 4-15 0-11-2-15 2-10 3-14-1-10-3-15 1-11 4-16 0-9-3-14 0-10 5-15 1-10-2-14 1-9 4-14 0-9-2-13 1-9 3-13 0-8-2-11 0-9 2-9-3z" fill="#fff"/><path d="M30 6h280" stroke="#dcecff" stroke-width="1.5" stroke-linecap="round" opacity=".7"/></svg></span>`;
-const WEIH_STERN = `<svg class="weih-stern ed-emblem-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="weihSt"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff1c2"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient><linearGradient id="weihSchweif" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2" stop-opacity=".9"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></linearGradient></defs><circle cx="40" cy="22" r="19" fill="url(#weihSt)" opacity=".55"/><path d="M38 24C26 34 14 46 4 60c14-8 28-14 38-30z" fill="url(#weihSchweif)"/><path d="M40 2l3.2 16.8L58 22l-14.8 3.2L40 42l-3.2-16.8L22 22l14.8-3.2z" fill="#fff8dc" stroke="#f2c14e" stroke-width="1" stroke-linejoin="round"/><path d="M40 12l1.600 8.400L50 22l-8.400 1.600L40 32l-1.600-8.400L30 22l8.400-1.600z" fill="#fff"/><circle cx="40" cy="22" r="2" fill="#f2c14e"/></svg>`;
 (function () {
   const W = inner => `<svg x="0" y="0" width="24" height="24" viewBox="0 0 64 64" overflow="visible" class="wr wr-lohn"><ellipse cx="32" cy="61" rx="17" ry="2.2" fill="#000" opacity=".3"/>${inner}</svg>`;
   ICONS.kerze = W(`<rect x="22" y="26" width="20" height="32" rx="4" fill="#f6f1e6" stroke="#1b2a55" stroke-width="1.6"/><path d="M22 34h20" stroke="#b9b2a0" stroke-width="1.2"/><path d="M32 6c7 8 8 13 5 17-1.4 2-5.6 2-7 0-3-4-2-9 2-17z" fill="url(#wrF)" stroke="#1b2a55" stroke-width="1.4" stroke-linejoin="round"/><path d="M32 14c2.4 3 3 5 1.8 7-.6 1-2.8 1-3.6 0-1-2 0-4 1.8-7z" fill="#fff6c8"/><path d="M32 24v3" stroke="#1b2a55" stroke-width="1.6" stroke-linecap="round"/>`);
@@ -49,7 +50,7 @@ const WEIH_STERN = `<svg class="weih-stern ed-emblem-svg" viewBox="0 0 64 64" ar
 const ED_REIHE = ["weihnachten", "ostern", "pfingsten", "reformation"];
 const EDITIONEN = {
   weihnachten: { name: "Weihnachten", adj: "Weihnachts", ges: "w", farbe: "#ff5a6e", sym: ED_WEIH_SYM, fragen: WEIH_FRAGEN, thema: "Advent und Weihnachten", zeit: "1. Advent bis 31. Dezember" },
-  ostern: { name: "Ostern", adj: "Oster", ges: "o", farbe: "#f2c14e", sym: ED_OSTER_SYM, fragen: OSTER_FRAGEN, thema: "Passah, Kreuz und Auferstehung", zeit: "Karwoche und Osterwoche", runden: 2 },
+  ostern: { name: "Ostern", adj: "Oster", ges: "o", farbe: "#f2c14e", sym: ED_OSTER_SYM, fragen: OSTER_FRAGEN, thema: "Karfreitag und Ostersonntag", zeit: "Karwoche und Osterwoche", runden: 2 },
   pfingsten: { name: "Pfingsten", adj: "Pfingst", ges: "p", farbe: "#ff8a3d", sym: ED_PFINGST_SYM, fragen: PFINGST_FRAGEN, thema: "Pfingsten und den Heiligen Geist", zeit: "1 Woche vor bis 1 Woche nach Pfingsten", runden: 2 },
   reformation: { name: "Reformation", adj: "Reformations", ges: "r", farbe: "#ff6f7d", sym: ED_REFO_SYM, fragen: REFORMATIONS_FRAGEN, thema: "die Reformation", zeit: "1 Woche vor bis 1 Woche nach dem Reformationstag", runden: 2, ab: 2027 }
 };
@@ -139,6 +140,10 @@ function edPool(id, ms) {
 const duEdition = d => (d && d.opt && (EDITIONEN[d.opt.e] ? d.opt.e : d.opt.w ? "weihnachten" : null)) || null;
 const edOpt = id => id ? (id === "weihnachten" ? { w: 1 } : { e: id }) : null;
 const edSym = id => EDITIONEN[id] ? EDITIONEN[id].sym : "";
+/* 10.269 (MiDo 30.12.2026): eigenes Biblionär-Logo je Ausgabe (icons/bib-<id>.webp) – überall, wo Platz ist. edSym bleibt für die ganz kleinen Marken in Listen.
+   Ohne Ausgabe kommt das klassische Logo. */
+const edLogoBild = id => EDITIONEN[id] ? `icons/bib-${id}.webp` : "icons/biblionaer-logo.webp";
+const edLogo = id => EDITIONEN[id] ? `<svg class="ed-logo" viewBox="0 0 24 24" aria-hidden="true"><image href="${edLogoBild(id)}" x="-.5" y="-.5" width="25" height="25" preserveAspectRatio="xMidYMid meet"/></svg>` : svg("biblionaer");
 /* Kleine Marke für Duelle einer Edition in allen Listen (Arena, Biblionär) */
 const edMarke = d => { const id = duEdition(d); if (!id) return ""; const E = EDITIONEN[id];
   return `<i class="weih-marke ed-marke ed-${id}" title="${esc(E.adj)}-Duell">${E.sym}<span>${esc(E.name)}</span></i>`; };
@@ -150,7 +155,7 @@ function edSchalterHtml() {
   const l = edListe(); if (!l.length) return "";
   const g = edGewaehlt(), dicht = l.length >= 3;
   const knopf = id => { const E = EDITIONEN[id], an = g === id;
-    return `<button role="radio" aria-checked="${an}" data-ed="${id}"${id === "weihnachten" ? ' data-wm="1"' : ""} aria-label="${esc(E.name)}">${E.sym}<span class="ed-n">${esc(E.name)}</span>${edNurVorschau(id) ? `<small class="ed-test">Test</small>` : ""}</button>`; };
+    return `<button role="radio" aria-checked="${an}" data-ed="${id}"${id === "weihnachten" ? ' data-wm="1"' : ""} aria-label="${esc(E.name)}">${edLogo(id)}<span class="ed-n">${esc(E.name)}</span>${edNurVorschau(id) ? `<small class="ed-test">Test</small>` : ""}</button>`; };
   const alle = [...l, ""];
   return `<div class="weih-schalter ed-schalter${dicht ? " dicht" : ""}" role="radiogroup" aria-label="Biblionär-Ausgabe" style="grid-template-columns:${alle.map(id => !dicht ? "minmax(0,1fr)" : `minmax(0,${(g || "") === id ? "2.2fr" : "1fr"})`).join(" ")}">${l.map(knopf).join("")}<button role="radio" aria-checked="${!g}" data-ed="" aria-label="Klassisch">${svg("biblionaer")}<span class="ed-n">Klassisch</span></button></div>`;
 }
@@ -204,7 +209,7 @@ function edDeko(id) {
 /* ---------- Kopf der Ausgabe: Zeile unter „Biblionär“ wechselt zwischen dem Namen der Ausgabe und Bibelbezug (eine Zeile, keine Höhenänderung) ---------- */
 const ED_ZEILEN = {
   weihnachten: ["Lukas 2 · Geburt in Bethlehem", "Lukas 1 · Der Engel und Maria", "Matthäus 2 · Stern und Weise", "Lukas 2 · Hirten auf dem Feld", "Micha 5 · Aus Bethlehem", "Jesaja 7 · Gott mit uns", "Matthäus 1 · Josefs Traum"],
-  ostern: ["Matthäus 21 · Der Einzug", "Lukas 22 · Das Abendmahl", "Johannes 19 · Dornenkrone", "Matthäus 27 · Das Grab", "Johannes 20 · Das leere Grab", "Lukas 24 · Weg nach Emmaus", "Markus 16 · Auferstanden"],
+  ostern: ["Johannes 19 · Es ist vollbracht", "Markus 16 · Der Stein ist weg", "Lukas 23 · Am Kreuz", "Johannes 20 · Das leere Grab", "Jesaja 53 · Für uns durchbohrt", "Matthäus 28 · Er ist auferstanden", "Lukas 24 · Weg nach Emmaus"],
   pfingsten: ["Apg 1,8 · Kraft empfangen", "Apg 2,2 · Brausen vom Himmel", "Apg 2,3 · Zungen wie von Feuer", "Apg 2,4 · Vom Geist erfüllt", "Apg 2,6 · Fremde Sprachen", "Apg 2,14 · Petrus predigt", "Apg 2,41 · 3000 getauft"],
   reformation: ["Sola scriptura · Allein die Schrift", "Sola fide · Allein durch den Glauben", "Sola gratia · Allein aus Gnade", "Solus Christus · Allein Christus", "Soli Deo gloria · Gott allein die Ehre"]
 };
@@ -215,25 +220,15 @@ function edKopfZeile(id) {
   try { const L = edLaufend(); if (L && L.id === id) z = [`Nur bis ${edBisText(L.z)} · ${edRestText(L)}`].concat(z.slice(0, 4)); } catch (e) {}
   return `<span class="ed-sub" style="--n:${z.length + 1}"><b>Die ${esc(E.adj)}-Ausgabe</b>${z.map((x, i) => `<em style="animation-delay:${((i + 1) * 4)}s">${esc(x)}</em>`).join("")}</span>`;
 }
-/* Zeichen oben rechts im Kopf (wie der Stern der Weihnachts-Ausgabe) */
-const ED_EMBLEM = {
-  weihnachten: () => WEIH_STERN,
-  ostern: () => `<span class="ed-emblem ed-emblem-ostern" aria-hidden="true">${ED_OSTER_SYM.replace('class="weih-fl ed-fl ed-fl-ostern"', 'class="ed-emblem-svg"')}</span>`,
-  pfingsten: () => `<span class="ed-emblem ed-emblem-pfingsten" aria-hidden="true"><svg class="ed-emblem-svg" viewBox="0 0 64 64"><defs><radialGradient id="edgGlut"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ff6a1f" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="38" r="26" fill="url(#edgGlut)"/>
-    ${[["M32 4c2.400 9 15.600 15.600 15.600 29.200a15.600 15.600 0 0 1-31.200 0c0-7 3.800-12 8-16.800.6 5.200 2.800 8 6 9.600-1.800-8.200-.6-16.400 1.600-22z", 1], ["M12 26c1.400 5 8.600 8.600 8.600 16a8.600 8.600 0 0 1-17.200 0c0-3.800 2-6.600 4.4-9.200.4 2.800 1.400 4.4 3.200 5.200-1-4.4-.4-8.800 1-12z", .72], ["M52 26c1.400 5 8.600 8.600 8.600 16a8.600 8.600 0 0 1-17.200 0c0-3.800 2-6.600 4.4-9.200.4 2.800 1.400 4.4 3.200 5.200-1-4.4-.4-8.800 1-12z", .72]].map(([d, o], i) => `<path d="${d}" fill="url(#edgFlameA)" stroke="${ED_UM}" stroke-width="1.6" stroke-linejoin="round" opacity="${o === 1 ? 1 : .95}"/>`).join("")}
-    <path d="M32 21c1.600 6 10 10 10 18a10 10 0 0 1-20 0c0-4.600 2.600-7.800 5.400-10.600.4 3 1.600 4.800 3.600 5.800-1.200-4.800-.8-9.400 1-13.200z" fill="url(#edgFlameB)"/><path d="M32 38c3.400 3.600 5 6 5 8.600a5 5 0 0 1-10 0c0-2.600 1.600-5 5-8.600z" fill="url(#edgFlameC)"/></svg></span>`,
-  reformation: () => `<span class="ed-emblem ed-emblem-reformation" aria-hidden="true">${ED_REFO_SYM.replace('class="weih-fl ed-fl ed-fl-reformation"', 'class="ed-emblem-svg"')}</span>`
-};
-const edEmblem = id => ED_EMBLEM[id] ? ED_EMBLEM[id]() : "";
-
 /* ---------- Oberkante der Spielen-Kachel (statt der Schneehaube): Palmwedel, Feuerzungen, Pergamentrolle ---------- */
 function edHaube(id) {
   const ln = f => `<span class="weih-haube ed-haube" aria-hidden="true"><svg viewBox="0 0 340 20" preserveAspectRatio="none">${f}</svg></span>`;
   if (id === "ostern") {
-    let g = `<path d="M4 15.5h332" stroke="#2f6f22" stroke-width="2.4" stroke-linecap="round"/>`;
-    for (let x = 6; x < 334; x += 9) { const h = (x / 9 | 0) % 2 ? 5 : 1.5, d = (x / 9 | 0) % 3 === 0 ? -1 : 1;
-      g += `<path d="M${x} 15.5Q${x + 3 * d} ${h + 4} ${x + 7 * d} ${h}Q${x + 7 * d} ${h + 8} ${x} 15.5z" fill="url(#edgGreen)" stroke="#1d5a14" stroke-width=".7" stroke-linejoin="round"/>`; }
-    return ln(g + `<path d="M150 15.5h40" stroke="#f2c14e" stroke-width="3" stroke-linecap="round"/>`);
+    /* 10.269: links die Nacht von Karfreitag mit dem Kreuz, rechts der Morgen von Ostersonntag mit der aufgehenden Sonne */
+    return ln(`<defs><linearGradient id="edgKarOstern"><stop offset="0" stop-color="#3b1c70"/><stop offset=".42" stop-color="#8a4fc0"/><stop offset=".62" stop-color="#ffb347"/><stop offset="1" stop-color="#ffe28a"/></linearGradient></defs>
+      <rect x="4" y="6.5" width="332" height="8" rx="4" fill="url(#edgKarOstern)" stroke="${ED_UM}" stroke-width=".9"/><path d="M12 8.800h316" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".45"/>
+      ${[[52, 0], [40, 3.5], [64, 3.5]].map(([x, y]) => `<path d="M${x} ${y + .8}V15M${x - 4} ${y + 4.5}h8" stroke="${ED_UM}" stroke-width="4" stroke-linecap="round"/><path d="M${x} ${y + .8}V15M${x - 4} ${y + 4.5}h8" stroke="#ffe08a" stroke-width="2" stroke-linecap="round"/>`).join("")}
+      <path d="M276 14.500a12 12 0 0 1 24 0z" fill="url(#edgSun)" stroke="${ED_UM}" stroke-width=".9"/>${[-2, -1, 0, 1, 2].map(k => `<path d="M288 14.500L${288 + 19 * Math.sin(k * .62)} ${14.5 - 14 * Math.cos(k * .62)}" stroke="#fff3b0" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>`).join("")}`);
   }
   if (id === "pfingsten") {
     let g = "";
@@ -316,7 +311,7 @@ const edWochePunkte = R => R ? (S.edBib || {})[R.key] | 0 : 0;
 function edWocheStarten(id) {
   const E = EDITIONEN[id], R = edRunde(id);
   if (!R) { toast(`${svg("biblionaer")}<div><b>Die ${esc(E.adj)}-Runden sind vorbei</b></div>`); return; }
-  if (R.pause) { toast(`${E.sym}<div><b>Die Runde ist aufgelöst</b><div class="small muted">Hier sind die Besten – neue Fragen gibt es ab Montag 7 Uhr.</div></div>`); go("rank", "bibEd"); return; }
+  if (R.pause) { toast(`${edLogo(id)}<div><b>Die Runde ist aufgelöst</b><div class="small muted">Hier sind die Besten – neue Fragen gibt es ab Montag 7 Uhr.</div></div>`); go("rank", "bibEd"); return; }
   if (edWocheGespielt(R)) { go("rank", "bibEd"); return; } /* 10.108: gespielt → Rangliste der Runde */
   const preis = !R.vorschau && typeof bwPreisAn === "function" && bwPreisAn();
   modal(`<div class="label">${esc(E.adj)}-Biblionär der Woche</div><h2 style="margin:0">${esc(edRundeName(id, R.r))}</h2>
@@ -409,11 +404,11 @@ const edStundeText = H => { const d = datumVon(Math.floor(H / 24)), h = H % 24; 
 function edInfoLeiste() {
   const x = edRangRunde(); if (!x) return "";
   const E = EDITIONEN[x.id], H = edJetztH(), p = (S.edBib || {})[x.key], gesp = p !== undefined, preis = typeof bwPreisAn === "function" && bwPreisAn();
-  const leiste = (titel, unter, rechts) => `<div class="bi-leiste">${E.sym}<span class="bi-tx"><b>${titel}</b><small>${unter}</small></span>${rechts}</div>`;
+  const leiste = (titel, unter, rechts) => `<div class="bi-leiste">${edLogo(x.id)}<span class="bi-tx"><b>${titel}</b><small>${unter}</small></span>${rechts}</div>`;
   const wert = w => `<b class="bi-wert">${w}</b>`;
   const offen = H < x.ende, nachreich = !!edNachreich(x.wk);
   const lohn = offen ? (preis ? `Preise ab ${nachreich ? edStundeText(x.ende) : edEndeText(x)}` : `Spielbar bis ${edEndeText(x)}`) : (S.edGeprueft || []).includes(x.wk) || !gesp ? "Aufgelöst · Preise für Platz 1–3" : "Aufgelöst · Preise werden geprüft";
-  if (x.laufend && !x.pause && offen && !gesp) return leiste(`${esc(edRundeName(x.id, x.r))}`, `1 Versuch · bis ${edEndeText(x)}`, `<button class="bi-los" id="edLos">${svg("biblionaer")}Spielen</button>`);
+  if (x.laufend && !x.pause && offen && !gesp) return leiste(`${esc(edRundeName(x.id, x.r))}`, `1 Versuch · bis ${edEndeText(x)}`, `<button class="bi-los" id="edLos">${edLogo(x.id)}Spielen</button>`);
   return leiste(gesp ? "Deine Runde" : esc(edRundeName(x.id, x.r)), lohn, gesp ? wert(pkt(p | 0)) : "");
 }
 function edRangVerdrahten(neu) {
@@ -425,7 +420,7 @@ function edRangVerdrahten(neu) {
 function edVorschauModal() {
   const t = edTag(), datum = n => datumVon(n).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" });
   const zeile = id => { const E = EDITIONEN[id], z = edFensterBei(id, t) || edNaechstes(id, t), an = edVorschau(id), live = edAktivDatum(id);
-    return `<button class="pf2-zeile pf2-k ed-vz" data-edv="${id}" aria-pressed="${an}"><span class="pf2-ic ed-vz-ic">${E.sym}</span><span class="pf2-tx"><b>${esc(E.name)}</b><small>${live ? "läuft gerade für alle" : z ? `${datum(z.von)} – ${datum(z.bis)}` : ""} · ${E.fragen.length} Fragen</small></span><small class="pf3-w">${live ? "aktiv" : an ? "Vorschau an" : "aus"}</small></button>`; };
+    return `<button class="pf2-zeile pf2-k ed-vz" data-edv="${id}" aria-pressed="${an}"><span class="pf2-ic ed-vz-ic">${edLogo(id)}</span><span class="pf2-tx"><b>${esc(E.name)}</b><small>${live ? "läuft gerade für alle" : z ? `${datum(z.von)} – ${datum(z.bis)}` : ""} · ${E.fragen.length} Fragen</small></span><small class="pf3-w">${live ? "aktiv" : an ? "Vorschau an" : "aus"}</small></button>`; };
   const m = modal(`<div class="label">Entwickler</div><h2 style="margin:0">Sondereditionen</h2>
     <p class="small muted" style="margin:0">Vorschau nur auf diesem Gerät: Die Edition erscheint im Reiter Biblionär, alle Fragen sind frei, es gibt keine Belohnungen. Für alle anderen startet sie erst im Zeitraum.</p>
     <div class="ed-vz-liste">${ED_REIHE.map(zeile).join("")}</div>

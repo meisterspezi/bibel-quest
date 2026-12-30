@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.268">
+<html lang="de" data-v="10.269">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -4985,6 +4985,28 @@ body.sa-fliegt #screen{padding-bottom:230px}.sa-k.sa-ziel{box-shadow:0 0 0 3px #
 .gk-gold.einzel .gk-p .avw>.av,.gk-k.einzel .gk-stapel .avw>.av,.gk .ap-eins .avw>.av,.gk .ap-einzeln .avw>.av{--s:46px!important}.gk{--gk2h:188px}
 .gk .einzel .lvc,.gk .einzel .gmc{bottom:-7px}.gk .einzel .lvc{right:-7px;min-width:17px;height:17px;font-size:10px;line-height:17px}.gk .einzel .gmc{left:-7px}
 .gk-gold.einzel .gk-p{margin-top:12px;gap:12px}
+/* ===== 10.269 (MiDo 30.12.2026): eigenes Biblionär-Logo je Sonderedition („Festlogo“), Reiter und Spiele in den Farben des Logos ===== */
+body.ed-an[data-arc="bib"].ed-weihnachten{--k:#8fd0ff;--ka:#3f7fd0;--kb:#12306e;--ef:#2f6ab8,#16397c 60%,#0c1c4a}
+body.ed-an[data-arc="bib"].ed-ostern{--k:#ffc95a;--ka:#8450bd;--kb:#38196b;--ef:#6a3f9c,#34206c 60%,#180f40}
+body.ed-an[data-arc="bib"].ed-pfingsten{--k:#ff9d4d;--ka:#cf432b;--kb:#5e1018;--ef:#93302a,#521424 60%,#260a1c}
+body.ed-an[data-arc="bib"].ed-reformation{--k:#e9c46a;--ka:#8a2c42;--kb:#3a0f1e;--ef:#2c6239,#173d26 60%,#0b2016}
+body.ed-an[data-arc="bib"] #screen .bib-frage-box{background:radial-gradient(110% 90% at 50% 0,var(--ef))!important}
+#screen .weih-kopf .bk-med[data-neu]:has(.ed-logo),#screen .bq4-woche .bq4-kr:has(.ed-logo){border:0;background:none;box-shadow:none}
+#screen .weih-kopf .bk-med[data-neu]:has(.ed-logo)::before,#screen .bq4-woche .bq4-kr:has(.ed-logo)::before{display:none}
+#screen .weih-kopf .bk-med svg.ed-logo{width:62px;height:62px;filter:drop-shadow(0 2px 5px #000a)}
+#screen .weih-kopf .ed-sub>*{color:#fff!important}#screen .weih-kopf .ed-sub>b{color:var(--k)!important}
+.ed-schalter button svg.ed-logo,.ed-schalter button[data-ed=""] svg{width:27px;height:27px;flex:none;margin:-4px 0;filter:drop-shadow(0 1px 2px #0008)}
+#screen .tafel>.t-kopf svg.ed-logo{width:26px!important;height:26px!important}
+#screen .bq4-woche .bq4-kr svg.ed-logo{width:40px;height:40px;margin-left:-3px;filter:drop-shadow(0 2px 3px #0009)}
+.bib-titel svg.ed-logo{width:38px!important;height:38px!important;flex:none;margin:-7px 2px -7px -8px;filter:drop-shadow(0 2px 3px #0009)}
+.vle-ic.bib-ic.ed{background:none;box-shadow:none}.vle-ic.bib-ic svg.ed-logo{width:120px;height:120px}
+.cd-med svg.ed-logo{filter:drop-shadow(0 4px 10px #000a)}
+.bi-leiste>svg.ed-logo{width:36px;height:36px;margin:-4px}.bi-los svg.ed-logo,.btn svg.ed-logo{width:24px;height:24px}
+.ed-vz-ic svg.ed-logo{width:32px;height:32px}
+.evk .ev-m[data-ev="bib"] small{white-space:pre-line;font-size:.76rem}
+.evk .ev-m:is([data-ev="bib"],[data-ev^="ed-"]) .ev-in{border:0;background:none}.evk .ev-m:is([data-ev="bib"],[data-ev^="ed-"]) .ev-in::before{display:none}
+.evk .ev-m:is([data-ev="bib"],[data-ev^="ed-"]) .ev-in img{width:44px!important;height:44px!important;max-width:none;object-fit:contain;border-radius:0}
+@media (max-width:375px){#screen .bq4-woche b{font-size:.8rem;letter-spacing:.02em}.evk .ev-m:is([data-ev="bib"],[data-ev^="ed-"]) .ev-in img{width:39px!important;height:39px!important}}
 </style>
 </head>
 <body>
