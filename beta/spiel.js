@@ -2848,7 +2848,7 @@ const cdGegnerFinden = g => (duGegner || []).find(x => x.id === g.id) || (duGegn
 const cdAvatar = (g, gr) => avatarHtml({ avatar: g.p && g.p.avatar, frame: g.p && g.p.frame, name: g.name }, gr);
 function countdown(cb, info) {
   info = info || {};
-  document.body.classList.add("spiel-laeuft"); edDeko(info.ed || (info.weih ? "weihnachten" : null)); /* 9.64: Stimmung der Ausgabe auch im Spiel */
+  document.body.classList.add("spiel-laeuft"); edDeko(info.ed || (info.weih ? "weihnachten" : null)); if (info.ed) edSzeneLaden(info.ed); /* 9.64: Stimmung der Ausgabe auch im Spiel */
   const farbe = info.ed ? edFarbe(info.ed) : info.weih ? "#bfe3ff" : info.farbe || "#f2c14e", gg = info.gegner || []; spielFarbe(farbe);
   const ich = { avatar: S.avatar, frame: S.frame, name: S.lbName || "Du" };
   const seite = (p, name, extra) => `<span class="cd-sp ${extra}">${avatarHtml(p, 62)}<b>${esc(name)}</b></span>`;
@@ -5811,12 +5811,12 @@ function bibLeiterZeigen(G, dauer) {
 }
 /* 9.65: Misst vorab alle 15 Fragen der Runde (unsichtbar) und liefert eine einheitliche Anordnung (lang = eine Spalte) sowie die größte Höhe von Frage-Box und Antwort-Knopf */
 function bibMass(G) {
-  const m = { lang: G.fragen.some(f => f.opts.some(o => o.length > 22)), box: 0, opt: 52 };
+  const m = { lang: !!G.ed || G.fragen.some(f => f.opts.some(o => o.length > 22)), box: G.ed ? 142 : 0, opt: 52 }; /* 10.275: Sondereditionen immer eine Spalte und gleich großer Block */
   try {
-    const t = document.createElement("div"); t.className = "vl bib"; t.setAttribute("aria-hidden", "true"); t.style.cssText = "height:0;overflow:hidden;visibility:hidden;pointer-events:none";
+    const t = document.createElement("div"); t.className = "vl bib" + (G.ed ? " fb" : ""); t.setAttribute("aria-hidden", "true"); t.style.cssText = "height:0;overflow:hidden;visibility:hidden;pointer-events:none";
     screen.appendChild(t);
     G.fragen.forEach(f => {
-      t.innerHTML = `<div class="bib-frage-box st${f.st}"><span class="bib-thema">${esc(f.thema)}</span><h2 class="bib-frage">${esc(f.f)}</h2></div><div class="bib-antw ${m.lang ? "lang" : ""}">${f.opts.map((o, j) => `<button class="bib-opt"><i>${"ABCD"[j]}</i><span>${esc(o)}</span></button>`).join("")}</div>`;
+      t.innerHTML = `<div class="bib-frage-box st${f.st}${G.ed ? fbFrage(f.f) : ""}"><span class="bib-thema">${esc(f.thema)}</span><h2 class="bib-frage">${esc(f.f)}</h2></div><div class="bib-antw ${m.lang ? "lang" : ""}">${f.opts.map((o, j) => `<button class="bib-opt${G.ed ? fbAntw(o) : ""}"><i>${"ABCD"[j]}</i><span>${esc(o)}</span></button>`).join("")}</div>`;
       m.box = Math.max(m.box, t.children[0].offsetHeight);
       t.children[1].querySelectorAll(".bib-opt").forEach(b => { m.opt = Math.max(m.opt, b.offsetHeight); });
     });
@@ -5834,14 +5834,14 @@ function bibZeige(G) {
   if (G.gemerkt !== G.i) { G.gemerkt = G.i; bibGesMerken(f); } /* 9.63: Fragenverlauf */
   edDeko(G.ed || null); /* 9.61/9.64: Runden einer Sonderedition spielen in deren Stimmung */
   const titel = G.modus === "duell" ? `${G.ed ? edAdj(G.ed) + "-Duell" : "Duell"} gegen ${esc(G.gegner)}` : G.modus === "woche" ? `Biblionär der Woche · ${weekKey().split("-W")[1]}. KW` : G.modus === "edwoche" ? `${edAdj(G.ed)}-Biblionär · ${edRundeName(G.ed, G.edR)}` : G.ed ? `${edAdj(G.ed)}-Biblionär` : "Biblionär";
-  screen.innerHTML = `<div class="vl bib">
+  screen.innerHTML = `<div class="vl bib${G.ed ? " fb fb-" + G.ed : ""}">${G.ed ? edBuehne(G.ed) : ""}
     <div class="vl-kopf"><button class="vl-x" id="bibX" aria-label="Spiel abbrechen">${svg("back")}</button>
       <button class="bib-leiste" id="bibLeiter" aria-label="Gewinnleiter ansehen"><span>Frage ${G.i + 1}/15</span><b>${pkt(BIB_LEITER[G.i])}</b></button></div>
-    <span class="vl-titel bib-titel">${edLogo(G.ed)} ${titel}</span>
-    <div class="bib-stand"><span>${G.gewonnen ? `Erreicht <b>${pkt(G.gewonnen)}</b>` : "Noch keine Punkte"}</span><span>Sicher <b>${pkt(bibGesichert(G.i))}</b></span></div>
+    ${G.ed ? "" : `<span class="vl-titel bib-titel">${edLogo(G.ed)} ${titel}</span>`}
+    <div class="bib-stand"><span>${G.gewonnen ? `Erreicht <b>${pkt(G.gewonnen)}</b>` : "Noch keine Punkte"}</span>${G.ed && G.modus !== "solo" ? `<b class="fb-wer">${G.modus === "duell" ? "gegen " + esc(G.gegner) : G.modus === "edwoche" ? edRundeName(G.ed, G.edR) : "Wochenrunde"}</b>` : ""}<span>Sicher <b>${pkt(bibGesichert(G.i))}</b></span></div>
     <div class="du-zeit bib-zeit"><i id="bibZeit" style="animation-duration:${BIB_SEK}s"></i></div>
-    <div class="bib-frage-box st${f.st}" style="min-height:${G.mass.box}px">${G.weih ? WEIH_HAUBE : G.ed ? edHaube(G.ed) : ""}<span class="bib-thema">${esc(f.thema)}</span><h2 class="bib-frage">${esc(f.f)}</h2></div>
-    <div class="bib-antw ${lang ? "lang" : ""}" style="--oh:${G.mass.opt}px">${f.opts.map((o, j) => `<button class="bib-opt" data-o="${j}" ${halb && f.weg.includes(o) ? 'disabled data-weg="1"' : ""}><i>${"ABCD"[j]}</i><span>${halb && f.weg.includes(o) ? "" : esc(o)}</span></button>`).join("")}</div>
+    <div class="bib-frage-box st${f.st}${G.ed ? fbFrage(f.f) : ""}" style="min-height:${G.mass.box}px"><span class="bib-thema">${esc(f.thema)}</span><h2 class="bib-frage">${esc(f.f)}</h2></div>
+    <div class="bib-antw ${lang ? "lang" : ""}" style="--oh:${G.mass.opt}px">${f.opts.map((o, j) => `<button class="bib-opt${G.ed ? fbAntw(o) : ""}" data-o="${j}" ${halb && f.weg.includes(o) ? 'disabled data-weg="1"' : ""}><i>${"ABCD"[j]}</i><span>${halb && f.weg.includes(o) ? "" : esc(o)}</span></button>`).join("")}</div>
     <div class="bib-hilfe" id="bibHilfe" aria-live="polite">${G.hilfe || ""}</div>
     <div class="bib-joker" role="group" aria-label="Joker">
       <button data-j="halb" ${G.joker.halb ? "disabled" : ""}><b>50:50</b><span>2 falsche weg</span></button>
