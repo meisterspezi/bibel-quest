@@ -35,7 +35,7 @@ Die App besteht aus vielen Dateien und Unterordnern. Am sichersten geht es mit G
 2. Nächste freie Versionsnummer setzen: `sh job/version.sh 10.xyz`. Das Skript trägt sie in `daten.js`, `sw.js`, `index.html` und `bedienung.js` ein.
    Alle vier müssen gleich sein. Ohne neue Nummer bekommt kein Handy die Änderung.
 3. Neue Dateien in `index.html` und in die `APP`-Liste von `sw.js` eintragen.
-4. Prüfen: `node pruefung/pruefen.mjs` (einmal vorher `npm install` im Ordner `pruefung`).
+4. Prüfen: Bei Gestaltung reichen `node --check` für geänderte Dateien und ein Blick auf die Seite im Handy-Format. Bei Änderungen an Spielstand, Datenbank, Service Worker oder mit neuen Dateien `node pruefung/pruefen.mjs` (einmal vorher `npm install` im Ordner `pruefung`).
 5. Erst in die Beta: `sh job/beta-kopieren.sh <zweig>` kopiert den Stand nach `beta/`. Nach dem Testen den Zweig in `main` übernehmen.
 6. GitHub Pages braucht 1 bis 15 Minuten. Die Geräte holen sich das Update danach von selbst.
 

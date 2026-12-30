@@ -1,6 +1,7 @@
 # Prüfung der App
 
-`node pruefung/pruefen.mjs` prüft den aktuellen Stand gegen zehn feste Zielkriterien (knapp zwei Minuten). Jede neue Version sollte sie vor dem Veröffentlichen alle erfüllen.
+`node pruefung/pruefen.mjs` prüft den aktuellen Stand gegen zehn feste Zielkriterien (knapp zwei Minuten).
+Seit 28.12.2026 laufen die Prüfprogramme nur noch bei riskanten Änderungen: Spielstand, Datenbank, Service Worker oder neue Dateien. Dann sollten alle Kriterien erfüllt sein. Bei reiner Gestaltung reichen Syntaxprüfung und ein Blick auf die Seite.
 Beim ersten Mal im Ordner `pruefung` einmal `npm install` (und bei Bedarf `npx playwright install chromium`) ausführen.
 Ein anderer Stand lässt sich mitprüfen: `node pruefung/pruefen.mjs /pfad/zur/app`.
 
@@ -22,7 +23,7 @@ Nicht abgedeckt: echte Handys, Safari/iPhone, Firebase-Regeln, Sammel-Job und Sl
 
 ## Erlebnis: Grafik, Animation, Klang, Motivation (seit 10.144)
 
-`node pruefung/erlebnis.mjs [Ordner der App]` – knapp 2 Minuten, allein laufen lassen (misst Bildraten). Vor jeder Änderung an Spielen, Effekten oder Tönen.
+`node pruefung/erlebnis.mjs [Ordner der App]` – knapp 2 Minuten, allein laufen lassen (misst Bildraten). Bei größeren Änderungen an Spielen, Effekten oder Tönen.
 
 | Nr. | Bereich | Kriterium | Ziel | 10.143 | 10.145 |
 |---|---|---|---|---|---|
