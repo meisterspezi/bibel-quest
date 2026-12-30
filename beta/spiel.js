@@ -732,8 +732,7 @@ function lampen(titel, l, id = "") {
   const dran = l.findIndex(x => !x[1]), an = l.filter(x => x[1]).length;
   return `<div class="lampen"${id ? ` id="${id}"` : ""} role="img" aria-label="${titel}: ${an} von ${l.length}"><span>${titel}</span>${l.map((x, i) => `<i class="${x[1] ? "an" : i === dran ? "dran" : ""}">${x[0]}</i>`).join("")}</div>`;
 }
-/* 10.218: lange Monatsnamen und lange Knöpfe („Lernvers November“ + „Wiederholen“) etwas kleiner, damit nichts abgeschnitten wird */
-const lvEng = (titel, knopf) => { const n = titel.length + knopf.length; return n > 25 ? " eng sehr" : n > 22 ? " eng" : ""; };
+/* 10.270 (MiDo 30.12.2026): Lämpchen stehen in den Kopfzeilen, der Monat des Lernverses hinter dem Thema – so passt die Startseite auf kleine Handys */
 /* Lernvers: 5 Stufen und die Prüfung */
 const lvLampen = s => lampen("Geschaffte Stufen", Array.from({ length: LV_MAX + 1 }, (_, i) => [i < LV_MAX ? i + 1 : "★", !!s.b || i < s.st]));
 /* 10.206: eigenes Symbol je Monat 2027 (lernvers-symbole.js), sonst das Buch */
@@ -760,14 +759,15 @@ function lvKarte(k, ort = "home") {
   const stand = `<span class="lv-fort${s.b ? " ok" : ""}" role="img" aria-label="${fz1}, ${fz2}, ${pct} Prozent"><span class="lv-fort-tx">${fz1}<b>${fz2}</b></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="sp" cx="20" cy="20" r="16"/><circle class="fu" cx="20" cy="20" r="16" stroke-dasharray="${(pct / 100 * umf).toFixed(1)} ${umf}" transform="rotate(-90 20 20)"/><text x="20" y="${pct >= 100 ? 23.4 : 24}" text-anchor="middle"${pct >= 100 ? ' class="voll"' : ""}>${pct}%</text></svg></span>`;
   /* 10.206: Auf der Startseite kompakt – ein goldener Knopf oben rechts startet, was dran ist. Tonsymbol, Kreuz und Fußzeile gibt es nur im Archiv. */
   const start = pruefung ? ["pruefung", "Prüfung"] : ["start", frei ? `Stufe ${s.st + 1}` : s.st < LV_MAX ? "Festigen" : "Wiederholen"];
-  const kurz = `<button class="lv-los" data-lv="${start[0]}" aria-label="${start[1]} starten, ${fz1}, ${pct} Prozent">${start[1]}<i aria-hidden="true">›</i></button>`;
+  const kurz = `<button class="lv-los" data-lv="${start[0]}" aria-label="${start[1]} starten, ${fz1}, ${pct} Prozent">${/^(Festigen|Wiederholen)$/.test(start[1]) ? "Üben" : start[1]}<i aria-hidden="true">›</i></button>`;
+  const thema = v[2] ? `<div class="lv-thema${v[2].length > 24 ? " lg" : ""}">${lvThemaHtml(v[2])}</div>` : "";
   const mt = aktuell ? lvMonatsTage(k) : 0;
   const monat = aktuell && !s.b ? `<div class="lv-monat"><span class="lvm-tage ${mt ? "an" : ""}">${svg("fire")}${mt} ${mt === 1 ? "Tag" : "Tage"} geübt</span></div>` : "";
   /* 10.257 (MiDo): Lernverse bis Dezember 2026 im früheren blauen Design mit goldenem Band, das Orange beginnt mit den Versen ab Januar 2027 */
   return `<section class="lv lvd ${ort === "home" ? "kompakt" : ""} ${s.b ? "bewahrt" : ""}${eigen ? " eigen" : k < "2027" ? " nachtblau" : ""}" data-lvk="${k}" aria-label="${esc(lvName(k))}">
     ${LV_SZENE}${ort === "home" ? "" : LV_KREUZ}
-    <div class="lv-kopf${ort === "home" ? lvEng(eigen ? "Mein Vers" : "Lernvers " + monatName(k), start[1]) : ""}"><span class="lv-ic${lvSymbol(k) === LV_BUCH ? " buch" : ""}">${lvSymbol(k)}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${ort === "home" ? kurz : stand}</div>${ort === "home" ? lvLampen(s) : ""}
-    ${v[2] ? `<div class="lv-thema${v[2].length > 24 ? " lg" : ""}">${lvThemaHtml(v[2])}</div>` : ""}
+    <div class="lv-kopf"><span class="lv-ic${lvSymbol(k) === LV_BUCH ? " buch" : ""}">${lvSymbol(k)}</span><span class="lv-lab">${eigen ? "Mein Vers" : ort === "home" ? "Lernvers" : "Lernvers " + esc(monatName(k))}</span>${ort === "home" ? lvLampen(s) + kurz : stand}</div>
+    ${ort === "home" ? (eigen ? "" : `<div class="lv-tz">${thema}<span class="lv-mo">${esc(monatName(k))}</span></div>`) : thema}
     <div class="lvd-rolle${v[0].length > 126 ? " lang" : ""}"><div class="lv-text">${esc(v[0])}</div><div class="lv-ref"><i></i><span>${esc(v[1])}${ort === "home" || eigen ? "" : ` · ${VERS_QUELLE}`}</span></div></div>
     ${ort === "home" ? "" : `${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
     <div class="lv-fuss">${fuss}</div>`}</section>`;
@@ -1763,7 +1763,7 @@ function hudZahl(n) {
    10.206: eigene Karte „Events“ unter dem Lernvers. Neuer Schlüssel, weil Live noch die alte Form unter „bq-evstand“ merkt. */
 const EV_STAND_KEY = "bq-evkarte";
 let evStand = null;
-const evKarteHtml = () => `<section class="evk ev-erst" id="evKarte" aria-label="Events"><div class="ev-kopf"><span class="lp-md">${kalenderSym("ev")}</span><span class="lp-bd">Events</span><span class="ev-offen" id="evOffen"></span></div>${lampen("Erledigt", [], "evLampen")}<div class="ev-reihe"></div></section>`;
+const evKarteHtml = () => `<section class="evk ev-erst" id="evKarte" aria-label="Events"><div class="ev-kopf"><span class="lp-md">${kalenderSym("ev")}</span><span class="lp-bd">Events</span>${lampen("Erledigt", [], "evLampen")}<span class="ev-offen" id="evOffen"></span></div><div class="ev-reihe"></div></section>`;
 function evVorab() {
   const k = $("evKarte"); if (!k) return;
   let st = evStand; if (!st) try { st = evStand = JSON.parse(localStorage.getItem(EV_STAND_KEY) || "null"); } catch (e) {}
@@ -2013,7 +2013,7 @@ function edNeuPruefen() {
     edMerken("f", L.key);
     const E = L.E;
     const m = modal(`<div class="ed-neu" style="--edc:${E.farbe}">
-      <div class="ed-neu-bild"><img src="icons/biblionaer-logo.webp" alt="" width="480" height="455"><span class="ed-neu-sym">${E.sym}</span></div>
+      <div class="ed-neu-bild"><img src="${edLogoBild(L.id)}" alt="" width="400" height="400"></div>
       <small class="ed-neu-marke">${L.seit < ED_NEU_TAGE ? "Neu · nur für kurze Zeit" : "Nur für kurze Zeit"}</small>
       <h2>${esc(E.adj)}-Biblionär</h2>
       <p>„Wer wird Biblionär?“ gibt es jetzt in der <b>${esc(E.adj)}-Ausgabe</b>: Fragen rund um ${esc(E.thema)}, jede Woche kommen neue dazu.</p>
@@ -2373,7 +2373,7 @@ VIEWS.home = () => {
   const siegelZuKey = t => String(Math.max(...t));
   const siegel = (() => { const zu = S.siegelZu || {}, f = Object.entries(KETTEN).map(([id, k]) => ({ id, k, t: S.meister[id] || [] })).filter(x => x.t.length && siegelRest(x.t) <= 5 && zu[x.id] !== siegelZuKey(x.t)).sort((a, b) => siegelRest(a.t) - siegelRest(b.t))[0];
       return f ? `<div class="erinnerung-w"><button class="er-x" data-siegelzu="${f.id}" data-zukey="${esc(siegelZuKey(f.t))}" aria-label="Hinweis schließen">×</button><button class="erinnerung" data-go="spielen">${siegelHtml(siegelStufe(f.t), siegelFrisch(f.t), true)}<span><b>${siegelFrisch(f.t) ? `Dein Siegel „${esc(f.k.name)}“ verblasst in ${siegelRest(f.t)} Tag(en)` : `Dein Siegel „${esc(f.k.name)}“ ist verblasst`}</b><span class="small muted">Jetzt die Kette wiederholen und auffrischen${siegelFrisch(f.t) ? "" : ` (+${AUFFRISCH_TAL} Talente)`}</span></span></button></div>` : ""; })();
-  screen.innerHTML = `<div class="stack start start2 start9">
+  screen.innerHTML = `<div class="stack start start2 start9 s10">
     ${lpKarteHtml()}
     <div class="start-vers">${MONATSVERSE[monatKey()] ? lvStartHtml(lvMonate().includes(lvAnsicht) ? lvAnsicht : (lvAnsicht = monatKey()), lvMonate()) : `<button class="vers-zeile" id="versZeile" aria-expanded="false">${versHtml(vKey, "tag klein")}<span class="vz-mehr">mehr</span></button>`}</div>
     ${evKarteHtml()}
@@ -2859,7 +2859,7 @@ function countdown(cb, info) {
   screen.innerHTML = `<div class="cd-b${gg.length ? " mit-gegner" : ""}" id="cdB" style="--cd:${farbe}">
     <div class="cd-strahl"></div>
     ${info.modus ? `<span class="cd-modus">${esc(info.modus)}</span>` : ""}
-    ${info.ic ? `<div class="cd-logo" id="cdLogo"><svg class="cd-ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="cd-rbg" cx="100" cy="100" r="92"/><circle class="cd-rfg" id="cdFg" cx="100" cy="100" r="92"/></svg><i class="cd-welle" id="cdW"></i><span class="cd-med" id="cdM">${svg(info.ic)}</span></div>` : ""}
+    ${info.ic ? `<div class="cd-logo" id="cdLogo"><svg class="cd-ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="cd-rbg" cx="100" cy="100" r="92"/><circle class="cd-rfg" id="cdFg" cx="100" cy="100" r="92"/></svg><i class="cd-welle" id="cdW"></i><span class="cd-med" id="cdM">${info.ic === "biblionaer" && info.ed ? edLogo(info.ed) : svg(info.ic)}</span></div>` : ""}
     ${info.name ? `<div class="cd-name"><h1>${esc(info.name)}</h1>${info.sub ? `<span>${esc(info.sub)}</span>` : ""}</div>` : ""}
     ${duell}
     <div class="cd-zahl"><b id="cd">3</b></div></div>`;
@@ -5837,7 +5837,7 @@ function bibZeige(G) {
   screen.innerHTML = `<div class="vl bib">
     <div class="vl-kopf"><button class="vl-x" id="bibX" aria-label="Spiel abbrechen">${svg("back")}</button>
       <button class="bib-leiste" id="bibLeiter" aria-label="Gewinnleiter ansehen"><span>Frage ${G.i + 1}/15</span><b>${pkt(BIB_LEITER[G.i])}</b></button></div>
-    <span class="vl-titel bib-titel">${G.ed ? edSym(G.ed) : svg("biblionaer")} ${titel}</span>
+    <span class="vl-titel bib-titel">${edLogo(G.ed)} ${titel}</span>
     <div class="bib-stand"><span>${G.gewonnen ? `Erreicht <b>${pkt(G.gewonnen)}</b>` : "Noch keine Punkte"}</span><span>Sicher <b>${pkt(bibGesichert(G.i))}</b></span></div>
     <div class="du-zeit bib-zeit"><i id="bibZeit" style="animation-duration:${BIB_SEK}s"></i></div>
     <div class="bib-frage-box st${f.st}" style="min-height:${G.mass.box}px">${G.weih ? WEIH_HAUBE : G.ed ? edHaube(G.ed) : ""}<span class="bib-thema">${esc(f.thema)}</span><h2 class="bib-frage">${esc(f.f)}</h2></div>
@@ -5964,16 +5964,16 @@ function bibEnde(G, punkte) {
   const f = G.letzte;
   edDeko(G.ed || null);
   screen.innerHTML = `<div class="vl vl-ende bib-ende">
-    <div class="vle-ic bib-ic">${svg(million ? "crown" : "biblionaer")}</div>
+    <div class="vle-ic bib-ic${G.ed && !million ? " ed" : ""}">${million ? svg("crown") : edLogo(G.ed)}</div>
     <h1>${titel}</h1><p class="muted">${zeile}</p>
     <div class="bib-gross"><b>${pkt(punkte)}</b><span>Punkte · ${G.r} von 15 richtig${G.rekord && !million ? " · neuer Rekord!" : ""}</span></div>
     ${f && !million ? `<div class="bib-loesung"><span class="small muted">Frage ${G.i + 1}: ${esc(f.f)}</span><b>${svg("check", "var(--good)")} ${esc(f.loesung)}</b><span class="small muted">${svg("book")} ${esc(f.ref)}</span></div>` : ""}
     <div class="vle-werte"><div data-lohn="xp"><b>+${xp}</b><span>XP</span></div>${tal ? `<div data-lohn="tal"><b>+${tal}${TAL_MUENZE}</b><span>${tal === 1 ? "Talent" : "Talente"}</span></div>` : ""}${woche || adv ? "" : `${S.bibRekord ? `<div><b>${pkt(S.bibRekord)}</b><span>Rekord</span></div>` : ""}`}</div>
     ${!million && !G.vorschau ? `<div class="erg-ziel">${svg("target")}<span>Frage ${Math.min(15, G.r + 1)} richtig bringt ${pkt(BIB_LEITER[Math.min(14, G.r)])} Punkte</span></div>` : ""}
-    ${adv ? `<p class="small muted" style="margin:0">Alle in der Gemeinde bekommen dieselben Fragen. Nächste Woche gibt es neue.</p><button class="btn primary breit" data-go="bib">${svg("biblionaer")} Zurück zu Biblionär</button>`
+    ${adv ? `<p class="small muted" style="margin:0">Alle in der Gemeinde bekommen dieselben Fragen. Nächste Woche gibt es neue.</p><button class="btn primary breit" data-go="bib">${edLogo(G.ed)} Zurück zu Biblionär</button>`
       : woche ? `<p class="small muted" style="margin:0">Alle in der Gemeinde bekommen diese Woche dieselben Fragen. Am Montag gibt es neue.</p>
       <button class="btn primary breit" id="bibRang">${svg("trophy")} Zur Wochen-Rangliste</button><button class="btn ghost breit" data-go="${heimAnsicht("bib")}">Zurück zu ${heimName("bib")}</button>`
-      : `<button class="btn primary breit" id="bibNochmal">${svg("biblionaer")} Nochmal spielen</button><button class="btn ghost breit" data-go="${heimAnsicht("bib")}">Zurück zu ${heimName("bib")}</button>`}
+      : `<button class="btn primary breit" id="bibNochmal">${edLogo(G.ed)} Nochmal spielen</button><button class="btn ghost breit" data-go="${heimAnsicht("bib")}">Zurück zu ${heimName("bib")}</button>`}
   </div>`;
   wireGo();
   if ($("bibNochmal")) $("bibNochmal").onclick = () => { SFX.tap(); bibSolo(G.ed); };
@@ -6421,8 +6421,8 @@ VIEWS.bib = () => {
   /* 6.57: Biblionär der Woche als goldener Kasten mit Kronen-Medaillon und Resttage-Marke */
   const eA = edGewaehlt(), ER = eA ? edRunde(eA) : null, eGesp = edWocheGespielt(ER), eN = eA ? EDITIONEN[eA] : null;
   const woche = eA
-    ? (ER ? `<button class="bq4-woche weih ed-${eA}${!ER.vorschau && typeof bwPreisAn === "function" && bwPreisAn() ? " mit-preis" : ""}" id="bqWoche" aria-label="${esc(eN.adj)}-Biblionär der Woche – ${edRundeName(eA, ER.r)}"><span class="bq4-kr">${eA === "weihnachten" ? svg("kerze") : eN.sym}</span><span><b>Biblionär der Woche</b><small>${ER.pause ? `aufgelöst · neue Runde Mo 7 Uhr` : eGesp ? `${esc(eN.name)} · deine Runde ${pkt(edWochePunkte(ER))} Punkte` : `${esc(eN.name)} · ${edRundeName(eA, ER.r)} · 1 Versuch`}</small></span>${!ER.vorschau && typeof bwPreisHtml === "function" ? bwPreisHtml("marke") : ""}${ER.pause ? `<span class="bq4-uhr">${svg("crown")}<small>Sieger</small></span>` : eGesp ? `<span class="bq4-uhr">${svg("trophy")}<small>Liste</small></span>` : `<span class="bq4-uhr">${svg("play")}<small>Start</small></span>`}</button>`
-        : `<div class="bq4-woche aus"><span class="bq4-kr">${eN.sym}</span><span><b>Biblionär der Woche</b><small>die Runden sind vorbei</small></span><span></span></div>`)
+    ? (ER ? `<button class="bq4-woche weih ed-${eA}${!ER.vorschau && typeof bwPreisAn === "function" && bwPreisAn() ? " mit-preis" : ""}" id="bqWoche" aria-label="${esc(eN.adj)}-Biblionär der Woche – ${edRundeName(eA, ER.r)}"><span class="bq4-kr">${edLogo(eA)}</span><span><b>Biblionär der Woche</b><small>${ER.pause ? `aufgelöst · neue Runde Mo 7 Uhr` : eGesp ? `deine Runde · ${pkt(edWochePunkte(ER))} Punkte` : `${edRundeName(eA, ER.r)} · 1 Versuch`}</small></span>${!ER.vorschau && typeof bwPreisHtml === "function" ? bwPreisHtml("marke") : ""}${ER.pause ? `<span class="bq4-uhr">${svg("crown")}<small>Sieger</small></span>` : eGesp ? `<span class="bq4-uhr">${svg("trophy")}<small>Liste</small></span>` : `<span class="bq4-uhr">${svg("play")}<small>Start</small></span>`}</button>`
+        : `<div class="bq4-woche aus"><span class="bq4-kr">${edLogo(eA)}</span><span><b>Biblionär der Woche</b><small>die Runden sind vorbei</small></span><span></span></div>`)
     : !wocheAn
     ? `<div class="bq4-woche aus"><span class="bq4-kr">${svg("crown")}</span><span><b>Biblionär der Woche</b><small>nur mit Eintrag in der Rangliste</small></span><span></span></div>`
     : `<button class="bq4-woche${typeof bwPreisAn === "function" && bwPreisAn() ? " mit-preis" : ""}" id="bqWoche" aria-label="${gespielt ? `Biblionär der Woche: deine Runde ${pkt(S.bwP)} Punkte – Rangliste` : `Biblionär der Woche starten – ${restTage(n)}`}"><span class="bq4-kr">${svg("crown")}</span><span><b>Biblionär der Woche</b><small>${gespielt ? `deine Runde · ${pkt(S.bwP)} Punkte` : bwPause() ? "aufgelöst · neue Fragen Mo 7 Uhr" : `${wk.split("-W")[1]}. KW · gleiche Fragen für alle · 1 Versuch`}</small></span>${typeof bwPreisHtml === "function" ? bwPreisHtml("marke") : ""}${gespielt ? `<span class="bq4-uhr">${svg("trophy")}<small>Liste</small></span>` : (bwPause() ? `<span class="bq4-uhr">${svg("crown")}<small>Sieger</small></span>` : `<span class="bq4-uhr">${n || svg("play")}<small>${n ? (n === 1 ? "Tag" : "Tage") : "heute"}</small></span>`)}</button>`;
@@ -6441,10 +6441,10 @@ VIEWS.bib = () => {
       ${andere > 0 ? `<button class="ar-mehr bq2-mehr" data-go="duelle">${andere} ${andere === 1 ? "weiteres Duell wartet" : "weitere Duelle warten"} in der Arena</button>` : ""}`;
   const wA = eA === "weihnachten"; edDeko(eA); /* 9.64: Stimmung je Ausgabe (Schnee, Lichtfunken, Glut, Flugblätter) */ /* 9.61: Weihnachts-Ausgabe „Stille Nacht“ – Stern, Schneehaube, Solo/Duell als Christbaumkugeln; 9.63: andere Editionen nur mit Farbe und Symbol */
   screen.innerHTML = `
-    <div class="weih-kopf">${bereichKopf("bib", { ic: "biblionaer", t: "Biblionär", sub: eA ? edKopfZeile(eA) : "15 Bibelfragen bis zur Million" })}${eA ? edEmblem(eA) : ""}</div>
+    <div class="weih-kopf">${bereichKopf("bib", { ic: "biblionaer", sym: eA ? edLogo(eA) : "", t: "Biblionär", sub: eA ? edKopfZeile(eA) : "15 Bibelfragen bis zur Million" })}</div>
     ${edSchalterHtml()}
     <div class="zv"><div class="zv2-buehne bq5-buehne${wA ? " weih" : ""}${eA ? ` ed ed-${eA}` : ""}">${wA ? WEIH_HAUBE : eA ? edHaube(eA) : ""}
-      <div class="zv2-reihe"><span class="zv2-tit">${svg("biblionaer")}Spielen</span></div>
+      <div class="zv2-reihe"><span class="zv2-tit">${edLogo(eA)}Spielen</span></div>
       <div class="zv2-gitter bq5-gitter">
         ${bqMedaille("bqSolo", "user", "Solo", eA ? `${eN.adj}fragen` : rek ? `Rekord ${pkt(rek)}` : "Allein üben", stufe / 15 * 100, BQ_SOLO_FARBE, false, 'aria-label="Solo spielen – 1 Spieler"')}
         ${online ? bqMedaille("bqNeu", "people", "Duell", bibDuWahl ? "Gegner antippen" : "Gegen die Gemeinde", 100, BQ_DUELL_FARBE, bibDuWahl, `aria-pressed="${bibDuWahl}" aria-label="${bibDuWahl ? "Gegnerwahl schließen" : "Neues Duell – 2 Spieler"}"`)

@@ -425,7 +425,7 @@ function adAnkFenster() {
       <small class="ad2-neu">NEU · ab 1. Advent</small><h2>Advent in Bethlehem</h2><span class="ad2-sub">bis 28. Dezember</span>
       <div class="ad2-f">${bild("verheissung")}${bild("weg")}${bild("hirten")}</div>
       <div class="ad2-zl">${zeile("#f2c14e", bethlehemMini(), "Adventskalender", "Jeden Tag eine Tür mit einem <em>Bibelvers</em> zur Geburt von Jesus, dazu XP und Manna. An Heiligabend wartet ein <em>Goldkrug</em>.")}
-      ${zeile("#bfe3ff", `<img src="icons/biblionaer-logo.webp" alt="">`, "Weihnachts-Biblionär", "Fragen zu Advent und Weihnachten – <em>allein</em>, als <em>Biblionär der Woche</em> oder im <em>Duell</em>.")}
+      ${zeile("#bfe3ff", `<img src="${edLogoBild("weihnachten")}" alt="">`, "Weihnachts-Biblionär", "Fragen zu Advent und Weihnachten – <em>allein</em>, als <em>Biblionär der Woche</em> oder im <em>Duell</em>.")}
       ${zeile("#7be04a", `<span class="ad2-kr">${tkBildSvg("adv", "krippe")}</span>`, "Bethlehem schmücken", "Mit Talenten gemeinsam Bethlehem schmücken – <em>jedes Schmuckstück zählt gleich viel</em>.")}</div>
       <p class="ad2-vers">„Denn ein Kind ist uns geboren, ein Sohn ist uns gegeben …“<small>Jesaja 9,5</small></p>
       <button class="btn primary" data-close="los">Erste Tür öffnen</button><button class="btn ghost" data-close="">Später</button></div>`,
