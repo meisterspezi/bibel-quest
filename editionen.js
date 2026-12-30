@@ -225,7 +225,7 @@ function edHaube(id) {
   const ln = f => `<span class="weih-haube ed-haube" aria-hidden="true"><svg viewBox="0 0 340 20" preserveAspectRatio="none">${f}</svg></span>`;
   if (id === "ostern") {
     /* 10.269: links die Nacht von Karfreitag mit dem Kreuz, rechts der Morgen von Ostersonntag mit der aufgehenden Sonne */
-    return ln(`<defs><linearGradient id="edgKarOstern"><stop offset="0" stop-color="#3b1c70"/><stop offset=".42" stop-color="#8a4fc0"/><stop offset=".62" stop-color="#ffb347"/><stop offset="1" stop-color="#ffe28a"/></linearGradient></defs>
+    return ln(`<defs><linearGradient id="edgKarOstern"><stop offset="0" stop-color="#15161b"/><stop offset=".42" stop-color="#8d919b"/><stop offset=".62" stop-color="#ffb347"/><stop offset="1" stop-color="#ffe28a"/></linearGradient></defs>
       <rect x="4" y="6.5" width="332" height="8" rx="4" fill="url(#edgKarOstern)" stroke="${ED_UM}" stroke-width=".9"/><path d="M12 8.800h316" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".45"/>
       ${[[52, 0], [40, 3.5], [64, 3.5]].map(([x, y]) => `<path d="M${x} ${y + .8}V15M${x - 4} ${y + 4.5}h8" stroke="${ED_UM}" stroke-width="4" stroke-linecap="round"/><path d="M${x} ${y + .8}V15M${x - 4} ${y + 4.5}h8" stroke="#ffe08a" stroke-width="2" stroke-linecap="round"/>`).join("")}
       <path d="M276 14.500a12 12 0 0 1 24 0z" fill="url(#edgSun)" stroke="${ED_UM}" stroke-width=".9"/>${[-2, -1, 0, 1, 2].map(k => `<path d="M288 14.500L${288 + 19 * Math.sin(k * .62)} ${14.5 - 14 * Math.cos(k * .62)}" stroke="#fff3b0" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>`).join("")}`);
