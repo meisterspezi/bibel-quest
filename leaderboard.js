@@ -14,7 +14,7 @@ if (!configured) {
   try {
     const V = "10.12.2";
     const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-    const { getAuth, signInAnonymously } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+    const { getAuth, initializeAuth, signInAnonymously, browserLocalPersistence, indexedDBLocalPersistence } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
     const fs0 = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
     // 10.84 Lese-Zähler: zählt nur auf diesem Gerät mit (localStorage, 7 Tage), wie viele Dokumente welche Sammlung gelesen/geschrieben hat.
     //       Kostet selbst keinen Datenbank-Zugriff und wird nirgends hingeschickt. Ansicht für den Verwalter: Postkasten → Lese-Zähler.
@@ -43,7 +43,13 @@ if (!configured) {
     LB.leseZaehler = () => { if (lzT) { clearTimeout(lzT); lzSpeichern(); } return JSON.parse(JSON.stringify(lzLaden())); };
     LB.leseZaehlerLeeren = () => { lz = {}; try { localStorage.removeItem(LZ_KEY); } catch (e) {} };
     const app = initializeApp(CFG);
-    const auth = getAuth(app);
+    /* 10.266: Die Anmeldung (Gerätekennung) liegt jetzt im selben Speicher wie der Spielstand (localStorage). Bisher lag sie getrennt in der IndexedDB.
+       Ging nur diese verloren, bekam das Gerät eine neue Kennung („Gerät automatisch neu verbunden“) und verlor die Freigabe für Pastor Willi.
+       Bestehende Anmeldungen zieht Firebase beim ersten Start von selbst um. LB.kennGrund sagt dem Verwalter, warum eine Kennung neu ist. */
+    const KENN_KEY = "bq-kennung", kennLies = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+    const kennAlt = kennLies(KENN_KEY), kennDa = !!kennLies(`firebase:authUser:${CFG.apiKey}:[DEFAULT]`);
+    const kennMerken = () => { try { if (LB.uid && kennLies(KENN_KEY) !== LB.uid) localStorage.setItem(KENN_KEY, LB.uid); } catch (e) {} };
+    let auth; try { auth = initializeAuth(app, { persistence: [browserLocalPersistence, indexedDBLocalPersistence] }); } catch (e) { auth = getAuth(app); }
     const db = fs.getFirestore(app);
     const spieler = fs.collection(db, "spieler");
     const ref = (c, id) => fs.doc(db, c, id);
@@ -51,9 +57,11 @@ if (!configured) {
     // Bereits angemeldete Geräte sofort erkennen; neue erst beim Beitreten anmelden
     await auth.authStateReady();
     LB.uid = auth.currentUser ? auth.currentUser.uid : null;
+    LB.kennGrund = LB.uid ? "" : !kennAlt ? "Grund unbekannt" : kennDa ? "Anmeldung war gespeichert, wurde aber vom Server nicht mehr angenommen" : "gespeicherte Anmeldung fehlte auf dem Gerät";
+    kennMerken();
     LB.signIn = async () => {
       if (!auth.currentUser) await signInAnonymously(auth);
-      LB.uid = auth.currentUser.uid;
+      LB.uid = auth.currentUser.uid; kennMerken();
       return LB.uid;
     };
 
@@ -259,6 +267,8 @@ if (!configured) {
 
     // Für den Verwalter: alle Einträge (zum Finden doppelter Namen) und Zusammenführen in einem Schritt
     // 9.56: Die vollständige Liste (alle Felder, z. B. Geräte und Abzeichen-Listen) braucht nur noch der Verwalter – ohne die frühere Grenze von 500.
+    /* 10.267: alte Gerätekennungen aus einem Profil nehmen (nur Verwalter). arrayRemove statt neuer Liste: Ein Gerät, das sich gleichzeitig einträgt, geht nicht verloren */
+    LB.geraeteEntfernen = async (pid, uids) => { await LB.signIn(); if (uids.length) await fs.updateDoc(ref("spieler", pid), { owners: fs.arrayRemove(...uids) }); };
     LB.alleSpielerVoll = async () => aktiv((await fs.getDocs(spieler)).docs);
     // 9.56 Sammel-Rangliste: Ein Job (job/sammeln.mjs, GitHub Actions) fasst alle Spieler in wenigen Dokumenten rangliste/spieler-<n> zusammen.
     //      Die App liest nur diese (1–2 Lesezugriffe statt eines je Spieler). Fehlt die Sammlung oder ist sie älter als 3 Stunden
@@ -500,6 +510,8 @@ if (!configured) {
     LB.antragAblehnen = async (pid) => { await LB.signIn(); await fs.updateDoc(ref("antraege", pid), { status: "abgelehnt" }); };
     LB.antragLoeschen = async (pid) => { await LB.signIn(); await fs.deleteDoc(ref("antraege", pid)); };
     LB.freigabeSetzen = async (uids, g, pid) => { await LB.signIn(); for (const u of uids) await fs.setDoc(ref("freigabe", u), { g, pid, zeit: fs.serverTimestamp() }); };
+    /* 10.266: Ein Gerät im Profil eines bestätigten Mitglieds trägt seine Freigabe selbst ein (prüft die Regel „freigabe“; mit alten Regeln: permission-denied) */
+    LB.freigabeSelbst = async (g, pid) => { await LB.signIn(); await fs.setDoc(ref("freigabe", LB.uid), { g, pid, zeit: fs.serverTimestamp() }); };
     LB.freigabeEntfernen = async (uids) => { await LB.signIn(); for (const u of uids) await fs.deleteDoc(ref("freigabe", u)); };
     LB.jokerSchluessel = async () => { await LB.signIn(); const d = await fs.getDoc(ref("geheim", "joker")); return d.exists() ? String(d.data().k || "") : ""; };
     LB.jokerSchluesselSetzen = async (k) => { await LB.signIn(); await fs.setDoc(ref("geheim", "joker"), { k: String(k).slice(0, 120) }); };
@@ -567,6 +579,7 @@ if (!configured) {
     const nachher = (name, ...listen) => { const f = LB[name]; if (!f) return; LB[name] = async (...a) => { const r = await f(...a); zsWeg(...listen); return r; }; };
     nachher("antragSenden", "antragListe"); nachher("antragAblehnen", "antragListe"); nachher("antragLoeschen", "antragListe");
     nachher("freigabeSetzen", "antragListe", "mitgliedListe"); nachher("freigabeEntfernen", "mitgliedListe");
+    nachher("geraeteEntfernen", "alleSpieler");
     nachher("gemSetzen", "mitgliedListe"); nachher("gemAnlegen", "gemListe"); nachher("gemLoeschen", "gemListe", "mitgliedListe");
     nachher("nachrichtSenden", "nachrichtenListe"); nachher("nachrichtLoeschen", "nachrichtenListe"); ["nachrichtSenden", "nachrichtLoeschen"].forEach(n => { const f = LB[n]; LB[n] = async (...x) => { const r = await f(...x); try { localStorage.removeItem(NACH_KEY); } catch (e) {} return r; }; });
     nachher("bibWocheSetzen", "rl:bibWoche"); nachher("verwalterZusammenfuehren", "alleSpieler", "rl:"); /* „alleSpieler“ trifft auch alleSpielerVoll (gleicher Anfang) */
