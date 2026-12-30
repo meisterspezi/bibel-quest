@@ -3650,8 +3650,10 @@ function geraetNeuVerbinden(was) {
     neuVerbundenPid = pid;
     try {
       await L.join(pid, {});
-      S.ownersSet = true; save(); lbSync(true); cloudSync(true);
-      postkastenMelden("datenbank", `Gerät automatisch neu verbunden – ${wer} (Geräte im Profil jetzt ${(e.owners || []).length + 1}/20).`, "nv-ok-" + pid + "-" + kenn);
+      /* 10.266: erst den Online-Stand holen und zusammenführen, dann senden – sonst könnte ein älterer Stand dieses Geräts den neueren eines anderen ersetzen */
+      let geholt = false; try { await uhrVorAbgleich(); const r = await L.loadState(pid); if (S.pid !== pid) return false; if (r) zusammenfuehren(r); geholt = true; } catch (x) {}
+      S.ownersSet = true; save(); renderHud(); lbSync(true); cloudSync(geholt);
+      postkastenMelden("datenbank", `Gerät automatisch neu verbunden – ${wer} (Geräte im Profil jetzt ${(e.owners || []).length + 1}/20).${L.kennGrund ? " " + L.kennGrund + "." : ""}`, "nv-ok-" + pid + "-" + kenn);
       return true;
     } catch (x) {
       const n = (e.owners || []).length, c = (x && x.code) || "unbekannt";
@@ -6234,10 +6236,14 @@ function jokerLaden(neu) {
     if (L && L.ok && L.jokerSchluessel) {
       try { const sk = await L.jokerSchluessel(); if (sk) { k = sk; try { localStorage.setItem(JK_KEY, sk); } catch (e) {} } }
       catch (e) { if (e && e.code === "permission-denied") {
+        /* 10.266: Wer bestätigtes Mitglied ist, bekommt die Freigabe auch auf einem neuen Gerät von selbst (erst das Gerät ins Profil eintragen, dann freigeben) */
+        let sk2 = "";
+        if (S.pid && S.ownersSet && L.freigabeSelbst) { try { await geraetNeuVerbinden(""); await L.freigabeSelbst(GEM_STANDARD, S.pid); sk2 = await L.jokerSchluessel(); } catch (x) {} }
+        if (sk2) { k = sk2; try { localStorage.setItem(JK_KEY, k); } catch (x) {} } else {
         jokerSperren();
         /* 10.250: Mitglied, aber dieses Gerät hat (noch) keine Freigabe, z. B. nach einer neuen Anmeldung oder am neuen Handy – der Verwalter erfährt es */
         if (GEM_ZUORD[S.pid] === GEM_STANDARD) postkastenMelden("datenbank", `Pastor Willi fehlt auf einem Gerät – Spieler ${S.lbName || "?"}, Profil ${S.pid}, Gerät ${L.uid || "?"}. Abhilfe: Postkasten, Gemeinden, „Für alle Mitglieder freigeben“.`, "jk-" + S.pid + "-" + L.uid);
-        return false; } }
+        return false; } } }
     }
     if (!k) return false;
     try { await jokerEntschluesseln(k); return true; } catch (e) { return false; }
