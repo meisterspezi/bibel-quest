@@ -167,6 +167,17 @@ function bibEv() {
   evSetzen("bib", { ord: 3, farbe: "#66e0d0", sym: `<img src="icons/biblionaer-logo.webp" alt="" width="48" height="46">`, titel: "Biblionär", oben: EV_WOCHE,
     sub: neuAufl ? "Auflösung!" : pause ? "Sieger ansehen" : restTage(n), grau: fertig,
     klick: () => neuAufl ? bibAufloesungPruefen(true).catch(() => {}) : (typeof bibWocheStarten === "function" ? bibWocheStarten() : go("bib")) });
+  edEv();
+}
+/* 10.268 (MiDo): Läuft eine Sonderedition (Weihnachten, Ostern, Pfingsten, Reformation), steht ihre Wochenrunde als eigene Wochenaufgabe daneben.
+   Nur nach Datum, nicht in der Entwickler-Vorschau. Resttage bis zum letzten Tag der Runde: Sonntag oder Ende des Zeitraums (24 Uhr zählt zum Tag davor). */
+function edEv() {
+  if (typeof edRunde !== "function") return;
+  for (const id of ED_REIHE.filter(edAktivDatum)) {
+    const E = EDITIONEN[id], R = edRunde(id); if (!R || !R.ende) continue;
+    evSetzen("ed-" + id, { ord: 3.5, farbe: E.farbe, sym: E.sym, titel: "Biblionär", oben: EV_WOCHE,
+      sub: `${E.name}\n${R.pause ? "Sieger ansehen" : restTage(Math.ceil(R.ende / 24) - 1 - edTag())}`, grau: R.pause || edWocheGespielt(R), klick: () => edWocheStarten(id) });
+  }
 }
 
 /* ---------- Startseite: Kachel ---------- */
