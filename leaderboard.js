@@ -267,6 +267,8 @@ if (!configured) {
 
     // Für den Verwalter: alle Einträge (zum Finden doppelter Namen) und Zusammenführen in einem Schritt
     // 9.56: Die vollständige Liste (alle Felder, z. B. Geräte und Abzeichen-Listen) braucht nur noch der Verwalter – ohne die frühere Grenze von 500.
+    /* 10.267: alte Gerätekennungen aus einem Profil nehmen (nur Verwalter). arrayRemove statt neuer Liste: Ein Gerät, das sich gleichzeitig einträgt, geht nicht verloren */
+    LB.geraeteEntfernen = async (pid, uids) => { await LB.signIn(); if (uids.length) await fs.updateDoc(ref("spieler", pid), { owners: fs.arrayRemove(...uids) }); };
     LB.alleSpielerVoll = async () => aktiv((await fs.getDocs(spieler)).docs);
     // 9.56 Sammel-Rangliste: Ein Job (job/sammeln.mjs, GitHub Actions) fasst alle Spieler in wenigen Dokumenten rangliste/spieler-<n> zusammen.
     //      Die App liest nur diese (1–2 Lesezugriffe statt eines je Spieler). Fehlt die Sammlung oder ist sie älter als 3 Stunden
@@ -577,6 +579,7 @@ if (!configured) {
     const nachher = (name, ...listen) => { const f = LB[name]; if (!f) return; LB[name] = async (...a) => { const r = await f(...a); zsWeg(...listen); return r; }; };
     nachher("antragSenden", "antragListe"); nachher("antragAblehnen", "antragListe"); nachher("antragLoeschen", "antragListe");
     nachher("freigabeSetzen", "antragListe", "mitgliedListe"); nachher("freigabeEntfernen", "mitgliedListe");
+    nachher("geraeteEntfernen", "alleSpieler");
     nachher("gemSetzen", "mitgliedListe"); nachher("gemAnlegen", "gemListe"); nachher("gemLoeschen", "gemListe", "mitgliedListe");
     nachher("nachrichtSenden", "nachrichtenListe"); nachher("nachrichtLoeschen", "nachrichtenListe"); ["nachrichtSenden", "nachrichtLoeschen"].forEach(n => { const f = LB[n]; LB[n] = async (...x) => { const r = await f(...x); try { localStorage.removeItem(NACH_KEY); } catch (e) {} return r; }; });
     nachher("bibWocheSetzen", "rl:bibWoche"); nachher("verwalterZusammenfuehren", "alleSpieler", "rl:"); /* „alleSpieler“ trifft auch alleSpielerVoll (gleicher Anfang) */

@@ -3653,11 +3653,11 @@ function geraetNeuVerbinden(was) {
       /* 10.266: erst den Online-Stand holen und zusammenführen, dann senden – sonst könnte ein älterer Stand dieses Geräts den neueren eines anderen ersetzen */
       let geholt = false; try { await uhrVorAbgleich(); const r = await L.loadState(pid); if (S.pid !== pid) return false; if (r) zusammenfuehren(r); geholt = true; } catch (x) {}
       S.ownersSet = true; save(); renderHud(); lbSync(true); cloudSync(geholt);
-      postkastenMelden("datenbank", `Gerät automatisch neu verbunden – ${wer} (Geräte im Profil jetzt ${(e.owners || []).length + 1}/20).${L.kennGrund ? " " + L.kennGrund + "." : ""}`, "nv-ok-" + pid + "-" + kenn);
+      postkastenMelden("datenbank", `Gerät automatisch neu verbunden – ${wer} (Geräte im Profil jetzt ${(e.owners || []).length + 1}/20).${L.kennGrund ? " " + L.kennGrund + "." : ""}${(e.owners || []).length + 1 >= 15 ? " Bald voll, Abhilfe: Postkasten, Gemeinden, Gerätekennungen, „Aufräumen“." : ""}`, "nv-ok-" + pid + "-" + kenn);
       return true;
     } catch (x) {
       const n = (e.owners || []).length, c = (x && x.code) || "unbekannt";
-      postkastenMelden("datenbank", `Neu verbinden fehlgeschlagen (${c}) – ${wer}, Geräte im Profil ${n}/20${n >= 20 ? " (Liste voll)" : ""}.`, "nv-fehler-" + pid + "-" + c);
+      postkastenMelden("datenbank", `Neu verbinden fehlgeschlagen (${c}) – ${wer}, Geräte im Profil ${n}/20${n >= 20 ? " (Liste voll, Abhilfe: Postkasten, Gemeinden, Gerätekennungen, „Aufräumen“)" : ""}.`, "nv-fehler-" + pid + "-" + c);
       toast(`${svg("people", accent())}<div><b>Online-Sicherung klappt gerade nicht</b><div class="small muted">Dein Fortschritt bleibt auf diesem Gerät. Der Verwalter ist informiert.</div></div>`);
       return false;
     }
@@ -4154,7 +4154,9 @@ VIEWS.gemverwaltung = () => {
         <select class="du-suche" id="gvZiel" aria-label="Neue Gemeinde">${GEM.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("")}<option value="gast">Gast</option></select><button class="btn" id="gvZu">Zuordnen</button></div>
       <div class="card stack" style="margin-top:12px"><b>Telefonjoker-Schlüssel</b><p class="small muted" style="margin:0" id="jkStatus">Prüfe …</p>
         <input class="du-suche" id="jkNeu" placeholder="Schlüssel einfügen (aus joker-schluessel.txt)" maxlength="120" autocomplete="off" spellcheck="false"><button class="btn" id="jkSet">Schlüssel speichern</button>
-        <p class="small muted" style="margin:0">Jemand erreicht nur noch „Pastor“ statt Willi? Dann hat sein Gerät eine neue Kennung bekommen.</p><button class="btn primary" id="jkAlle">Für alle Mitglieder freigeben</button></div>`;
+        <p class="small muted" style="margin:0">Jemand erreicht nur noch „Pastor“ statt Willi? Dann hat sein Gerät eine neue Kennung bekommen.</p><button class="btn primary" id="jkAlle">Für alle Mitglieder freigeben</button></div>
+      <div class="card stack" style="margin-top:12px"><b>Gerätekennungen</b><p class="small muted" style="margin:0">Jedes Profil fasst ${GK_MAX} Kennungen. Ist es voll, wird auf neuen Geräten nicht mehr online gesichert.</p><button class="btn" id="gkListe">Profile ansehen</button></div>`;
+    $("gkListe").onclick = () => { SFX.tap(); geraeteAufraeumen(); };
     $("jkAlle").onclick = () => { SFX.tap(); jokerFreigabenErneuern($("jkAlle")); };
     L.jokerSchluessel().then(k => { const e = $("jkStatus"); if (e) e.textContent = k ? `Gespeichert – freigeschaltete Mitglieder können ${aaronWeg() ? "Willi" : "Willi und Aaron"} anrufen.` : "Noch kein Schlüssel gespeichert – alle sehen nur den Gastprediger."; }).catch(() => { const e = $("jkStatus"); if (e) e.textContent = "Nicht lesbar (Firebase-Regeln von 9.11 eingespielt?)."; });
     $("jkSet").onclick = () => { const k = $("jkNeu").value.trim(); if (!/^[A-Za-z0-9+/]{43}=$/.test(k)) { fehler("Das sieht nicht wie der Schlüssel aus (44 Zeichen, endet mit =)."); return; }
@@ -4202,6 +4204,28 @@ async function jokerFreigabenErneuern(b) {
     SFX.coin(); toast(`${svg("check")}<div><b>Freigegeben</b><div class="small muted">${mit.length} Mitglieder mit ${n} Geräten können Pastor Willi anrufen.</div></div>`);
   } catch (e) { toast(`${svg("nein")}<div>Das hat nicht geklappt (${esc(String((e && e.code) || "Fehler"))}).</div>`); }
   b.disabled = false;
+}
+/* 10.267: Alte Gerätekennungen entfernen (nur Verwalter). Neue Kennungen stehen immer am Ende der Liste, also bleiben die letzten GK_BLEIBT und die,
+   mit der das Profil angelegt wurde. Wird doch ein benutztes Gerät entfernt, trägt es sich beim nächsten Start selbst wieder ein (geraetNeuVerbinden). */
+const GK_MAX = 20, GK_BLEIBT = 5;
+const gkAlte = (pid, owners) => { const ur = String(pid).split("-")[0]; return owners.slice(0, -GK_BLEIBT).filter(u => u !== pid && u !== ur); };
+function geraeteAufraeumen() {
+  const L = window.LB; if (!entwickler || !L || !L.ok || !L.geraeteEntfernen) return;
+  const m = modal(`<div class="label">Postkasten</div><h2 style="margin:0">Gerätekennungen</h2><p class="small muted" style="margin:0">„Aufräumen“ behält die ${GK_BLEIBT} neuesten Kennungen und die erste. Der Spielstand bleibt unverändert.</p><div id="gkBox" class="stack" style="max-height:52vh;overflow-y:auto"><p class="muted small">Lade …</p></div><button class="btn ghost" data-close>Schließen</button>`);
+  const box = m.querySelector("#gkBox");
+  L.alleSpielerVoll().then(liste => {
+    const z = liste.filter(r => Array.isArray(r.owners)).sort((a, b) => b.owners.length - a.owners.length).slice(0, 15);
+    box.innerHTML = z.map(r => { const n = r.owners.length, ich = r.id === S.pid, alt = ich ? 0 : gkAlte(r.id, r.owners).length;
+      return `<div class="gk-zeile" style="text-align:left;display:flex;align-items:center;gap:10px;min-height:48px"><div style="flex:1;min-width:0"><b style="overflow-wrap:anywhere">${esc(r.name)}</b><div class="small muted" data-gkn>${n} von ${GK_MAX}${ich ? " · dein Profil" : ""}</div></div>${alt ? `<button class="btn mini" data-gk="${esc(r.id)}">Aufräumen</button>` : ""}</div>`; }).join("") || `<p class="muted small">Keine Profile gefunden.</p>`;
+    box.querySelectorAll("[data-gk]").forEach(b => b.onclick = async () => {
+      SFX.tap(); b.disabled = true; const pid = b.dataset.gk;
+      try {
+        const e = await L.holeSpieler(pid), ow = (e && Array.isArray(e.owners)) ? e.owners : [], alt = gkAlte(pid, ow); /* frisch lesen, die Liste oben kann 30 Min. alt sein */
+        await L.geraeteEntfernen(pid, alt);
+        SFX.coin(); b.closest(".gk-zeile").querySelector("[data-gkn]").textContent = `${ow.length - alt.length} von ${GK_MAX} · ${alt.length} entfernt`; b.remove();
+      } catch (x) { b.disabled = false; SFX.wrong(); toast(`${svg("nein")}<div>${String((x && x.code) || "").includes("permission-denied") ? "Abgelehnt: Bitte zuerst die Firebase-Regeln von 10.267 veröffentlichen." : "Das hat nicht geklappt. Bitte später noch einmal versuchen."}</div>`); }
+    });
+  }).catch(() => { box.innerHTML = `<p class="muted small">Die Liste konnte nicht geladen werden.</p>`; });
 }
 /* Verwalter: Freischaltung für die Standardgemeinde einschalten – alle bisherigen Spieler bleiben Mitglied (Eintrag + Freigabe), dann gilt pruef */
 function freischaltungEinschalten(g, idx, spieler, pw) {
