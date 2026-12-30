@@ -732,8 +732,7 @@ function lampen(titel, l, id = "") {
   const dran = l.findIndex(x => !x[1]), an = l.filter(x => x[1]).length;
   return `<div class="lampen"${id ? ` id="${id}"` : ""} role="img" aria-label="${titel}: ${an} von ${l.length}"><span>${titel}</span>${l.map((x, i) => `<i class="${x[1] ? "an" : i === dran ? "dran" : ""}">${x[0]}</i>`).join("")}</div>`;
 }
-/* 10.218: lange Monatsnamen und lange Knöpfe („Lernvers November“ + „Wiederholen“) etwas kleiner, damit nichts abgeschnitten wird */
-const lvEng = (titel, knopf) => { const n = titel.length + knopf.length; return n > 25 ? " eng sehr" : n > 22 ? " eng" : ""; };
+/* 10.270 (MiDo 30.12.2026): Lämpchen stehen in den Kopfzeilen, der Monat des Lernverses hinter dem Thema – so passt die Startseite auf kleine Handys */
 /* Lernvers: 5 Stufen und die Prüfung */
 const lvLampen = s => lampen("Geschaffte Stufen", Array.from({ length: LV_MAX + 1 }, (_, i) => [i < LV_MAX ? i + 1 : "★", !!s.b || i < s.st]));
 /* 10.206: eigenes Symbol je Monat 2027 (lernvers-symbole.js), sonst das Buch */
@@ -760,14 +759,15 @@ function lvKarte(k, ort = "home") {
   const stand = `<span class="lv-fort${s.b ? " ok" : ""}" role="img" aria-label="${fz1}, ${fz2}, ${pct} Prozent"><span class="lv-fort-tx">${fz1}<b>${fz2}</b></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="sp" cx="20" cy="20" r="16"/><circle class="fu" cx="20" cy="20" r="16" stroke-dasharray="${(pct / 100 * umf).toFixed(1)} ${umf}" transform="rotate(-90 20 20)"/><text x="20" y="${pct >= 100 ? 23.4 : 24}" text-anchor="middle"${pct >= 100 ? ' class="voll"' : ""}>${pct}%</text></svg></span>`;
   /* 10.206: Auf der Startseite kompakt – ein goldener Knopf oben rechts startet, was dran ist. Tonsymbol, Kreuz und Fußzeile gibt es nur im Archiv. */
   const start = pruefung ? ["pruefung", "Prüfung"] : ["start", frei ? `Stufe ${s.st + 1}` : s.st < LV_MAX ? "Festigen" : "Wiederholen"];
-  const kurz = `<button class="lv-los" data-lv="${start[0]}" aria-label="${start[1]} starten, ${fz1}, ${pct} Prozent">${start[1]}<i aria-hidden="true">›</i></button>`;
+  const kurz = `<button class="lv-los" data-lv="${start[0]}" aria-label="${start[1]} starten, ${fz1}, ${pct} Prozent">${/^(Festigen|Wiederholen)$/.test(start[1]) ? "Üben" : start[1]}<i aria-hidden="true">›</i></button>`;
+  const thema = v[2] ? `<div class="lv-thema${v[2].length > 24 ? " lg" : ""}">${lvThemaHtml(v[2])}</div>` : "";
   const mt = aktuell ? lvMonatsTage(k) : 0;
   const monat = aktuell && !s.b ? `<div class="lv-monat"><span class="lvm-tage ${mt ? "an" : ""}">${svg("fire")}${mt} ${mt === 1 ? "Tag" : "Tage"} geübt</span></div>` : "";
   /* 10.257 (MiDo): Lernverse bis Dezember 2026 im früheren blauen Design mit goldenem Band, das Orange beginnt mit den Versen ab Januar 2027 */
   return `<section class="lv lvd ${ort === "home" ? "kompakt" : ""} ${s.b ? "bewahrt" : ""}${eigen ? " eigen" : k < "2027" ? " nachtblau" : ""}" data-lvk="${k}" aria-label="${esc(lvName(k))}">
     ${LV_SZENE}${ort === "home" ? "" : LV_KREUZ}
-    <div class="lv-kopf${ort === "home" ? lvEng(eigen ? "Mein Vers" : "Lernvers " + monatName(k), start[1]) : ""}"><span class="lv-ic${lvSymbol(k) === LV_BUCH ? " buch" : ""}">${lvSymbol(k)}</span><span class="lv-lab">${eigen ? "Mein Vers" : "Lernvers " + esc(monatName(k))}</span>${ort === "home" ? kurz : stand}</div>${ort === "home" ? lvLampen(s) : ""}
-    ${v[2] ? `<div class="lv-thema${v[2].length > 24 ? " lg" : ""}">${lvThemaHtml(v[2])}</div>` : ""}
+    <div class="lv-kopf"><span class="lv-ic${lvSymbol(k) === LV_BUCH ? " buch" : ""}">${lvSymbol(k)}</span><span class="lv-lab">${eigen ? "Mein Vers" : ort === "home" ? "Lernvers" : "Lernvers " + esc(monatName(k))}</span>${ort === "home" ? lvLampen(s) + kurz : stand}</div>
+    ${ort === "home" ? (eigen ? "" : `<div class="lv-tz">${thema}<span class="lv-mo">${esc(monatName(k))}</span></div>`) : thema}
     <div class="lvd-rolle${v[0].length > 126 ? " lang" : ""}"><div class="lv-text">${esc(v[0])}</div><div class="lv-ref"><i></i><span>${esc(v[1])}${ort === "home" || eigen ? "" : ` · ${VERS_QUELLE}`}</span></div></div>
     ${ort === "home" ? "" : `${monat}${hinweis ? `<div class="lv-hinweis">${hinweis}</div>` : ""}
     <div class="lv-fuss">${fuss}</div>`}</section>`;
@@ -1763,7 +1763,7 @@ function hudZahl(n) {
    10.206: eigene Karte „Events“ unter dem Lernvers. Neuer Schlüssel, weil Live noch die alte Form unter „bq-evstand“ merkt. */
 const EV_STAND_KEY = "bq-evkarte";
 let evStand = null;
-const evKarteHtml = () => `<section class="evk ev-erst" id="evKarte" aria-label="Events"><div class="ev-kopf"><span class="lp-md">${kalenderSym("ev")}</span><span class="lp-bd">Events</span><span class="ev-offen" id="evOffen"></span></div>${lampen("Erledigt", [], "evLampen")}<div class="ev-reihe"></div></section>`;
+const evKarteHtml = () => `<section class="evk ev-erst" id="evKarte" aria-label="Events"><div class="ev-kopf"><span class="lp-md">${kalenderSym("ev")}</span><span class="lp-bd">Events</span>${lampen("Erledigt", [], "evLampen")}<span class="ev-offen" id="evOffen"></span></div><div class="ev-reihe"></div></section>`;
 function evVorab() {
   const k = $("evKarte"); if (!k) return;
   let st = evStand; if (!st) try { st = evStand = JSON.parse(localStorage.getItem(EV_STAND_KEY) || "null"); } catch (e) {}
@@ -2373,7 +2373,7 @@ VIEWS.home = () => {
   const siegelZuKey = t => String(Math.max(...t));
   const siegel = (() => { const zu = S.siegelZu || {}, f = Object.entries(KETTEN).map(([id, k]) => ({ id, k, t: S.meister[id] || [] })).filter(x => x.t.length && siegelRest(x.t) <= 5 && zu[x.id] !== siegelZuKey(x.t)).sort((a, b) => siegelRest(a.t) - siegelRest(b.t))[0];
       return f ? `<div class="erinnerung-w"><button class="er-x" data-siegelzu="${f.id}" data-zukey="${esc(siegelZuKey(f.t))}" aria-label="Hinweis schließen">×</button><button class="erinnerung" data-go="spielen">${siegelHtml(siegelStufe(f.t), siegelFrisch(f.t), true)}<span><b>${siegelFrisch(f.t) ? `Dein Siegel „${esc(f.k.name)}“ verblasst in ${siegelRest(f.t)} Tag(en)` : `Dein Siegel „${esc(f.k.name)}“ ist verblasst`}</b><span class="small muted">Jetzt die Kette wiederholen und auffrischen${siegelFrisch(f.t) ? "" : ` (+${AUFFRISCH_TAL} Talente)`}</span></span></button></div>` : ""; })();
-  screen.innerHTML = `<div class="stack start start2 start9">
+  screen.innerHTML = `<div class="stack start start2 start9 s10">
     ${lpKarteHtml()}
     <div class="start-vers">${MONATSVERSE[monatKey()] ? lvStartHtml(lvMonate().includes(lvAnsicht) ? lvAnsicht : (lvAnsicht = monatKey()), lvMonate()) : `<button class="vers-zeile" id="versZeile" aria-expanded="false">${versHtml(vKey, "tag klein")}<span class="vz-mehr">mehr</span></button>`}</div>
     ${evKarteHtml()}

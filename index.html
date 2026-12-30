@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.268">
+<html lang="de" data-v="10.271">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -4985,6 +4985,25 @@ body.sa-fliegt #screen{padding-bottom:230px}.sa-k.sa-ziel{box-shadow:0 0 0 3px #
 .gk-gold.einzel .gk-p .avw>.av,.gk-k.einzel .gk-stapel .avw>.av,.gk .ap-eins .avw>.av,.gk .ap-einzeln .avw>.av{--s:46px!important}.gk{--gk2h:188px}
 .gk .einzel .lvc,.gk .einzel .gmc{bottom:-7px}.gk .einzel .lvc{right:-7px;min-width:17px;height:17px;font-size:10px;line-height:17px}.gk .einzel .gmc{left:-7px}
 .gk-gold.einzel .gk-p{margin-top:12px;gap:12px}
+/* 10.270 Startseite kompakt (MiDo 30.12.2026, Variante „Schlanke Köpfe“): Lämpchen in den Kopfzeilen, Monat hinter dem Thema, alles ohne Scrollen auf kleinen Handys */
+.start9.s10 .lampen{flex:none;height:auto;margin:0 0 0 auto;padding:0;gap:5px;background:none;box-shadow:none}.start9.s10 .lampen span{display:none}
+.start9.s10 .lampen i{flex-basis:21px;width:21px;height:21px;font-size:.62rem}
+.start9.s10 .lp-za,.start9.s10 .ev-offen,.start9.s10 .lv-los{flex:none;margin-left:8px}
+.start9.s10 .lp-auf,.start9.s10 .ev-kopf,.start9.s10 section.lv.lvd .lv-kopf{display:flex;align-items:center;margin-bottom:8px}
+.start9.s10 .lv-tz{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:26px;margin:0 4px 5px;position:relative;z-index:1}
+.start9.s10 .lv-tz .lv-thema{margin:0;padding:0;line-height:1.3}.start9.s10 .lv-mo{margin-left:auto;font:700 .8rem/1 var(--body);color:#ffd9c7;white-space:nowrap}
+.start9.s10 section.lv.lvd .lv-kopf{gap:0}.start9.s10 section.lv.lvd .lv-kopf .lv-lab{flex:none;min-width:0;padding:0}
+.start9.s10 section.lv.lvd.nachtblau .lv-kopf .lv-lab{margin:0 4px 0 7px;padding:0;background:none;clip-path:none;font-family:var(--display);text-transform:uppercase;color:#ffe08a;-webkit-text-fill-color:#ffe08a;text-shadow:0 2px 0 #0a0e34}.start9.s10 section.lv.lvd.nachtblau .lampen{background:none}
+.start9.s10 .nachtblau .lv-mo{margin:0 auto;font-size:.9rem;color:#ffe08a}
+.start9.s10 section.lv.lvd.kompakt{height:calc(14.6rem + 11px)}
+@media (max-width:400px){.start9.s10 .lampen{gap:4px}.start9.s10 .lv-kopf .lampen{gap:3px}.start9.s10 .lampen i{flex-basis:19px;width:19px;height:19px;font-size:.56rem}.start9.s10 section.lv.lvd .lv-kopf .lv-lab,.start9.s10 .lp-bd{margin:0 4px 0 6px;font-size:.8rem;letter-spacing:0}.start9.s10 .lp-za,.start9.s10 .ev-offen{margin-left:6px;padding:3px 6px;font-size:.7rem}.start9.s10 .lv-los{margin-left:6px;padding:0 8px;font-size:.76rem}.start9.s10 .lv-los i{margin-left:3px}}
+@media (max-width:375px){.start9.s10 .lampen{gap:3px}.start9.s10 .lv-kopf .lampen{gap:2px}.start9.s10 .lv-los{margin-left:5px;padding:0 7px}.start9.s10 .lampen i{flex-basis:18px;width:18px;height:18px}.start9.s10 section.lv.lvd .lv-kopf .lv-lab,.start9.s10 .lp-bd{font-size:.74rem}.start9.s10 .lv-mo{font-size:.74rem}
+  .start9.s10 .evk .ev-m{gap:8px}.start9.s10 .evk .ev-ring{width:36px!important}.start9.s10 .evk .ev-m .ev-in img{width:36px!important;height:36px!important}}
+@media (max-width:340px){.start9.s10 .lp-md,.start9.s10 section.lv.lvd .lv-kopf .lv-ic{display:none}.start9.s10 .lampen,.start9.s10 .lv-kopf .lampen{gap:2px}.start9.s10 .lv-los{padding:0 5px;margin-left:4px}}
+@media (max-height:760px){.start9.s10{gap:7px}.start9.s10 .lp-auf,.start9.s10 .ev-kopf,.start9.s10 section.lv.lvd .lv-kopf{min-height:40px;margin-bottom:6px}.start9.s10 .lv-los{height:32px}
+  .start9.s10 .lp-md,.start9.s10 section.lv.lvd .lv-kopf .lv-ic{width:34px;height:34px;flex-basis:34px}.start9.s10 .lp-md svg,.start9.s10 section.lv.lvd .lv-ic svg{width:26px;height:26px}.start9.s10 .evk .lp-md svg{width:33px;height:33px}
+  .start9.s10 .lp-karte,.start9.s10 .evk,.start9.s10 section.lv.lvd{padding-bottom:7px}.start9.s10 .lv-tz{margin:-2px 4px 3px}.start9.s10 .evk .ev-m{min-height:50px}.start9.s10 section.lv.lvd.kompakt{height:calc(12.4rem + 8px)}}
+@media (max-height:660px){.start9.s10{gap:5px}.start9.s10 .evk .ev-m{min-height:47px}.start9.s10 section.lv.lvd.kompakt{height:calc(12.1rem + 8px)}.start9.s10 .lvd.kompakt .lvd-rolle{padding-block:2px}}
 </style>
 </head>
 <body>

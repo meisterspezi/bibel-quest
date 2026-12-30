@@ -104,7 +104,7 @@ const lpBisHeute = () => { const heute = Math.max(LP_START, lpHeute()); return M
 function lpKarteHtml() {
   if (!lpAn()) return "";
   const z = lpZahl(), g = lpBisHeute();
-  return `<section class="lp-karte" aria-label="Bibelleseplan"><button class="lp-auf" data-go="leseplan" aria-label="Bibelleseplan öffnen, ${z} von ${g} Kapiteln gelesen"><span class="lp-md">${svg("kette-bibel")}</span><span class="lp-bd">Bibelleseplan ${LP_JAHR}</span><span class="lp-za"><b>${z}</b> von ${g} ›</span></button>${lampen("Gelesen", lpWoche())}${lpFelder(lpDran(), true)}</section>`;
+  return `<section class="lp-karte" aria-label="Bibelleseplan"><button class="lp-auf" data-go="leseplan" aria-label="Bibelleseplan öffnen, ${z} von ${g} Kapiteln gelesen"><span class="lp-md">${svg("kette-bibel")}</span><span class="lp-bd">Leseplan</span>${lampen("Gelesen", lpWoche())}<span class="lp-za"><b>${z}</b> von ${g} ›</span></button>${lpFelder(lpDran(), true)}</section>`;
 }
 const lpKarteVerdrahten = () => lpFelderVerdrahten(screen.querySelector(".lp-karte"));
 
