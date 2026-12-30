@@ -143,6 +143,11 @@ const edSym = id => EDITIONEN[id] ? EDITIONEN[id].sym : "";
 /* 10.269 (MiDo 30.12.2026): eigenes Biblionär-Logo je Ausgabe (icons/bib-<id>.webp) – überall, wo Platz ist. edSym bleibt für die ganz kleinen Marken in Listen.
    Ohne Ausgabe kommt das klassische Logo. */
 const edLogoBild = id => EDITIONEN[id] ? `icons/bib-${id}.webp` : "icons/biblionaer-logo.webp";
+/* 10.275 (MiDo 30.12.2026, „Festbühne“): gemalte Szene je Ausgabe über dem Fragenblock (icons/szene-<id>.webp). Lädt erst mit dem Countdown und bleibt danach im Offline-Speicher. */
+const edSzeneLaden = id => { if (EDITIONEN[id]) new Image().src = `icons/szene-${id}.webp`; };
+const edBuehne = id => `<div class="fb-grund" aria-hidden="true"></div><div class="fb-szene" style="background-image:url(icons/szene-${id}.webp)" aria-hidden="true"></div>`;
+/* Schriftstufe nach Länge: Fragenblock und Antworten bleiben immer gleich groß, lange Texte werden kleiner */
+const fbFrage = t => t.length > 92 ? " fk2" : t.length > 62 ? " fk1" : "", fbAntw = t => t.length > 62 ? " ak2" : t.length > 38 ? " ak1" : "";
 const edLogo = id => EDITIONEN[id] ? `<svg class="ed-logo" viewBox="0 0 24 24" aria-hidden="true"><image href="${edLogoBild(id)}" x="-.5" y="-.5" width="25" height="25" preserveAspectRatio="xMidYMid meet"/></svg>` : svg("biblionaer");
 /* Kleine Marke für Duelle einer Edition in allen Listen (Arena, Biblionär) */
 const edMarke = d => { const id = duEdition(d); if (!id) return ""; const E = EDITIONEN[id];
