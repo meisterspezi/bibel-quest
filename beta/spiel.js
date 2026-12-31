@@ -3339,13 +3339,41 @@ VIEWS.shop = (tab, wahl) => {
   });
 };
 
+/* ---------- 10.278 Aussehen im Profil (MiDo 31.12.2026): Avatar, Rahmen, Titel und Farbe wechseln, ohne in den Laden zu gehen.
+   Zeigt nur, was der Spieler schon hat; ein Tipp legt es sofort an. Kaufen bleibt im Laden. ---------- */
+const AUS_KAT = { avatar: ["Avatar", "av-", "avatar", () => AVATARE], rahmen: ["Rahmen", "fr-", "frame", () => RAHMEN], titel: ["Titel", "ti-", "title", () => TITEL], farbe: ["Farbe", "", "theme", () => THEMES] };
+function ausBild(kat, it, gr) {
+  if (kat === "avatar") return avatarHtml({ avatar: it.id, frame: "none", name: S.lbName || "?" }, gr);
+  if (kat === "rahmen") return avatarHtml({ avatar: S.avatar, frame: it.id, name: S.lbName || "?" }, Math.round(gr * .8));
+  if (kat === "farbe") return `<span class="swatch" style="background:radial-gradient(circle at 35% 30%,#fff8,${it.c} 45%,#1b2146)"></span>`;
+  return `<span class="kb-titel-ic">${svg(it.id === "none" ? "user" : "scroll")}</span>`;
+}
+const ausJetzt = kat => { const l = AUS_KAT[kat][3](); return l.find(x => x.id === S[AUS_KAT[kat][2]]) || l[0]; };
+const aussehenHtml = () => `<section class="pf-aus" aria-label="Aussehen ändern">${Object.keys(AUS_KAT).map(k => `<button data-aus="${k}" aria-label="${AUS_KAT[k][0]} ändern, jetzt ${esc(ausJetzt(k).name)}"><span class="vor">${ausBild(k, ausJetzt(k), 34)}</span><b>${AUS_KAT[k][0]}</b></button>`).join("")}</section>`;
+function aussehenFenster(kat) {
+  const m = modal(`<div id="ausKopf"></div><div class="um bild aus-um" role="tablist">${Object.keys(AUS_KAT).map(k => `<button role="tab" data-auskat="${k}"><span>${AUS_KAT[k][0]}</span></button>`).join("")}</div>
+    <div class="kb-grid aus-grid" id="ausGrid"></div><div class="aus-fuss"><button class="btn ghost" data-close="laden">Mehr im Laden</button><button class="btn primary" data-close="">Fertig</button></div>`,
+    r => { if (r === "laden") { go("shop", kat); return; } if (current === "profil") frisch(); });
+  m.classList.add("aus-m"); m.dataset.frei = "1";
+  const zeigen = () => {
+    const [, pre, feld, liste] = AUS_KAT[kat], jetzt = ausJetzt(kat).id;
+    m.querySelector("#ausKopf").innerHTML = `${avatarHtml({ avatar: S.avatar, frame: S.frame, name: S.lbName || "?" }, 56)}<div><h2>${esc(S.lbName)}</h2><span class="pf2-rang">${esc(rangVon())}</span></div>`;
+    m.querySelectorAll("[data-auskat]").forEach(b => b.setAttribute("aria-selected", b.dataset.auskat === kat));
+    m.querySelector("#ausGrid").innerHTML = liste().filter(it => itemFrei(pre, it) || it.id === jetzt).map(it => `<button class="kb-item ${it.id === jetzt ? "gewaehlt" : ""}" data-ausid="${it.id}" aria-pressed="${it.id === jetzt}">${it.id === jetzt ? `<span class="an-haken">${svg("check")}</span>` : ""}<span class="vor">${ausBild(kat, it, 46)}</span><small>${esc(it.name)}</small></button>`).join("");
+    m.querySelectorAll("[data-ausid]").forEach(b => b.onclick = () => { SFX.tap(); if (S[feld] === b.dataset.ausid) return; const g = m.querySelector("#ausGrid"), y = g.scrollTop;
+      S[feld] = b.dataset.ausid; applyTheme(); save(); lbSync(); renderHud(); zeigen(); m.querySelector("#ausGrid").scrollTop = y; });
+  };
+  m.querySelectorAll("[data-auskat]").forEach(b => b.onclick = () => { SFX.tap(); kat = b.dataset.auskat; zeigen(); m.querySelector("#ausGrid").scrollTop = 0; });
+  zeigen();
+}
+
 /* ---------- Menü am Avatar oben: Profil, Abzeichen, Teilen, Wer spielt?, Feedback ---------- */
 function ichMenue() {
   if (!S.lbName) { go("name"); return; }
   const z = (wert, ic, t, info = "") => `<button class="im-zeile" data-close="${wert}">${svg(ic)}<span><b>${t}</b>${info ? `<small>${info}</small>` : ""}</span><i>›</i></button>`;
   const m = modal(`<div class="im-kopf">${avatarHtml({ avatar: S.avatar, frame: S.frame, name: S.lbName }, 56)}<div><b>${esc(S.lbName)}</b><small>${esc(rangVon())} · Level ${levelOf(S.xp)}</small></div></div>
     ${xpInfoHtml()}
-    <div class="im-liste">${z("wer", "people", "Wer spielt?", "Spieler wechseln")}${z("profil", "user", "Mein Profil", "Name, Gemeinde, Statistik")}
+    <div class="im-liste">${z("wer", "people", "Wer spielt?", "Spieler wechseln")}${z("profil", "user", "Mein Profil", "Name, Aussehen, Gemeinde")}
     <button class="im-zeile gs-schalter" id="gsSchalter" aria-pressed="${grossAn()}">${svg("eye")}<span><b>Große Schrift</b><small>${grossAn() ? "an" : "aus"}</small></span><i class="gs-knopf"></i></button>${z("badges", "medal", "Abzeichen", `${S.badges.length} von ${badgeZahl()}`)}${z("share", "share", "Mit Freunden teilen", "QR-Code")}${NACH && NACH.some(nachSichtbar) ? z("neuigkeiten", "chat", "Neuigkeiten", nachUngelesen().length ? nachUngelesen().length + " neu" : "") : ""}${DLG && DLG.length ? z("dialog", "chat", "Post vom Entwickler", dlgNeuSpieler() ? dlgNeuSpieler() + " neu" : "Gespräch öffnen") : ""}${entwickler ? z("postfach", "post", "Postkasten", postfachNeu ? postfachNeu + " neu" : "") : ""}${deferredInstall && !S.appBonus ? z("install", "down", "App installieren", `+${APP_BONUS} Talente`) : ""}${z("feedback", "chat", "Feedback an den Entwickler")}</div>
     <button class="btn ghost" data-close="">Schließen</button>`, r => {
       if (r === "feedback") feedbackOeffnen();
@@ -3407,6 +3435,7 @@ VIEWS.profil = () => {
       <div class="pf2-xp pf3-xp" aria-label="Fortschritt bis Level ${li.n + 1}"><div class="pf2-bar"><i style="width:${li.p.toFixed(1)}%"></i></div><span><b>${pkt(Math.round(S.xp))} XP</b> · noch ${pkt(li.fehlt)} bis Level ${li.n + 1}</span></div>
       ${!S.pid && !S.offlineOnly ? `<div class="small muted pf3-hinw">Erscheint in der Rangliste, sobald Internet da ist.</div>` : ""}
     </section>
+    ${S.lbName ? aussehenHtml() : ""}
     ${postNeu() ? `<button class="pf2-zeile pf2-k pf3-z pf-post" id="pfBrief"><span class="pf2-ic">${svg("post")}</span><span class="pf2-tx"><b>Post vom Entwickler</b></span><span class="pk-zahl">${postNeu()}</span>${PF_IC.pfeil}</button>` : ""}
     ${entwickler || pkVorab() ? `<button class="pf2-zeile pf2-k pf3-z pf-post" data-go="postfach"><span class="pf2-ic">${svg("post")}</span><span class="pf2-tx"><b>Postkasten</b></span>${postfachNeu ? `<span class="pk-zahl">${postfachNeu > 99 ? "99+" : postfachNeu}</span>` : pkOffenPruef ? `<small class="pf3-w">zu prüfen</small>` : ""}${PF_IC.pfeil}</button>` : ""}
     ${gemKarteHtml()}
@@ -3424,6 +3453,7 @@ VIEWS.profil = () => {
     <p class="small muted pf3-fuss">Bibelverse: ${VERS_QUELLE} © Genfer Bibelgesellschaft.</p>
     <button class="fb-karte" id="fbLink2" aria-label="Feedback an den Entwickler"><span class="fb-bild">${FB_BILD}</span><span class="fb-tx"><b>Feedback an den Entwickler</b><small>Idee, Lob oder Fehler? Schreib mir!</small></span></button></div>`;
   wireGo(); pfGemVerdrahten();
+  screen.querySelectorAll("[data-aus]").forEach(b => b.onclick = () => { SFX.tap(); aussehenFenster(b.dataset.aus); });
   /* 10.3: eigenes Profil mit denselben Reitern wie bei anderen Spielern (ersetzt „Errungenschaften“ und „Statistik“) */
   pvVerdrahten($("pvEigen"), Object.assign(lbPayload(), { id: S.pid }), true);
   gemLaden().then(ch => { if (ch && current === "profil" && !document.querySelector(".modal")) { const k = $("pfGem"); if (k) { k.outerHTML = gemKarteHtml(); pfGemVerdrahten(); } } });
