@@ -5535,11 +5535,12 @@ function duZeige() {
     <div class="vl-kopf"><button class="vl-x" id="duX" aria-label="Duell abbrechen">${svg("back")}</button>
       <div class="vl-bar du-bar"><i style="width:${fortschritt * 100}%"></i></div><span class="du-punkte">${D.p}</span></div>
     <span class="vl-titel du-titel">${svg(blitz ? "bolt" : kette ? "link" : "bolt")} ${esc(D.gegner)} · ${titel}</span>
-    <div class="du-zeit">${blitz ? `<i id="duZeit" class="global" style="width:${D.rest / DU_BLITZ_SEK * 100}%"></i>` : `<i id="duZeit" style="animation-duration:${sek}s"></i>`}</div>
+    <div class="du-zeit">${blitz ? `<i id="duZeit" class="global" style="width:${D.rest / DU_BLITZ_SEK * 100}%"></i>` : `<i id="duZeit" style="animation-duration:${sek}s!important"></i>`}</div>
     ${tk ? `<div class="du-tkz" id="duTkz">${tkZeitleiste(D.k, D.i - 1, D.i, -1)}</div>` : ""}
     ${D.mass ? `<div class="du-fr" style="min-height:${D.mass.top}px">${frHtml}</div>` : frHtml}
     <div class="vl-wahl ${f.lang ? "" : "du-kurz"} ${f.buch || f.start ? "du-buecher" : ""}"${D.mass ? ` style="--oh:${D.mass.opt}px"` : ""}>${f.opts.map((o, j) => `<button class="vl-opt" data-o="${j}">${esc(o)}</button>`).join("")}</div>
   </div>`;
+  /* 10.277: Balkendauer mit !important – „Bewegung reduzieren“ (iPhone) kürzt sonst alle Animationen, der Zeitbalken wäre sofort leer */
   const start = performance.now(); let fertig = false;
   const antworten = (j, el) => {
     if (fertig || D.abgeschlossen) return; fertig = true;
@@ -5839,7 +5840,7 @@ function bibZeige(G) {
       <button class="bib-leiste" id="bibLeiter" aria-label="Gewinnleiter ansehen"><span>Frage ${G.i + 1}/15</span><b>${pkt(BIB_LEITER[G.i])}</b></button></div>
     ${G.ed ? "" : `<span class="vl-titel bib-titel">${edLogo(G.ed)} ${titel}</span>`}
     <div class="bib-stand"><span>${G.gewonnen ? `Erreicht <b>${pkt(G.gewonnen)}</b>` : "Noch keine Punkte"}</span>${G.ed && G.modus !== "solo" ? `<b class="fb-wer">${G.modus === "duell" ? "gegen " + esc(G.gegner) : G.modus === "edwoche" ? edRundeName(G.ed, G.edR) : "Wochenrunde"}</b>` : ""}<span>Sicher <b>${pkt(bibGesichert(G.i))}</b></span></div>
-    <div class="du-zeit bib-zeit"><i id="bibZeit" style="animation-duration:${BIB_SEK}s"></i></div>
+    <div class="du-zeit bib-zeit"><i id="bibZeit" style="animation-duration:${BIB_SEK}s!important"></i></div>
     <div class="bib-frage-box st${f.st}${G.ed ? fbFrage(f.f) : ""}" style="min-height:${G.mass.box}px"><span class="bib-thema">${esc(f.thema)}</span><h2 class="bib-frage">${esc(f.f)}</h2></div>
     <div class="bib-antw ${lang ? "lang" : ""}" style="--oh:${G.mass.opt}px">${f.opts.map((o, j) => `<button class="bib-opt${G.ed ? fbAntw(o) : ""}" data-o="${j}" ${halb && f.weg.includes(o) ? 'disabled data-weg="1"' : ""}><i>${"ABCD"[j]}</i><span>${halb && f.weg.includes(o) ? "" : esc(o)}</span></button>`).join("")}</div>
     <div class="bib-hilfe" id="bibHilfe" aria-live="polite">${G.hilfe || ""}</div>
