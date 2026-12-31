@@ -5782,7 +5782,7 @@ function bibGesMerken(q) {
 /* Zwei Geräte: beide Verläufe vereinigen (Reihenfolge: anderes Gerät zuerst, eigene Einträge zuletzt) */
 function bibGesMischen(r) {
   if (!r || !r.bibGes || typeof r.bibGes !== "object") return;
-  ["k", "w"].forEach(k => { if (typeof r.bibGes[k] !== "string") return; const fremd = []; for (let i = 0; i + 4 <= r.bibGes[k].length; i += 4) fremd.push(r.bibGes[k].slice(i, i + 4));
+  Object.keys(BIB_GES_MAX).forEach(k => { if (typeof r.bibGes[k] !== "string") return; /* 10.285: alle Editionen, vorher nur k und w */ const fremd = []; for (let i = 0; i + 4 <= r.bibGes[k].length; i += 4) fremd.push(r.bibGes[k].slice(i, i + 4));
     const eigen = bibGesListe(k), set = new Set(eigen); bibGesSetzen(k, [...fremd.filter(x => !set.has(x)), ...eigen]); });
 }
 /* Duell: aus mehreren Startwerten den nehmen, bei dem der Herausforderer am wenigsten schon kennt (reine Rechnung auf dem Gerät) */
