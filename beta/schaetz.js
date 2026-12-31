@@ -25,7 +25,55 @@ const SZ_FRAGEN = {
   "2027-W01": { f: "Wie weit ist Rom von Jerusalem entfernt? Paulus kam als Gefangener nach Rom. (Luftlinie)", e: "km" },
   "2027-W02": { f: "Wie viele Lieder dichtete König Salomo?", e: "Lieder" },
   "2027-W03": { f: "Wie viele große Fische zogen die Jünger nach der Auferstehung ans Ufer?", e: "Fische" },
-  "2027-W04": { f: "Über wie viele Provinzen herrschte König Ahasveros zur Zeit von Ester?", e: "Provinzen" }
+  "2027-W04": { f: "Über wie viele Provinzen herrschte König Ahasveros zur Zeit von Ester?", e: "Provinzen" },
+  "2027-W05": { f: "Wie viele eigene Knechte nahm Abram mit, um Lot zu befreien?", e: "Knechte" },
+  "2027-W06": { f: "Wie viele Talente Gold schenkte die Königin von Saba König Salomo?", e: "Talente" },
+  "2027-W07": { f: "Wie viele Verse hat Psalm 119, der längste Psalm?", e: "Verse" },
+  "2027-W08": { f: "Wie viele Männer hatte Gideon, bevor Gott sein Heer verkleinerte? (runde Zahl)", e: "Männer" },
+  "2027-W09": { f: "Wie viele Jahre war der Mann am Teich Bethesda schon krank, als Jesus ihn heilte?", e: "Jahre" },
+  "2027-W10": { f: "Wie viele Propheten des Baal standen Elia auf dem Berg Karmel gegenüber?", e: "Propheten" },
+  "2027-W11": { f: "„In wie vielen Jahren ist dieser Tempel erbaut worden?“ Welche Zahl nannten die Juden Jesus?", e: "Jahre" },
+  "2027-W12": { f: "Für wie viele Denare hätte man das Salböl der Maria verkaufen können, meinte Judas?", e: "Denare" },
+  "2027-W13": { f: "Wie viele Stadien war Emmaus von Jerusalem entfernt? (1 Stadion = etwa 185 m)", e: "Stadien" },
+  "2027-W14": { f: "Wie viele Körbe voll Brocken blieben bei den Speisungen der 5000 und der 4000 zusammen übrig?", e: "Körbe" },
+  "2027-W15": { f: "Wie viele wehrfähige Männer ergab die erste Zählung Israels am Sinai (ohne die Leviten)?", e: "Männer" },
+  "2027-W16": { f: "Wie viele Schakale (in anderen Bibeln: Füchse) fing Simson, um die Felder der Philister anzuzünden?", e: "Tiere" },
+  "2027-W17": { f: "Wie viele Schafe hatte Hiob, nachdem Gott ihn am Ende wieder gesegnet hatte?", e: "Schafe" },
+  "2027-W18": { f: "Wie viele Tage lang erschien Jesus nach seiner Auferstehung den Aposteln, bevor er in den Himmel fuhr?", e: "Tage" },
+  "2027-W19": { f: "Wie viele Menschen kamen am Pfingsttag zur Gemeinde dazu? (Die Bibel nennt eine runde Zahl)", e: "Menschen" },
+  "2027-W20": { f: "Wie viele Silberlinge waren die Zauberbücher wert, die in Ephesus verbrannt wurden?", e: "Silberlinge" },
+  "2027-W21": { f: "Wie viele Ellen hoch war das goldene Standbild Nebukadnezars? (1 Elle = etwa 45 cm)", e: "Ellen" },
+  "2027-W22": { f: "Wie viele Jahre regierte Manasse, der am längsten regierende König von Juda?", e: "Jahre" },
+  "2027-W23": { f: "Wie alt wurde Abraham?", e: "Jahre" },
+  "2027-W24": { f: "Wie viele Assyrer schlug der Engel des Herrn in einer Nacht in ihrem Lager?", e: "Mann" },
+  "2027-W25": { f: "Für wie viele Silberlinge wurde Josef von seinen Brüdern verkauft?", e: "Silberlinge" },
+  "2027-W26": { f: "Wie viele Ellen lang war die Arche Noah? (1 Elle = etwa 45 cm)", e: "Ellen" },
+  "2027-W27": { f: "Wie viele besiegte Könige zählt Josua 12 im Land westlich des Jordan auf?", e: "Könige" },
+  "2027-W28": { f: "Wie viele Schekel wog der Schuppenpanzer Goliaths? (1 Schekel = etwa 11 g)", e: "Schekel" },
+  "2027-W29": { f: "Wie viele Israeliten kehrten mit Serubbabel aus Babylon zurück (ohne Knechte und Mägde)?", e: "Personen" },
+  "2027-W30": { f: "Paulus bekam fünfmal „vierzig Schläge weniger einen“. Wie viele Schläge sind das zusammen?", e: "Schläge" },
+  "2027-W31": { f: "Wie alt wurde Jakob, der Vater der zwölf Stämme Israels?", e: "Jahre" },
+  "2027-W32": { f: "Wie viele Schekel wog Absaloms Haar, wenn er es scheren ließ? (1 Schekel = etwa 11 g)", e: "Schekel" },
+  "2027-W33": { f: "Mit wie vielen Gerstenbroten machte Elisa 100 Männer satt?", e: "Brote" },
+  "2027-W34": { f: "200 Soldaten, dazu Reiter und Lanzenträger: Wie viele Mann sollten Paulus nachts aus Jerusalem fortbringen?", e: "Mann" },
+  "2027-W35": { f: "Wie viele Tage lang zeigte König Ahasveros seinen Fürsten den Reichtum seines Königreichs?", e: "Tage" },
+  "2027-W36": { f: "Wie oft zogen die Israeliten insgesamt um Jericho herum, bis die Mauer fiel?", e: "Mal" },
+  "2027-W37": { f: "Wie viele eiserne Streitwagen hatte Jabin, der König von Kanaan, zur Zeit der Richterin Debora?", e: "Streitwagen" },
+  "2027-W38": { f: "Wie viele Jahre war die Frau verkrümmt, die Jesus am Sabbat in der Synagoge heilte?", e: "Jahre" },
+  "2027-W39": { f: "Isaak säte im Land der Philister. Das Wievielfache erntete er in jenem Jahr?", e: "mal so viel" },
+  "2027-W40": { f: "Wie viele Palmbäume fand Israel in Elim, auf dem Weg durch die Wüste?", e: "Palmbäume" },
+  "2027-W41": { f: "Wie viele Tage sollte der Prophet Hesekiel auf seiner linken Seite liegen?", e: "Tage" },
+  "2027-W42": { f: "Wie viele Talente schuldete der Knecht im Gleichnis Jesu seinem König?", e: "Talente" },
+  "2027-W43": { f: "Martin Luther übersetzte auf der Wartburg das Neue Testament. Wie viele Kapitel hat es?", e: "Kapitel" },
+  "2027-W44": { f: "Wie viele Schafe opferte Salomo bei der Einweihung des Tempels?", e: "Schafe" },
+  "2027-W45": { f: "Der Engel maß die Mauer des neuen Jerusalem. Wie viele Ellen nennt die Offenbarung? (1 Elle = etwa 45 cm)", e: "Ellen" },
+  "2027-W46": { f: "Wie viele goldene und silberne Geräte gab König Kyrus den Heimkehrern für den Tempel mit?", e: "Geräte" },
+  "2027-W47": { f: "Wie viele Ellen hoch war der Holzstamm, an den Haman Mordechai hängen lassen wollte? (1 Elle = etwa 45 cm)", e: "Ellen" },
+  "2027-W48": { f: "Wie viele Kapitel hat das Buch Jesaja, das so oft vom kommenden Messias spricht?", e: "Kapitel" },
+  "2027-W49": { f: "Wie viele Kapitel haben die vier Evangelien zusammen?", e: "Kapitel" },
+  "2027-W50": { f: "Wie viele Generationen zählt Matthäus von der Wegführung nach Babylon bis auf Christus?", e: "Generationen" },
+  "2027-W51": { f: "Wie viele Jahre war Hanna verheiratet gewesen, die Prophetin, die das Jesuskind im Tempel sah?", e: "Jahre" },
+  "2027-W52": { f: "Wie viele Kapitel hat die ganze Bibel mit ihren 66 Büchern?", e: "Kapitel" }
 };
 /* 10.209: „Schätzglas“ statt Zielscheibe (MiDo 27.12.2026) – Glas mit Kugeln auf violettem Emaille-Medaillon, überall dasselbe Symbol */
 const SZ_KUGELN = [[13.5, 33, "#ff7a6b"], [20.5, 34, "#ffd257"], [27.5, 33.5, "#5fdcab"], [33, 30.5, "#6cb8ff"], [16.5, 27, "#6cb8ff"], [23.6, 27.4, "#ff9fcb"], [30, 24.6, "#ffd257"], [13.8, 21.4, "#ffd257"], [20.2, 20.8, "#5fdcab"], [26.4, 20.6, "#ff7a6b"]]
@@ -448,7 +496,9 @@ VIEWS.szverwaltung = () => {
   const liste = async () => {
     const alle = await L.szFragenAlle().catch(() => []); if (current !== "szverwaltung") return;
     const db = new Map(alle.map(f => [f.wk, f])), j = Date.now();
-    const zeilen = [...new Set([...Object.keys(SZ_FRAGEN), ...alle.map(f => f.wk)])].sort().reverse().slice(0, 24).map(wk => { const f = db.get(wk), v = SZ_FRAGEN[wk] || f || {};
+    /* 10.283: ganzes Jahr eingetragen – nach Start sortiert, Erledigtes verschwindet nach 3 Wochen (nicht Ausgewertetes bleibt stehen) */
+    const zeit = wk => db.get(wk) || szWocheZeiten(wk) || { start: 0, ende: 0 }, weg = wk => zeit(wk).ende < j - 21 * 864e5 && (!db.has(wk) || db.get(wk).fertig);
+    const zeilen = [...new Set([...Object.keys(SZ_FRAGEN), ...alle.map(f => f.wk)])].filter(wk => !weg(wk)).sort((a, b) => zeit(a).start - zeit(b).start).map(wk => { const f = db.get(wk), v = SZ_FRAGEN[wk] || f || {};
       const st = !f ? "⚪ noch nicht eingerichtet" : f.fertig ? "✅ ausgewertet" : f.ende <= j ? `🟠 beendet – <button class="btn mini" data-szausw="${esc(wk)}">Jetzt auswerten</button>` : f.start <= j ? `🟢 läuft bis ${szZeitText(f.ende)} <button class="btn mini ghost" data-szende="${esc(wk)}">Beenden</button>` : `🔵 startet ${szZeitText(f.start)}`;
       return `<div class="sz-vz"><b>${esc(wk)}</b>${f && f.t ? " · Test" : ""} – ${esc(v.f || "")}<br>${st}</div>`; });
     $("szvListe").innerHTML = zeilen.join("") || "Noch keine Fragen.";
