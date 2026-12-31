@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.277">
+<html lang="de" data-v="10.278">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -5048,6 +5048,18 @@ body.ed-an[data-arc] #screen .vl.fb .bib-frage-box{box-sizing:border-box;display
 #screen .vl.fb .bib-antw{grid-template-columns:minmax(0,1fr);gap:8px}
 #screen .vl.fb .bib-opt{padding:4px 12px;font-size:1rem;line-height:1.2}#screen .vl.fb .bib-opt.ak1{font-size:.9rem}#screen .vl.fb .bib-opt.ak2{padding-block:2px;font-size:.78rem;line-height:1.12}
 #screen .vl.fb .bib-antw .bib-opt:not(.richtig,.falsch,.eingeloggt){border:1.5px solid #f2c14ea8!important;background:linear-gradient(180deg,#34469c,#18215a)!important}
+/* 10.278 (MiDo 31.12.2026): Aussehen im Profil ändern */
+.pf-aus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.pf-aus button{display:grid;justify-items:center;gap:4px;padding:9px 2px 8px;border-radius:16px;border:2px solid color-mix(in srgb,var(--k,#f2c14e) 55%,transparent);background:linear-gradient(180deg,#26306b,#151a45);color:inherit;font:inherit;cursor:pointer;box-shadow:0 3px 0 #0a0d28;min-width:0}
+.pf-aus button:active{transform:translateY(2px)}
+.pf-aus b{font:800 .78rem/1.2 var(--body)}
+.pf-aus .vor{display:grid;place-items:center;height:46px}
+.pf-aus .swatch{width:32px;height:32px;border-radius:50%;display:block}.pf-aus .kb-titel-ic{display:grid}.pf-aus .kb-titel-ic svg{width:34px;height:34px}
+.modal.aus-m .card{max-width:400px;padding:14px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 48px - var(--sat) - var(--sab));max-height:calc(100dvh - 48px - var(--sat) - var(--sab))}
+.aus-m #ausKopf{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;flex:none;min-height:88px}.aus-m #ausKopf>div{min-width:0}.aus-m #ausKopf>.av{margin:14px;flex:none}.aus-m #ausKopf h2{margin:0 0 4px;overflow-wrap:anywhere}
+.aus-m .aus-um{flex:none;margin:0}.aus-m .aus-um button{min-height:44px}
+.aus-m .aus-grid{flex:0 1 400px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px;margin:0}
+.aus-fuss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:none}.aus-fuss .btn{margin:0;padding-left:6px;padding-right:6px;width:100%;min-width:0}
 </style>
 </head>
 <body>
