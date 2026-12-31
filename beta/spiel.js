@@ -2178,27 +2178,34 @@ const WG_STERN = "M0 -9.5L2.51 -3.46L9.03 -2.94L4.06 1.32L5.58 7.69L0 4.28L-5.58
 const wgMuenze = (p, x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 16})"><circle r="16" fill="url(#${p}G)" stroke="${WG_RAND}" stroke-width="${(1.6 * 16 / r).toFixed(2)}"/><circle r="12.2" fill="none" stroke="#8a5f1c" stroke-width="1.1"/><path d="M-2.3 -8.6H2.3V-3.6H6V.5H2.3V8.6H-2.3V.5H-6V-3.6H-2.3Z" fill="#fffdf0" stroke="${WG_RAND}" stroke-width="1.2" stroke-linejoin="round"/></g>`;
 const wgStapel = (p, x, y, n) => Array.from({ length: n }, (_, i) => `<path d="M${x - 10} ${y - i * 5.4}v-4a10 3.2 0 0 1 20 0v4a10 3.2 0 0 1 -20 0z" fill="url(#${p}G)" stroke="${WG_RAND}" stroke-width="1.2"/><ellipse cx="${x}" cy="${y - i * 5.4 - 4}" rx="10" ry="3.2" fill="url(#${p}H)" stroke="${WG_RAND}" stroke-width="1"/>`).join("");
 /* Truhe von vorn, aus Holz mit Beschlägen in Weißgold (MiDo 28.12.2026). Dieselbe Zeichnung für die Kopfzeile und die Öffnungs-Animation (10.256).
-   grad = Winkel des Deckels (0 = zu, etwa 103 = offen), punkte = Zustand der drei Punkte am Deckel, schloss = Schloss zeichnen. Der Deckel dreht sich um das Scharnier hinten (SCH), seine Tiefe ist DT, seine Höhe DH. */
-const TV = { SCH: 25, DT: 21, DH: 22.4, SICHT: .23, SCHLOSS: [32, 37], PUNKT_X: [21, 32, 43], PUNKT_Y: 18 };
-const truheSchlossVorn = p => wgForm("M25.500 30H38.500V42Q38.500 46 32 48.500Q25.500 46 25.500 42Z", `url(#${p}H)`) + `<path d="M32 34.500a2.400 2.400 0 0 1 1.200 4.400l.9 4.100h-4.200l.9 -4.100a2.400 2.400 0 0 1 1.200 -4.400z" fill="${WG_RAND}"/>`;
+   grad = Winkel des Deckels (0 = zu, etwa 103 = offen), schloesser = Zustand der drei Vorhängeschlösser (true = golden, false = Eisen, leer = keine; 10.282). Der Deckel dreht sich um das Scharnier hinten (SCH), seine Tiefe ist DT, seine Höhe DH. */
+const TV = { SCH: 25, DT: 21, DH: 22.4, SICHT: .23, SCHLOSS_X: [19.3, 32, 44.7], SCHLOSS_Y: 32.5, LOCH: 12.6 };
+/* 10.282 Vorhängeschloss (MiDo 31.12.2026: drei echte Schlösser statt der Punkte). Nullpunkt = Scheitel des Bügels, LOCH = Höhe des Schlüssellochs.
+   gold = Aufgabe geschafft, offen 0–1 = Bügel springt hoch und schwenkt um sein rechtes Bein zur Seite */
+const truheSchloss = (gold, offen = 0) => { const b = "M-3.300 9V3.900A3.300 3.300 0 0 1 3.300 3.900V9";
+  return `<g transform="translate(0 ${(-3.4 * Math.min(1, offen * 2)).toFixed(2)}) rotate(${(34 * Math.max(0, offen * 2 - 1)).toFixed(1)} 3.300 8)"><path d="${b}" fill="none" stroke="${WG_RAND}" stroke-width="4.200" stroke-linecap="round"/><path d="${b}" fill="none" stroke="${gold ? "#ffe28a" : "#d5dae8"}" stroke-width="2" stroke-linecap="round"/></g>`
+    + wgForm("M-4.200 7H4.200Q5.700 7 5.700 8.500V15.500Q5.700 18.800 2.400 18.800H-2.400Q-5.700 18.800 -5.700 15.500V8.500Q-5.700 7 -4.200 7Z", gold ? "#f5b930" : "#8d95ad", 1.4) + wgGlanz("M-3.600 9H1.500", 1.100)
+    + `<path d="M0 10.600a1.700 1.700 0 0 1 .9 3.100l.6 2.700h-3l.6 -2.700a1.700 1.700 0 0 1 .9 -3.100z" fill="${WG_RAND}"/>`; };
+const truheSchloesser = zustand => zustand.map((an, i) => `<g transform="translate(${TV.SCHLOSS_X[i]} ${TV.SCHLOSS_Y})">${truheSchloss(an)}</g>`).join("");
 const wgStein = (x, y, k, dreh, [h, m, d]) => `<g transform="translate(${x} ${y}) rotate(${dreh}) scale(${k})" stroke-linejoin="round"><path d="M-5 -2L-2.600 -5H2.600L5 -2L0 5Z" fill="${m}" stroke="${d}" stroke-width="1.200"/><path d="M-2 -2L-2.600 -5H2.600L2 -2L0 5Z" fill="${h}" opacity=".8"/></g>`;
 const truheHaufen = p => [[20, 23, 5.5], [44, 23, 5.5]].map(m => wgMuenze(p, ...m)).join("") + `<g transform="translate(32 18.500) rotate(-8) scale(.95)">${wgForm("M-10 7L-12 -5L-5.500 0L0 -9L5.500 0L12 -5L10 7Z", `url(#${p}G)`, 1.4)}<circle cy="3" r="2" fill="#e0344a" stroke="${WG_RAND}" stroke-width=".7"/><circle cx="-6" cy="3.600" r="1.300" fill="#2f7ae0"/><circle cx="6" cy="3.600" r="1.300" fill="#2f7ae0"/></g>`
   + [[15, 28, 5.5], [49, 28, 5.5], [25, 27, 6], [39, 27, 6], [32, 29, 6.5]].map(m => wgMuenze(p, ...m)).join("") + wgStein(19.500, 25.500, .8, -18, ["#b8ffd0", "#2fb568", "#0a4a28"]) + wgStein(45.500, 25, .85, 16, ["#ff9aa6", "#e0344a", "#5a0a18"]);
-function truheVorn(p, grad = 0, { punkte = [0, 0, 0], schloss = true, lose = "" } = {}) {
+function truheVorn(p, grad = 0, { schloesser = [], lose = "" } = {}) {
   const G = `url(#${p}G)`, W = `url(#${p}W)`, w = grad * Math.PI / 180, c = Math.cos(w), sn = Math.sin(w), n = v => v.toFixed(2);
   const aufBild = (vor, hoch) => TV.SCH - (hoch * c + vor * sn) + TV.SICHT * (vor * c - hoch * sn), kante = aufBild(TV.DT, 0);
   let oben = kante; for (let i = 1; i < 16; i++) { const u = i / 16 * Math.PI; oben = Math.min(oben, aufBild(TV.DT / 2 * (1 + Math.cos(u)), TV.DH * Math.sin(u))); }
   const fugen = d => `<path d="${d}" stroke="#4a240c" stroke-width="1.300" fill="none"/>`, h = TV.SCH - kante;
   const bogen = (x, y, b) => { const q = Math.min(b, Math.max(0, TV.SCH - y) * .6); return `M${x} 27V${n(y + q)}Q${x} ${n(y)} ${n(x + q)} ${n(y)}H${n(64 - x - q)}Q${64 - x} ${n(y)} ${64 - x} ${n(y + q)}V27Z`; };
   const innen = h > .5 ? wgForm(bogen(7, kante - 1, 13), G) + (h > 5 ? wgForm(bogen(11.5, kante + 3.2, 10), "#5a1030", 1.2) + `<path d="${bogen(13.5, kante + 5, 8)}" fill="#8a1c44" opacity=".6"/>` : "") : "";
-  const punkt = (an, x, y) => an ? `<circle cx="${x}" cy="${y}" r="5" fill="#ffd44a" opacity=".35"/><circle cx="${x}" cy="${y}" r="3.100" fill="#ffd44a" stroke="#3a1c0a" stroke-width="1"/><circle cx="${x - .9}" cy="${y - 1}" r="1" fill="#fffbe0"/>` : `<circle cx="${x}" cy="${y}" r="2.600" fill="#3a1c0a" stroke="#1f0e04" stroke-width=".8"/>`;
+  /* Überwürfe hängen am Deckel und schwenken mit, die Ösen für die Bügel sitzen am Kasten */
+  const lasche = aufBild(TV.DT, -5) - kante, beschlag = TV.SCHLOSS_X.map(x => `<rect x="${x - 2.6}" y="33" width="5.200" height="4.400" rx="1.600" fill="${WG_RAND}"/><rect x="${x - 1.1}" y="34" width="2.200" height="2.400" rx=".9" fill="url(#${p}H)"/>${lasche > .8 ? wgForm(`M${n(x - 3.4)} ${n(kante - 2)}H${n(x + 3.4)}V${n(kante + lasche)}H${n(x - 3.4)}Z`, `url(#${p}H)`, 1.1) : ""}`).join("");
   const k = (kante + 1.2 - oben) / 26;
-  const deckel = k < .05 ? "" : `<g transform="translate(0 ${n(oben - 5 * k)}) scale(1 ${n(k)})">${wgForm("M7 31V24Q8 5 22 5H42Q56 5 57 24V31Z", W)}${fugen("M12 12H52M8.500 19H55.500M7.500 25.500H56.500")}${wgForm("M7 31V24Q8 5 22 5H23Q13.500 9 13 24V31Z", G, 1.3)}${wgForm("M57 31V24Q56 5 42 5H41Q50.500 9 51 24V31Z", G, 1.3)}${TV.PUNKT_X.map((x, i) => punkt(punkte[i], x, TV.PUNKT_Y)).join("")}</g>${h > .5 ? wgForm(`M6 ${n(kante - 1.5)}H58V${n(kante + 1.5)}H6Z`, G, 1.2) : ""}`;
+  const deckel = k < .05 ? "" : `<g transform="translate(0 ${n(oben - 5 * k)}) scale(1 ${n(k)})">${wgForm("M7 31V24Q8 5 22 5H42Q56 5 57 24V31Z", W)}${fugen("M12 12H52M8.500 19H55.500M7.500 25.500H56.500")}${wgForm("M7 31V24Q8 5 22 5H23Q13.500 9 13 24V31Z", G, 1.3)}${wgForm("M57 31V24Q56 5 42 5H41Q50.500 9 51 24V31Z", G, 1.3)}</g>${h > .5 ? wgForm(`M6 ${n(kante - 1.5)}H58V${n(kante + 1.5)}H6Z`, G, 1.2) : ""}`;
   const kasten = wgForm("M7 32H57V54Q57 57 54 57H10Q7 57 7 54Z", W) + fugen("M8 43H56M8 50H56") + `<path d="M15 39.500H23M42 46.500H49M16 53.500H22" stroke="#e0a468" stroke-opacity=".7" stroke-width="1" stroke-linecap="round"/>` + wgForm("M7 32H13V57H10Q7 57 7 54Z", G, 1.3) + wgForm("M51 32H57V54Q57 57 54 57H51Z", G, 1.3) + wgForm("M5.500 29.500H58.500V36H5.500Z", G, 1.5);
-  return `${innen}${grad > 1 ? truheHaufen(p) : ""}${deckel}${lose}${kasten}${schloss ? truheSchlossVorn(p) : ""}`;
+  return `${innen}${grad > 1 ? truheHaufen(p) : ""}${deckel}${lose}${kasten}${beschlag}${truheSchloesser(schloesser)}`;
 }
-/* Truhe als Symbol: k = geschaffte Aufgaben (0–3), je Aufgabe leuchtet ein goldener Punkt am Deckel; die Schlüssel zeigt erst die Öffnungs-Animation; auf = geöffnet */
-const truheSym = (p, k, auf) => wgSvg(p, auf ? `<path d="M32 30L6 6M32 30L58 6M32 30V0M32 30L18 1M32 30L46 1" stroke="#fff3b8" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>` + truheVorn(p, 103) : truheVorn(p, 0, { punkte: [0, 1, 2].map(i => i < k) }));
+/* Truhe als Symbol: k = geschaffte Aufgaben (0–3), je Aufgabe wird ein Eisenschloss golden, zu bleiben alle drei; aufgeschlossen wird erst in der Öffnungs-Animation (10.282); auf = geöffnet */
+const truheSym = (p, k, auf) => wgSvg(p, auf ? `<path d="M32 30L6 6M32 30L58 6M32 30V0M32 30L18 1M32 30L46 1" stroke="#fff3b8" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>` + truheVorn(p, 103) : truheVorn(p, 0, { schloesser: [0, 1, 2].map(i => i < k) }));
 const TRUHE_ZU = truheSym("tz", 3);
 /* Sammelalbum: Fächer aus drei Karten, die vordere mit Stern */
 function albumSym(p) {
@@ -2230,7 +2237,7 @@ const ringSvg = (anteil, farbe, text = "", gr = 36) => { const r = gr / 2 - 4, C
   return `<svg class="mring" viewBox="0 0 ${gr} ${gr}" style="width:${gr}px;height:${gr}px" aria-hidden="true"><circle cx="${gr / 2}" cy="${gr / 2}" r="${r}" fill="none" stroke="#ffffff17" stroke-width="5"/><circle cx="${gr / 2}" cy="${gr / 2}" r="${r}" fill="none" stroke="${farbe}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, anteil))}" transform="rotate(-90 ${gr / 2} ${gr / 2})"/>${text ? `<text x="${gr / 2}" y="${gr / 2 + 4.2}" text-anchor="middle" font-size="${gr > 40 ? 13 : 11.5}" font-weight="900" fill="currentColor" font-family="Lexend, sans-serif">${text}</text>` : ""}</svg>`; };
 const TAL_MUENZE = svg("tal"); /* das eine Talente-Symbol (Licht-Münze, definiert in index.html) */
 
-/* Schatztruhe öffnen: ein Tipp genügt (10.249, MiDo). Drei Schlüssel drehen sich von selbst nacheinander im Schloss, dann springt der Deckel auf (Truhe von vorn: 10.256). */
+/* Schatztruhe öffnen: ein Tipp genügt (10.249, MiDo). Drei Schlüssel schließen von selbst nacheinander je ein Vorhängeschloss auf, es fällt ab, dann springt der Deckel auf (Truhe von vorn: 10.256, drei Schlösser: 10.282). */
 function truheOeffnen(von) {
   if (S.dq.bonus || document.querySelector(".truhe-fx") || truheLaeuft) return;
   truheLaeuft = true;
@@ -2276,15 +2283,15 @@ function truheAnimation() {
     const v = g2.createLinearGradient(0, a[1] + 10, 0, a[1] - h); v.addColorStop(0, `rgba(255,232,150,${.85 * staerke})`); v.addColorStop(.35, `rgba(255,205,90,${.35 * staerke})`); v.addColorStop(1, "rgba(255,190,70,0)");
     g2.save(); g2.globalCompositeOperation = "lighter"; g2.fillStyle = v; g2.beginPath(); g2.moveTo(a[0], a[1]); g2.lineTo(a[0] - f, a[1] - h); g2.lineTo(b[0] + f, a[1] - h); g2.lineTo(b[0], b[1]); g2.lineTo(e[0], e[1]); g2.fill(); g2.restore(); };
   const schluesselBild = SCHLUESSEL.replace(/<\/?svg[^>]*>/g, "");
-  /* Zeitpunkte (Sekunden) setzt aufschliessen(): Schlüssel kommt an[i], dreht dr[i], Schloss springt ab[i] */
-  const an = [Infinity, Infinity, Infinity], dr = [...an], ab = [...an], staerke = [0, 0, 0]; let folge = 0, Z = Infinity, T0 = 0, tStand = 0, ende = false, muenzen = [], funken = [];
-  /* Das Schloss springt mit dem dritten Schlüssel ab */
-  const schlossSvg = t => { const f = kl(t, ab[2], ab[2] + .75), [x, y] = TV.SCHLOSS; if (f >= 1) return ""; if (!f) return truheSchlossVorn("tf");
-    return `<g opacity="${(1 - kl(f, .6, 1) ** 3).toFixed(2)}" transform="translate(${(f * 14).toFixed(2)} ${(-9 * Math.sin(Math.min(1, f * 2.2) * Math.PI / 2) + 62 * f * f).toFixed(2)}) rotate(${(f * 95).toFixed(1)} ${x} ${y})">${truheSchlossVorn("tf")}</g>`; };
-  /* Aus jedem goldenen Punkt am Deckel wächst ein Schlüssel (MiDo): erst groß über der Truhe, dann nacheinander ins Schloss */
-  const schluesselSvg = (i, t) => { const [x, y] = TV.SCHLOSS, da = raus(kl(t, .4 + i * .1, .66 + i * .1)), w = kl(t, ab[i], ab[i] + .14); if (da <= 0 || w >= 1) return "";
-    const a = raus(kl(t, an[i], an[i] + .22)), gr = mi(mi(.12, 1, da), .5, a) * (1 + w * .5), schweb = reduced ? 0 : Math.sin(t * 5 + i) * .8 * da * (1 - a);
-    return `<g opacity="${(1 - w).toFixed(2)}" transform="translate(${mi(mi(TV.PUNKT_X[i], 32 + (i - 1) * 18, da), x, a).toFixed(2)} ${(mi(mi(TV.PUNKT_Y, 1, da), y + .6, a) + schweb).toFixed(2)}) rotate(${mi(90 + (i - 1) * -8, 90, a).toFixed(1)}) scale(${gr.toFixed(3)} ${(gr * mi(1, -1, kl(t, dr[i], dr[i] + .15))).toFixed(3)}) translate(-22 -12)">${schluesselBild}</g>`; };
+  /* Zeitpunkte (Sekunden) setzt aufschliessen(): Schlüssel kommt an[i], dreht dr[i], Bügel springt auf bo[i], Schloss fällt ab[i] */
+  const an = [Infinity, Infinity, Infinity], dr = [...an], bo = [...an], ab = [...an], staerke = [0, 0, 0]; let folge = 0, Z = Infinity, T0 = 0, tStand = 0, ende = false, muenzen = [], funken = [];
+  /* Schlüssel: wächst groß über der Truhe und fliegt dann in sein eigenes Schloss (Spitze = Nullpunkt) */
+  const schluesselSvg = (i, t) => { const da = raus(kl(t, .4 + i * .1, .66 + i * .1)); if (da <= 0) return "";
+    const a = raus(kl(t, an[i], an[i] + .26)), gr = mi(mi(.12, 1, da), .5, a), schweb = reduced ? 0 : Math.sin(t * 5 + i) * .8 * da * (1 - a);
+    return `<g transform="translate(${mi(32 + (i - 1) * 18, TV.SCHLOSS_X[i], a).toFixed(2)} ${(mi(1, TV.SCHLOSS_Y + TV.LOCH, a) + schweb).toFixed(2)}) rotate(${(mi(90 - (i - 1) * 8, 240, a) + 60 * kl(t, dr[i], dr[i] + .16)).toFixed(1)}) scale(${gr.toFixed(3)}) translate(-22 -12)">${schluesselBild}</g>`; };
+  /* Jedes Schloss für sich: Bügel springt auf, dann fällt es samt Schlüssel von der Truhe */
+  const schlossSvg = (i, t) => { const f = kl(t, ab[i], ab[i] + .75); if (f >= 1) return ""; const x = TV.SCHLOSS_X[i], y = TV.SCHLOSS_Y, s = i === 1 ? .4 : i - 1;
+    return `<g opacity="${(1 - kl(f, .6, 1) ** 3).toFixed(2)}" transform="translate(${(f * 15 * s).toFixed(2)} ${(-6 * Math.sin(Math.min(1, f * 2.2) * Math.PI / 2) + 58 * f * f).toFixed(2)}) rotate(${(f * 95 * s).toFixed(1)} ${x} ${y + 10})"><g transform="translate(${x} ${y})">${truheSchloss(true, kl(t, bo[i], bo[i] + .16))}</g>${t >= an[i] + .26 ? schluesselSvg(i, t) : ""}</g>`; };
   const G = 980;
   function zeichnen(t) {
     g1.clearRect(0, 0, B, HO); g2.clearRect(0, 0, B, HO);
@@ -2299,10 +2306,10 @@ function truheAnimation() {
       for (let i = 0; i < 14; i++) { const w = i / 14 * Math.PI * 2; g1.beginPath(); g1.moveTo(0, 0); g1.arc(0, 0, R, w, w + .2 + (i % 3) * .05); g1.fill(); } g1.restore();
       if (!reduced) [0, .14].forEach(v => { const q = kl(t, Z + v, Z + .8); if (q <= 0 || q >= 1) return; g1.strokeStyle = `rgba(255,226,140,${.8 * (1 - q)})`; g1.lineWidth = 22 * (1 - q) + 1; g1.beginPath(); g1.ellipse(m[0], BODEN - 8, raus(q) * B * .95, raus(q) * B * .3, 0, 0, 7); g1.stroke(); }); }
     const glut = g > 1.5 ? `<path d="M9 30H55L57 ${(27 - 12 * offen).toFixed(1)}H7Z" fill="url(#tkGlut)" opacity="${(.8 - .6 * offen).toFixed(2)}"/>` : "";
-    const neu = `<g transform="translate(0 ${(ty / E).toFixed(2)}) translate(32 57) rotate(${rot.toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-32 -57)">${truheVorn("tf", +g.toFixed(1), { punkte: [0, 1, 2].map(i => t < .4 + i * .1), schloss: false, lose: glut })}${schlossSvg(t)}${[0, 1, 2].map(i => schluesselSvg(i, t)).join("")}</g>`;
+    const neu = `<g transform="translate(0 ${(ty / E).toFixed(2)}) translate(32 57) rotate(${rot.toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-32 -57)">${truheVorn("tf", +g.toFixed(1), { lose: glut })}${[0, 1, 2].map(i => schlossSvg(i, t)).join("")}${[0, 1, 2].map(i => t < an[i] + .26 ? schluesselSvg(i, t) : "").join("")}</g>`;
     if (neu !== zeichnen.alt) bild.innerHTML = zeichnen.alt = neu;
     lichtkegel((t < Z ? .7 * Math.min(1, g / 9) : .55 * (1 - .45 * kl(t, Z + .6, Z + 2))), offen, ty, t);
-    [0, 1, 2].forEach(i => { const c = auf(TV.SCHLOSS), k = kl(t, dr[i] + .1, dr[i] + .45); c[1] += ty; if (k > 0 && k < 1) stern(g2, c[0], c[1], 30 * (1 - k), 1 - k);
+    [0, 1, 2].forEach(i => { const c = auf([TV.SCHLOSS_X[i], TV.SCHLOSS_Y + TV.LOCH]), k = kl(t, dr[i] + .1, dr[i] + .45); c[1] += ty; if (k > 0 && k < 1) stern(g2, c[0], c[1], 30 * (1 - k), 1 - k);
       const q = kl(t, ab[i], ab[i] + .5); if (q > 0 && q < 1 && !reduced) for (let j = 0; j < 10; j++) { const w = j * .628 + i, r = raus(q) * (40 + 14 * staerke[i] + (j % 3) * 12); stern(g2, c[0] + Math.cos(w) * r, c[1] + Math.sin(w) * r + 30 * q * q, 7 * (1 - q), 1 - q); } });
     muenzen.forEach(q => { const d = t - q.t; if (d < 0) return; const tb = (-q.vy + Math.sqrt(q.vy * q.vy + 2 * G * (q.b - q.y))) / G, e = d - tb, v = 210, tb2 = 2 * v / G; let x, y;
       if (e < 0) { x = q.x + q.vx * d; y = q.y + q.vy * d + G * d * d / 2; } else { x = q.x + q.vx * tb + q.vx * .3 * Math.min(e, tb2); y = e < tb2 ? q.b - v * e + G * e * e / 2 : q.b; }
@@ -2322,10 +2329,10 @@ function truheAnimation() {
     SFX.win(); vibrate([30, 40, 80]); buchen();
     spaeter(reduced ? 0 : 900, () => { ov.classList.add("lohn"); SFX.coin(); ov.querySelector(".tf-ok").focus({ preventScroll: true }); }); spaeter(reduced ? 100 : 1250, () => SFX.coin()); };
   const klick = () => { tone(1800, 0, .04, "square", .07); tone(900, .04, .08, "square", .06); };
-  const aufschliessen = i => { const t = Math.max(tStand, .45); staerke[i] = folge++; an[i] = t; dr[i] = t + .2; ab[i] = t + .36;
-    SFX.tick(); spaeter(220, () => { klick(); vibrate(15); }); spaeter(360, () => vibrate(25));
-    if (folge === 3) { SFX.badge(); Z = t + .62; spaeter(620, aufspringen); } };
-  [0, 1, 2].forEach(i => spaeter(1100 + i * 260, () => aufschliessen(i)));
+  const aufschliessen = i => { const t = Math.max(tStand, .45); staerke[i] = folge++; an[i] = t; dr[i] = t + .28; bo[i] = t + .44; ab[i] = t + .66;
+    SFX.tick(); spaeter(440, () => { klick(); vibrate(15); }); spaeter(660, () => vibrate(25));
+    if (folge === 3) { SFX.badge(); Z = t + .98; spaeter(980, aufspringen); } };
+  [0, 1, 2].forEach(i => spaeter(1000 + i * 420, () => aufschliessen(i)));
   const zu = () => { if (ende) return; ende = true; buchen(); ov.classList.add("weg"); setTimeout(() => { ov.remove(); hudTruhe(); if (current === "home") go("home"); }, 350); };
   ov.querySelector(".tf-ok").onclick = () => { SFX.tap(); zu(); };
   SFX.tap(); requestAnimationFrame(t => { ov.classList.add("an"); takt(t); });
