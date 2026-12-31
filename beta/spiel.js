@@ -4332,7 +4332,7 @@ const dlgNeuSpieler = () => (DLG || []).filter(m => m.von === "dev" && m.zeit > 
 const dlgNeuDev = () => { const n = {}; DLG_ALLE.forEach(m => { if (m.von === "spieler" && m.zeit > ((S.dlgDev || {})[m.pid] || 0)) n[m.pid] = 1; }); return Object.keys(n).length; };
 const dlgZeit = z => z ? new Date(z).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "jetzt";
 function dlgBlasen(liste, ichBin) {
-  return liste.length ? liste.map(m => `<div class="dlg-b ${m.von === ichBin ? "ich" : "du"}"><div class="dlg-t">${esc(m.text).replace(/\n/g, "<br>")}</div><div class="dlg-z small muted">${m.von === "dev" ? "Entwickler" : esc(m.name || "Spieler")} · ${dlgZeit(m.zeit)}</div></div>`).join("") : `<p class="muted small">Noch keine Nachrichten.</p>`;
+  return liste.length ? liste.map(m => `<div class="dlg-b ${m.von === ichBin ? "ich" : "du"}"><div class="dlg-t">${esc(m.text).replace(/\n/g, "<br>")}</div><div class="dlg-z small muted">${m.von === "dev" ? "Entwickler" : esc(m.name || "Spieler")} · ${dlgZeit(m.zeit)}${ichBin === "dev" && m.von === "dev" && m.id ? ` · <button class="pf2-link" data-dlgweg="${esc(m.id)}">Zurückholen</button>` : ""}</div></div>`).join("") : `<p class="muted small">Noch keine Nachrichten.</p>`;
 }
 /* Spieler: Gespräch laden; bei neuer Nachricht vom Entwickler ein Fenster zeigen (auf allen Hauptreitern, nie im Spiel oder über einem Fenster).
    10.36: Statt alle 30 Min. neu abzufragen, beobachtet die App das Gespräch live (onSnapshot). Geöffnet wird die Beobachtung wie bisher
@@ -4391,6 +4391,10 @@ VIEWS.dialog = (arg) => {
   const zeichne = l => {
     if (current !== "dialog") return; if (dev) { const m = l.find(x => x.von === "spieler"); name = (m && m.name) || (DLG_ALLE.find(x => x.pid === pid) || {}).name || name; if (name && $("dlgKopf")) $("dlgKopf").textContent = name; }
     $("dlgListe").innerHTML = `<div class="dlg-liste">${dlgBlasen(l, dev ? "dev" : "spieler")}</div>`;
+    /* 10.279 (MiDo 31.12.2026): eigene Nachricht zurückholen – löscht sie in der Datenbank, beim Spieler verschwindet sie auch */
+    if (dev) screen.querySelectorAll("[data-dlgweg]").forEach(b => b.onclick = () => { SFX.tap(); const x = l.find(m => m.id === b.dataset.dlgweg); if (!x) return;
+      modal(`<div class="label">Nachricht zurückholen?</div><div class="card" style="margin:0"><p style="margin:0">${esc(x.text.length > 160 ? x.text.slice(0, 160) + " …" : x.text)}</p></div><p class="small muted" style="margin:0">Sie wird gelöscht und verschwindet auch bei ${esc(name || "dem Spieler")}. Ob sie schon gelesen wurde, zeigt die App nicht an.</p><button class="btn primary" data-close="weg">Zurückholen</button><button class="btn ghost" data-close="">Abbrechen</button>`,
+        w => { if (w !== "weg") return; L.dialogLoeschen(x.id).then(() => { toast(`${svg("check", "var(--good)")}<div>Nachricht zurückgeholt.</div>`); return laden(); }).catch(() => toast(`${svg("nein")}<div>Das hat nicht geklappt. Bitte noch einmal versuchen.</div>`)); }); });
     const ende = Math.max(0, ...l.map(m => m.zeit)); if (dev) { S.dlgDev = Object.assign({}, S.dlgDev, { [pid]: ende }); } else { S.dlgGesehen = Math.max(ende, S.dlgGesehen || 0); dlgListeMerken(l); } save(); renderHud();
     window.scrollTo(0, document.body.scrollHeight);
   };
