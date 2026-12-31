@@ -1627,6 +1627,9 @@ function checkBadges() {
 let toastQ = Promise.resolve();
 function toast(html, kl) {
   toastQ = toastQ.then(() => new Promise(res => {
+    if (!document.querySelector(".pf-ov")) return res(); /* 10.280: während des Album-Films warten */
+    const u = setInterval(() => { if (!document.querySelector(".pf-ov")) { clearInterval(u); res(); } }, 400);
+  })).then(() => new Promise(res => {
     const t = document.createElement("div"); t.className = "toast" + (kl ? " " + kl : ""); t.setAttribute("role", "status"); t.innerHTML = html; document.body.appendChild(t);
     setTimeout(() => { t.remove(); res(); }, 2600);
   }));

@@ -116,7 +116,7 @@ function saAnsicht(k) {
   if (saVon === SA[k].ansicht) scrollTo(0, saRoll[k] | 0); saVon = "";
   if (saFliegt) return;
   if (m.offen) { smKrugBuehne(m.offen, true); return; }
-  if (!pkInit().ah) setTimeout(() => { if (["album", "personen"].includes(current) && !document.querySelector(".modal, .sm-ov, .pers-ov")) saErklaerung(); }, 450);
+  if (pfNeu()) pfBilder().then(() => setTimeout(() => { if (pfNeu() && ["album", "personen"].includes(current) && !document.querySelector(".modal, .sm-ov, .pers-ov")) saPremiere(); }, 300));
 }
 VIEWS.personen = () => { if (!pkFrei()) { go("album"); return; } saAnsicht("p"); };
 VIEWS.albumgruppe = arg => {
@@ -154,15 +154,51 @@ function saKachelTipp(b) {
 function saLeisteVerdrahten(k) {
   screen.querySelectorAll("#saLeiste [data-sack]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); if (+b.dataset.sack === SM_MAX) saGoldsackZeigen(); else saTauschen(k, +b.dataset.sack); });
 }
-function saErklaerung(zu) {
-  pkInit().ah = 1; smInit().tour = 1; save();
-  modal(`<div class="smt-info pers-neu"><div class="label">Neu ab 1. Januar</div><h2>Personen der Bibel</h2><div class="pers-neu-k">${[7, 8, 3].map((i, j) => pkKarteHtml(i, [2, 4, 3][j])).join("")}</div>
-    <p><b>Zwei Alben, ein Krug:</b> In jedem Krug stecken jetzt Bücher und Personen. Fehlende Karten kommen zuerst.</p><p><b>Das ganze Jahr:</b> Alle zwei Wochen startet eine neue Gruppe, bis alle ${PERSONEN.length} Personen da sind.</p><p><b>Regenbogen-Quiz:</b> Ist ein Stapel ganz in Gold, bringst du dort für 1 Goldkarte aus dem Goldsack mit 5 Fragen eine Karte zum Leuchten.</p></div><button class="btn primary" data-close="los">${zu ? "Zum Album" : "Los geht’s"}</button>${zu ? `<button class="btn ghost" data-close="">Später</button>` : ""}`, a => { if (zu && a === "los") go("personen"); }).dataset.frei = "1";
+/* ---------- 10.280 Album-Premiere (MiDo 31.12.2026): Beim ersten Start ab dem 1. Januar läuft einmal ein kurzer Film (rund 11 Sekunden, nichts zum Durchklicken):
+   das bekannte Album der Bücher, daneben das neue der Personen, dann ein paar Karten. Gesehen: pkInit().ah = 2 (1 = altes Fenster vor 10.280).
+   Die Klasse sm-ov hält alle anderen Ankündigungen zurück, die Zurück-Taste drückt data-k="fertig". Bewegt werden nur transform und opacity. ---------- */
+const PF_GESEHEN = 2, PF_ENDE = 9700, PF_AB = 3.7, PF_TAKT = .72;
+const PF_KARTEN = [["noah", 3], ["mose", 3], ["esther", 4], ["david", 3], ["daniel", 4], ["maria", 3], ["petrus", 4]].map(([id, s]) => [PERSONEN.findIndex(p => p[0] === id), s]).filter(x => x[0] >= 0);
+const pfNeu = () => pkInit().ah < PF_GESEHEN;
+/* Bilder vorher laden, damit keine leere Karte erscheint; ohne Netz false */
+function pfBilder() {
+  return Promise.race([Promise.all(PF_KARTEN.map(([i]) => new Promise((ja, nein) => { const b = new Image(); b.onload = ja; b.onerror = nein; b.src = `personen/klein/${PERSONEN[i][0]}.webp`; }))).then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 8000))]);
 }
-/* Einmaliger Hinweis auf der Startseite, sobald die Personenkarten da sind */
+function saPremiere(zu) {
+  if (document.querySelector(".pf-ov")) return;
+  pkInit().ah = PF_GESEHEN; smInit().tour = 1; save();
+  const rm = smRm(), ov = document.createElement("div"), mi = (PF_KARTEN.length - 1) / 2, uhren = [];
+  const buch = (art, sym, t, n) => `<div class="pf-buch ${art}"><i class="pf-seiten"></i><div class="pf-deckel"><svg viewBox="6 6 24 24" aria-hidden="true">${sym}</svg><b>${t}</b><small>${n}</small></div></div>`;
+  ov.className = "sm-ov pf-ov" + (rm ? " ruhig" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Neu: das Sammelalbum der Personen");
+  ov.innerHTML = `<div class="pf-sterne" aria-hidden="true"></div><button class="pf-weg" data-k="fertig">Überspringen</button>
+    <div class="pf-platz" aria-hidden="true"><div class="pf-buehne"><div class="pf-strahlen"></div><div class="pf-alben">${buch("alt", SA_IC.b, "Bücher", 66)}${buch("neu", SA_IC.p, "Personen", PERSONEN.length)}<em class="pf-neu">NEU</em></div>
+      ${PF_KARTEN.map(([i, s], k) => { const a = k - mi; return `<div class="pf-karte" style="--x:${a * 37}px;--y:${a * a * 7 - 8}px;--w:${a * 7}deg;--von:${k % 2 ? 1 : -1};--d:${PF_AB + k * PF_TAKT}s">${pkKarteHtml(i, s)}</div>`; }).join("")}</div></div>
+    <div class="pf-text"><div class="t1"><h2>Dein Sammelalbum</h2><p>Die 66 Bücher der Bibel</p></div><div class="t2"><small>Jetzt neu</small><h2>Personen der Bibel</h2><p>Ein zweites Album zum Sammeln</p></div><div class="t3"><small>Neu im Sammelalbum</small><h2>${PERSONEN.length} Personen</h2><p>Von Adam bis Timotheus. Das ganze Jahr kommen neue dazu.</p></div></div>
+    <button class="btn primary pf-los">Album ansehen</button><canvas class="sm-fx" aria-hidden="true"></canvas>`;
+  document.body.appendChild(ov); document.body.classList.add("spiel-laeuft");
+  const q = s => ov.querySelector(s), platz = q(".pf-platz"), buehne = q(".pf-buehne"), staub = smStaub(q(".sm-fx"));
+  const passen = () => { const r = platz.getBoundingClientRect(); buehne.style.setProperty("--z", Math.min(1.25, r.width / 360, r.height / 400).toFixed(3)); };
+  const ende = w => { uhren.forEach(clearTimeout); removeEventListener("resize", passen); ov.remove(); document.body.classList.remove("spiel-laeuft"); if (zu && w) go("personen"); };
+  const f = (ms, tun) => { if (!rm) uhren.push(setTimeout(() => { if (document.visibilityState === "visible") try { tun(); } catch (e) {} }, ms)); };
+  const funken = (x, y, n, kraft, farben) => { const r = buehne.getBoundingClientRect(), z = r.width / 360; staub(r.left + x * z, r.top + y * z, n, farben || ["#fff3b8", "#ffe08a", "#f2c14e", "#fff"], kraft); };
+  addEventListener("resize", passen); passen();
+  f(200, () => smKlang("flip")); f(2050, () => { smKlang("gold"); funken(270, 200, 70, 6); });
+  PF_KARTEN.forEach(([, s], k) => f((PF_AB + k * PF_TAKT) * 1000 + 180, () => { smKlang("flip"); funken(180, 170, 16, 4, s === 4 ? ["#ff8a8a", "#ffd95c", "#5fe0b0", "#7fc8ff", "#c49bff"] : null); }));
+  f(9000, () => { smKlang("glanz"); funken(180, 140, 110, 7, ["#ff8a8a", "#ffd95c", "#5fe0b0", "#7fc8ff", "#c49bff", "#fff"]); });
+  uhren.push(setTimeout(() => { q(".pf-weg").textContent = "Schließen"; }, rm ? 0 : PF_ENDE));
+  q(".pf-weg").onclick = () => { SFX.tap(); ende(false); }; q(".pf-los").onclick = () => { SFX.tap(); ende(true); };
+}
+/* Startseite: warten, bis andere Fenster weg sind, auf kleine Hinweise höchstens 5 Sekunden (die übrigen kommen nach dem Film, siehe toast). Ohne Netz (Bilder fehlen) kommt der Film beim nächsten Mal. */
+let pfWartet = false;
 function saAnkuendigen() {
-  if (!pkFrei() || !S.lbName || !smInit().ah || pkInit().ah) return;
-  setTimeout(() => { if (current === "home" && !pkInit().ah && !document.querySelector(".modal, .sm-ov, .sm-tour, .bwp, .rv-ov")) saErklaerung(true); }, 1500);
+  if (pfWartet || !pkFrei() || !S.lbName || !smInit().ah || !pfNeu()) return;
+  pfWartet = true; const bilder = pfBilder(); let n = 0;
+  const pruefen = () => {
+    if (current !== "home" || !pfNeu() || gesperrt || ++n > 90) { pfWartet = false; return; }
+    if (document.querySelector(".modal, .sm-ov, .sm-tour, .truhe-fx, .bwp, .rv-ov, .sb-ov, .pers-ov" + (n < 5 ? ", .toast" : "")) || document.body.classList.contains("spiel-laeuft") || document.visibilityState !== "visible") { setTimeout(pruefen, 800); return; }
+    bilder.then(ok => { pfWartet = false; if (!ok) return; if (current === "home" && pfNeu() && !document.querySelector(".modal, .sm-ov, .bwp, .rv-ov, .sb-ov")) saPremiere(true); else saAnkuendigen(); });
+  };
+  setTimeout(pruefen, 1500);
 }
 function pkKarteZeigen(i) {
   const s = saStufe("p", i), [, n, , stelle, g] = PERSONEN[i];
