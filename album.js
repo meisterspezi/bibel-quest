@@ -154,29 +154,41 @@ function saKachelTipp(b) {
 function saLeisteVerdrahten(k) {
   screen.querySelectorAll("#saLeiste [data-sack]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); if (+b.dataset.sack === SM_MAX) saGoldsackZeigen(); else saTauschen(k, +b.dataset.sack); });
 }
-/* ---------- 10.280 Album-Premiere (MiDo 31.12.2026): Beim ersten Start ab dem 1. Januar läuft einmal ein kurzer Film (rund 11 Sekunden, nichts zum Durchklicken):
-   das bekannte Album der Bücher, daneben das neue der Personen, dann ein paar Karten. Gesehen: pkInit().ah = 2 (1 = altes Fenster vor 10.280).
+/* ---------- 10.280 Album-Premiere (MiDo 31.12.2026): Beim ersten Start ab dem 1. Januar läuft einmal ein kurzer Film (rund 18 Sekunden, nichts zum Durchklicken):
+   das bekannte Album der Bücher, daneben das neue der Personen, ein paar Karten, dann der Weg dorthin (Startseite → Album → Personen) in einer Kopie der eigenen App.
+   Keine Gesamtzahl der Personen nennen (MiDo). Wer schon im Album ist, sieht den Film ohne den Weg. Gesehen: pkInit().ah = 2 (1 = altes Fenster vor 10.280).
    Die Klasse sm-ov hält alle anderen Ankündigungen zurück, die Zurück-Taste drückt data-k="fertig". Bewegt werden nur transform und opacity. ---------- */
-const PF_GESEHEN = 2, PF_ENDE = 9700, PF_AB = 3.7, PF_TAKT = .72;
+const PF_GESEHEN = 2, PF_WEG = 11200, PF_AB = 3.7, PF_TAKT = .72;
 const PF_KARTEN = [["noah", 3], ["mose", 3], ["esther", 4], ["david", 3], ["daniel", 4], ["maria", 3], ["petrus", 4]].map(([id, s]) => [PERSONEN.findIndex(p => p[0] === id), s]).filter(x => x[0] >= 0);
 const pfNeu = () => pkInit().ah < PF_GESEHEN;
 /* Bilder vorher laden, damit keine leere Karte erscheint; ohne Netz false */
 function pfBilder() {
   return Promise.race([Promise.all(PF_KARTEN.map(([i]) => new Promise((ja, nein) => { const b = new Image(); b.onload = ja; b.onerror = nein; b.src = `personen/klein/${PERSONEN[i][0]}.webp`; }))).then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 8000))]);
 }
+/* Kopie der App für den Weg zum Album: Startseite, darüber das Album mit „Bücher“ und mit „Personen“ */
+function pfHandy() {
+  const w = Math.min(innerWidth, 460), app = $("app"), leiste = $("tabbar"), tafel = (sym, t, x) => `<section class="tafel"><div class="bk-label t-kopf">${sym}<span>${t}</span></div>${x}</section>`;
+  const seite = (kl, html) => { const e = document.createElement("div"), a = app.cloneNode(true), l = leiste.cloneNode(true); e.className = "pf-app " + kl; e.append(a, l); a.inert = l.inert = false;
+    if (html) { a.querySelector("#screen").innerHTML = html; l.querySelectorAll("[aria-current],.on,.an").forEach(x => { x.removeAttribute("aria-current"); x.classList.remove("on", "an"); }); } return e; };
+  const album = k => `${bereichKopf("home", { sym: albumSym("pf" + k), t: "Sammelalbum", sub: saKopfText() })}${tafel(smKrugIc("bronze"), "Krüge", saKrugKarte(k) + `<div class="sa-saecke">${saLeiste()}</div>`)}${tafel(SM_ALBUM_SVG, "Karten", `<div class="um text">${saReiter(k)}</div>${saKacheln(k, SA[k].gruppen())}`)}`;
+  const h = document.createElement("div"); h.className = "pf-handy"; h.style.setProperty("--b", w + "px"); h.style.setProperty("--p", (250 / w).toFixed(4));
+  h.append(seite("p1"), seite("p2 album", album("b")), seite("p3 album", album("p"))); return h;
+}
+const PF_HAND = `<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M17 6a5 5 0 0 1 10 0v19l12 3.4c4 1.2 6 4.4 5.400 8.600L42 50c-1 5-4.500 8-9.500 8H23c-4 0-7-1.600-9.200-5L4.800 39.500c-1.700-2.600-1-5.300 1.200-6.600 2.300-1.300 5-.7 6.700 1.400L17 39z" fill="#fff" stroke="#1b2a55" stroke-width="2.600" stroke-linejoin="round"/></svg>`;
 function saPremiere(zu) {
   if (document.querySelector(".pf-ov")) return;
   pkInit().ah = PF_GESEHEN; smInit().tour = 1; save();
-  const rm = smRm(), ov = document.createElement("div"), mi = (PF_KARTEN.length - 1) / 2, uhren = [];
-  const buch = (art, sym, t, n) => `<div class="pf-buch ${art}"><i class="pf-seiten"></i><div class="pf-deckel"><svg viewBox="6 6 24 24" aria-hidden="true">${sym}</svg><b>${t}</b><small>${n}</small></div></div>`;
-  ov.className = "sm-ov pf-ov" + (rm ? " ruhig" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Neu: das Sammelalbum der Personen");
+  const rm = smRm(), ov = document.createElement("div"), mi = (PF_KARTEN.length - 1) / 2, uhren = [], weg = zu && !rm && current === "home", schluss = weg ? 17400 : 9500;
+  const buch = (art, sym, t) => `<div class="pf-buch ${art}"><i class="pf-seiten"></i><div class="pf-deckel"><svg viewBox="6 6 24 24" aria-hidden="true">${sym}</svg><b>${t}</b></div></div>`;
+  ov.className = "sm-ov pf-ov" + (rm ? " ruhig" : "") + (weg ? " weg" : ""); ov.style.setProperty("--e", schluss / 1000 + "s"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Neu: das Sammelalbum der Personen");
   ov.innerHTML = `<div class="pf-sterne" aria-hidden="true"></div><button class="pf-weg" data-k="fertig">Überspringen</button>
-    <div class="pf-platz" aria-hidden="true"><div class="pf-buehne"><div class="pf-strahlen"></div><div class="pf-alben">${buch("alt", SA_IC.b, "Bücher", 66)}${buch("neu", SA_IC.p, "Personen", PERSONEN.length)}<em class="pf-neu">NEU</em></div>
-      ${PF_KARTEN.map(([i, s], k) => { const a = k - mi; return `<div class="pf-karte" style="--x:${a * 37}px;--y:${a * a * 7 - 8}px;--w:${a * 7}deg;--von:${k % 2 ? 1 : -1};--d:${PF_AB + k * PF_TAKT}s">${pkKarteHtml(i, s)}</div>`; }).join("")}</div></div>
-    <div class="pf-text"><div class="t1"><h2>Dein Sammelalbum</h2><p>Die 66 Bücher der Bibel</p></div><div class="t2"><small>Jetzt neu</small><h2>Personen der Bibel</h2><p>Ein zweites Album zum Sammeln</p></div><div class="t3"><small>Neu im Sammelalbum</small><h2>${PERSONEN.length} Personen</h2><p>Von Adam bis Timotheus. Das ganze Jahr kommen neue dazu.</p></div></div>
+    <div class="pf-platz" aria-hidden="true"><div class="pf-buehne"><div class="pf-teil"><div class="pf-strahlen"></div><div class="pf-alben">${buch("alt", SA_IC.b, "Bücher")}${buch("neu", SA_IC.p, "Personen")}<em class="pf-neu">NEU</em></div>
+      ${PF_KARTEN.map(([i, s], k) => { const a = k - mi; return `<div class="pf-karte" style="--x:${a * 37}px;--y:${a * a * 7 - 8}px;--w:${a * 7}deg;--von:${k % 2 ? 1 : -1};--d:${PF_AB + k * PF_TAKT}s">${pkKarteHtml(i, s)}</div>`; }).join("")}</div></div></div>
+    <div class="pf-text"><div class="t1"><h2>Dein Sammelalbum</h2><p>Die 66 Bücher der Bibel</p></div><div class="t2"><small>Jetzt neu</small><h2>Personen der Bibel</h2><p>Ein zweites Album zum Sammeln</p></div><div class="t3"><small>Personen der Bibel</small><h2>Entdecke sie alle</h2><p>Das ganze Jahr kommen neue dazu${rm ? ". Du findest sie oben beim Album" : ""}.</p></div>${weg ? `<div class="t4"><small>So findest du es</small><h2>Oben aufs Album tippen</h2></div><div class="t5"><small>So findest du es</small><h2>Dann auf „Personen“</h2></div><div class="t6"><small>Fertig</small><h2>Viel Freude beim Sammeln!</h2></div>` : ""}</div>
     <button class="btn primary pf-los">Album ansehen</button><canvas class="sm-fx" aria-hidden="true"></canvas>`;
   document.body.appendChild(ov); document.body.classList.add("spiel-laeuft");
-  const q = s => ov.querySelector(s), platz = q(".pf-platz"), buehne = q(".pf-buehne"), staub = smStaub(q(".sm-fx"));
+  const q = s => ov.querySelector(s), platz = q(".pf-platz"), buehne = q(".pf-buehne"), staub = smStaub(q(":scope>.sm-fx"));
+  if (weg) buehne.append(pfHandy());
   const passen = () => { const r = platz.getBoundingClientRect(); buehne.style.setProperty("--z", Math.min(1.25, r.width / 360, r.height / 400).toFixed(3)); };
   const ende = w => { uhren.forEach(clearTimeout); removeEventListener("resize", passen); ov.remove(); document.body.classList.remove("spiel-laeuft"); if (zu && w) go("personen"); };
   const f = (ms, tun) => { if (!rm) uhren.push(setTimeout(() => { if (document.visibilityState === "visible") try { tun(); } catch (e) {} }, ms)); };
@@ -185,7 +197,18 @@ function saPremiere(zu) {
   f(200, () => smKlang("flip")); f(2050, () => { smKlang("gold"); funken(270, 200, 70, 6); });
   PF_KARTEN.forEach(([, s], k) => f((PF_AB + k * PF_TAKT) * 1000 + 180, () => { smKlang("flip"); funken(180, 170, 16, 4, s === 4 ? ["#ff8a8a", "#ffd95c", "#5fe0b0", "#7fc8ff", "#c49bff"] : null); }));
   f(9000, () => { smKlang("glanz"); funken(180, 140, 110, 7, ["#ff8a8a", "#ffd95c", "#5fe0b0", "#7fc8ff", "#c49bff", "#fff"]); });
-  uhren.push(setTimeout(() => { q(".pf-weg").textContent = "Schließen"; }, rm ? 0 : PF_ENDE));
+  uhren.push(setTimeout(() => { q(".pf-weg").textContent = "Schließen"; }, rm ? 0 : schluss));
+  if (weg) {
+    /* Die Hand tippt genau dorthin, wo die Knöpfe in der Kopie stehen */
+    const hand = document.createElement("div"); hand.className = "pf-hand"; hand.innerHTML = `<i></i><i></i>${PF_HAND}`; buehne.append(hand);
+    f(PF_WEG + 900, () => {
+      const r = buehne.getBoundingClientRect(), z = r.width / 360, ort = s => { const e = q(s).getBoundingClientRect(); return `translate(${((e.left + e.width / 2 - r.left) / z).toFixed(1)}px,${((e.top + e.height / 2 - r.top) / z).toFixed(1)}px)`; };
+      const A = ort(".p1 #hGoldBtn .mr"), B = ort(".p2 [data-album=p]"), D = 4900, t = x => x / D;
+      hand.animate([{ transform: "translate(300px,330px)", opacity: 0, offset: 0 }, { transform: "translate(300px,330px)", opacity: 1, offset: t(250) }, { transform: A, opacity: 1, offset: t(1100) }, { transform: A, opacity: 1, offset: t(2500) }, { transform: B, opacity: 1, offset: t(3300) }, { transform: B, opacity: 1, offset: t(4300) }, { transform: B, opacity: 0, offset: 1 }], { duration: D, easing: "ease-in-out", fill: "both" });
+    });
+    f(PF_WEG + 2250, () => { SFX.tap(); hand.classList.add("t1"); }); f(PF_WEG + 2500, () => { smKlang("flip"); q(".p2").classList.add("da"); });
+    f(PF_WEG + 4450, () => { SFX.tap(); hand.classList.add("t2"); }); f(PF_WEG + 4700, () => { smKlang("silber"); q(".p3").classList.add("da"); });
+  }
   q(".pf-weg").onclick = () => { SFX.tap(); ende(false); }; q(".pf-los").onclick = () => { SFX.tap(); ende(true); };
 }
 /* Startseite: warten, bis andere Fenster weg sind, auf kleine Hinweise höchstens 5 Sekunden (die übrigen kommen nach dem Film, siehe toast). Ohne Netz (Bilder fehlen) kommt der Film beim nächsten Mal. */
