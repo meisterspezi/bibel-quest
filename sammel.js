@@ -2169,7 +2169,7 @@ function rbZumSymbol() {
     if (rbJahr() && m.rb.f !== jahr) rbAnkuendigen(jahr); else rbDankPruefen(rbJahr());
   };
   const altP = VIEWS.profil;
-  if (altP) VIEWS.profil = function (a) { altP(a); const j = rbJahr(); if (!j) return; /* 10.3: Album steht im Profil-Reiter „Album“ */ const b = document.createElement("button"); b.className = "btn"; b.style.marginTop = "10px"; b.innerHTML = `${SM_ALBUM_SVG} ${j ? "Dein Bibeljahr " + j : "Sammelalbum"}`; b.onclick = () => { SFX.tap(); rbSeite = 0; go(j ? "rueckblick" : "album"); }; screen.appendChild(b); };
+  if (altP) VIEWS.profil = function (a) { altP(a); const j = rbJahr(); if (!j) return; /* 10.3: Album steht im Profil-Reiter „Album“ */ const b = document.createElement("button"); b.innerHTML = `${SM_ALBUM_SVG}<span>Bibeljahr</span>`; b.setAttribute("aria-label", "Dein Bibeljahr " + j); b.onclick = () => { SFX.tap(); rbSeite = 0; go("rueckblick"); }; const ex = $("ppExtra"); if (ex) { ex.appendChild(b); ppPassen(); } };
 })();
 
 /* ---------- 10.12: Preis „Biblionär der Woche“ – Gratiskrug zeigen und feierlich übergeben ---------- */
