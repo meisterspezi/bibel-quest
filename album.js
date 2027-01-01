@@ -159,9 +159,9 @@ function saLeisteVerdrahten(k) {
 }
 /* ---------- 10.280 Album-Premiere (MiDo 31.12.2026): Beim ersten Start ab dem 1. Januar läuft einmal ein kurzer Film (rund 18 Sekunden, nichts zum Durchklicken):
    das bekannte Album der Bücher, daneben das neue der Personen, ein paar Karten, dann der Weg dorthin (Startseite → Album → Personen) in einer Kopie der eigenen App.
-   Keine Gesamtzahl der Personen nennen (MiDo). Wer schon im Album ist, sieht den Film ohne den Weg. Gesehen: pkInit().ah = 2 (1 = altes Fenster vor 10.280).
+   Keine Gesamtzahl der Personen nennen (MiDo). Wer schon im Album ist, sieht den Film ohne den Weg. Gesehen: pkInit().ah = 3 (1 = altes Fenster vor 10.280, 2 = Film ohne Gestaltung: 10.281 bis 10.294 fehlte das CSS .pf-* in index.html).
    Die Klasse sm-ov hält alle anderen Ankündigungen zurück, die Zurück-Taste drückt data-k="fertig". Bewegt werden nur transform und opacity. ---------- */
-const PF_GESEHEN = 2, PF_WEG = 11200, PF_AB = 3.7, PF_TAKT = .72;
+const PF_GESEHEN = 3, PF_WEG = 11200, PF_AB = 3.7, PF_TAKT = .72;
 const PF_KARTEN = [["noah", 3], ["mose", 3], ["esther", 4], ["david", 3], ["daniel", 4], ["maria", 3], ["petrus", 4]].map(([id, s]) => [PERSONEN.findIndex(p => p[0] === id), s]).filter(x => x[0] >= 0);
 const pfNeu = () => pkInit().ah < PF_GESEHEN;
 /* Bilder vorher laden, damit keine leere Karte erscheint; ohne Netz false */
