@@ -294,7 +294,7 @@ function saGoldNehmen() {
 function saGruppenPruefen() { smNeuBanner(smGruppenPruefen()); pkGruppenPruefen(); }
 function saGoldsackZeigen() {
   const n = saGoldsack();
-  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p>Für das Regenbogen-Quiz auf Stapeln, die ganz in Gold sind</p><div class="rq-hilfe"><span><b>Quiz starten</b><small>Wiederholen kostet nichts</small></span>${rqPreis()}</div>${smGoldTopf(n)}<p class="small muted">Hier landen deine doppelten Goldkarten. Jede zählt gleich.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
+  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p>Für das Regenbogen-Quiz auf Stapeln, die ganz in Gold sind</p><div class="rq-hilfe"><span><b>Quiz starten</b><small>1 neues am Tag, Wiederholen kostet nichts</small></span>${rqPreis()}</div>${smGoldTopf(n)}<p class="small muted">Hier landen deine doppelten Goldkarten. Jede zählt gleich.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
 }
 
 /* ---------- Einsortieren (10.261, MiDos Wahl „Kachel öffnet sich“): Die Karte schwebt über den Kacheln, ihre Kachel leuchtet und wird zur Seite der Gruppe,

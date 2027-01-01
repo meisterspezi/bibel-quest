@@ -89,7 +89,7 @@ if (typeof BETA !== "undefined" && BETA) addEventListener("DOMContentLoaded", ()
         if (w === "ank") { p.ah = 0; save(); go("home"); return; }
         if (w === "gsack") { for (let k = 0; k < 3; k++) saGoldDazu("p", offen[k]); msg = "3 Goldkarten im Goldsack"; }
         if (w === "gold3") { offen.filter(i => p.album[i] < 3).slice(0, 3).forEach(i => { p.album[i] = 3; }); msg = "3 Personen sind jetzt Gold"; }
-        if (w === "sperre") { const q = rqStand(); if (q.lauf) q.e = q.lauf.nr; q.lauf = null; msg = "Kein Quiz offen"; }
+        if (w === "sperre") { const q = rqStand(); if (q.lauf) q.e = q.lauf.nr; q.lauf = null; q.t = 0; msg = "Kein Quiz offen, heute wieder frei"; }
         if (w === "beutel") { [1, 2].forEach(r => { p.be[r] += SM_TAUSCH[r]; }); msg = "Säckchen voll"; }
         if (w === "mix") { offen.forEach((i, k) => { p.album[i] = [3, 1, 2, 4, 0, 1, 2][k % 7]; }); msg = "Album gemischt"; }
         if (w === "s3" || w === "s4") { offen.forEach(i => { p.album[i] = +w[1]; }); msg = "Album-Stand gesetzt"; }
