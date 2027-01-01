@@ -66,6 +66,7 @@ let standGerettet = "";
   }
   if (v) S = standReparieren(v, lies(LS_SICHER));
 })();
+const REV_START = S.rev | 0; /* 10.298: Nummer des Spielstands beim Start, zeigt in Meldungen, ob das Gerät Gespeichertes behält */
 let sicherZuletzt = 0;
 function standSichern() {
   if (!S.lbName && !S.xp) return; if (sicherZuletzt && Date.now() - sicherZuletzt < SICHER_ABSTAND) return;
@@ -3727,7 +3728,8 @@ function geraetNeuVerbinden(was) {
       /* 10.266: erst den Online-Stand holen und zusammenführen, dann senden – sonst könnte ein älterer Stand dieses Geräts den neueren eines anderen ersetzen */
       let geholt = false; try { await uhrVorAbgleich(); const r = await L.loadState(pid); if (S.pid !== pid) return false; if (r) zusammenfuehren(r); geholt = true; } catch (x) {}
       S.ownersSet = true; save(); renderHud(); lbSync(true); cloudSync(geholt);
-      postkastenMelden("datenbank", `Gerät automatisch neu verbunden – ${wer} (Geräte im Profil jetzt ${zahl}/20).${L.kennGrund ? " " + L.kennGrund + "." : ""}${zahl >= 15 ? " Bald voll, Abhilfe: Postkasten, Gemeinden, Gerätekennungen, „Aufräumen“." : ""}`, "nv-ok-" + pid + "-" + kenn);
+      let lage = ""; try { lage = ` Stand Nr. ${REV_START}, Bildschirm ${window.screen.width}×${window.screen.height}, ${await L.kennLage()}.`; } catch (x) {}
+      postkastenMelden("datenbank", `Gerät automatisch neu verbunden – ${wer} (Geräte im Profil jetzt ${zahl}/20).${L.kennGrund ? " " + L.kennGrund + "." : ""}${lage}${zahl >= 15 ? " Alte Kennungen räumt der Server täglich von selbst auf." : ""}`, "nv-ok-" + pid + "-" + kenn);
       return true;
     } catch (x) {
       const n = (e.owners || []).length, c = (x && x.code) || "unbekannt";

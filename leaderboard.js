@@ -14,7 +14,7 @@ if (!configured) {
   try {
     const V = "10.12.2";
     const { initializeApp, deleteApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-    const { getAuth, initializeAuth, signInAnonymously, browserLocalPersistence, indexedDBLocalPersistence } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+    const { getAuth, initializeAuth, signInAnonymously, browserLocalPersistence, browserSessionPersistence, indexedDBLocalPersistence } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
     const fs0 = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
     // 10.84 Lese-Zähler: zählt nur auf diesem Gerät mit (localStorage, 7 Tage), wie viele Dokumente welche Sammlung gelesen/geschrieben hat.
     //       Kostet selbst keinen Datenbank-Zugriff und wird nirgends hingeschickt. Ansicht für den Verwalter: Postkasten → Lese-Zähler.
@@ -51,43 +51,62 @@ if (!configured) {
     /* 10.297: Firebase verwirft beim Start die gespeicherte Anmeldung bei JEDER Absage des Servers, auch bei einem abgelaufenen Ausweis wegen falsch gehender Uhr
        oder einer kurzen Störung. Darum vorher merken und mit dem Dauerschlüssel (refreshToken) erneuern. Eine neue Kennung gibt es nur noch, wenn der Server
        die alte ausdrücklich nicht mehr kennt. Ist der Server gerade nicht erreichbar, bleibt die Anmeldung unter KENN_SICHER liegen und wird später erneuert. */
+    /* 10.298: Ist der Speicher voll (Maria Eggert, 1.1.2027, im Test nachgestellt), ließ sich die Anmeldung nicht sichern: jeder Start brachte eine neue Kennung.
+       Darum vorher Platz prüfen, notfalls Zwischenspeicher freigeben (lädt die App neu) und sonst die IndexedDB nehmen. Dazu liegt immer eine zweite Kopie
+       der Anmeldung in einer eigenen IndexedDB, falls nur der localStorage verloren geht. */
+    const kennPlatz = () => { const k = "bq-platz"; try { localStorage.setItem(k, "x".repeat(4000)); return true; } catch (e) { return false; } finally { try { localStorage.removeItem(k); } catch (e) {} } };
+    let kennVoll = !kennPlatz(); const kennWarVoll = kennVoll;
+    if (kennVoll) { ["bq-albumliste", "bq-nachliste", "bq-fbliste", "bq-dlgliste", "bq-sammel-extra"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); kennVoll = !kennPlatz(); }
+    let kennZweit = "?";
+    const kennDb = wert => Promise.race([new Promise(ok => setTimeout(() => ok(""), 1500)), new Promise(ok => { try { /* wert: undefined = lesen, null = löschen, sonst speichern */
+      const o = indexedDB.open("bq-sicher", 1); o.onupgradeneeded = () => o.result.createObjectStore("s"); o.onerror = () => { kennZweit = "nein"; ok(""); };
+      o.onsuccess = () => { try { const d = o.result, t = d.transaction("s", wert === undefined ? "readonly" : "readwrite"), st = t.objectStore("s"), q = wert === undefined ? st.get("anmeldung") : wert === null ? st.delete("anmeldung") : st.put(wert, "anmeldung");
+        t.oncomplete = () => { kennZweit = "ja"; d.close(); ok(wert === undefined ? q.result || "" : ""); }; t.onabort = t.onerror = () => { kennZweit = "nein"; d.close(); ok(""); }; } catch (e) { kennZweit = "nein"; ok(""); } };
+    } catch (e) { kennZweit = "nein"; ok(""); } })]);
     let kennRoh = kennLies(KENN_ANM + "[DEFAULT]") || kennLies(KENN_SICHER), kennLauf = null, kennZuletzt = 0, kennNr = 0, kennCode = "";
-    const kennDa = !!kennRoh, KENN_WEG = /^(USER_NOT_FOUND|USER_DISABLED|INVALID_REFRESH_TOKEN|TOKEN_EXPIRED|MISSING_REFRESH_TOKEN)/;
+    let kennDa = !!kennRoh; const KENN_WEG = /^(USER_NOT_FOUND|USER_DISABLED|INVALID_REFRESH_TOKEN|TOKEN_EXPIRED|MISSING_REFRESH_TOKEN)/;
     const kennFertig = () => { kennRoh = ""; try { localStorage.removeItem(KENN_SICHER); } catch (e) {} };
     const kennErneuern = () => kennLauf || (kennLauf = (async () => {
-      kennZuletzt = performance.now(); let app2 = null, key2 = "";
+      kennZuletzt = performance.now(); let app2 = null, key2 = ""; const kennAblage = kennVoll ? sessionStorage : localStorage;
       try {
         try { localStorage.setItem(KENN_SICHER, kennRoh); } catch (e) {}
         let o; try { o = JSON.parse(kennRoh); } catch (e) { o = null; }
         const rt = o && o.stsTokenManager && o.stsTokenManager.refreshToken; if (!rt) { kennCode = "unlesbar"; kennFertig(); return; }
         const ab = new AbortController(), zu = setTimeout(() => ab.abort(), 6000); let a, j;
         try { a = await fetch("https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(CFG.apiKey), { method: "POST", signal: ab.signal, headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: rt }) }); j = await a.json(); } finally { clearTimeout(zu); }
-        if (!a.ok || !j.id_token) { kennCode = String((j && j.error && j.error.message) || a.status).slice(0, 60); if (KENN_WEG.test(kennCode)) kennFertig(); return; }
+        if (!a.ok || !j.id_token) { kennCode = String((j && j.error && j.error.message) || a.status).slice(0, 60); if (KENN_WEG.test(kennCode)) { kennFertig(); await kennDb(null); } return; }
         o.stsTokenManager = { refreshToken: j.refresh_token || rt, accessToken: j.id_token, expirationTime: Date.now() + (+j.expires_in || 3600) * 1000 };
-        const nm = "heil" + (++kennNr); key2 = KENN_ANM + nm; localStorage.setItem(key2, JSON.stringify(o));
-        app2 = initializeApp(CFG, nm); const a2 = initializeAuth(app2, { persistence: [browserLocalPersistence] }); await a2.authStateReady();
+        const nm = "heil" + (++kennNr); key2 = KENN_ANM + nm; kennAblage.setItem(key2, JSON.stringify(o));
+        app2 = initializeApp(CFG, nm); const a2 = initializeAuth(app2, { persistence: [kennVoll ? browserSessionPersistence : browserLocalPersistence] }); await a2.authStateReady();
         if (a2.currentUser) { await auth.updateCurrentUser(a2.currentUser); kennFertig(); }
       } catch (e) { kennCode = String((e && (e.code || e.name)) || "Netz").slice(0, 60); }
-      finally { try { if (app2) await deleteApp(app2); } catch (e) {} try { if (key2) localStorage.removeItem(key2); } catch (e) {} }
+      finally { try { if (app2) await deleteApp(app2); } catch (e) {} try { if (key2) kennAblage.removeItem(key2); } catch (e) {} }
     })().finally(() => { kennLauf = null; }));
-    const kennMerken = () => { try { if (LB.uid && kennLies(KENN_KEY) !== LB.uid) localStorage.setItem(KENN_KEY, LB.uid); } catch (e) {} };
-    let auth; try { auth = initializeAuth(app, { persistence: [browserLocalPersistence, indexedDBLocalPersistence] }); } catch (e) { auth = getAuth(app); }
+    const kennMerken = () => { try { if (LB.uid && kennLies(KENN_KEY) !== LB.uid) localStorage.setItem(KENN_KEY, LB.uid); } catch (e) {}
+      if (auth.currentUser && kennGesichert !== LB.uid) { kennGesichert = LB.uid; kennDb(JSON.stringify(auth.currentUser.toJSON())); } };
+    let kennGesichert = "";
+    /* Für die Meldung an den Verwalter: Lage des Speichers auf diesem Gerät (keine Inhalte) */
+    LB.kennLage = async () => { let n = 0, z = 0; try { for (; z < localStorage.length; z++) { const k = localStorage.key(z); n += k.length + (localStorage.getItem(k) || "").length; } } catch (e) {}
+      let blieb = false; try { blieb = !!LB.uid && localStorage.getItem(KENN_KEY) === LB.uid; } catch (e) {} if (kennZweit === "?") await kennDb();
+      return `Speicher ${Math.round(n / 1000)} Tsd. Zeichen in ${z} Einträgen, ${kennVoll ? "voll" : kennWarVoll ? "war voll, Platz geschaffen" : "Platz frei"}, Kennung gespeichert: ${blieb ? "ja" : "nein"}, zweiter Speicher: ${kennZweit}`; };
+    let auth; try { auth = initializeAuth(app, { persistence: kennVoll ? [indexedDBLocalPersistence, browserLocalPersistence] : [browserLocalPersistence, indexedDBLocalPersistence] }); } catch (e) { auth = getAuth(app); }
     const db = fs.getFirestore(app);
     const spieler = fs.collection(db, "spieler");
     const ref = (c, id) => fs.doc(db, c, id);
 
     // Bereits angemeldete Geräte sofort erkennen; neue erst beim Beitreten anmelden
     await auth.authStateReady();
+    if (!auth.currentUser && !kennRoh) { kennRoh = await kennDb(); kennDa = !!kennRoh; }
     if (auth.currentUser) kennFertig(); else if (kennRoh) await kennErneuern();
     LB.uid = auth.currentUser ? auth.currentUser.uid : null;
-    LB.kennGrund = LB.uid ? "" : !kennAlt ? "Grund unbekannt" : kennDa ? `Anmeldung war gespeichert, wurde aber vom Server nicht mehr angenommen (${kennCode || "?"})` : "gespeicherte Anmeldung fehlte auf dem Gerät";
+    LB.kennGrund = LB.uid ? "" : !kennAlt && !kennDa ? "Weder Anmeldung noch frühere Kennung auf dem Gerät gefunden" : kennDa ? `Anmeldung war gespeichert, wurde aber vom Server nicht mehr angenommen (${kennCode || "?"})` : "gespeicherte Anmeldung fehlte auf dem Gerät";
     kennMerken();
     LB.signIn = async () => {
       if (!auth.currentUser && kennRoh) { /* 10.297: alte Anmeldung noch nicht erneuert – höchstens alle 30 s versuchen, bis dahin wie „ohne Verbindung“ */
         if (kennLauf || performance.now() - kennZuletzt > 30000) await kennErneuern();
         if (!auth.currentUser && kennRoh) throw Object.assign(new Error("offline"), { code: "unavailable" });
       }
-      if (!auth.currentUser) await signInAnonymously(auth);
+      if (!auth.currentUser) try { await signInAnonymously(auth); } catch (e) { if (!auth.currentUser) throw e; } /* 10.298: angemeldet, nur das Speichern schlug fehl */
       LB.uid = auth.currentUser.uid; kennMerken();
       return LB.uid;
     };
