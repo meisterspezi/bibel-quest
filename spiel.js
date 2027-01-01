@@ -14,7 +14,7 @@ const DEF = {
   siegelGesehen: { bibel: 0, at: 0, nt: 0, rueck: 0 }, aufgefrischt: false, eingeladenVon: "", eingeladen: false, fischerDabei: false, menschenfischer: false,
   songHeard: [], gapPerfect: false, peeked: false, earlyBird: false,
   dq: { day: "", items: [], bonus: false }, questBonusCount: 0, lv: {}, duGes: [], duSiege: 0, duSpiele: 0, duTyp: "vers", duGesendet: 0, duAngenommen: 0, duArten: [], duKetteVoll: false,
-  lp: "", /* 10.173 Bibelleseplan, siehe leseplan.js */
+  lp: "", lpr: 0, /* 10.173 Bibelleseplan, siehe leseplan.js; lpr = Neustarts (10.287) */
   mute: false, beat: true, gapSing: false, atTi: 0, ntTi: 0,
   ruestStufe: {}, stift: {}, spendeXp: {}, edBib: {}, stiftGefeiert: [], stiftEingeweiht: false,
   xq: null, dlgGesehen: 0, dlgDev: {}, lvLohn: 0, gem: null, gemGewaehlt: "", gemNeu: false, nachGel: [], nachAb: 0, gemGesendet: "", rankScope: "", duAlle: false, lbName: "", pid: "", ownersSet: false, offlineOnly: false, weekKey: "", weekXp: 0, podium: false, wochensieger: false, wochenziel: false,
@@ -1916,7 +1916,7 @@ let ursprung = "";
 const HEIM_NAME = { home: "Start", lernen: "Lektionen", lernverse: "Lernverse", spielen: "Solo", zusammen: "Zusammen", duelle: "Duelle", bib: "Biblionär" };
 const heimAnsicht = fb => { const u = ursprung === "gegner" ? "zusammen" : ursprung; return u && HEIM_NAME[u] ? u : fb; };
 const heimName = fb => HEIM_NAME[heimAnsicht(fb)];
-let homeTag = ""; /* 10.287: für welchen Tag die Startseite gezeichnet ist (tagNeu in album.js) */
+let homeTag = ""; /* 10.288: für welchen Tag die Startseite gezeichnet ist (tagNeu in album.js) */
 function go(name, arg) {
   if (current && HAUPT_ANSICHTEN.includes(current)) ursprung = current;
   VL = null; applyTheme(); clearTimers(); vorlesenStop(); lbUnsub.forEach(u => { try { u(); } catch (e) {} }); lbUnsub = [];

@@ -178,7 +178,7 @@ const PF_HAND = `<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M17 6a5 5 
 function saPremiere(zu) {
   if (document.querySelector(".pf-ov")) return;
   smInit().tour = 1;
-  const gesehen = () => { if (pfNeu()) { pkInit().ah = PF_GESEHEN; save(); } }; /* 10.287: zählt erst nach 6 Sekunden oder beim Schließen, ein abgebrochener Film kommt wieder */
+  const gesehen = () => { if (pfNeu()) { pkInit().ah = PF_GESEHEN; save(); } }; /* 10.288: zählt erst nach 6 Sekunden oder beim Schließen, ein abgebrochener Film kommt wieder */
   const rm = smRm(), ov = document.createElement("div"), mi = (PF_KARTEN.length - 1) / 2, uhren = [], weg = zu && !rm && current === "home", schluss = weg ? 17400 : 9500;
   const buch = (art, sym, t) => `<div class="pf-buch ${art}"><i class="pf-seiten"></i><div class="pf-deckel"><svg viewBox="6 6 24 24" aria-hidden="true">${sym}</svg><b>${t}</b></div></div>`;
   ov.className = "sm-ov pf-ov" + (rm ? " ruhig" : "") + (weg ? " weg" : ""); ov.style.setProperty("--e", schluss / 1000 + "s"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Neu: das Sammelalbum der Personen");
@@ -214,7 +214,7 @@ function saPremiere(zu) {
   q(".pf-weg").onclick = () => { SFX.tap(); ende(false); }; q(".pf-los").onclick = () => { SFX.tap(); ende(true); };
 }
 /* Startseite und Album: warten, bis andere Fenster weg sind, auf kleine Hinweise höchstens 5 Sekunden (die übrigen kommen nach dem Film, siehe toast).
-   Ohne Netz (Bilder fehlen) kommt der Film auf der Startseite beim nächsten Mal. 10.287: im Album wartet er auch, bis ein Krug fertig geöffnet ist. */
+   Ohne Netz (Bilder fehlen) kommt der Film auf der Startseite beim nächsten Mal. 10.288: im Album wartet er auch, bis ein Krug fertig geöffnet ist. */
 let pfWartet = false;
 const pfOrt = () => current === "home" ? !!smInit().ah : ["album", "personen"].includes(current);
 function saAnkuendigen() {
@@ -228,7 +228,7 @@ function saAnkuendigen() {
   };
   setTimeout(pruefen, current === "home" ? 1500 : 450);
 }
-/* 10.287 (MiDo 1.1.2027: „Video nicht gesehen“): Beim ersten Öffnen an einem neuen Tag ist die Startseite gezeichnet, bevor die Serverzeit da ist, und zeigt noch den Vortag.
+/* 10.288 (MiDo 1.1.2027: „Video nicht gesehen“): Beim ersten Öffnen an einem neuen Tag ist die Startseite gezeichnet, bevor die Serverzeit da ist, und zeigt noch den Vortag.
    Kommt die Serverzeit mit einem neuen Tag, die ruhige Startseite einmal neu zeichnen (neue Aufgaben, Ankündigungen, Film). */
 function tagNeu() {
   if (current !== "home" || gesperrt || homeTag === today()) return;
