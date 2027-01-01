@@ -54,9 +54,11 @@ const saBand = (z, n) => z.map((x, j) => x ? `<i style="width:${x / n * 100}%;ba
 const saInfo = (t, x) => { modal(`<div class="smt-info"><h2>${t}</h2>${x}</div><button class="btn primary" data-close>Verstanden</button>`).dataset.frei = "1"; };
 const bkLabelSym = (sym, t) => `<div class="bk-label">${sym}<span>${t}</span></div>`;
 function saKopfText() { const z = ["b", "p"].map(k => [SA[k].zahl(), saOffen(k).filter(i => saStufe(k, i)).length]); return `${z[0][1] + z[1][1]} von ${z[0][0] + z[1][0]} Karten gefunden`; }
+/* 10.290 (MiDo 1.1.2027): kleines Schild „NEU“ über dem Umschalter „Personen“, den ganzen Januar 2027 */
+const saPersNeu = () => pkHeute() < smTagZahl("2027-2-1");
 function saReiter(an) {
   return ["b", "p"].map(k => { const n = SA[k].zahl(), da = saOffen(k).filter(i => saStufe(k, i)).length;
-    return `<button role="tab" aria-selected="${k === an}" aria-label="${SA[k].name}: ${da} von ${n}" data-album="${k}"><span>${SA[k].name}</span><em>${da}/${n}</em></button>`; }).join("");
+    return `<button role="tab" aria-selected="${k === an}" aria-label="${SA[k].name}${k === "p" && saPersNeu() ? " (neu)" : ""}: ${da} von ${n}" data-album="${k}"><span>${SA[k].name}</span><em>${da}/${n}</em>${k === "p" && saPersNeu() ? `<i class="um-neu">NEU</i>` : ""}</button>`; }).join("");
 }
 function saBalken(k, idx = saOffen(k)) {
   const z = saZaehlen(k, idx);
