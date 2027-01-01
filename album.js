@@ -303,7 +303,7 @@ function saGoldsackZeigen() {
    dann landet die Karte genau auf ihrem Platz. Die abgelöste Karte rutscht hervor und wandert ins Säckchen. Zuerst die Bücher, dann die Personen.
    Doppelte tippen ihren Platz an, wenn die Gruppe gerade offen ist, sonst fliegen sie direkt ins Säckchen. Plätze werden in jedem Bild neu gemessen.
    10.291 (MiDo 1.1.2027): Mit „Bewegung reduzieren“ (rm) sprang die Karte sofort auf ihren Platz, die Seite der Gruppe war nur 0,2 Sekunden zu sehen. Jetzt gleitet sie auch dort
-   in Ruhe bis auf ihren Platz, nur ohne Drehen, Zoom der Kachel, Funken und Wackeln. ---------- */
+   in Ruhe bis auf ihren Platz, nur ohne Drehen, Zoom der Kachel, Ringe und Wackeln. ---------- */
 const SA_KB = 122, SA_KH = 171; /* Grundmaß der fliegenden Karte */
 const saMix = (a, b, x) => a + (b - a) * x, saGrenze = (x, a, b) => Math.min(b, Math.max(a, x)), saTeilZeit = (x, a, b) => saGrenze((x - a) / (b - a), 0, 1);
 const saSanft = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, saRaus = x => 1 - Math.pow(1 - x, 3), saWelle = x => .5 - Math.cos(Math.PI * x) / 2;
