@@ -191,7 +191,7 @@ async function lpAnsichtQuiz(arg) {
       <h2 class="lp-f">${esc(f.f)}</h2><div class="lp-a">${shuffle([0, 1, 2, 3]).map((o, k) => `<button class="bib-opt" data-o="${o}"><i>${"ABCD"[k]}</i><span>${esc(f.a[o])}</span></button>`).join("")}</div>
       <p class="lp-ant" aria-live="polite"></p><button class="lp-b voll" id="lpWeiter" disabled>${x < LP_N - 1 ? "Nächste Frage" : "Zum Ergebnis"}</button></div>`;
     wireGo(); scrollTo(0, 0);
-    /* 10.292: Frage und Antworten in allen fünf Fragen gleich hoch und ohne Scrollen zu sehen */
+    /* 10.293: Frage und Antworten in allen fünf Fragen gleich hoch und ohne Scrollen zu sehen */
     const fest = () => { screen.querySelector(".lp-f").style.minHeight = mass.f + "px"; screen.querySelector(".lp-a").style.setProperty("--oh", mass.a + "px"); };
     if (mass) fest(); else quizPassen(() => {
       const el = screen.querySelector(".lp-f"), k = screen.querySelector(".bib-opt").cloneNode(true), sp = k.querySelector("span"); mass = { f: hoeheFest(el, fragen.map(y => y.f)), a: 0 };

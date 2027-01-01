@@ -487,7 +487,7 @@ function vlZeige() {
       ${a.hilfe ? `<div class="vl-anfang" id="vlAnfang" hidden>${esc(hilfe)}</div>` : ""}`;
   }
   screen.innerHTML = `<div class="vl">${vlKopf()}${vlTitel(a)}<h2 class="vl-frage">${frage}</h2><div class="vl-inhalt">${inhalt}</div><div class="vl-fuss">${fuss}</div></div>`;
-  if (a.opts) quizPassen(); else quizEng(0); /* 10.292 */
+  if (a.opts) quizPassen(); else quizEng(0); /* 10.293 */
   vlVerdrahten(a, verdeckt);
 }
 function vlVerdrahten(a, verdeckt) {
@@ -1816,7 +1816,7 @@ function renderHud() {
   const rang = entwickler ? ENTW_RANG : titleOf(n);
   $("hTitle").textContent = S.lbName || rang; $("hXp").textContent = S.lbName ? rang : "Level " + n; $("hXpZ").textContent = `${S.xp - lo} / ${hi - lo} XP`;
   const serie = streakNow(); $("hStreak").textContent = serie === 1 ? "1 Tag" : serie + " Tage"; $("hStreak").parentElement.classList.toggle("null", !serie);
-  { const hs = $("hShop"); if (hs && !hs.firstChild) hs.innerHTML = ladenSym("hl"); }
+  { const hs = $("hShop"); if (hs && !hs.firstChild) { hs.innerHTML = ladenSym("hl"); $("hTalIc").innerHTML = TAL_MUENZE; } }
   hudTalente(); $("hTalBtn").title = (+S.tal || 0).toLocaleString("de-DE") + " Talente"; $("hTalBtn").setAttribute("aria-label", $("hTalBtn").title + " – zum Laden"); $("hWer").setAttribute("aria-label", `${S.lbName || rang}, Level ${n} – Profil öffnen`); const tbP = $("tbTal"); if (tbP) tbP.hidden = !etwasKaufbar();
   $("hLvlT").textContent = "Stufe " + n; hudTruhe();
   { const lt = $("hLvlT"); lt.title = `Level ${n}: ${Math.round(S.xp) - lo} von ${hi - lo} XP (noch ${Math.max(0, hi - Math.round(S.xp))} bis Level ${n + 1})`; }
@@ -1838,14 +1838,14 @@ function kaufbarIn(kat) {
 }
 const LADEN_KAT = ["ruestung", "avatar", "rahmen", "titel", "farbe"];
 function etwasKaufbar() { return LADEN_KAT.some(kaufbarIn); }
-/* Talente einheitlich: jeder sichtbare Text „+N Talente“ wird zu „+N“ mit der Licht-Münze */
+/* Talente einheitlich: jeder sichtbare Text „+N Talente“ wird zu „+N“ mit der Licht-Münze. 10.292: „N Manna“ bekommt das Manna-Symbol hinter die Zahl, das Wort bleibt stehen */
 function talMarken(root) {
   if (!root || root.nodeType !== 1 && root.nodeType !== 3) return;
-  const RE = /\+(\d+) Talente?\b/g, treffer = [];
+  const RE = /\+(\d+) Talente?\b|(\+?\d+) Manna\b/g, treffer = [];
   if (root.nodeType === 3) { if (RE.test(root.nodeValue)) treffer.push(root); }
   else { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) { RE.lastIndex = 0; if (RE.test(w.currentNode.nodeValue)) treffer.push(w.currentNode); } }
   treffer.forEach(n => { if (!n.parentNode || n.parentNode.closest("script,style,textarea")) return;
-    const s = document.createElement("span"); s.innerHTML = esc(n.nodeValue).replace(RE, `<span class="tal-n">+$1${TAL_MUENZE}</span>`);
+    const s = document.createElement("span"); s.innerHTML = esc(n.nodeValue).replace(RE, (_, t, m) => t ? `<span class="tal-n">+${t}${TAL_MUENZE}</span>` : `<span class="mn-n">${m}${MANNA_SYM}</span> Manna`);
     n.replaceWith(...s.childNodes); });
 }
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(talMarken))).observe(document.body, { childList: true, subtree: true });
@@ -2238,6 +2238,8 @@ function naechsteLektion() {
 }
 const ringSvg = (anteil, farbe, text = "", gr = 36) => { const r = gr / 2 - 4, C = 2 * Math.PI * r;
   return `<svg class="mring" viewBox="0 0 ${gr} ${gr}" style="width:${gr}px;height:${gr}px" aria-hidden="true"><circle cx="${gr / 2}" cy="${gr / 2}" r="${r}" fill="none" stroke="#ffffff17" stroke-width="5"/><circle cx="${gr / 2}" cy="${gr / 2}" r="${r}" fill="none" stroke="${farbe}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, anteil))}" transform="rotate(-90 ${gr / 2} ${gr / 2})"/>${text ? `<text x="${gr / 2}" y="${gr / 2 + 4.2}" text-anchor="middle" font-size="${gr > 40 ? 13 : 11.5}" font-weight="900" fill="currentColor" font-family="Lexend, sans-serif">${text}</text>` : ""}</svg>`; };
+/* 10.292: das eine Manna-Symbol (helle Körner mit dunklem Rand, auch bei 15 px erkennbar): Kopfzeile, Krüge, Belohnungen, Meldungen */
+const MANNA_SYM = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fffaf0" stroke="#6b4210" stroke-width="1.5"><ellipse cx="12" cy="6.800" rx="5" ry="4.300"/><ellipse cx="6.700" cy="15.200" rx="5.200" ry="4.500"/><ellipse cx="17" cy="15.600" rx="5.400" ry="4.700"/></g><path d="M9.300 6.200q.7-1.700 2.500-1.800M3.900 14.500q.7-1.700 2.500-1.800M14 14.900q.7-1.800 2.700-1.900" stroke="#f0bf55" stroke-width="1.300" fill="none" stroke-linecap="round"/></svg>`;
 const TAL_MUENZE = svg("tal"); /* das eine Talente-Symbol (Licht-Münze, definiert in index.html) */
 
 /* Schatztruhe öffnen: ein Tipp genügt (10.249, MiDo). Drei Schlüssel schließen von selbst nacheinander je ein Vorhängeschloss auf, es fällt ab, dann springt der Deckel auf (Truhe von vorn: 10.256, drei Schlösser: 10.282). */
@@ -2930,7 +2932,7 @@ function optsFest(box, texte) {
   if (h) box.style.setProperty("--opth", h + "px");
   return h;
 }
-/* 10.292 (MiDo): Alle Antworten sollen ohne Scrollen zu sehen sein – auf jedem Handy, auch mit langen Texten.
+/* 10.293 (MiDo): Alle Antworten sollen ohne Scrollen zu sehen sein – auf jedem Handy, auch mit langen Texten.
    messen() legt die festen Höhen der Runde an. Passt die unterste Antwort nicht auf den Bildschirm, wird das Spiel Stufe für Stufe enger (data-eng 1 bis 6, index.html).
    Die Stufe bleibt für die ganze Runde, damit nichts springt; go() und neue Runden setzen sie zurück. ab = Stufe, mit der begonnen wird. */
 const QUIZ_ENG = 6;
@@ -5090,7 +5092,7 @@ function duAufloesVersuch() {
     <div class="sb-kopf"><small>Ergebnis ist da</small><b>${esc(duTypText(d))}-Duell gegen ${esc(d.anName)}</b></div>
     ${sbHtml({ gegner: d.anName, du, er, art, k: d.k })}
     <h1 class="sb-spaet sb-titel${sieg0 ? " dw-gold" : ""}"></h1><p class="muted sb-spaet sb-zeile"></p>${dwVersHtml(sieg0 ? "sieg" : remis0 ? "remis" : "nl", art, d.k, d.id)}
-    ${tal || mn ? `<div class="vle-werte sb-spaet">${tal ? `<div data-lohn="tal"><b>+${tal}${TAL_MUENZE}</b><span>Talente</span></div>` : ""}${mn ? `<div><b>+${mn}</b><span>Manna</span></div>` : ""}</div>` : ""}
+    ${tal || mn ? `<div class="vle-werte sb-spaet">${tal ? `<div data-lohn="tal"><b>+${tal}${TAL_MUENZE}</b><span>Talente</span></div>` : ""}${mn ? `<div><b>+${mn}${MANNA_SYM}</b><span>Manna</span></div>` : ""}</div>` : ""}
     <div class="sb-spaet sb-knoepfe"><button class="btn primary breit" id="sbWeiter">${duAufloesQ.length ? `Nächstes Ergebnis (${duAufloesQ.length})` : "Weiter"}</button>
     <button class="btn ghost breit" id="sbRev">${svg("bolt")} ${sieg0 ? "Nochmal duellieren" : "Revanche"}</button></div></div>`;
   document.body.appendChild(ov);
@@ -5607,7 +5609,7 @@ function duZeige() {
     ${D.mass ? `<div class="du-fr" style="min-height:${D.mass.top}px">${frHtml}</div>` : frHtml}
     <div class="vl-wahl ${f.lang ? "" : "du-kurz"} ${f.buch || f.start ? "du-buecher" : ""}"${D.mass ? ` style="--oh:${D.mass.opt}px"` : ""}>${f.opts.map((o, j) => `<button class="vl-opt" data-o="${j}">${esc(o)}</button>`).join("")}</div>
   </div>`; };
-  if (!D.mass) quizPassen(() => { duMass(D, frBei); zeichnen(); }); else zeichnen(); /* 10.292 */
+  if (!D.mass) quizPassen(() => { duMass(D, frBei); zeichnen(); }); else zeichnen(); /* 10.293 */
   /* 10.277: Balkendauer mit !important – „Bewegung reduzieren“ (iPhone) kürzt sonst alle Animationen, der Zeitbalken wäre sofort leer */
   const start = performance.now(); let fertig = false;
   const antworten = (j, el) => {
@@ -5623,7 +5625,7 @@ function duZeige() {
     } else {
       D.f++; D.folge = 0; SFX.wrong(); vibrate([40, 30, 40]);
       if (blitz) { D.rest = Math.max(0, D.rest - 3); shakeScreen(); }
-      else if (j == null) toast(`${svg("sun", "var(--muted)")}<div>Zeit ist um!</div>`, "oben"); /* 10.292: oben, damit die richtige Antwort frei bleibt */
+      else if (j == null) toast(`${svg("sun", "var(--muted)")}<div>Zeit ist um!</div>`, "oben"); /* 10.293: oben, damit die richtige Antwort frei bleibt */
       if (kette) D.aus = true;
     }
     const pk = screen.querySelector(".du-punkte"); if (pk) pk.textContent = D.p;
@@ -5733,7 +5735,7 @@ async function duEnde() {
     <div class="sb-kopf"><small>${duMarke({ art: D.art, k: D.k, opt: edOpt(D.ed) })}</small><b>Du gegen ${esc(D.gegner)}</b></div>
     ${sbHtml({ gegner: D.gegner, du: { p: D.p, r: D.r, n }, er: D.gegnerErg, art: D.art, k: D.k })}
     <h1 class="sb-spaet${sieg ? " dw-gold" : remis ? "" : " leise"}">${titel}</h1><p class="muted sb-spaet">${zeile}${extra ? `<br><span class="small">${extra.replace(/^ · /, "")}</span>` : ""}</p>${dwVersHtml(sieg ? "sieg" : remis ? "remis" : "nl", D.art, D.k, D.id)}
-    <div class="vle-werte sb-spaet"><div data-lohn="xp"><b>+${xp}</b><span>XP</span></div>${tal ? `<div data-lohn="tal"><b>+${tal}${TAL_MUENZE}</b><span>${tal > DU_FAIR_TAL ? "Talente" : "Fairplay"}</span></div>` : ""}${mn ? `<div><b>+${mn}</b><span>Manna</span></div>` : ""}</div>
+    <div class="vle-werte sb-spaet"><div data-lohn="xp"><b>+${xp}</b><span>XP</span></div>${tal ? `<div data-lohn="tal"><b>+${tal}${TAL_MUENZE}</b><span>${tal > DU_FAIR_TAL ? "Talente" : "Fairplay"}</span></div>` : ""}${mn ? `<div><b>+${mn}${MANNA_SYM}</b><span>Manna</span></div>` : ""}</div>
     <div class="sb-spaet sb-knoepfe"><button class="btn ghost breit${sieg ? "" : " puls"}" id="duRevanche">${svg("bolt")} ${sieg ? "Nochmal duellieren" : "Revanche"}</button>
     <button class="btn primary breit" id="duFertig">${D.heim === "bib" ? "Zurück zu Biblionär" : "Zurück zu " + heimName("duelle")}</button></div></div>`;
     const wurzel = screen.querySelector(".sb-ende");
@@ -5745,7 +5747,7 @@ async function duEnde() {
     <h1>${titel}</h1><p class="muted">${zeile}</p>
     <div class="du-art-zeile">${duMarke({ art: D.art, k: D.k, opt: edOpt(D.ed) })}<span class="small muted">${esc(DU_TYPEN[typ].info)}</span></div>
     <div class="du-vs"><div class="du-vs-sp ${sieg ? "vorn" : ""}"><span>Du</span><b>${duKurz(duWert(D.art, D))}</b><small>${duErgText(D.art, ich)}${extra}</small></div><span class="du-vs-x">:</span>${gegnerSpalte}</div>
-    <div class="vle-werte"><div data-lohn="xp"><b>+${xp}</b><span>XP</span></div>${tal ? `<div data-lohn="tal"><b>+${tal}${TAL_MUENZE}</b><span>${tal > DU_FAIR_TAL ? "Talente" : "Fairplay"}</span></div>` : ""}${mn ? `<div><b>+${mn}</b><span>Manna</span></div>` : ""}</div>
+    <div class="vle-werte"><div data-lohn="xp"><b>+${xp}</b><span>XP</span></div>${tal ? `<div data-lohn="tal"><b>+${tal}${TAL_MUENZE}</b><span>${tal > DU_FAIR_TAL ? "Talente" : "Fairplay"}</span></div>` : ""}${mn ? `<div><b>+${mn}${MANNA_SYM}</b><span>Manna</span></div>` : ""}</div>
     ${fehler ? `<button class="btn primary breit" id="duNochmal">Nochmal senden</button>` : `<button class="btn primary breit" id="duFertig">${D.heim === "bib" ? "Zurück zu Biblionär" : "Zurück zu " + heimName("duelle")}</button>`}
     ${!D.neu && !fehler && !weg ? `<button class="btn ghost breit" id="duRevanche">${svg("bolt")} ${sieg ? "Nochmal duellieren" : "Revanche"}</button>` : ""}</div>`;
   if (D.art === "kette" && TKETTEN[D.k]) { const e = screen.querySelector(".du-ende"); /* 10.38: Bilder und Erklärungen wie im Solo */
@@ -5918,7 +5920,7 @@ function bibZeige(G) {
       <button data-j="tel" ${G.joker.tel ? "disabled" : ""}>${svg("telefon")}<span>Telefon</span></button></div>
     ${G.i >= 1 ? `<button class="btn ghost bib-raus" id="bibRaus">Aussteigen mit ${pkt(G.gewonnen)} Punkten</button>` : `<p class="small muted bib-tipp">Tipp: Jeder Joker hilft einmal pro Spiel.</p>`}
   </div>`; };
-  if (neuMass) quizPassen(() => { bibMass(G); zeichnen(); }); else zeichnen(); /* 10.292 */
+  if (neuMass) quizPassen(() => { bibMass(G); zeichnen(); }); else zeichnen(); /* 10.293 */
   let fertig = false, pausiert = false, zeitRest = BIB_SEK * 1000, zeitAb = performance.now();
   let zeit = setTimeout(() => antworten(null, null), zeitRest); timers.push(zeit);
   /* Während des Telefonats (Kontaktwahl und Gespräch) steht die Uhr */

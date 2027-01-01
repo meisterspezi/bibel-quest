@@ -22,7 +22,7 @@ function zahlLaufen(el, ms = 700, warte = 0) {
 
 /* ---------- Ergebnis-Bühne für Blitz, Ketten, Themen-Ketten und Lückenquiz ----------
    o: {label, wert, von (Höchstwert), einheit [eins, viele], alt (bisheriger Rekord), rek, voll, text, xp, tal, extra, knoepfe, ziel} */
-const lohnPillen = (xp, tal, manna) => `<div class="rewards">${xp ? `<span class="pill lohn" data-lohn="xp">${svg("star")}<b>+${xp}</b> XP</span>` : ""}${tal ? `<span class="pill lohn" data-lohn="tal">${TAL_MUENZE}<b>+${tal}</b> ${tal === 1 ? "Talent" : "Talente"}</span>` : ""}${manna > 0 ? `<span class="pill lohn"><b>+${manna}</b> Manna</span>` : ""}</div>`;
+const lohnPillen = (xp, tal, manna) => `<div class="rewards">${xp ? `<span class="pill lohn" data-lohn="xp">${svg("star")}<b>+${xp}</b> XP</span>` : ""}${tal ? `<span class="pill lohn" data-lohn="tal">${TAL_MUENZE}<b>+${tal}</b> ${tal === 1 ? "Talent" : "Talente"}</span>` : ""}${manna > 0 ? `<span class="pill lohn">${MANNA_SYM}<b>+${manna}</b> Manna</span>` : ""}</div>`;
 function ergZiel(o) {
   if (o.ziel) return o.ziel;
   const [eins, viele] = o.einheit, w = n => `${n} ${n === 1 ? eins : viele}`;
