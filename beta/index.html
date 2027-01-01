@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.292">
+<html lang="de" data-v="10.293">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -5077,6 +5077,30 @@ body.ed-an[data-arc] #screen .vl.fb .bib-frage-box{box-sizing:border-box;display
 .modal.erf-m .card{max-width:420px;padding:16px 12px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 48px - var(--sat) - var(--sab));max-height:calc(100dvh - 48px - var(--sat) - var(--sab))}.erf-m .pp-erf{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;text-align:left}.erf-m .pv-tabs{flex:none}.erf-m .pv-inhalt{overflow-y:auto;overscroll-behavior:contain;min-height:0}.erf-m .card>.btn{flex:none}
 /* 10.290: Schild „NEU“ auf der Oberkante des Umschalters „Personen“ */
 .um .um-neu{position:absolute;top:-11px;right:10px;z-index:2;padding:2px 6px 1px;border-radius:7px 7px 6px 6px;background:linear-gradient(180deg,#e8434a,#b81d2c);color:#fff;font:900 .58rem/1.2 var(--body);letter-spacing:.04em;box-shadow:inset 0 2px 0 #fff,0 0 0 2px #151a3d,0 2px 6px #0006;pointer-events:none}
+/* ===== 10.293 (MiDo 1.1.2027): In jedem Quiz sind alle Antworten ohne Scrollen zu sehen. quizPassen() (spiel.js) setzt zu Beginn der Runde
+   data-eng 1 bis 6 an #screen, gerade so eng wie nötig: 1 = weniger Ränder und kleinere Bilder, ab 2 = Bilder in einer Reihe, dann Schritt für Schritt kleinere Schrift (--qk) ===== */
+#screen.misst,#screen.misst *{transition:none!important}
+html body .toast.oben{top:calc(8px + var(--sat));bottom:auto!important}
+.du-spiel{min-height:0}#screen .du-titel{display:block;max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.du-titel svg{vertical-align:-3px;margin-right:3px}
+#screen[data-eng]{--qk:1}#screen[data-eng="3"]{--qk:.94}#screen[data-eng="4"]{--qk:.88}#screen[data-eng="5"]{--qk:.81}#screen[data-eng="6"]{--qk:.74}
+#screen[data-eng] :is(.vl,.stack){gap:7px}
+#screen[data-eng] .vl-kopf{margin-block:-4px}#screen[data-eng] .du-titel{padding-block:3px}#screen[data-eng] .du-tkz{margin:0}
+#screen[data-eng] .tk-zl{gap:5px;margin:0}#screen[data-eng] :is(.tk-gebote,.tk-plagen){grid-template-columns:repeat(5,44px);justify-content:space-around}
+#screen[data-eng] .tk-t{gap:2px}#screen[data-eng] .tk-bild{border-radius:9px}
+#screen[data-eng]:not([data-eng="1"]) .tk-zl{grid-template-columns:repeat(var(--n),minmax(0,44px));justify-content:center;gap:4px}
+#screen[data-eng] .du-fr{padding:11px 12px}#screen[data-eng] .du-frage-buch{padding:0;gap:3px}
+#screen[data-eng] .du-buch{font-size:calc(1.6rem*var(--qk))}#screen[data-eng] .tk .du-buch{font-size:calc(1.25rem*var(--qk))}
+#screen[data-eng] .vl-frage{font-size:calc(1.06rem*var(--qk))}#screen[data-eng] .du-fr .vl-frage::after{margin:5px auto 6px}#screen[data-eng] .vl-vers{font-size:calc(1.1rem*var(--qk));line-height:1.35}
+#screen[data-eng] .vl-wahl{gap:8px}#screen[data-eng] .vl-wahl .vl-opt{padding:8px;font-size:calc(1rem*var(--qk));line-height:1.28}
+#screen[data-eng] .spielkarte{padding:11px 12px 13px!important}#screen[data-eng] .spielkarte .q{margin:0;font-size:calc(1.5rem*var(--qk))}#screen[data-eng] .tk-karte .q{font-size:calc(1.2rem*var(--qk))}
+#screen[data-eng] .tk-karte .combo{display:none}#screen[data-eng] .anz-tafel{padding:2px}
+#screen[data-eng] .opts{gap:10px 8px!important}#screen[data-eng] .opts .opt{min-height:max(44px,var(--opth,0px));padding:8px 7px;font-size:calc(.98rem*var(--qk));line-height:1.25}
+#screen[data-eng] h1{font-size:calc(1.3rem*var(--qk));margin:0 0 2px}#screen[data-eng] .liedtext.gross{font-size:calc(1.04rem*var(--qk));line-height:1.55}
+#screen[data-eng] .bib-frage-box{padding:10px 14px!important}#screen[data-eng] .vl.fb{--fbg:36px}#screen[data-eng] .bib-thema{margin-bottom:3px}#screen[data-eng] .bib-frage{font-size:calc(1.06rem*var(--qk));line-height:1.25}
+#screen[data-eng] .vl.fb .bib-frage{font-size:calc(1.08rem*var(--qk));line-height:1.25}#screen[data-eng] .vl.fb .fk1 .bib-frage{font-size:calc(1rem*var(--qk))}#screen[data-eng] .vl.fb .fk2 .bib-frage{font-size:max(.76rem,calc(.92rem*var(--qk)))}
+#screen[data-eng] .vl.fb .bib-opt{padding-block:3px;font-size:calc(.96rem*var(--qk))}#screen[data-eng] .vl.fb .bib-opt.ak1{font-size:max(.76rem,calc(.88rem*var(--qk)))}#screen[data-eng] .vl.fb .bib-opt.ak2{font-size:.76rem}
+#screen[data-eng] .bib-antw,#screen[data-eng] .vl.fb .bib-antw{gap:7px}#screen[data-eng] .bib-antw .bib-opt{min-height:max(44px,var(--oh,0px));padding-block:5px;font-size:calc(.92rem*var(--qk));line-height:1.2}
+#screen[data-eng] .lp-f{padding:12px 14px;font-size:calc(1.08rem*var(--qk));line-height:1.3}#screen[data-eng] .lp-a{gap:7px}#screen .lp-a .bib-opt{min-height:max(54px,var(--oh,0px))}#screen[data-eng] .lp-a .bib-opt{min-height:max(44px,var(--oh,0px));padding-block:5px;font-size:calc(.95rem*var(--qk))}
 /* 10.292 (MiDo): Manna und Talente tragen ihr Symbol direkt an der Zahl, damit sie nicht wie eine Anzahl Karten wirkt; dasselbe Symbol steht überall bei „N Manna“ */
 .md em.eh{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:50px;padding:0 6px 0 3px}.md em.eh b{font:inherit}.md em.eh span{display:contents}.md em.eh svg{flex:none;width:17px;height:17px}
 .mn-n{white-space:nowrap}.mn-n svg{display:inline-block!important;width:1.25em!important;height:1.25em!important;margin:0 0 0 .12em!important;vertical-align:-.26em;filter:none!important;-webkit-text-fill-color:initial}

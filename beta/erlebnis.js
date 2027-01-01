@@ -38,6 +38,7 @@ function ergTitel(o) {
   return q >= .8 ? "Ganz nah dran!" : q >= .4 ? "Stark gespielt!" : o.wert ? "Guter Anfang!" : "Gleich nochmal!";
 }
 function ergebnisBuehne(o) {
+  quizEng(0); /* 10.293: Ergebnis wieder in normaler Größe */
   const teil = Math.max(.03, Math.min(1, o.wert / Math.max(1, o.von || Math.max(o.alt, o.wert)))), feier = o.rek || o.voll;
   return `<div class="card result stack erg${feier ? " feier" : ""}">
     <div class="label">${o.label}</div>
