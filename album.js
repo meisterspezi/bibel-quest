@@ -104,11 +104,14 @@ function saKacheln(k, gr) {
 /* 10.296 (MiDo 1.1.2027: „das alte Album in der alten Sicht wieder einbauen“): Alle 66 Bücher stehen wieder zusammen auf einer Seite zum Durchscrollen, nach Gruppen sortiert.
    Das Quiz-Schild sitzt neben dem Namen der Gruppe. Die Personen behalten ihre Bildkacheln. */
 const saZahl = (k, g) => { const da = g.idx.filter(i => saStufe(k, i)).length; return `${da} / ${g.idx.length}`; };
-function saBuecher() {
-  return SA.b.gruppen().map((g, gi) => { const q = rqStapel("b", g);
-    return `<section class="sm-gruppe${q ? " rq-st" + (q === "bereit" || q === "weiter" ? " an" : "") : ""}" id="saGr-b${gi}"><div class="sm-gk"><b>${esc(GROUPS[gi].name)}</b>${q ? rqSchild(q, "b" + gi, g) : ""}<span>${saZahl("b", g)}</span></div><div class="sm-raster sa-alle">${g.idx.map(i => smKarteHtml(i, saStufe("b", i))).join("")}</div></section>`; }).join("");
+/* Personen genauso (MiDo 1.1.2027): von den gesperrten Gruppen zeigt Live nur die nächste als Zeile mit Datum, die Beta alle */
+function saInhalt(k) {
+  const gr = SA[k].gruppen(), naechste = Math.min(...gr.filter(g => g.ab).map(g => g.ab));
+  return gr.map((g, gi) => { const id = k + gi, n = k === "b" ? esc(GROUPS[gi].name) : g.n;
+    if (g.ab) return g.ab > naechste && !BETA ? "" : `<section class="sm-gruppe zu"><button class="sm-gk" data-gr="${id}"><b>${n}</b><span class="sa-ab">${SA_SCHLOSS}ab ${saTagKurz(g.ab)}</span></button></section>`;
+    const q = rqStapel(k, g);
+    return `<section class="sm-gruppe${q ? " rq-st" + (q === "bereit" || q === "weiter" ? " an" : "") : ""}" id="saGr-${id}"><div class="sm-gk"><b>${n}</b>${q ? rqSchild(q, id, g) : ""}<span>${saZahl(k, g)}</span></div><div class="sm-raster sa-alle${k === "p" ? " pers" : ""}" data-k0="${k}">${g.idx.map(i => SA[k].karte(i, saStufe(k, i))).join("")}</div></section>`; }).join("");
 }
-const saInhalt = k => k === "b" ? saBuecher() : saKacheln(k, SA[k].gruppen());
 function saZuGruppe(id) { const e = $("saGr-" + id), hud = document.querySelector(".hud"); if (e) scrollTo({ top: scrollY + e.getBoundingClientRect().top - (hud ? hud.getBoundingClientRect().bottom : 0) - 10, behavior: smRm() ? "auto" : "smooth" }); }
 
 /* ---------- Ansichten: Bücher alle zusammen, Personen mit Bildkacheln, Gruppe mit großen Karten ---------- */
@@ -135,7 +138,7 @@ VIEWS.personen = () => { if (!pkFrei()) { go("album"); return; } saAnsicht("p");
 VIEWS.albumgruppe = arg => {
   if (!pkFrei()) { go("album"); return; }
   if (/^[bp]\d+$/.test(arg || "")) saGr = arg;
-  if (saGr[0] === "b") { const id = saGr; saGr = "p0"; go("album"); saZuGruppe(id); return; } /* Bücher haben keine eigene Seite je Gruppe mehr */
+  if (1) { const id = saGr; go(SA[id[0]].ansicht); saZuGruppe(id); return; } /* Karten haben keine eigene Seite je Gruppe mehr */
   const k = saGr[0], g = SA[k].gruppen()[+saGr.slice(1)]; if (!g || g.ab) { go(SA[k].ansicht); return; }
   const da = g.idx.filter(i => saStufe(k, i)).length;
   screen.innerHTML = `<div class="sa-kopf">${backBtn(SA[k].ansicht).replace("<button", `<button aria-label="Zurück zum Album"`)}<h1>${g.n}</h1><span>${da} von ${g.idx.length}</span></div>${saBalken(k, g.idx)}
@@ -154,7 +157,7 @@ function saVerdrahten(k) {
   klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen")); klick("rqZeile", () => rqZeileTippen(k));
   screen.querySelectorAll("[data-album]").forEach(b => b.onclick = () => { if (saFliegt || b.dataset.album === k) return; SFX.tap(); go(SA[b.dataset.album].ansicht); });
   saKachelnVerdrahten(screen);
-  screen.querySelectorAll(".sa-alle").forEach(r => saKartenWaehlen(r, "b", i => { if (saFliegt) return; SFX.tap(); smKarteZeigen(i); }));
+  screen.querySelectorAll(".sa-alle").forEach(r => saKartenWaehlen(r, k, i => { if (saFliegt) return; SFX.tap(); SA[k].zeigen(i); }));
   saLeisteVerdrahten(k);
 }
 function saKachelnVerdrahten(w) {
@@ -422,7 +425,7 @@ function saEinsortieren(zug) {
     if (c.d) { const z = mitte(p0); nachbarn(c, z, 3); hops(p0, .95); smKlang("flip"); c.sch.remove(); await insSaeckchen(c, c.fl, c.s, [z.x, z.y, z.w / SA_KB], sack(c)); return; }
     delete saVor[c.k + c.i]; const t = document.createElement("div"); t.innerHTML = SA[c.k].karte(c.i, c.s); const neu = t.firstElementChild; neu.querySelectorAll("img").forEach(b => b.loading = "eager"); p0.replaceWith(neu);
     const g = gruppe(c), da = g.idx.filter(i => saStufe(c.k, i)).length, b = document.createElement("div"); b.innerHTML = saBalken(c.k, g.idx); [".sa-band", ".sa-leg"].forEach(s => { const e = screen.querySelector(s); if (e) e.replaceWith(b.querySelector(s)); }); const zahl = screen.querySelector(".sa-kopf>span"); if (zahl) { zahl.textContent = `${da} von ${g.idx.length}`; if (!c.v) hops(zahl, 1.25); }
-    if (c.k === "b") { const e = screen.querySelector(`#saGr-b${c.gi} .sm-gk>span`); if (e) { e.textContent = saZahl("b", g); if (!c.v) hops(e, 1.25); } }
+    { const e = screen.querySelector(`#saGr-${c.k + c.gi} .sm-gk>span`); if (e) { e.textContent = saZahl(c.k, g); if (!c.v) hops(e, 1.25); } }
     const z = mitte(neu); c.sch.remove(); smKlang("flip"); smVibr(c.s === 3 ? [40, 30, 70] : 20); if (c.s === 3) smKlang("gold"); else if (c.s === 2) smKlang("silber");
     rahmen(c, z); nachbarn(c, z, 10); staub(z.x, z.y, c.s === 3 ? 80 : c.s === 2 ? 44 : 24, farben(c), c.s === 3 ? 4.6 : 3); if (!rm) neu.animate([{ transform: "scale(1)" }, { transform: "scale(.93)", offset: .25 }, { transform: "scale(1.035)", offset: .6 }, { transform: "scale(1)" }], { duration: 360, easing: "ease-out" });
     if (c.a) { /* die alte Karte liegt unter der neuen und rutscht hervor */ const alt = karte(c.k, c.i, c.v); alt.style.zIndex = 35; ov.appendChild(alt); setze(alt, z.x, z.y, z.w / SA_KB); setTimeout(() => c.fl.remove(), 420); await pause(140); await insSaeckchen(c, alt, c.v, [z.x, z.y, z.w / SA_KB], c.k + c.v); }
@@ -434,18 +437,14 @@ function saEinsortieren(zug) {
     for (let n = 0; n < l.length; n++) {
       const c = l[n], key = c.k + c.gi; if (ende) return;
       if (c.d && key !== offen) { /* doppelt und die Gruppe ist zu: kurz zeigen, dann ins Säckchen */ beschriften(c); nachruecken(n + 1); await heben(c, haltU()); await pause(180); schein.style.opacity = strahl.style.opacity = 0; c.sch.remove(); smKlang("flip"); await insSaeckchen(c, c.fl, c.s, [c.x, c.y, c.sc], sack(c)); continue; }
-      if (c.k === "b") { /* 10.296: Bücher liegen alle auf einer Seite, die Karte fliegt ohne Zwischenseite auf ihren Platz */
-        if (current !== "album") go("album"); beschriften(c); nachruecken(n + 1); const z = platz(c); await heben(c, haltU(), z ? rollen(z, zielY()) : null); await pause(200);
-      } else if (key !== offen) {
-        if (offen) await schliessen(); if (current !== SA[c.k].ansicht) { go(SA[c.k].ansicht); if (!rm) screen.animate([{ transform: "translateX(40px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "ease-out" }); }
-        const k = kachel(c); beschriften(c); nachruecken(n + 1); if (!k) { c.fl.remove(); c.sch.remove(); delete saVor[c.k + c.i]; continue; }
-        const rf = rollen(k, kachelY()), kr = mitte(k), nachher = saGrenze(scrollY + kr.y - kachelY(), 0, Math.max(0, document.documentElement.scrollHeight - innerHeight)), ky = kr.y - (nachher - scrollY), s0 = Math.min(S1, 1.1), y0 = Math.max(oben + SA_KH * s0 / 2 + 2, ky - kr.h / 2 - 12 - SA_KH * s0 / 2);
-        await heben(c, [mitteX, y0, s0], rf); k.classList.add("sa-ziel"); await pause(420); await oeffnen(c);
-      } else { beschriften(c); nachruecken(n + 1); await heben(c, haltU(), rollen(platz(c), zielY())); }
+      { /* 10.296: Die Karten liegen alle auf einer Seite, die Karte fliegt ohne Zwischenseite auf ihren Platz */
+        if (current !== SA[c.k].ansicht) { go(SA[c.k].ansicht); if (!rm) screen.animate([{ transform: "translateX(40px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "ease-out" }); }
+        beschriften(c); nachruecken(n + 1); const z = platz(c); await heben(c, haltU(), z ? rollen(z, zielY()) : null); await pause(200);
+      }
       const ziel = platz(c); if (ziel) { ziel.classList.add("sa-platz"); ziel.style.setProperty("--zc", SM_RC[c.s]); } await pause(200);
       await flug(c, () => { const e = platz(c); return e ? mitte(e) : null; }, 820); if (ziel) ziel.classList.remove("sa-platz"); await landen(c);
     }
-    await pause(260); if (offen) await schliessen(); await pause(350); abschluss();
+    await pause(260); await pause(350); abschluss();
   })().catch(e => { abschluss(); throw e; });
 }
 try { smHud(0); } catch (e) {} /* der rote Punkt und der Weg zum Album kennen jetzt die gemischten Krüge */
