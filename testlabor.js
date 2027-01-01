@@ -57,6 +57,11 @@ if (typeof BETA !== "undefined" && BETA) addEventListener("DOMContentLoaded", ()
         <div class="tl-reihe">${knopf("p:gold3", "3 Personen auf Gold")}${knopf("p:sperre", "Laufendes Quiz abbrechen")}${knopf("p:beutel", "Säckchen füllen")}${knopf("p:gsack", "+3 Goldkarten in den Goldsack")}</div>
         <div class="tl-reihe">${knopf("p:mix", "Album gemischt", 1)}${knopf("p:s3", "Alle offenen Gold", 1)}${knopf("p:s4", "Alle offenen Regenbogen", 1)}${knopf("p:null", "Personen ganz zurücksetzen", 1)}</div>
       </section>
+      <section class="tl-box"><h2>Bibelleseplan (echter Stand)</h2>
+        <p class="tl-ist">${lpZahl()} von ${LP_PLAN.length} Kapiteln gelesen · ${LP_PLAN.filter((_, i) => lpBestanden(i)).length} Quiz bestanden</p>
+        <p class="small muted">Löscht alle Haken und bestandenen Quiz, auch in Live und auf deinen anderen Geräten. Manna und XP bleiben.</p>
+        <div class="tl-reihe">${knopf("lp0", "Meinen Leseplan zurücksetzen", 1)}</div>
+      </section>
       <section class="tl-box"><h2>Version</h2><p class="tl-ist">${typeof VERSION_TEXT !== "undefined" ? VERSION_TEXT : APP_VERSION}</p>${knopf("kanal", "Zur Live-Version wechseln …", 1)}</section>`;
     wireGo();
     screen.querySelectorAll("[data-datum]").forEach(b => b.onclick = () => { SFX.tap(); testDatumSetzen(b.dataset.datum); toast(b.dataset.datum ? "Testdatum gesetzt" : "Echtes Datum"); try { tabbarSetzen(); } catch (e) {} VIEWS.testlabor(); });
@@ -89,6 +94,10 @@ if (typeof BETA !== "undefined" && BETA) addEventListener("DOMContentLoaded", ()
         if (w === "mix") { offen.forEach((i, k) => { p.album[i] = [3, 1, 2, 4, 0, 1, 2][k % 7]; }); msg = "Album gemischt"; }
         if (w === "s3" || w === "s4") { offen.forEach(i => { p.album[i] = +w[1]; }); msg = "Album-Stand gesetzt"; }
         if (w === "null") { delete S[PK_KEY]; m.rq = null; msg = "Personen zurückgesetzt"; }
+      }
+      if (a === "lp0") { /* 10.287: zweiter Tipp bestätigt, betrifft den echten Stand */
+        if (!b.dataset.sicher) { b.dataset.sicher = "1"; b.textContent = "Wirklich? Noch einmal tippen"; return; }
+        lpZuruecksetzen(); msg = "Dein Leseplan ist wieder leer";
       }
       if (a === "adank") { if (typeof adAnkFenster === "function") adAnkFenster(); return; }
       if (a === "edneu") { try { localStorage.removeItem(LS + ":edneu"); } catch (e) {} save(); go("home"); return; }
