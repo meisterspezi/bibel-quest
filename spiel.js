@@ -1916,13 +1916,14 @@ let ursprung = "";
 const HEIM_NAME = { home: "Start", lernen: "Lektionen", lernverse: "Lernverse", spielen: "Solo", zusammen: "Zusammen", duelle: "Duelle", bib: "Biblionär" };
 const heimAnsicht = fb => { const u = ursprung === "gegner" ? "zusammen" : ursprung; return u && HEIM_NAME[u] ? u : fb; };
 const heimName = fb => HEIM_NAME[heimAnsicht(fb)];
+let homeTag = ""; /* 10.287: für welchen Tag die Startseite gezeichnet ist (tagNeu in album.js) */
 function go(name, arg) {
   if (current && HAUPT_ANSICHTEN.includes(current)) ursprung = current;
   VL = null; applyTheme(); clearTimers(); vorlesenStop(); lbUnsub.forEach(u => { try { u(); } catch (e) {} }); lbUnsub = [];
   if (!S.lbName && name !== "name" && name !== "recht") name = "name"; /* 10.113: Datenschutz auch ohne Namen lesbar */
   if (name !== current) lvAnsicht = null; /* 9.47: Startseite zeigt wieder den Vers des laufenden Monats */
   if (!frischLaeuft) { clearTimeout(frisch.t); screen.style.minHeight = ""; window.scrollTo(0, 0); } /* 10.141 */
-  current = name; document.body.classList.remove("spiel-laeuft");
+  current = name; if (name === "home") homeTag = today(); document.body.classList.remove("spiel-laeuft");
   if (!frischLaeuft) try { weihDeko(false); } catch (e) {} /* 10.141: beim ruhigen Auffrischen läuft der Schnee weiter */ /* 9.61: Schnee nur dort, wo die Ansicht ihn einschaltet */
   tabbarSetzen(name); spielFarbe(BK_FARBE[document.body.dataset.tab]); arcSetzen(name); (VIEWS[name] || VIEWS.home)(arg); arcTafeln(); if (!frischLaeuft) seiteRein();
   try { staemmeErstatten(); appBonusPruefen(); appHinweisZeigen(); nachPruefen(); edNeuPruefen(); edTabSetzen(); } catch (e) {} /* beim allerersten go() sind die Konstanten unten noch nicht bereit */

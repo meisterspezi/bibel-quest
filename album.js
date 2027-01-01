@@ -114,9 +114,9 @@ function saAnsicht(k) {
     ${saKacheln(k, gr)}`;
   wireGo(); saVerdrahten(k);
   if (saVon === SA[k].ansicht) scrollTo(0, saRoll[k] | 0); saVon = "";
+  saAnkuendigen();
   if (saFliegt) return;
   if (m.offen) { smKrugBuehne(m.offen, true); return; }
-  if (pfNeu()) pfBilder().then(() => setTimeout(() => { if (pfNeu() && ["album", "personen"].includes(current) && !document.querySelector(".modal, .sm-ov, .pers-ov")) saPremiere(); }, 300));
 }
 VIEWS.personen = () => { if (!pkFrei()) { go("album"); return; } saAnsicht("p"); };
 VIEWS.albumgruppe = arg => {
@@ -177,7 +177,8 @@ function pfHandy() {
 const PF_HAND = `<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M17 6a5 5 0 0 1 10 0v19l12 3.4c4 1.2 6 4.4 5.400 8.600L42 50c-1 5-4.500 8-9.500 8H23c-4 0-7-1.600-9.200-5L4.800 39.500c-1.700-2.600-1-5.300 1.200-6.600 2.300-1.300 5-.7 6.700 1.400L17 39z" fill="#fff" stroke="#1b2a55" stroke-width="2.600" stroke-linejoin="round"/></svg>`;
 function saPremiere(zu) {
   if (document.querySelector(".pf-ov")) return;
-  pkInit().ah = PF_GESEHEN; smInit().tour = 1; save();
+  smInit().tour = 1;
+  const gesehen = () => { if (pfNeu()) { pkInit().ah = PF_GESEHEN; save(); } }; /* 10.287: zählt erst nach 6 Sekunden oder beim Schließen, ein abgebrochener Film kommt wieder */
   const rm = smRm(), ov = document.createElement("div"), mi = (PF_KARTEN.length - 1) / 2, uhren = [], weg = zu && !rm && current === "home", schluss = weg ? 17400 : 9500;
   const buch = (art, sym, t) => `<div class="pf-buch ${art}"><i class="pf-seiten"></i><div class="pf-deckel"><svg viewBox="6 6 24 24" aria-hidden="true">${sym}</svg><b>${t}</b></div></div>`;
   ov.className = "sm-ov pf-ov" + (rm ? " ruhig" : "") + (weg ? " weg" : ""); ov.style.setProperty("--e", schluss / 1000 + "s"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Neu: das Sammelalbum der Personen");
@@ -190,7 +191,8 @@ function saPremiere(zu) {
   const q = s => ov.querySelector(s), platz = q(".pf-platz"), buehne = q(".pf-buehne"), staub = smStaub(q(":scope>.sm-fx"));
   if (weg) buehne.append(pfHandy());
   const passen = () => { const r = platz.getBoundingClientRect(); buehne.style.setProperty("--z", Math.min(1.25, r.width / 360, r.height / 400).toFixed(3)); };
-  const ende = w => { uhren.forEach(clearTimeout); removeEventListener("resize", passen); ov.remove(); document.body.classList.remove("spiel-laeuft"); if (zu && w) go("personen"); };
+  uhren.push(setTimeout(gesehen, 6000));
+  const ende = w => { gesehen(); uhren.forEach(clearTimeout); removeEventListener("resize", passen); ov.remove(); document.body.classList.remove("spiel-laeuft"); if (zu && w) go("personen"); };
   const f = (ms, tun) => { if (!rm) uhren.push(setTimeout(() => { if (document.visibilityState === "visible") try { tun(); } catch (e) {} }, ms)); };
   const funken = (x, y, n, kraft, farben) => { const r = buehne.getBoundingClientRect(), z = r.width / 360; staub(r.left + x * z, r.top + y * z, n, farben || ["#fff3b8", "#ffe08a", "#f2c14e", "#fff"], kraft); };
   addEventListener("resize", passen); passen();
@@ -211,18 +213,29 @@ function saPremiere(zu) {
   }
   q(".pf-weg").onclick = () => { SFX.tap(); ende(false); }; q(".pf-los").onclick = () => { SFX.tap(); ende(true); };
 }
-/* Startseite: warten, bis andere Fenster weg sind, auf kleine Hinweise höchstens 5 Sekunden (die übrigen kommen nach dem Film, siehe toast). Ohne Netz (Bilder fehlen) kommt der Film beim nächsten Mal. */
+/* Startseite und Album: warten, bis andere Fenster weg sind, auf kleine Hinweise höchstens 5 Sekunden (die übrigen kommen nach dem Film, siehe toast).
+   Ohne Netz (Bilder fehlen) kommt der Film auf der Startseite beim nächsten Mal. 10.287: im Album wartet er auch, bis ein Krug fertig geöffnet ist. */
 let pfWartet = false;
+const pfOrt = () => current === "home" ? !!smInit().ah : ["album", "personen"].includes(current);
 function saAnkuendigen() {
-  if (pfWartet || !pkFrei() || !S.lbName || !smInit().ah || !pfNeu()) return;
+  if (pfWartet || !pkFrei() || !S.lbName || !pfOrt() || !pfNeu()) return;
   pfWartet = true; const bilder = pfBilder(); let n = 0;
+  const belegt = x => saFliegt || document.querySelector(".modal, .sm-ov, .sm-flug, .sm-tour, .truhe-fx, .bwp, .rv-ov, .sb-ov, .pers-ov" + (x || "")) || document.body.classList.contains("spiel-laeuft") || document.visibilityState !== "visible";
   const pruefen = () => {
-    if (current !== "home" || !pfNeu() || gesperrt || ++n > 90) { pfWartet = false; return; }
-    if (document.querySelector(".modal, .sm-ov, .sm-tour, .truhe-fx, .bwp, .rv-ov, .sb-ov, .pers-ov" + (n < 5 ? ", .toast" : "")) || document.body.classList.contains("spiel-laeuft") || document.visibilityState !== "visible") { setTimeout(pruefen, 800); return; }
-    bilder.then(ok => { pfWartet = false; if (!ok) return; if (current === "home" && pfNeu() && !document.querySelector(".modal, .sm-ov, .bwp, .rv-ov, .sb-ov")) saPremiere(true); else saAnkuendigen(); });
+    if (!pfOrt() || !pfNeu() || gesperrt || ++n > 90) { pfWartet = false; return; }
+    if (belegt(n < 5 ? ", .toast" : "")) { setTimeout(pruefen, 800); return; }
+    bilder.then(ok => { const home = current === "home"; pfWartet = false; if (home && !ok) return; if (pfOrt() && pfNeu() && !belegt()) saPremiere(home); else saAnkuendigen(); });
   };
-  setTimeout(pruefen, 1500);
+  setTimeout(pruefen, current === "home" ? 1500 : 450);
 }
+/* 10.287 (MiDo 1.1.2027: „Video nicht gesehen“): Beim ersten Öffnen an einem neuen Tag ist die Startseite gezeichnet, bevor die Serverzeit da ist, und zeigt noch den Vortag.
+   Kommt die Serverzeit mit einem neuen Tag, die ruhige Startseite einmal neu zeichnen (neue Aufgaben, Ankündigungen, Film). */
+function tagNeu() {
+  if (current !== "home" || gesperrt || homeTag === today()) return;
+  if (document.querySelector(".modal, .sm-ov, .sm-tour, .truhe-fx, .bwp, .rv-ov, .sb-ov, .rbv-ov") || document.body.classList.contains("spiel-laeuft")) { setTimeout(tagNeu, 1500); return; }
+  frisch();
+}
+BQ_UHR.beiNeu(tagNeu); setTimeout(tagNeu, 1000);
 function pkKarteZeigen(i) {
   const s = saStufe("p", i), [, n, , stelle, g] = PERSONEN[i];
   const text = !s ? `<p class="muted">${esc(n)} steckt noch in einem der Krüge.</p>` : s === 4 ? `<p class="pers-glanz">Quiz gelöst: Regenbogen-Glanz!</p>`
