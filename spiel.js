@@ -3723,11 +3723,11 @@ function geraetNeuVerbinden(was) {
     if (neuVerbundenPid === pid) return false; /* höchstens einmal pro Sitzung */
     neuVerbundenPid = pid;
     try {
-      await L.join(pid, {});
+      const neu = await L.join(pid, {}), zahl = (neu && Array.isArray(neu.owners) ? neu : { owners: [...(e.owners || []), kenn] }).owners.length; /* 10.297: nach dem Eintragen zählen, bei wackligem Netz fehlte die Liste im Eintrag davor („1/20“) */
       /* 10.266: erst den Online-Stand holen und zusammenführen, dann senden – sonst könnte ein älterer Stand dieses Geräts den neueren eines anderen ersetzen */
       let geholt = false; try { await uhrVorAbgleich(); const r = await L.loadState(pid); if (S.pid !== pid) return false; if (r) zusammenfuehren(r); geholt = true; } catch (x) {}
       S.ownersSet = true; save(); renderHud(); lbSync(true); cloudSync(geholt);
-      postkastenMelden("datenbank", `Gerät automatisch neu verbunden – ${wer} (Geräte im Profil jetzt ${(e.owners || []).length + 1}/20).${L.kennGrund ? " " + L.kennGrund + "." : ""}${(e.owners || []).length + 1 >= 15 ? " Bald voll, Abhilfe: Postkasten, Gemeinden, Gerätekennungen, „Aufräumen“." : ""}`, "nv-ok-" + pid + "-" + kenn);
+      postkastenMelden("datenbank", `Gerät automatisch neu verbunden – ${wer} (Geräte im Profil jetzt ${zahl}/20).${L.kennGrund ? " " + L.kennGrund + "." : ""}${zahl >= 15 ? " Bald voll, Abhilfe: Postkasten, Gemeinden, Gerätekennungen, „Aufräumen“." : ""}`, "nv-ok-" + pid + "-" + kenn);
       return true;
     } catch (x) {
       const n = (e.owners || []).length, c = (x && x.code) || "unbekannt";

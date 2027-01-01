@@ -19,7 +19,7 @@
   const jetzt = () => basis.ms + (P() - basis.perf);
   function merken() {
     if (!gesichert) return;
-    try { const t = jetzt(); letzte = Math.max(letzte, t); off = t - D0.now(); localStorage.setItem(LSK, JSON.stringify({ off: Math.round(off), l: Math.round(letzte) })); } catch (e) {}
+    try { letzte = Math.max(letzte, jetzt()); /* 10.297: off kommt nur aus dem Abgleich mit dem Server. Im Ruhezustand des Handys bleibt performance.now() stehen, hier neu berechnet wäre off um die Schlafzeit falsch (und Firebase verwarf danach die Anmeldung) */ localStorage.setItem(LSK, JSON.stringify({ off: Math.round(off), l: Math.round(letzte) })); } catch (e) {}
   }
   class BQDate extends D0 {
     constructor(...a) { if (a.length) super(...a); else super(jetzt()); }
@@ -38,7 +38,7 @@
         if (d > 0) {
           const erst = !gesichert;
           basis = { ms: d + 500, perf: (t0 + t1) / 2 }; /* Date-Kopf ist auf Sekunden abgerundet → +0,5 s */
-          gesichert = true; merken();
+          off = jetzt() - D0.now(); gesichert = true; merken();
           hoerer.forEach(f => { try { f(erst); } catch (e) {} });
           return true;
         }
