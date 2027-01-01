@@ -29,8 +29,13 @@ const lpZahl = () => LP_PLAN.reduce((a, _, i) => a + lpGelesen(i), 0);
 function lpSetzen(i, w) { S.lp = Array.from({ length: Math.max(i + 1, (S.lp || "").length) }, (_, k) => k === i ? w : lpWert(k)).join(""); save(); }
 /* Haken setzen oder entfernen. Bei 7 ist Schluss, ein bestandenes Quiz (9) bleibt immer. */
 function lpHaken(i, an = !lpGelesen(i)) { if (an !== lpGelesen(i) && lpWert(i) < 7) lpSetzen(i, lpWert(i) + 1); }
+/* 10.287 (MiDo): ganz zurücksetzen (Testlabor). S.lpr zählt die Neustarts und steigt nur: Ein Stand mit weniger Neustarts ist veraltet und wird beim Abgleich nicht mehr eingemischt. */
+function lpZuruecksetzen() { S.lp = ""; S.lpr = (S.lpr | 0) + 1; save(); cloudSync(true); }
 function lpMischen(r) {
-  if (!r || typeof r.lp !== "string" || !/^\d{1,260}$/.test(r.lp)) return;
+  if (!r || typeof r.lp !== "string" || !/^\d{0,260}$/.test(r.lp)) return;
+  const neu = r.lpr | 0, alt = S.lpr | 0;
+  if (neu < alt) return;
+  if (neu > alt) { S.lpr = neu; S.lp = r.lp; return; }
   S.lp = Array.from({ length: Math.max(r.lp.length, (S.lp || "").length) }, (_, i) => Math.max(lpWert(i), +r.lp[i] || 0)).join("");
 }
 /* 10.183: das Kapitel auf schlachterbibel.de, z. B. …/bibel/1_korinther/3/ (MiDo: Quelle ist diese Seite). Einbetten geht nicht, die Seite lädt sich dann über die App. */
