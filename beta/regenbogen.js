@@ -5,10 +5,12 @@
    - 10.178 (MiDo 27.12.2026): Läuft in beiden Bereichen gleich, mit demselben Goldsack. Unter „Bücher“ wird ein Buch ausgelost, unter „Personen“ eine Person.
    - 10.190: Das Quiz liegt auf jedem Stapel, der ganz in Gold ist, und lost nur eine Karte aus diesem Stapel.
    - 5 Fragen mit je 4 Antworten, alle 5 müssen stimmen (MiDo 27.12.2026, vorher 3). Der Bibel-Joker hilft bei jeder Frage und verbraucht sich nicht (MiDo 29.12.2026, vorher einmal je Quiz): Er nennt die Stelle und führt zum Nachlesen (Schlachter 2000).
-   - Je Karte gibt es bis zu 10 Fragen (fragen-buecher.js, fragen-personen.js, laden erst beim Quiz). Nach jedem Fehlversuch kommen die nächsten 5 dran.
+   - 10.294 (MiDo 1.1.2027: „Nur Falsches wiederholen“): Richtig beantwortete Fragen bleiben geschafft. Ein neuer Anlauf stellt nur noch die falschen, dieselben Fragen noch einmal. Ersetzt „nach jedem Fehlversuch die nächsten 5“.
+   - 10.294 (MiDo 1.1.2027: „Eigene Zeile im Album“): rqZeile() steht immer über den Karten und nennt den nächsten Schritt.
+   - Je Karte gibt es bis zu 10 Fragen (fragen-buecher.js, fragen-personen.js, laden erst beim Quiz).
    - Manna: je 10 richtige Antworten 1, fürs Bestehen 5 (smQuizRichtig, smQuizBestanden in sammel.js).
    - Der Stand liegt in smInit().rq: n/e = begonnene/beendete Durchgänge, b = Bücher im Regenbogen-Glanz (Personen: Stufe 4 im Album),
-     f = Fehlversuche je Karte, lauf = laufender Durchgang { nr, k: Karte, h: Runde im Fragenvorrat, r: [1|0 je Frage], j: letzte Frage mit Joker + 1 }, t = Tag, an dem zuletzt ein neues Quiz begann (JJJJMMTT). Nach einem Fehlversuch
+     f = Fehlversuche je Karte, lauf = laufender Durchgang { nr, k: Karte, h: Runde im Fragenvorrat, r: [1|0 je gestellter Frage], j: letzte Frage mit Joker + 1, g: in früheren Anläufen geschaffte Fragen (0–4) }, t = Tag, an dem zuletzt ein neues Quiz begann (JJJJMMTT). Nach einem Fehlversuch
      steht dort sofort der nächste, darum bleibt das bezahlte Quiz offen, bis es geschafft ist, auch wenn man die App schließt. */
 const RQ_N = 5;
 function rqStand() {
@@ -26,6 +28,8 @@ function rqMischen(o) {
   Object.entries(o.f && typeof o.f === "object" ? o.f : {}).forEach(([k, v]) => { q.f[k] = Math.max(q.f[k] | 0, v | 0); });
 }
 /* Heute schon ein neues Quiz begonnen? */
+/* Noch offene Fragen des laufenden Anlaufs, als Nummern 0–4 */
+const rqOffen = l => { const g = Array.isArray(l.g) ? l.g : []; return Array.from({ length: RQ_N }, (_, i) => i).filter(i => !g.includes(i)); };
 const rqHeute = () => rqStand().t === smTagZahl(today());
 const rqLink = s => "https://www.bibleserver.com/SLT/" + encodeURIComponent(s.split(";")[0].replace("Hohelied", "Hoheslied").replace(/ /g, "").replace(/\./g, "").replace(/–/g, "-"));
 /* Goldkarten eines Stapels (Buch- oder Personengruppe), die noch nicht leuchten. Leer, solange der Stapel nicht ganz in Gold ist */
@@ -43,11 +47,30 @@ const rqSchild = (q, id, g) => `<button class="rq-tip" data-rq="${id}" aria-labe
 /* Tippen auf das Schild. Ein offenes Quiz geht sofort weiter, sonst kommt ein kurzes Fenster. Zurück: Kreuz, Tipp daneben oder Zurück-Taste */
 function rqTippen(k, g) {
   const q = rqStapel(k, g), l = rqStand().lauf; if (!q) return; if (q === "weiter") { rqFortsetzen(); return; }
-  const [t, x, kn] = q === "bereit" ? ["Bring dein Gold zum Leuchten!", `<p><b>${RQ_N} Fragen, alle richtig</b>, und deine Karte strahlt im Regenbogen. Jeden Tag gibt es ein neues Quiz.</p><p class="rq-lohn"><b>+${SM_QUIZ_MANNA} Manna</b></p>`, `<button class="btn rq-knopf" data-close="los">Quiz starten ${rqPreis()}</button>`]
+  const [t, x, kn] = q === "bereit" ? ["Bring dein Gold zum Leuchten!", `<p>Beantworte <b>${RQ_N} Fragen</b>, dann strahlt eine Karte im Regenbogen. Was falsch war, darfst du <b>gleich nochmal</b> versuchen.</p><p class="rq-lohn"><b>+${SM_QUIZ_MANNA} Manna</b></p>`, `<button class="btn rq-knopf" data-close="los">Quiz starten ${rqPreis()}</button>`]
     : q === "leer" ? ["Dein Goldsack ist leer", "<p>Eine <b>doppelte Goldkarte</b> aus den Krügen startet das Quiz.</p>", `<button class="btn primary" data-close="x">Verstanden</button>`]
     : q === "morgen" ? ["Morgen geht es weiter", `<p>Dein Quiz für heute hast du geschafft. Jeden Tag gibt es ein neues.</p>`, `<button class="btn primary" data-close="x">Verstanden</button>`]
     : ["Ein Quiz ist noch offen", `<p><b>${esc(rqName(l.k))}</b> wartet auf dich.</p>`, `<button class="btn rq-knopf" data-close="offen">Weiterspielen</button>`];
   const m = modal(`<button class="pers-x rq-zu" data-close="x" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>${t}</h2>${x}</div>${kn}`, x => { if (x === "los") rqStarten(k, g); else if (x === "offen") rqFortsetzen(); });
+  m.dataset.frei = "1"; m.classList.add("rq-m");
+}
+
+/* Zeile im Album, immer sichtbar und für beide Alben gleich: der nächste Schritt zum Quiz. Mehrere goldene Stapel: kurz auswählen, zuerst die des offenen Albums */
+function rqWeg(k) {
+  const l = rqStand().lauf, rest = l ? rqOffen(l).filter((_, i) => !l.r[i]).length : 0;
+  if (l) return { a: "weiter", t: "Weiterspielen", u: esc(rqName(l.k)) + (rest ? `: noch ${rest} ${rest === 1 ? "Frage" : "Fragen"}` : ": geschafft!") };
+  const alle = [k, k === "b" ? "p" : "b"].flatMap(a => SA[a].gruppen().map((g, i) => ({ k: a, g, id: a + i }))).filter(x => !x.g.ab), st = alle.filter(x => rqFrei(x.k, x.g).length);
+  if (st.length) return !saGoldsack() ? { a: "leer", st, t: "Goldsack ist leer", u: "Eine doppelte Goldkarte startet das Quiz" } : rqHeute() ? { a: "morgen", st, t: "Morgen wieder", u: "Jeden Tag gibt es ein neues Quiz" }
+    : { a: "los", st, t: "Jetzt starten", u: st.length === 1 ? `Stapel „${st[0].g.n}“ ist ganz Gold` : `${st.length} Stapel sind ganz Gold` };
+  const f = alle.map(x => ({ ...x, n: x.g.idx.filter(i => saStufe(x.k, i) < SM_MAX).length })).filter(x => x.n).sort((a, b) => a.n - b.n)[0];
+  return f ? { a: "fehlt", f, t: f.n === 1 ? "Noch 1 Goldkarte" : `Noch ${f.n} Goldkarten`, u: `Dann startet das Quiz bei „${f.g.n}“` } : { a: "fertig", t: "Alles leuchtet", u: "Alle Karten sind Regenbogen" };
+}
+function rqZeile(k) { const w = rqWeg(k); return `<button class="rq-zeile${w.a === "los" || w.a === "weiter" ? " an" : ""}" id="rqZeile"><span class="rq-ic">?</span><span class="rq-zt"><small>Regenbogen-Quiz</small><b>${w.t}</b><em>${w.u}</em></span>${w.a === "los" ? rqPreis() : w.a === "fertig" || w.a === "morgen" ? "" : `<i aria-hidden="true">›</i>`}</button>`; }
+function rqZeileTippen(k) {
+  const w = rqWeg(k); if (w.a === "weiter") { rqFortsetzen(); return; }
+  if (w.a === "fertig") return; if (w.a === "fehlt") { saRoll[k] = scrollY; go("albumgruppe", w.f.id); return; }
+  if (w.a !== "los" || w.st.length === 1) { rqTippen(w.st[0].k, w.st[0].g); return; }
+  const m = modal(`<button class="pers-x rq-zu" data-close="x" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>Welcher Stapel?</h2><p>Eine Karte daraus wird ausgelost.</p></div><div class="rq-wahl">${w.st.map(x => `<button class="btn ghost" data-close="${x.id}">${x.g.n}</button>`).join("")}</div>`, id => { const x = w.st.find(y => y.id === id); if (x) rqTippen(x.k, x.g); });
   m.dataset.frei = "1"; m.classList.add("rq-m");
 }
 
@@ -67,8 +90,8 @@ function rqFragen(k, h) {
 const rqNetz = () => toast("Das Quiz lädt gerade nicht. Bitte kurz mit dem Internet verbinden.");
 let rqLaedt = false;
 const rqPreis = () => `<span class="rq-preis" role="img" aria-label="kostet 1 Goldkarte">1${SM_GOLDSACK}</span>`;
-/* Nächster Durchgang: nach jedem Fehlversuch die nächsten Fragen */
-const rqBeginnen = k => { const q = rqStand(); q.n = Math.max(q.n, q.e) + 1; q.lauf = { nr: q.n, k, h: q.f[k] | 0, r: [], j: 0 }; save(); };
+/* Nächster Durchgang. Nach einem Fehlversuch mit derselben Runde h und den schon geschafften Fragen g */
+const rqBeginnen = (k, h, g) => { const q = rqStand(); q.n = Math.max(q.n, q.e) + 1; q.lauf = { nr: q.n, k, h: h === undefined ? q.f[k] | 0 : h, r: [], j: 0, g: g || [] }; save(); };
 async function rqStarten(k, g) {
   if (rqLaedt) return; rqLaedt = true;
   try { await rqLaden(k); } catch (e) { rqNetz(); return; } finally { rqLaedt = false; }
@@ -84,15 +107,15 @@ const rqKarte = (k, s) => k[0] === "b" ? smKarteHtml(+k.slice(1), s) : pkKarteHt
 
 /* ---------- Spielfläche ---------- */
 function rqSpielen() {
-  const k = rqStand().lauf.k, n = rqName(k), fragen = rqFragen(k, rqStand().lauf.h), ov = document.createElement("div");
+  const k = rqStand().lauf.k, n = rqName(k), fragen = rqFragen(k, rqStand().lauf.h), offen = rqOffen(rqStand().lauf), N = offen.length, ov = document.createElement("div");
   ov.className = "pers-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Regenbogen-Quiz: " + n); ov.innerHTML = `<div class="pers-ov-in"></div>`;
   document.body.appendChild(ov); document.body.classList.add("spiel-laeuft");
   const inn = ov.firstElementChild, lauf = () => rqStand().lauf;
   const zu = () => { ov.remove(); document.body.classList.remove("spiel-laeuft"); if (["album", "personen", "albumgruppe"].includes(current)) frisch(); smHud(0); };
-  const kopf = x => `<div class="pers-rk"><span class="pers-rk-k">${k[0] === "b" ? smKarteHtml(+k.slice(1), 3) : pkKarteHtml(+k.slice(1), 3)}</span><span class="pers-rk-t"><small>Regenbogen-Quiz</small><b>${esc(n)}</b><span class="pers-rk-p" role="img" aria-label="Frage ${x + 1} von ${RQ_N}">${fragen.map((_, i) => `<i class="${i < lauf().r.length ? (lauf().r[i] ? "r" : "f") : i === x ? "j" : ""}"></i>`).join("")}</span></span><button class="pers-x" data-k="zu" aria-label="Quiz schließen, später weitermachen">×</button></div>`;
+  const kopf = x => `<div class="pers-rk"><span class="pers-rk-k">${k[0] === "b" ? smKarteHtml(+k.slice(1), 3) : pkKarteHtml(+k.slice(1), 3)}</span><span class="pers-rk-t"><small>Regenbogen-Quiz</small><b>${esc(n)}</b><span class="pers-rk-p" role="img" aria-label="Frage ${x + 1} von ${N}${N < RQ_N ? `, ${RQ_N - N} schon geschafft` : ""}">${fragen.map((_, i) => { const p = offen.indexOf(i); return `<i class="${p < 0 ? "r" : p < lauf().r.length ? (lauf().r[p] ? "r" : "f") : p === x ? "j" : ""}"></i>`; }).join("")}</span></span><button class="pers-x" data-k="zu" aria-label="Quiz schließen, später weitermachen">×</button></div>`;
   function frage() {
-    const x = lauf().r.length, f = fragen[x], opt = shuffle([0, 1, 2, 3]);
-    inn.innerHTML = `${kopf(x)}<h2 class="pers-f">${esc(f.f)}</h2><div class="pers-a">${opt.map((o, i) => `<button class="bib-opt" data-o="${o}"><i>${"ABCD"[i]}</i><span>${esc(f.a[o])}</span></button>`).join("")}</div><div class="rq-unten" aria-live="polite"></div><button class="btn primary pers-w" data-k="weiter" disabled>${x < RQ_N - 1 ? "Nächste Frage" : "Zum Ergebnis"}</button>`;
+    const x = lauf().r.length, f = fragen[offen[x]], opt = shuffle([0, 1, 2, 3]);
+    inn.innerHTML = `${kopf(x)}<h2 class="pers-f">${esc(f.f)}</h2><div class="pers-a">${opt.map((o, i) => `<button class="bib-opt" data-o="${o}"><i>${"ABCD"[i]}</i><span>${esc(f.a[o])}</span></button>`).join("")}</div><div class="rq-unten" aria-live="polite"></div><button class="btn primary pers-w" data-k="weiter" disabled>${x < N - 1 ? "Nächste Frage" : "Zum Ergebnis"}</button>`;
     inn.querySelector("[data-k=zu]").onclick = () => { SFX.tap(); zu(); };
     const kn = [...inn.querySelectorAll(".bib-opt")], w = inn.querySelector("[data-k=weiter]"), u = inn.querySelector(".rq-unten");
     const lesen = `<a class="ad-link" href="${rqLink(f.ref)}" target="_blank" rel="noopener">${esc(f.ref)} lesen ›</a>`;
@@ -103,26 +126,26 @@ function rqSpielen() {
       const ok = b.dataset.o === "0", l = lauf(); if (!l || l.r.length !== x) return;
       kn.forEach(y => { y.disabled = true; }); kn.find(y => y.dataset.o === "0").classList.add("richtig");
       if (ok) SFX.right(x * 4); else { b.classList.add("falsch"); SFX.wrong(); smVibr(60); }
-      l.r.push(ok ? 1 : 0); save(); const mn = ok ? smQuizRichtig() : 0; inn.querySelectorAll(".pers-rk-p i")[x].className = ok ? "r" : "f";
+      l.r.push(ok ? 1 : 0); save(); const mn = ok ? smQuizRichtig() : 0; inn.querySelectorAll(".pers-rk-p i")[offen[x]].className = ok ? "r" : "f";
       u.innerHTML = `<p>${ok ? `<b>Richtig!</b>${mn ? ` <b class="rq-mn">+${mn} Manna</b>` : ""} Nachzulesen hier:` : "<b>Leider falsch.</b> So steht es in der Bibel:"}</p>${lesen}`;
       w.disabled = false; w.focus({ preventScroll: true });
     });
-    w.onclick = () => { SFX.tap(); if (lauf().r.length < RQ_N) frage(); else ende(); };
+    w.onclick = () => { SFX.tap(); if (lauf().r.length < N) frage(); else ende(); };
   }
   function ende() {
-    const q = rqStand(), l = q.lauf, richtig = l.r.reduce((a, b) => a + b, 0), i = +k.slice(1); q.e = l.nr; q.lauf = null;
+    const q = rqStand(), l = q.lauf, falsch = offen.filter((_, p) => !l.r[p]), richtig = RQ_N - falsch.length, i = +k.slice(1); q.e = l.nr; q.lauf = null;
     if (richtig < RQ_N) {
-      q.f[k] = (q.f[k] | 0) + 1; rqBeginnen(k);
-      inn.innerHTML = `<div class="pers-ende"><div class="pers-gross klein">${rqKarte(k, 3)}</div><h2>${richtig} von ${RQ_N} richtig</h2><p>Gleich nochmal? Das kostet nichts.</p>${k[0] === "p" ? `<p>Zum Nachlesen:</p><a class="ad-link" href="${rqLink(PERSONEN[i][3])}" target="_blank" rel="noopener">${esc(PERSONEN[i][3])} lesen ›</a>` : ""}</div><button class="btn rq-knopf" data-k="nochmal">Nochmal versuchen</button><button class="btn ghost" data-k="zu">Zurück zum Album</button>`;
+      rqBeginnen(k, l.h, fragen.map((_, y) => y).filter(y => !falsch.includes(y))); const nf = falsch.length;
+      inn.innerHTML = `<div class="pers-ende"><div class="pers-gross klein">${rqKarte(k, 3)}</div><h2>${richtig} von ${RQ_N} richtig</h2><p>${richtig ? `${richtig === 1 ? "Eine Frage hast" : richtig + " Fragen hast"} du sicher. ` : ""}<b>Nur noch ${nf === 1 ? "eine Frage" : nf + " Fragen"}</b>, das kostet nichts.</p>${k[0] === "p" ? `<p>Zum Nachlesen:</p><a class="ad-link" href="${rqLink(PERSONEN[i][3])}" target="_blank" rel="noopener">${esc(PERSONEN[i][3])} lesen ›</a>` : ""}</div><button class="btn rq-knopf" data-k="nochmal">${nf === 1 ? "Die Frage nochmal" : `Die ${nf} Fragen nochmal`}</button><button class="btn ghost" data-k="zu">Zurück zum Album</button>`;
       inn.querySelector("[data-k=nochmal]").onclick = () => { SFX.tap(); zu(); rqSpielen(); };
     } else {
       if (k[0] === "b") { if (!q.b.includes(i)) q.b.push(i); } else pkInit().album[i] = PK_MAX; delete q.f[k]; save(); const mn = smQuizBestanden();
-      inn.innerHTML = `<div class="pers-ende gewonnen"><div class="pers-dreh"><div class="pers-dreh-in"><div>${rqKarte(k, 3)}</div><div>${rqKarte(k, 4)}</div></div><canvas class="sm-fx"></canvas></div><h2>Regenbogen-Glanz!</h2><p>Alle ${RQ_N} Fragen richtig. ${esc(n)} leuchtet jetzt in allen Farben.${rqHeute() ? " Morgen gibt es das nächste Quiz." : ""}</p>${mn ? `<p class="rq-lohn"><b>+${mn} Manna</b></p>` : ""}</div><button class="btn primary" data-k="zu">Zurück zum Album</button>`;
+      inn.innerHTML = `<div class="pers-ende gewonnen"><div class="pers-dreh"><div class="pers-dreh-in"><div>${rqKarte(k, 3)}</div><div>${rqKarte(k, 4)}</div></div><canvas class="sm-fx"></canvas></div><h2>Regenbogen-Glanz!</h2><p>Alle ${RQ_N} Fragen geschafft. ${esc(n)} leuchtet jetzt in allen Farben.${rqHeute() ? " Morgen gibt es das nächste Quiz." : ""}</p>${mn ? `<p class="rq-lohn"><b>+${mn} Manna</b></p>` : ""}</div><button class="btn primary" data-k="zu">Zurück zum Album</button>`;
       const staub = smStaub(inn.querySelector("canvas")), dreh = inn.querySelector(".pers-dreh-in"), rm = smRm();
       setTimeout(() => { dreh.classList.add("um"); smKlang("glanz"); smVibr([40, 40, 80]); }, rm ? 0 : 500);
       setTimeout(() => { const r = inn.querySelector(".pers-dreh"); if (r) staub(r.clientWidth / 2, r.clientHeight / 2, 110, ["#ff8a8a", "#ffd95c", "#5fe0b0", "#7fc8ff", "#c49bff"], 5); }, rm ? 0 : 950);
     }
     inn.querySelector("[data-k=zu]").onclick = () => { SFX.tap(); if (["album", "personen"].includes(current) && current !== SA[k[0]].ansicht) go(SA[k[0]].ansicht); zu(); }; /* zum Album der ausgelosten Karte */
   }
-  if (lauf().r.length < RQ_N) frage(); else ende();
+  if (lauf().r.length < N) frage(); else ende();
 }
