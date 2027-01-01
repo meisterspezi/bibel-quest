@@ -6,6 +6,8 @@
 //    – Einmal am Tag (oder mit VOLL=ja): alles neu lesen – entfernt gelöschte und zusammengeführte Spieler.
 // 2) Aufräumen (einmal am Tag): alte XP-Protokolle, Duelle, Schatztruhen-/Biblionär-Belege und Kopplungscodes.
 //    Gelöscht wird NUR mit AUFRAEUMEN=ja (Repository-Variable). Sonst wird nur gezählt und im Protokoll des Laufs angezeigt.
+// 3) Gerätekennungen (einmal am Tag, MiDo 1.1.2027): Hat ein Profil 10 oder mehr, bleiben die 5 neuesten und die erste.
+//    Ein entferntes Gerät, das noch benutzt wird, trägt sich in der App beim nächsten Start selbst wieder ein. Auch nur mit AUFRAEUMEN=ja.
 //
 // Zugang: FIREBASE_SERVICE_ACCOUNT = Inhalt der Dienstschlüssel-Datei (GitHub-Secret – NIE ins Repository legen!).
 //
@@ -256,6 +258,26 @@ export async function aufraeumen(db, opt = {}) {
   return aus;
 }
 
+// Alte Gerätekennungen: neue stehen immer am Ende der Liste (gleiche Regel wie gkAlte in spiel.js, Knopf „Aufräumen“)
+export const GK_AB = 10, GK_BLEIBT = 5;
+export const gkAlte = (pid, owners) => { const ur = String(pid).split("-")[0]; return owners.length < GK_AB ? [] : owners.slice(0, -GK_BLEIBT).filter(u => u !== pid && u !== ur); };
+export async function geraeteAufraeumen(db, opt = {}) {
+  const { FieldValue } = await ladeAdmin();
+  const jetzt = Date.now(), jobRef = db.collection("jobstand").doc("sammeln"), job = (await jobRef.get()).data() || {};
+  if (!opt.erzwingen && jetzt - (+job.geraete || 0) < 23 * 36e5) return null;
+  // Das Verwalter-Profil bleibt aus: Dort darf sich laut Firebase-Regeln kein Gerät selbst wieder eintragen.
+  const ent = ((await db.collection("einstellungen").doc("entwickler").get()).data() || {}).pid || "";
+  const s = await db.collection("spieler").select("owners").get(); let profile = 0, kennungen = 0;
+  for (const d of s.docs) {
+    const ow = d.data().owners; if (d.id === ent || !Array.isArray(ow)) continue;
+    const alt = gkAlte(d.id, ow); if (!alt.length) continue;
+    if (opt.loeschen) await d.ref.update({ owners: FieldValue.arrayRemove(...alt) });  // nur diese entfernen – ein gerade neu eingetragenes Gerät bleibt
+    profile++; kennungen += alt.length;
+  }
+  await jobRef.set({ geraete: jetzt }, { merge: true });
+  return { profile, kennungen };
+}
+
 const ja = v => /^(ja|true|1|yes)$/i.test(String(v || "").trim());
 // 10.6: Hat der Worker vor kurzem gesammelt, lässt GitHub das Sammeln aus (manueller Start mit „Alle Spieler neu einlesen“ sammelt immer)
 export const ERSATZ_AB = 45 * 60000;
@@ -273,4 +295,7 @@ if (typeof process !== "undefined" && process.argv && import.meta.url === `file:
   if (!a) console.log("Aufräumen: heute schon gelaufen.");
   else { console.log(loeschen ? "Aufräumen (es wird gelöscht):" : "Aufräumen – NUR GEZÄHLT, nichts gelöscht (zum Einschalten die Repository-Variable AUFRAEUMEN auf „ja“ setzen):");
     a.forEach(x => console.log(`  ${x.text}: ${loeschen ? x.geloescht + " gelöscht" + (x.mehr ? " (Rest folgt morgen)" : "") : x.gefunden + " gefunden"}`)); }
+  // Das Protokoll ist öffentlich: nur Zahlen, keine Namen oder Kennungen
+  const g = await geraeteAufraeumen(db, { loeschen, erzwingen: ja(process.env.AUFRAEUMEN_JETZT) });
+  console.log(g ? `Gerätekennungen: ${g.kennungen} alte in ${g.profile} Profil(en) ${loeschen ? "entfernt" : "gefunden, nichts entfernt"}` : "Gerätekennungen: heute schon aufgeräumt.");
 }
