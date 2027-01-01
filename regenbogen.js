@@ -68,7 +68,7 @@ function rqWeg(k) {
 function rqZeile(k) { const w = rqWeg(k); return `<button class="rq-zeile${w.a === "los" || w.a === "weiter" ? " an" : ""}" id="rqZeile"><span class="rq-ic">?</span><span class="rq-zt"><small>Regenbogen-Quiz</small><b>${w.t}</b><em>${w.u}</em></span>${w.a === "los" ? rqPreis() : w.a === "fertig" || w.a === "morgen" ? "" : `<i aria-hidden="true">›</i>`}</button>`; }
 function rqZeileTippen(k) {
   const w = rqWeg(k); if (w.a === "weiter") { rqFortsetzen(); return; }
-  if (w.a === "fertig") return; if (w.a === "fehlt") { saRoll[k] = scrollY; go("albumgruppe", w.f.id); return; }
+  if (w.a === "fertig") return; if (w.a === "fehlt") { if (w.f.id[0] === "b" && current === "album") { saZuGruppe(w.f.id); return; } saRoll[k] = scrollY; go("albumgruppe", w.f.id); return; }
   if (w.a !== "los" || w.st.length === 1) { rqTippen(w.st[0].k, w.st[0].g); return; }
   const m = modal(`<button class="pers-x rq-zu" data-close="x" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>Welcher Stapel?</h2><p>Eine Karte daraus wird ausgelost.</p></div><div class="rq-wahl">${w.st.map(x => `<button class="btn ghost" data-close="${x.id}">${x.g.n}</button>`).join("")}</div>`, id => { const x = w.st.find(y => y.id === id); if (x) rqTippen(x.k, x.g); });
   m.dataset.frei = "1"; m.classList.add("rq-m");
