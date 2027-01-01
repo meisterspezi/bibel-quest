@@ -1,6 +1,6 @@
 /* Bibelbuch-Quest – 10.153: gemeinsames Sammelalbum für die 66 Bücher und die Personen der Bibel (ab PK_START, vorher bleibt die Ansicht aus sammel.js)
    - Ein Krug für beide Alben: 3 am Tag, darin Bücher und Personen gemischt, fehlende Karten zuerst. Ist ein Album ganz in Gold, kommen nur noch Karten des anderen.
-   - Gleicher Kopf mit Reiter, Krügen und Säckchen. Bücher: alle 66 Karten auf einer Seite (10.296). Personen: Bildkacheln je Gruppe, Tippen öffnet die Gruppe mit großen Karten.
+   - Gleicher Kopf mit Reiter, Krügen und Säckchen. Bücher: alle 66 Karten auf einer Seite (10.296). Personen genauso, 5 je Reihe.
    - Eine Karte heißt überall „b12“ (Buch) oder „p5“ (Person). Im Krug zählen die Karten durch: 0–65 Bücher, ab 66 Personen.
    - Zähler für Krüge und Manna stehen wie bisher im Bücher-Stand (smInit), Stufen und Säckchen-Zähler führt jedes Album selbst.
    - 10.158: Bronze-, Silber- und Goldsäckchen gelten für beide Alben zusammen, gerechnet wird mit der Summe beider Zähler. */
@@ -65,14 +65,6 @@ function saBalken(k, idx = saOffen(k)) {
   return `<div class="sa-band" aria-hidden="true">${saBand(z, idx.length)}</div><div class="sa-leg">${z.map((x, j) => `<span><i style="background:${SA_F[4 - j]}"></i>${SM_STUFE[4 - j]} ${x}</span>`).join("")}</div>`;
 }
 const saTagKurz = z => { const [t, m] = pkTagText(z).split(" "); return `${t} ${m.length > 4 ? m.slice(0, 3) + "." : m}`; }; /* „12. Feb.“ */
-/* Der Rahmen zeigt die niedrigste Stufe im Stapel: Bronze, Silber, Gold oder Regenbogen, neutral bei fehlenden Karten (MiDo 27.12.2026).
-   Das Quiz-Schild ist ein eigener Knopf, ein Tipp auf den übrigen Stapel zeigt die Karten. */
-function saKachel(k, g, gi) {
-  const n = g.idx.length, bild = `<img src="personen/klein/${g.bild}.webp" alt="" loading="lazy" decoding="async" width="300" height="420">`;
-  if (g.ab) return `<div class="sa-kw"><button class="sa-k zu" data-gr="${k + gi}" aria-label="${g.n}, kommt am ${pkTagText(g.ab)}">${bild}<span class="sa-sl">${SA_SCHLOSS}ab ${saTagKurz(g.ab)}</span><span class="sa-u"><b>${g.n.replace("Auferstehung", "Aufer\u00adstehung")}</b></span></button></div>`;
-  const z = saZaehlen(k, g.idx), da = n - g.idx.filter(i => !saStufe(k, i)).length, voll = z[0] + z[1] === n, q = rqStapel(k, g), stufe = Math.min(...g.idx.map(i => saStufe(k, i)));
-  return `<div class="sa-kw${q ? " rq-st" + (q === "bereit" || q === "weiter" ? " an" : "") : ""}"><button class="sa-k f${stufe}" data-gr="${k + gi}" style="--rb:${g.farbe}" aria-label="${g.n}, ${da} von ${n} gefunden${stufe ? ", mindestens " + SM_STUFE[stufe] : ""}">${bild}<span class="sa-z">${voll && !q ? "✓ " : ""}${da}/${n}</span><span class="sa-u"><b>${g.n}</b><span class="sa-b">${saBand(z, n)}</span></span></button>${q ? rqSchild(q, k + gi, g) : ""}</div>`;
-}
 function saLeiste() {
   const g = saSack(SM_MAX);
   return `${[1, 2].map(r => { const n = saSack(r); return `<button class="smt-sack${n >= SM_TAUSCH[r] && saHebbar(r).length ? " voll" : ""}" data-sack="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b>${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}
@@ -95,14 +87,8 @@ function saKrugFenster(oeffnen) {
     <p class="small muted">In jedem Krug sind ${SM_KRUG_KARTEN} Karten, Bücher und Personen gemischt, fehlende zuerst. Bis zu ${SM_KRUG_TAG} Krüge am Tag für je ${SM_KRUG_PREIS} Manna, neue jeden Morgen um ${SM_KRUG_STUNDE} Uhr. Geschenk-Krüge kosten nichts.</p></div>${gN ? `<button class="btn primary" data-close="auf">Geschenk-Krug öffnen${gN > 1 ? ` (${gN})` : ""}</button><button class="btn ghost" data-close="">Später</button>` : `<button class="btn primary" data-close="">Verstanden</button>`}`, w => { if (w === "auf") oeffnen(); }).dataset.frei = "1";
 }
 
-/* Gesperrte Gruppen: Live zeigt nur die nächste, damit man nicht erschlagen wird; die Beta zeigt darunter auch alle späteren */
-function saKacheln(k, gr) {
-  const naechste = Math.min(...gr.filter(g => g.ab).map(g => g.ab)), feld = l => `<div class="sa-kacheln">${l.map(gi => saKachel(k, gr[gi], gi)).join("")}</div>`, alle = gr.map((g, gi) => gi), spaeter = alle.filter(gi => gr[gi].ab > naechste);
-  return feld(alle.filter(gi => !spaeter.includes(gi))) + (BETA && spaeter.length ? `<h2 class="sa-spaeter">Spätere Gruppen<small>Nur in der Beta sichtbar</small></h2>${feld(spaeter)}` : "");
-}
-
 /* 10.296 (MiDo 1.1.2027: „das alte Album in der alten Sicht wieder einbauen“): Alle 66 Bücher stehen wieder zusammen auf einer Seite zum Durchscrollen, nach Gruppen sortiert.
-   Das Quiz-Schild sitzt neben dem Namen der Gruppe. Die Personen behalten ihre Bildkacheln. */
+   Das Quiz-Schild sitzt neben dem Namen der Gruppe. */
 const saZahl = (k, g) => { const da = g.idx.filter(i => saStufe(k, i)).length; return `${da} / ${g.idx.length}`; };
 /* Personen genauso (MiDo 1.1.2027): von den gesperrten Gruppen zeigt Live nur die nächste als Zeile mit Datum, die Beta alle */
 function saInhalt(k) {
@@ -114,9 +100,7 @@ function saInhalt(k) {
 }
 function saZuGruppe(id) { const e = $("saGr-" + id), hud = document.querySelector(".hud"); if (e) scrollTo({ top: scrollY + e.getBoundingClientRect().top - (hud ? hud.getBoundingClientRect().bottom : 0) - 10, behavior: smRm() ? "auto" : "smooth" }); }
 
-/* ---------- Ansichten: Bücher alle zusammen, Personen mit Bildkacheln, Gruppe mit großen Karten ---------- */
-const saRoll = {}; /* Scroll-Stand der Kacheln, damit man nach einer Gruppe an derselben Stelle weitersieht */
-let saGr = "p0", saVon = "";
+/* ---------- Ansichten: beide Alben mit allen Karten auf einer Seite ---------- */
 function saAnsicht(k) {
   saAutoTausch(); const m = smInit();
   /* 10.221 (MiDo 28.12.2026): Schild und Tafeln wie Laden, Rangliste und Arena. arcTafeln() macht aus den Zwischentiteln die Tafeln. */
@@ -129,23 +113,13 @@ function saAnsicht(k) {
     <div class="um text" id="saReiter" role="tablist" aria-label="Alben">${saReiter(k)}</div>
     ${saInhalt(k)}`;
   wireGo(); saVerdrahten(k);
-  if (saVon === SA[k].ansicht) scrollTo(0, saRoll[k] | 0); saVon = "";
   saAnkuendigen();
   if (saFliegt) return;
   if (m.offen) { smKrugBuehne(m.offen, true); return; }
 }
 VIEWS.personen = () => { if (!pkFrei()) { go("album"); return; } saAnsicht("p"); };
-VIEWS.albumgruppe = arg => {
-  if (!pkFrei()) { go("album"); return; }
-  if (/^[bp]\d+$/.test(arg || "")) saGr = arg;
-  if (1) { const id = saGr; go(SA[id[0]].ansicht); saZuGruppe(id); return; } /* Karten haben keine eigene Seite je Gruppe mehr */
-  const k = saGr[0], g = SA[k].gruppen()[+saGr.slice(1)]; if (!g || g.ab) { go(SA[k].ansicht); return; }
-  const da = g.idx.filter(i => saStufe(k, i)).length;
-  screen.innerHTML = `<div class="sa-kopf">${backBtn(SA[k].ansicht).replace("<button", `<button aria-label="Zurück zum Album"`)}<h1>${g.n}</h1><span>${da} von ${g.idx.length}</span></div>${saBalken(k, g.idx)}
-    <div class="sm-raster sa-raster" style="--gc:${g.farbe}">${g.idx.map(i => SA[k].karte(i, saStufe(k, i))).join("")}</div>`;
-  wireGo(); saVon = SA[k].ansicht;
-  saKartenWaehlen(screen.querySelector(".sa-raster"), k, i => { SFX.tap(); SA[k].zeigen(i); });
-};
+/* Karten haben keine eigene Seite je Gruppe mehr: das Album öffnen und zur Gruppe rollen */
+VIEWS.albumgruppe = arg => { const id = /^[bp]\d+$/.test(arg || "") ? arg : "b0"; if (!pkFrei()) { go("album"); return; } go(SA[id[0]].ansicht); saZuGruppe(id); };
 /* Karten in einem Raster antippbar machen, auch mit der Tastatur */
 function saKartenWaehlen(raster, k, f) {
   raster.querySelectorAll("[data-i]").forEach(e => { const i = +e.dataset.i, s = saStufe(k, i); e.tabIndex = 0; e.setAttribute("role", "button"); e.setAttribute("aria-label", `${SA[k].titel(i)}, ${s ? SM_STUFE[s] : "noch nicht gefunden"}`); });
@@ -164,10 +138,10 @@ function saKachelnVerdrahten(w) {
   w.querySelectorAll("[data-gr]").forEach(b => b.onclick = () => saKachelTipp(b));
   w.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); rqTippen(b.dataset.rq[0], SA[b.dataset.rq[0]].gruppen()[+b.dataset.rq.slice(1)]); });
 }
+/* Tipp auf eine gesperrte Gruppe */
 function saKachelTipp(b) {
-  if (saFliegt) return; SFX.tap(); const k = b.dataset.gr[0], g = SA[k].gruppen()[+b.dataset.gr.slice(1)];
-  if (g.ab) { saInfo(g.n, `<p>Diese Gruppe mit ${g.idx.length} Personen kommt am <b>${pkTagText(g.ab)}</b> in die Krüge.</p>`); return; }
-  saRoll[k] = scrollY; go("albumgruppe", b.dataset.gr);
+  if (saFliegt) return; SFX.tap(); const g = SA[b.dataset.gr[0]].gruppen()[+b.dataset.gr.slice(1)];
+  saInfo(g.n, `<p>Diese Gruppe mit ${g.idx.length} Personen kommt am <b>${pkTagText(g.ab)}</b> in die Krüge.</p>`);
 }
 function saLeisteVerdrahten(k) {
   screen.querySelectorAll("#saLeiste [data-sack]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); if (+b.dataset.sack === SM_MAX) saGoldsackZeigen(); else saTauschen(k, +b.dataset.sack); });
@@ -315,11 +289,9 @@ function saGoldsackZeigen() {
   modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p>Für das Regenbogen-Quiz auf Stapeln, die ganz in Gold sind</p><div class="rq-hilfe"><span><b>Quiz starten</b><small>1 neues am Tag, Wiederholen kostet nichts</small></span>${rqPreis()}</div>${smGoldTopf(n)}<p class="small muted">Hier landen deine doppelten Goldkarten. Jede zählt gleich.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
 }
 
-/* ---------- Einsortieren (10.261, MiDos Wahl „Kachel öffnet sich“): Die Karte schwebt über den Kacheln, ihre Kachel leuchtet und wird zur Seite der Gruppe,
-   dann landet die Karte genau auf ihrem Platz. Die abgelöste Karte rutscht hervor und wandert ins Säckchen. Zuerst die Bücher, dann die Personen.
-   Doppelte tippen ihren Platz an, wenn die Gruppe gerade offen ist, sonst fliegen sie direkt ins Säckchen. Plätze werden in jedem Bild neu gemessen.
-   10.291 (MiDo 1.1.2027): Mit „Bewegung reduzieren“ (rm) sprang die Karte sofort auf ihren Platz, die Seite der Gruppe war nur 0,2 Sekunden zu sehen. Jetzt gleitet sie auch dort
-   in Ruhe bis auf ihren Platz, nur ohne Drehen, Zoom der Kachel, Ringe und Wackeln. ---------- */
+/* ---------- Einsortieren (10.261, seit 10.296 ohne Zwischenseite): Die Karte schwebt über dem Album, die Seite rollt zu ihrem Platz, dann landet sie genau dort.
+   Die abgelöste Karte rutscht hervor und wandert ins Säckchen. Zuerst die Bücher, dann die Personen. Doppelte fliegen direkt ins Säckchen. Plätze werden in jedem Bild neu gemessen.
+   10.291 (MiDo 1.1.2027): Mit „Bewegung reduzieren“ (rm) gleitet die Karte ebenfalls in Ruhe auf ihren Platz, nur ohne Drehen, Ringe und Wackeln. ---------- */
 const SA_KB = 122, SA_KH = 171; /* Grundmaß der fliegenden Karte */
 const saMix = (a, b, x) => a + (b - a) * x, saGrenze = (x, a, b) => Math.min(b, Math.max(a, x)), saTeilZeit = (x, a, b) => saGrenze((x - a) / (b - a), 0, 1);
 const saSanft = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, saRaus = x => 1 - Math.pow(1 - x, 3), saWelle = x => .5 - Math.cos(Math.PI * x) / 2;
@@ -333,18 +305,17 @@ function saEinsortieren(zug) {
   const ov = document.createElement("div"); ov.className = "sm-flug sa-flug";
   ov.innerHTML = `<div class="saf-dim"></div><div class="saf-strahl"></div><div class="saf-schein"></div><div class="saf-spur"></div><div class="saf-spur"></div><div class="saf-spur"></div><div class="saf-ring"></div><div class="saf-glanz"><i></i></div><canvas class="saf-fx"></canvas>
     <div class="saf-zeile"><p class="saf-text" aria-live="polite"></p><button class="btn ghost saf-weg">Überspringen</button></div><div class="saf-ablage" aria-hidden="true"><div class="sa-saecke"></div></div>`;
-  const tor = document.createElement("div"); tor.className = "saf-tor"; tor.innerHTML = `<img alt="" decoding="async">`; /* liegt unter Fußleiste und Karten, darum neben der Schicht */
-  document.body.append(tor, ov); document.body.classList.add("sa-fliegt");
-  const q = s => ov.querySelector(s), torB = tor.firstChild, strahl = q(".saf-strahl"), schein = q(".saf-schein"), spur = [...ov.querySelectorAll(".saf-spur")], ring = q(".saf-ring"), glanz = q(".saf-glanz"), text = q(".saf-text"), ablage = q(".saf-ablage"), saecke = q(".saf-ablage .sa-saecke");
-  let ende = false, offen = ""; /* offen = Gruppe, deren Seite gerade zu sehen ist („b0“) */
-  const abschluss = () => { if (ende) return; ende = true; saFliegt = false; saVor = {}; saFehlt = {}; tor.remove(); document.body.classList.remove("sa-fliegt"); screen.getAnimations().forEach(a => a.cancel()); screen.style.opacity = "";
-    const hier = ["album", "personen", "albumgruppe"].includes(current); if (current === "albumgruppe") { saRoll[saGr[0]] = 0; go(SA[saGr[0]].ansicht); } else if (hier) { frisch(); scrollTo({ top: 0, behavior: rm ? "auto" : "smooth" }); }
+  document.body.append(ov); document.body.classList.add("sa-fliegt");
+  const q = s => ov.querySelector(s), strahl = q(".saf-strahl"), schein = q(".saf-schein"), spur = [...ov.querySelectorAll(".saf-spur")], ring = q(".saf-ring"), glanz = q(".saf-glanz"), text = q(".saf-text"), ablage = q(".saf-ablage"), saecke = q(".saf-ablage .sa-saecke");
+  let ende = false;
+  const abschluss = () => { if (ende) return; ende = true; saFliegt = false; saVor = {}; saFehlt = {}; document.body.classList.remove("sa-fliegt"); screen.getAnimations().forEach(a => a.cancel()); screen.style.opacity = "";
+    const hier = ["album", "personen"].includes(current); if (hier) { frisch(); scrollTo({ top: 0, behavior: rm ? "auto" : "smooth" }); }
     if (rm) ov.remove(); else { ov.style.pointerEvents = "none"; ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" }).onfinish = () => ov.remove(); setTimeout(() => ov.remove(), 400); }
     toast(`${SM_ALBUM_SVG}<div><b>Ins Album sortiert</b><div class="small muted">${smZugText(zug)}</div></div>`); saGruppenPruefen(); smHud(0); };
   q(".saf-weg").onclick = () => { SFX.tap(); abschluss(); };
   /* Bewegung über ms, f bekommt 0–1. Nach „Überspringen“ endet jede Bewegung sofort, der Ablauf geht dann nicht weiter */
   const lauf = (ms, f) => new Promise(fertig => { if (ms <= 0) { f(1); fertig(); return; } let t0 = 0;
-    const bild = t => { if (ende) return; if (!["album", "personen", "albumgruppe"].includes(current)) { abschluss(); return; } t0 = t0 || t; const p = Math.min(1, (t - t0) / ms); f(p); if (p < 1) requestAnimationFrame(bild); else fertig(); }; requestAnimationFrame(bild); });
+    const bild = t => { if (ende) return; if (!["album", "personen"].includes(current)) { abschluss(); return; } t0 = t0 || t; const p = Math.min(1, (t - t0) / ms); f(p); if (p < 1) requestAnimationFrame(bild); else fertig(); }; requestAnimationFrame(bild); });
   const pause = ms => new Promise(f => setTimeout(() => { if (!ende) f(); }, ms));
 
   /* Freie Fläche zwischen Kopfzeile und Ablage, W und H des Bildschirms */
@@ -353,7 +324,6 @@ function saEinsortieren(zug) {
   const hud = document.querySelector(".hud"), oben = hud ? Math.max(0, hud.getBoundingClientRect().bottom) : 0, aR = (() => { ablage.style.transform = "none"; const r = ablage.getBoundingClientRect(); ablage.style.transform = ""; return r; })(), unten = q(".saf-zeile").getBoundingClientRect().top - 6, mitteX = W / 2;
   const S1 = Math.min(1.12, (unten - oben) * .42 / SA_KH), haltU = () => [mitteX, unten - SA_KH * S1 / 2 - 4, S1]; /* Haltepunkt auf der Gruppenseite */
   const fx = q(".saf-fx"), staub = smStaub(fx), farben = c => c.s === 3 ? ["#fff7cf", "#ffd45e", "#f2a92e"] : c.s === 2 ? ["#ffffff", "#dcebff", "#9fc4ff"] : ["#ffe0bd", "#f0a868", "#ffffff"];
-  tor.style.top = oben + "px"; tor.style.height = H - oben + "px";
 
   const setze = (e, x, y, s, rz = 0, ry = 0, rx = 0) => { e.style.transform = `translate3d(${x - SA_KB / 2}px,${y - SA_KH / 2}px,0) scale(${s}) rotateZ(${rz}deg) rotateX(${rx}deg) rotateY(${ry}deg)`; };
   const mitte = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
@@ -362,7 +332,7 @@ function saEinsortieren(zug) {
   const zeigeSaecke = () => { saecke.innerHTML = saLeiste(); const e = $("saLeiste"); if (e) e.innerHTML = saLeiste(); const z = $("rqZeile"); if (z) { z.outerHTML = rqZeile(SA.b.ansicht === current ? "b" : "p"); $("rqZeile").onclick = () => { if (saFliegt) return; SFX.tap(); rqZeileTippen(SA.b.ansicht === current ? "b" : "p"); }; } };
   const sackZiel = r => { const e = saecke.querySelector(`[data-sack="${r}"]`), m = mitte(e); return { e, x: m.x - m.w * .25, y: m.y }; };
   const hops = (e, von = 1.18) => { if (e && !rm) e.animate([{ transform: `scale(${von})` }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.3,1.6,.5,1)" }); };
-  const kachel = c => screen.querySelector(`[data-gr="${c.k + c.gi}"]`), platz = c => screen.querySelector(`:is(.sa-raster,.sa-alle) [data-i="${c.i}"]`), gruppe = c => SA[c.k].gruppen()[c.gi];
+  const platz = c => screen.querySelector(`.sa-alle [data-i="${c.i}"]`), gruppe = c => SA[c.k].gruppen()[c.gi];
   const rolle = y => scrollTo({ top: y, behavior: "instant" });
   /* Seite so rollen, dass e auf der Höhe zielY steht; Ergebnis: Funktion für den Verlauf 0–1 */
   const rollen = (e, zielY) => { const von = scrollY, r = mitte(e), max = document.documentElement.scrollHeight - innerHeight, bis = saGrenze(von + r.y - zielY, 0, Math.max(0, max)); return p => { if (Math.abs(bis - von) > 1) rolle(saMix(von, bis, p)); }; };
@@ -382,23 +352,7 @@ function saEinsortieren(zug) {
   const heben = (c, ziel, rollF) => { const [zx, zy, zs] = ziel, v = [c.x, c.y, c.sc]; c.fl.style.zIndex = 40; c.sch.style.zIndex = 29; smKlang("flip");
     return lauf(620, p => { const e = saRaus(p); if (rollF) rollF(saSanft(p)); lage(c, saMix(v[0], zx, e), saMix(v[1], zy, e) - Math.sin(e * Math.PI) * 26, saMix(v[2], zs, rm ? e : saFeder(p)), -8 * (1 - e), -200 * (1 - e), 0, e); leuchten(c, c.x, c.y, saTeilZeit(p, .3, 1)); }); };
 
-  /* Das Tor: das Bild der Kachel wächst von ihrem Platz über die ganze Fläche (t = 0–1) */
-  const torSetzen = (r, t) => { const gr = Math.max(W, H - oben) * 1.12, s = saMix(r.w / gr, 1, t), x = saMix(r.x, mitteX, t), y = saMix(r.y, oben + (H - oben) / 2, t) - oben; torB.style.width = torB.style.height = gr + "px"; torB.style.borderRadius = 13 / (r.w / gr) * (1 - t * .75) + "px"; torB.style.transform = `translate3d(${x - gr / 2}px,${y - gr / 2}px,0) scale(${s})`; };
-  const oeffnen = async c => {
-    const key = c.k + c.gi, k = kachel(c), h = haltU(); let r = mitte(k); torB.src = k.querySelector("img").src;
-    const v = [c.x, c.y, c.sc]; tor.style.opacity = rm ? 0 : 1; smKlang("plopp");
-    const mit = p => { const e = saSanft(p); lage(c, saMix(v[0], h[0], e), saMix(v[1], h[1], e), saMix(v[2], h[2], e), 0, Math.sin(e * Math.PI) * -14, 0, 1); leuchten(c, c.x, c.y, 1); };
-    await lauf(430, p => { if (!rm) torSetzen(r, saSanft(p)); screen.style.opacity = 1 - saTeilZeit(p, .25, .8); mit(p * .6); });
-    go("albumgruppe", key); offen = key; const z = platz(c); if (z) rollen(z, zielY())(1); if (!rm) screen.animate([{ transform: "scale(.94)" }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.2,.8,.3,1)" });
-    if (!rm) screen.style.opacity = ""; await lauf(300, p => { if (rm) screen.style.opacity = p; else tor.style.opacity = 1 - saWelle(p); mit(.6 + p * .4); }); tor.style.opacity = 0; screen.style.opacity = "";
-  };
-  const schliessen = async () => {
-    const c = l.find(x => x.k + x.gi === offen); if (!c) return; const g = gruppe(c); torB.src = `personen/klein/${g.bild}.webp`; try { await Promise.race([torB.decode(), new Promise(f => setTimeout(f, 300))]); } catch (e) {} if (ende) return;
-    torSetzen({ x: 0, y: 0, w: 100, h: 100 }, 1); await lauf(170, p => { if (rm) screen.style.opacity = 1 - p; else tor.style.opacity = p; });
-    go(SA[c.k].ansicht); offen = ""; const k = kachel(c); rollen(k, kachelY())(1);
-    { screen.style.opacity = 0; await lauf(400, p => { if (!rm) torSetzen(mitte(k), 1 - saSanft(p)); screen.style.opacity = saTeilZeit(p, .3, .8); }); } screen.style.opacity = ""; tor.style.opacity = 0; hops(k.closest(".sa-kw"), 1.1);
-  };
-  const kachelY = () => oben + (unten - oben) * .74, zielY = () => oben + (unten - oben) * .36;
+  const zielY = () => oben + (unten - oben) * .36;
 
   /* Flug im Bogen auf den Platz: Anlauf, Schweben, zuletzt drückt sich die Karte hinein */
   const flug = async (c, zielF, ms) => {
@@ -415,7 +369,7 @@ function saEinsortieren(zug) {
     const welle = (d, a) => { const e = ring.cloneNode(); set(e); e.style.borderColor = SM_RC[c.s]; ov.appendChild(e); e.animate([{ transform: "scale(1)", opacity: a }, { transform: `scale(${1 + 150 / B},${1 + 150 / Hh})`, opacity: 0 }], { duration: 620, delay: d, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" }).onfinish = () => e.remove(); }; welle(0, .95); if (c.s === 3) welle(150, .7);
     set(glanz); glanz.style.boxShadow = `0 0 0 3px ${SM_RC[c.s]},0 0 24px 5px ${SM_RC[c.s]}`; glanz.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: 1100 }); glanz.firstChild.animate([{ transform: "translateX(-130%) skewX(-14deg)" }, { transform: "translateX(330%) skewX(-14deg)" }], { duration: 620, delay: 160, easing: "ease-in-out", fill: "backwards" });
     if (c.s === 3) { strahl.classList.add("frei"); strahl.style.opacity = 0; strahl.animate([{ opacity: .9, transform: `translate3d(${z.x - 240}px,${z.y - 240}px,0) scale(.5)` }, { opacity: .8, transform: `translate3d(${z.x - 240}px,${z.y - 240}px,0) scale(1) rotate(14deg)`, offset: .4 }, { opacity: 0, transform: `translate3d(${z.x - 240}px,${z.y - 240}px,0) scale(1.05) rotate(30deg)` }], { duration: 1200 }); } };
-  const nachbarn = (c, z, kraft) => { if (rm) return; screen.querySelectorAll(":is(.sa-raster,.sa-alle) [data-i]").forEach(e => { if (+e.dataset.i === c.i) return; const m = mitte(e), dx = m.x - z.x, dy = m.y - z.y, d = Math.hypot(dx, dy); if (d > 270 || !d) return; const f = kraft * 110 / d; e.animate([{ transform: "none" }, { transform: `translate(${dx / d * f}px,${dy / d * f}px)`, offset: .3 }, { transform: "none" }], { duration: 520, easing: "ease-out" }); }); };
+  const nachbarn = (c, z, kraft) => { if (rm) return; screen.querySelectorAll(".sa-alle [data-i]").forEach(e => { if (+e.dataset.i === c.i) return; const m = mitte(e), dx = m.x - z.x, dy = m.y - z.y, d = Math.hypot(dx, dy); if (d > 270 || !d) return; const f = kraft * 110 / d; e.animate([{ transform: "none" }, { transform: `translate(${dx / d * f}px,${dy / d * f}px)`, offset: .3 }, { transform: "none" }], { duration: 520, easing: "ease-out" }); }); };
   const insSaeckchen = async (c, e, r, v, key) => { /* e fliegt klein ins Säckchen r, der Zähler steigt bei der Ankunft */
     await lauf(700, p => { const z = sackZiel(r), t = saSanft(p), b = Math.sin(p * Math.PI); setze(e, saMix(v[0], z.x, t) + b * 20, saMix(v[1], z.y, t) - b * (c.d ? 60 : 8), saMix(v[2], .13, t), rm ? 0 : b * 20); });
     e.remove(); saFehlt[key]--; zeigeSaecke(); const z = sackZiel(r); hops(z.e); staub(z.x, z.y, 12, [SM_RC[r], "#ffffff"], 1.6);
@@ -424,7 +378,7 @@ function saEinsortieren(zug) {
     let p0 = platz(c); if (!p0) { c.fl.remove(); c.sch.remove(); delete saVor[c.k + c.i]; return; }
     if (c.d) { const z = mitte(p0); nachbarn(c, z, 3); hops(p0, .95); smKlang("flip"); c.sch.remove(); await insSaeckchen(c, c.fl, c.s, [z.x, z.y, z.w / SA_KB], sack(c)); return; }
     delete saVor[c.k + c.i]; const t = document.createElement("div"); t.innerHTML = SA[c.k].karte(c.i, c.s); const neu = t.firstElementChild; neu.querySelectorAll("img").forEach(b => b.loading = "eager"); p0.replaceWith(neu);
-    const g = gruppe(c), da = g.idx.filter(i => saStufe(c.k, i)).length, b = document.createElement("div"); b.innerHTML = saBalken(c.k, g.idx); [".sa-band", ".sa-leg"].forEach(s => { const e = screen.querySelector(s); if (e) e.replaceWith(b.querySelector(s)); }); const zahl = screen.querySelector(".sa-kopf>span"); if (zahl) { zahl.textContent = `${da} von ${g.idx.length}`; if (!c.v) hops(zahl, 1.25); }
+    const g = gruppe(c);
     { const e = screen.querySelector(`#saGr-${c.k + c.gi} .sm-gk>span`); if (e) { e.textContent = saZahl(c.k, g); if (!c.v) hops(e, 1.25); } }
     const z = mitte(neu); c.sch.remove(); smKlang("flip"); smVibr(c.s === 3 ? [40, 30, 70] : 20); if (c.s === 3) smKlang("gold"); else if (c.s === 2) smKlang("silber");
     rahmen(c, z); nachbarn(c, z, 10); staub(z.x, z.y, c.s === 3 ? 80 : c.s === 2 ? 44 : 24, farben(c), c.s === 3 ? 4.6 : 3); if (!rm) neu.animate([{ transform: "scale(1)" }, { transform: "scale(.93)", offset: .25 }, { transform: "scale(1.035)", offset: .6 }, { transform: "scale(1)" }], { duration: 360, easing: "ease-out" });
@@ -435,8 +389,8 @@ function saEinsortieren(zug) {
   (async () => {
     go(SA[l[0].k].ansicht); await anfang();
     for (let n = 0; n < l.length; n++) {
-      const c = l[n], key = c.k + c.gi; if (ende) return;
-      if (c.d && key !== offen) { /* doppelt und die Gruppe ist zu: kurz zeigen, dann ins Säckchen */ beschriften(c); nachruecken(n + 1); await heben(c, haltU()); await pause(180); schein.style.opacity = strahl.style.opacity = 0; c.sch.remove(); smKlang("flip"); await insSaeckchen(c, c.fl, c.s, [c.x, c.y, c.sc], sack(c)); continue; }
+      const c = l[n]; if (ende) return;
+      if (c.d) { /* doppelt: kurz zeigen, dann ins Säckchen */ beschriften(c); nachruecken(n + 1); await heben(c, haltU()); await pause(180); schein.style.opacity = strahl.style.opacity = 0; c.sch.remove(); smKlang("flip"); await insSaeckchen(c, c.fl, c.s, [c.x, c.y, c.sc], sack(c)); continue; }
       { /* 10.296: Die Karten liegen alle auf einer Seite, die Karte fliegt ohne Zwischenseite auf ihren Platz */
         if (current !== SA[c.k].ansicht) { go(SA[c.k].ansicht); if (!rm) screen.animate([{ transform: "translateX(40px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "ease-out" }); }
         beschriften(c); nachruecken(n + 1); const z = platz(c); await heben(c, haltU(), z ? rollen(z, zielY()) : null); await pause(200);
