@@ -112,6 +112,7 @@ function saAnsicht(k) {
     ${saKrugKarte(k)}
     <div class="sa-saecke" id="saLeiste">${saLeiste()}</div>
     ${bkLabelSym(SM_ALBUM_SVG, "Karten")}
+    ${rqZeile(k)}
     <div class="um text" id="saReiter" role="tablist" aria-label="Alben">${saReiter(k)}</div>
     ${saKacheln(k, gr)}`;
   wireGo(); saVerdrahten(k);
@@ -139,7 +140,7 @@ function saKartenWaehlen(raster, k, f) {
 }
 function saVerdrahten(k) {
   const klick = (id, f) => { const e = $(id); if (e) e.onclick = () => { if (saFliegt) return; SFX.tap(); f(); }; }, oeffnen = w => { const o = smKrugKaufen(w); if (o) smKrugBuehne(o, false); };
-  klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen"));
+  klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen")); klick("rqZeile", () => rqZeileTippen(k));
   screen.querySelectorAll("[data-album]").forEach(b => b.onclick = () => { if (saFliegt || b.dataset.album === k) return; SFX.tap(); go(SA[b.dataset.album].ansicht); });
   saKachelnVerdrahten(screen);
   saLeisteVerdrahten(k);
@@ -343,7 +344,7 @@ function saEinsortieren(zug) {
   const mitte = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
   const lage = (c, x, y, s, rz, ry, rx, hoehe) => { if (rm) rz = ry = rx = 0; c.x = x; c.y = y; c.sc = s; setze(c.fl, x, y, s, rz, ry, rx); setze(c.sch, x + hoehe * 8, y + 5 + hoehe * 28, s, rz); c.sch.style.opacity = .5 - hoehe * .15; };
   const karte = (k, i, s, rueck) => { const e = document.createElement("div"); e.className = "saf-k"; e.innerHTML = `<div>${SA[k].karte(i, s)}</div>${rueck ? `<div class="saf-rueck">${SA_KRUG.ruecken}</div>` : ""}`; e.querySelectorAll("img").forEach(b => b.loading = "eager"); return e; };
-  const zeigeSaecke = () => { saecke.innerHTML = saLeiste(); const e = $("saLeiste"); if (e) e.innerHTML = saLeiste(); };
+  const zeigeSaecke = () => { saecke.innerHTML = saLeiste(); const e = $("saLeiste"); if (e) e.innerHTML = saLeiste(); const z = $("rqZeile"); if (z) { z.outerHTML = rqZeile(SA.b.ansicht === current ? "b" : "p"); $("rqZeile").onclick = () => { if (saFliegt) return; SFX.tap(); rqZeileTippen(SA.b.ansicht === current ? "b" : "p"); }; } };
   const sackZiel = r => { const e = saecke.querySelector(`[data-sack="${r}"]`), m = mitte(e); return { e, x: m.x - m.w * .25, y: m.y }; };
   const hops = (e, von = 1.18) => { if (e && !rm) e.animate([{ transform: `scale(${von})` }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.3,1.6,.5,1)" }); };
   const kachel = c => screen.querySelector(`[data-gr="${c.k + c.gi}"]`), platz = c => screen.querySelector(`.sa-raster [data-i="${c.i}"]`), gruppe = c => SA[c.k].gruppen()[c.gi];
