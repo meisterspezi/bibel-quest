@@ -487,6 +487,7 @@ function vlZeige() {
       ${a.hilfe ? `<div class="vl-anfang" id="vlAnfang" hidden>${esc(hilfe)}</div>` : ""}`;
   }
   screen.innerHTML = `<div class="vl">${vlKopf()}${vlTitel(a)}<h2 class="vl-frage">${frage}</h2><div class="vl-inhalt">${inhalt}</div><div class="vl-fuss">${fuss}</div></div>`;
+  if (a.opts) quizPassen(); else quizEng(0); /* 10.292 */
   vlVerdrahten(a, verdeckt);
 }
 function vlVerdrahten(a, verdeckt) {
@@ -628,6 +629,7 @@ function vlUrteil(a, ok, loesung, html) {
   fuss.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
 }
 function vlEnde() {
+  quizEng(0);
   const { k, stufe, modus } = VL, eigen = istEigenVers(k), kurz = evKurz(k), s = lvStand(k), ohneLesen = VL.liste.filter((a, i) => i < VL.gesamt && a.typ !== "lesen").length;
   const quote = ohneLesen ? Math.round(Math.min(VL.ersteRichtig, ohneLesen) / ohneLesen * 100) : 100;
   const tage = s.tage.includes(dayNum(today())) ? s.tage : [...s.tage, dayNum(today())].slice(-40);
@@ -1922,7 +1924,7 @@ function go(name, arg) {
   VL = null; applyTheme(); clearTimers(); vorlesenStop(); lbUnsub.forEach(u => { try { u(); } catch (e) {} }); lbUnsub = [];
   if (!S.lbName && name !== "name" && name !== "recht") name = "name"; /* 10.113: Datenschutz auch ohne Namen lesbar */
   if (name !== current) lvAnsicht = null; /* 9.47: Startseite zeigt wieder den Vers des laufenden Monats */
-  if (!frischLaeuft) { clearTimeout(frisch.t); screen.style.minHeight = ""; window.scrollTo(0, 0); } /* 10.141 */
+  if (!frischLaeuft) { delete screen.dataset.eng; clearTimeout(frisch.t); screen.style.minHeight = ""; window.scrollTo(0, 0); } /* 10.141 */
   current = name; if (name === "home") homeTag = today(); document.body.classList.remove("spiel-laeuft");
   if (!frischLaeuft) try { weihDeko(false); } catch (e) {} /* 10.141: beim ruhigen Auffrischen läuft der Schnee weiter */ /* 9.61: Schnee nur dort, wo die Ansicht ihn einschaltet */
   tabbarSetzen(name); spielFarbe(BK_FARBE[document.body.dataset.tab]); arcSetzen(name); (VIEWS[name] || VIEWS.home)(arg); arcTafeln(); if (!frischLaeuft) seiteRein();
@@ -2772,8 +2774,8 @@ VIEWS.gap = (arg) => {
       <div class="opts" id="go">${shuffle([L.t, ...nah]).map(t => `<button class="opt" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`;
     if (!gapH) { /* 10.48: Liedtext und Antworten immer gleich hoch – über alle Lücken, verdeckt und aufgedeckt */
       const alleOffen = new Set(luecken.map(x => x.vi + "-" + x.li + "-" + x.si));
-      gapH = hoeheFest($("gapText"), luecken.flatMap(x => [LIED[x.vi].lines.map((_, li) => zeileHtml(x.vi, li, li === x.li ? x.si : -1, new Set())).join("<br>"), LIED[x.vi].lines.map((_, li) => zeileHtml(x.vi, li, -1, alleOffen)).join("<br>")]), true);
-      gapOpt = optsFest($("go"), alleTexte);
+      quizPassen(() => { gapH = hoeheFest($("gapText"), luecken.flatMap(x => [LIED[x.vi].lines.map((_, li) => zeileHtml(x.vi, li, li === x.li ? x.si : -1, new Set())).join("<br>"), LIED[x.vi].lines.map((_, li) => zeileHtml(x.vi, li, -1, alleOffen)).join("<br>")]), true);
+        gapOpt = optsFest($("go"), alleTexte); });
     } else { $("gapText").style.minHeight = gapH + "px"; if (gapOpt) $("go").style.setProperty("--opth", gapOpt + "px"); }
     wireGo();
     if ($("gapSingCb")) $("gapSingCb").onchange = e => { S.gapSing = e.target.checked; save(); };
@@ -2928,6 +2930,21 @@ function optsFest(box, texte) {
   if (h) box.style.setProperty("--opth", h + "px");
   return h;
 }
+/* 10.292 (MiDo): Alle Antworten sollen ohne Scrollen zu sehen sein – auf jedem Handy, auch mit langen Texten.
+   messen() legt die festen Höhen der Runde an. Passt die unterste Antwort nicht auf den Bildschirm, wird das Spiel Stufe für Stufe enger (data-eng 1 bis 6, index.html).
+   Die Stufe bleibt für die ganze Runde, damit nichts springt; go() und neue Runden setzen sie zurück. ab = Stufe, mit der begonnen wird. */
+const QUIZ_ENG = 6;
+function quizEng(n) { if (n) screen.dataset.eng = n; else delete screen.dataset.eng; }
+function quizPasst() {
+  const unten = Math.max(0, ...[...screen.querySelectorAll(".opt,.vl-opt,.bib-opt")].map(b => b.getBoundingClientRect().bottom)) + scrollY;
+  const leiste = document.querySelector(".tabbar"), r = leiste && leiste.getBoundingClientRect(); /* Fußleiste, falls sie gerade zu sehen ist */
+  return unten <= (r && r.height ? r.top : innerHeight - (parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0)) - 8; /* Rand unten = Navigationsleiste des Handys */
+}
+function quizPassen(messen, ab) {
+  let n = ab | 0; screen.classList.add("misst");
+  try { for (; ; n++) { quizEng(n); if (messen) messen(); if (n >= QUIZ_ENG || quizPasst()) break; } } catch (e) {}
+  screen.classList.remove("misst"); return n;
+}
 function playBlitz(scope) {
   const idx = []; ALL.forEach((x, i) => { if (i < ALL.length - 1 && (scope === "all" || (x.t === scope && ALL[i + 1].t === scope))) idx.push(i); });
   let time = 60, right = 0, wrong = 0, combo = 0, maxCombo = 0, xp = 0, cur = -1, lock = false, fest = false; const fehlerBuecher = []; const t0 = Date.now();
@@ -2946,7 +2963,7 @@ function playBlitz(scope) {
     let i; do { i = idx[Math.floor(Math.random() * idx.length)]; } while (idx.length > 1 && i === cur); cur = i; lock = false;
     $("bq").textContent = ALL[i].b; $("bm").textContent = GROUPS[ALL[i].gi].name;
     const o = $("bo"); o.innerHTML = ""; makeOpts(i).forEach(b => { const btn = document.createElement("button"); btn.className = "opt"; btn.textContent = b; btn.onclick = () => ans(btn, b); o.appendChild(btn); });
-    if (!fest) { fest = true; hoeheFest($("bq"), idx.map(j => ALL[j].b)); hoeheFest($("bm"), idx.map(j => GROUPS[ALL[j].gi].name)); optsFest(o, ALL.map(x => x.b)); } /* 10.48 */
+    if (!fest) { fest = true; quizPassen(() => { hoeheFest($("bq"), idx.map(j => ALL[j].b)); hoeheFest($("bm"), idx.map(j => GROUPS[ALL[j].gi].name)); optsFest(o, ALL.map(x => x.b)); }); } /* 10.48 */
   }
   function ans(btn, b) {
     if (lock) return; const correct = ALL[cur + 1].b;
@@ -3020,9 +3037,10 @@ function playChain(mode) {
     const o = $("co"); o.innerHTML = ""; (i < 0 ? optsStart(seq) : optsSeq(seq, i)).forEach(t => { const btn = document.createElement("button"); btn.className = "opt"; btn.textContent = t; btn.onclick = () => ans(btn, t); o.appendChild(btn); });
     if (!fest) { fest = true; /* 10.48: Frage-Zeilen und Antworten in der ganzen Kette gleich hoch – auch bei der Startfrage */
       const zeilen = (s, q, m) => `<div class="qsub">${esc(s)}</div><div class="q">${esc(q)}</div><div class="qsub">${esc(m)}</div>`;
-      hoeheFest($("cf"), [zeilen(KETTE_START[mode], "", K.info), ...seq.map(b => zeilen(K.rueck ? "Was steht davor?" : "Was kommt nach", ALL[b].b, `${ALL[b].t === "AT" ? "Altes" : "Neues"} Testament · ${GROUPS[ALL[b].gi].name}`))], true);
-      hoeheFest($("cc"), ["", "Altes Testament geschafft!"]);
-      optsFest(o, seq.map(b => ALL[b].b)); }
+      quizPassen(() => {
+        hoeheFest($("cf"), [zeilen(KETTE_START[mode], "", K.info), ...seq.map(b => zeilen(K.rueck ? "Was steht davor?" : "Was kommt nach", ALL[b].b, `${ALL[b].t === "AT" ? "Altes" : "Neues"} Testament · ${GROUPS[ALL[b].gi].name}`))], true);
+        hoeheFest($("cc"), ["", "Altes Testament geschafft!"]);
+        optsFest(o, seq.map(b => ALL[b].b)); }); }
   }
   function ans(btn, t) {
     if (lock) return; const correct = ALL[seq[i + 1]].b;
@@ -3153,8 +3171,8 @@ function playThemenKette(id) {
     $("tkz").innerHTML = tkZeitleiste(id, i, i + 1, neuAuf); neuAuf = -1;
     const o = $("co"); o.innerHTML = ""; opts().forEach(t => { const btn = document.createElement("button"); btn.className = "opt"; btn.textContent = t; btn.onclick = () => ans(btn, t); o.appendChild(btn); });
     if (!fest) { fest = true; /* 10.48: Frage und Antworten in der ganzen Kette gleich hoch */
-      hoeheFest($("cs"), [K.name, K.frage]); hoeheFest($("cq"), [K.start, ...seq.map(x => x.t)]); hoeheFest($("cm"), [K.info, ...seq.map((x, j) => `${K.sub(j)} · ${x.r}`)]);
-      optsFest(o, seq.map(x => x.t)); }
+      quizPassen(() => { hoeheFest($("cs"), [K.name, K.frage]); hoeheFest($("cq"), [K.start, ...seq.map(x => x.t)]); hoeheFest($("cm"), [K.info, ...seq.map((x, j) => `${K.sub(j)} · ${x.r}`)]);
+        optsFest(o, seq.map(x => x.t)); }); }
   }
   function ans(btn, t) {
     if (lock) return; const correct = seq[i + 1].t;
@@ -5575,7 +5593,7 @@ function duZeige() {
   const frBei = i => tk ? (i === 0 ? `<div class="du-frage-buch tk"><span class="qsub">${esc(tk.name)}</span><b class="du-buch">${esc(tk.start)}</b><span class="qsub">${esc(tk.info)}</span></div>`
     : `<div class="du-frage-buch tk"><span class="qsub">${esc(tk.frage)}</span><b class="du-buch">${esc(tk.items[i - 1].t)}</b><span class="qsub">${esc(tk.sub(i - 1))} · ${esc(tk.items[i - 1].r)}</span></div>`) : duFrageHtml(D.fragen[i]);
   const frHtml = frBei(D.i);
-  if (!D.mass) duMass(D, frBei); /* 9.65: Frage-Block und Antworten in der ganzen Runde gleich hoch – 10.48: auch bei Ketten, Themen-Ketten und Blitz */
+  const zeichnen = () => { /* 9.65: Frage-Block und Antworten in der ganzen Runde gleich hoch – 10.48: auch bei Ketten, Themen-Ketten und Blitz */
   const fortschritt = blitz ? (DU_BLITZ_SEK - D.rest) / DU_BLITZ_SEK : D.i / D.fragen.length;
   const titel = blitz ? `Blitz · <span id="duSek">${Math.ceil(D.rest)} s</span>`
     : tk ? `${esc(DU_TYPEN["kette-" + D.k].name)} · ${D.i + 1}/${D.fragen.length}`
@@ -5588,7 +5606,8 @@ function duZeige() {
     ${tk ? `<div class="du-tkz" id="duTkz">${tkZeitleiste(D.k, D.i - 1, D.i, -1)}</div>` : ""}
     ${D.mass ? `<div class="du-fr" style="min-height:${D.mass.top}px">${frHtml}</div>` : frHtml}
     <div class="vl-wahl ${f.lang ? "" : "du-kurz"} ${f.buch || f.start ? "du-buecher" : ""}"${D.mass ? ` style="--oh:${D.mass.opt}px"` : ""}>${f.opts.map((o, j) => `<button class="vl-opt" data-o="${j}">${esc(o)}</button>`).join("")}</div>
-  </div>`;
+  </div>`; };
+  if (!D.mass) quizPassen(() => { duMass(D, frBei); zeichnen(); }); else zeichnen(); /* 10.292 */
   /* 10.277: Balkendauer mit !important – „Bewegung reduzieren“ (iPhone) kürzt sonst alle Animationen, der Zeitbalken wäre sofort leer */
   const start = performance.now(); let fertig = false;
   const antworten = (j, el) => {
@@ -5604,7 +5623,7 @@ function duZeige() {
     } else {
       D.f++; D.folge = 0; SFX.wrong(); vibrate([40, 30, 40]);
       if (blitz) { D.rest = Math.max(0, D.rest - 3); shakeScreen(); }
-      else if (j == null) toast(`${svg("sun", "var(--muted)")}<div>Zeit ist um!</div>`);
+      else if (j == null) toast(`${svg("sun", "var(--muted)")}<div>Zeit ist um!</div>`, "oben"); /* 10.292: oben, damit die richtige Antwort frei bleibt */
       if (kette) D.aus = true;
     }
     const pk = screen.querySelector(".du-punkte"); if (pk) pk.textContent = D.p;
@@ -5654,6 +5673,7 @@ function duXpWert(D, ziele) {
   return Math.max(1, roh);
 }
 async function duEnde() {
+  quizEng(0);
   const D = duSpiel, L = window.LB, n = D.art === "blitz" ? Math.max(1, D.r + D.f) : D.fragen.length;
   const erg = { p: D.p, r: D.r, n };
   let xp = 0;
@@ -5861,7 +5881,7 @@ function bibLeiterZeigen(G, dauer) {
 }
 /* 9.65: Misst vorab alle 15 Fragen der Runde (unsichtbar) und liefert eine einheitliche Anordnung (lang = eine Spalte) sowie die größte Höhe von Frage-Box und Antwort-Knopf */
 function bibMass(G) {
-  const m = { lang: !!G.ed || G.fragen.some(f => f.opts.some(o => o.length > 22)), box: G.ed ? 142 : 0, opt: 52 }; /* 10.275: Sondereditionen immer eine Spalte und gleich großer Block */
+  const m = { lang: !!G.ed || G.fragen.some(f => f.opts.some(o => o.length > 22)), box: G.ed ? (screen.dataset.eng ? 96 : 142) : 0, opt: screen.dataset.eng ? 44 : 52 }; /* 10.275: Sondereditionen immer eine Spalte und gleich großer Block */
   try {
     const t = document.createElement("div"); t.className = "vl bib" + (G.ed ? " fb" : ""); t.setAttribute("aria-hidden", "true"); t.style.cssText = "height:0;overflow:hidden;visibility:hidden;pointer-events:none";
     screen.appendChild(t);
@@ -5879,26 +5899,26 @@ function bibZeige(G) {
   if (G.modus === "duell" && (current !== "duell" || duSpiel !== G)) return;
   if (G.modus !== "duell" && current !== "biblionaer") return;
   const f = G.fragen[G.i], halb = G.halbBei === G.i;
-  if (!G.mass) bibMass(G); /* 9.65: Rahmen und Antworten gleich hoch in der ganzen Runde – die vier Antworten bleiben an derselben Stelle */
-  const lang = G.mass.lang;
+  const neuMass = !G.mass; /* 9.65: Rahmen und Antworten gleich hoch in der ganzen Runde – die vier Antworten bleiben an derselben Stelle */
   if (G.gemerkt !== G.i) { G.gemerkt = G.i; bibGesMerken(f); } /* 9.63: Fragenverlauf */
   edDeko(G.ed || null); /* 9.61/9.64: Runden einer Sonderedition spielen in deren Stimmung */
   const titel = G.modus === "duell" ? `${G.ed ? edAdj(G.ed) + "-Duell" : "Duell"} gegen ${esc(G.gegner)}` : G.modus === "woche" ? `Biblionär der Woche · ${weekKey().split("-W")[1]}. KW` : G.modus === "edwoche" ? `${edAdj(G.ed)}-Biblionär · ${edRundeName(G.ed, G.edR)}` : G.ed ? `${edAdj(G.ed)}-Biblionär` : "Biblionär";
-  screen.innerHTML = `<div class="vl bib${G.ed ? " fb fb-" + G.ed : ""}">${G.ed ? edBuehne(G.ed) : ""}
+  const zeichnen = () => { screen.innerHTML = `<div class="vl bib${G.ed ? " fb fb-" + G.ed : ""}">${G.ed ? edBuehne(G.ed) : ""}
     <div class="vl-kopf"><button class="vl-x" id="bibX" aria-label="Spiel abbrechen">${svg("back")}</button>
       <button class="bib-leiste" id="bibLeiter" aria-label="Gewinnleiter ansehen"><span>Frage ${G.i + 1}/15</span><b>${pkt(BIB_LEITER[G.i])}</b></button></div>
     ${G.ed ? "" : `<span class="vl-titel bib-titel">${edLogo(G.ed)} ${titel}</span>`}
     <div class="bib-stand"><span>${G.gewonnen ? `Erreicht <b>${pkt(G.gewonnen)}</b>` : "Noch keine Punkte"}</span>${G.ed && G.modus !== "solo" ? `<b class="fb-wer">${G.modus === "duell" ? "gegen " + esc(G.gegner) : G.modus === "edwoche" ? edRundeName(G.ed, G.edR) : "Wochenrunde"}</b>` : ""}<span>Sicher <b>${pkt(bibGesichert(G.i))}</b></span></div>
     <div class="du-zeit bib-zeit"><i id="bibZeit" style="animation-duration:${BIB_SEK}s!important"></i></div>
     <div class="bib-frage-box st${f.st}${G.ed ? fbFrage(f.f) : ""}" style="min-height:${G.mass.box}px"><span class="bib-thema">${esc(f.thema)}</span><h2 class="bib-frage">${esc(f.f)}</h2></div>
-    <div class="bib-antw ${lang ? "lang" : ""}" style="--oh:${G.mass.opt}px">${f.opts.map((o, j) => `<button class="bib-opt${G.ed ? fbAntw(o) : ""}" data-o="${j}" ${halb && f.weg.includes(o) ? 'disabled data-weg="1"' : ""}><i>${"ABCD"[j]}</i><span>${halb && f.weg.includes(o) ? "" : esc(o)}</span></button>`).join("")}</div>
+    <div class="bib-antw ${G.mass.lang ? "lang" : ""}" style="--oh:${G.mass.opt}px">${f.opts.map((o, j) => `<button class="bib-opt${G.ed ? fbAntw(o) : ""}" data-o="${j}" ${halb && f.weg.includes(o) ? 'disabled data-weg="1"' : ""}><i>${"ABCD"[j]}</i><span>${halb && f.weg.includes(o) ? "" : esc(o)}</span></button>`).join("")}</div>
     <div class="bib-hilfe" id="bibHilfe" aria-live="polite">${G.hilfe || ""}</div>
     <div class="bib-joker" role="group" aria-label="Joker">
       <button data-j="halb" ${G.joker.halb ? "disabled" : ""}><b>50:50</b><span>2 falsche weg</span></button>
       <button data-j="gemeinde" ${G.joker.gemeinde ? "disabled" : ""}>${svg("people")}<span>Gemeinde</span></button>
       <button data-j="tel" ${G.joker.tel ? "disabled" : ""}>${svg("telefon")}<span>Telefon</span></button></div>
     ${G.i >= 1 ? `<button class="btn ghost bib-raus" id="bibRaus">Aussteigen mit ${pkt(G.gewonnen)} Punkten</button>` : `<p class="small muted bib-tipp">Tipp: Jeder Joker hilft einmal pro Spiel.</p>`}
-  </div>`;
+  </div>`; };
+  if (neuMass) quizPassen(() => { bibMass(G); zeichnen(); }); else zeichnen(); /* 10.292 */
   let fertig = false, pausiert = false, zeitRest = BIB_SEK * 1000, zeitAb = performance.now();
   let zeit = setTimeout(() => antworten(null, null), zeitRest); timers.push(zeit);
   /* Während des Telefonats (Kontaktwahl und Gespräch) steht die Uhr */
@@ -6002,6 +6022,7 @@ function bibErgebnis(G, punkte) {
   if (G.modus === "edwoche") setTimeout(() => lbSync(true), 600); /* 10.108: gleich in die Rangliste der Runde */
 }
 function bibEnde(G, punkte) {
+  quizEng(0);
   bibErgebnis(G, punkte);
   const grund = G.fertigGrund, million = grund === "biblionaer", woche = G.modus === "woche", adv = G.modus === "edwoche";
   if (!woche && !adv && !G.wdh) G.wdh = spielWdh("bib-solo");
