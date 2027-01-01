@@ -301,7 +301,9 @@ function saGoldsackZeigen() {
 
 /* ---------- Einsortieren (10.261, MiDos Wahl „Kachel öffnet sich“): Die Karte schwebt über den Kacheln, ihre Kachel leuchtet und wird zur Seite der Gruppe,
    dann landet die Karte genau auf ihrem Platz. Die abgelöste Karte rutscht hervor und wandert ins Säckchen. Zuerst die Bücher, dann die Personen.
-   Doppelte tippen ihren Platz an, wenn die Gruppe gerade offen ist, sonst fliegen sie direkt ins Säckchen. Plätze werden in jedem Bild neu gemessen. ---------- */
+   Doppelte tippen ihren Platz an, wenn die Gruppe gerade offen ist, sonst fliegen sie direkt ins Säckchen. Plätze werden in jedem Bild neu gemessen.
+   10.291 (MiDo 1.1.2027): Mit „Bewegung reduzieren“ (rm) sprang die Karte sofort auf ihren Platz, die Seite der Gruppe war nur 0,2 Sekunden zu sehen. Jetzt gleitet sie auch dort
+   in Ruhe bis auf ihren Platz, nur ohne Drehen, Zoom der Kachel, Ringe und Wackeln. ---------- */
 const SA_KB = 122, SA_KH = 171; /* Grundmaß der fliegenden Karte */
 const saMix = (a, b, x) => a + (b - a) * x, saGrenze = (x, a, b) => Math.min(b, Math.max(a, x)), saTeilZeit = (x, a, b) => saGrenze((x - a) / (b - a), 0, 1);
 const saSanft = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, saRaus = x => 1 - Math.pow(1 - x, 3), saWelle = x => .5 - Math.cos(Math.PI * x) / 2;
@@ -325,7 +327,7 @@ function saEinsortieren(zug) {
     toast(`${SM_ALBUM_SVG}<div><b>Ins Album sortiert</b><div class="small muted">${smZugText(zug)}</div></div>`); saGruppenPruefen(); smHud(0); };
   q(".saf-weg").onclick = () => { SFX.tap(); abschluss(); };
   /* Bewegung über ms, f bekommt 0–1. Nach „Überspringen“ endet jede Bewegung sofort, der Ablauf geht dann nicht weiter */
-  const lauf = (ms, f) => new Promise(fertig => { if (rm || ms <= 0) { f(1); fertig(); return; } let t0 = 0;
+  const lauf = (ms, f) => new Promise(fertig => { if (ms <= 0) { f(1); fertig(); return; } let t0 = 0;
     const bild = t => { if (ende) return; if (!["album", "personen", "albumgruppe"].includes(current)) { abschluss(); return; } t0 = t0 || t; const p = Math.min(1, (t - t0) / ms); f(p); if (p < 1) requestAnimationFrame(bild); else fertig(); }; requestAnimationFrame(bild); });
   const pause = ms => new Promise(f => setTimeout(() => { if (!ende) f(); }, ms));
 
@@ -339,7 +341,7 @@ function saEinsortieren(zug) {
 
   const setze = (e, x, y, s, rz = 0, ry = 0, rx = 0) => { e.style.transform = `translate3d(${x - SA_KB / 2}px,${y - SA_KH / 2}px,0) scale(${s}) rotateZ(${rz}deg) rotateX(${rx}deg) rotateY(${ry}deg)`; };
   const mitte = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
-  const lage = (c, x, y, s, rz, ry, rx, hoehe) => { c.x = x; c.y = y; c.sc = s; setze(c.fl, x, y, s, rz, ry, rx); setze(c.sch, x + hoehe * 8, y + 5 + hoehe * 28, s, rz); c.sch.style.opacity = .5 - hoehe * .15; };
+  const lage = (c, x, y, s, rz, ry, rx, hoehe) => { if (rm) rz = ry = rx = 0; c.x = x; c.y = y; c.sc = s; setze(c.fl, x, y, s, rz, ry, rx); setze(c.sch, x + hoehe * 8, y + 5 + hoehe * 28, s, rz); c.sch.style.opacity = .5 - hoehe * .15; };
   const karte = (k, i, s, rueck) => { const e = document.createElement("div"); e.className = "saf-k"; e.innerHTML = `<div>${SA[k].karte(i, s)}</div>${rueck ? `<div class="saf-rueck">${SA_KRUG.ruecken}</div>` : ""}`; e.querySelectorAll("img").forEach(b => b.loading = "eager"); return e; };
   const zeigeSaecke = () => { saecke.innerHTML = saLeiste(); const e = $("saLeiste"); if (e) e.innerHTML = saLeiste(); };
   const sackZiel = r => { const e = saecke.querySelector(`[data-sack="${r}"]`), m = mitte(e); return { e, x: m.x - m.w * .25, y: m.y }; };
@@ -359,34 +361,34 @@ function saEinsortieren(zug) {
 
   const beschriften = c => { const g = gruppe(c); text.style.setProperty("--c", SM_RC[c.s]); text.innerHTML = `<b>${esc(SA[c.k].titel(c.i))}</b><small>${c.d ? `doppelt, ab in${c.s < SM_MAX ? "s Säckchen" : " den Goldsack"}` : `${g.n} · ${c.v ? `${SM_STUFE[c.v]} wird ${SM_STUFE[c.s]}` : `neu in ${SM_STUFE[c.s]}`}`}</small>`; if (!rm) text.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" }); };
   const leuchten = (c, x, y, an) => { schein.style.background = `radial-gradient(circle,${SM_RC[c.s]}b8,${SM_RC[c.s]}30 42%,#0000 68%)`; schein.style.transform = `translate3d(${x - 170}px,${y - 170}px,0)`; schein.style.opacity = an * (c.s === 3 ? .95 : .6);
-    if (c.s === 3) { strahl.classList.remove("frei"); strahl.style.opacity = an * .8; strahl.style.transform = `translate3d(${x - 240}px,${y - 240}px,0) rotate(${performance.now() / 45 % 360}deg)`; } };
+    if (c.s === 3 && !rm) { strahl.classList.remove("frei"); strahl.style.opacity = an * .8; strahl.style.transform = `translate3d(${x - 240}px,${y - 240}px,0) rotate(${performance.now() / 45 % 360}deg)`; } };
   /* Karte vom Stapel hochheben und dabei umdrehen */
   const heben = (c, ziel, rollF) => { const [zx, zy, zs] = ziel, v = [c.x, c.y, c.sc]; c.fl.style.zIndex = 40; c.sch.style.zIndex = 29; smKlang("flip");
-    return lauf(620, p => { const e = saRaus(p); if (rollF) rollF(saSanft(p)); lage(c, saMix(v[0], zx, e), saMix(v[1], zy, e) - Math.sin(e * Math.PI) * 26, saMix(v[2], zs, saFeder(p)), -8 * (1 - e), -200 * (1 - e), 0, e); leuchten(c, c.x, c.y, saTeilZeit(p, .3, 1)); }); };
+    return lauf(620, p => { const e = saRaus(p); if (rollF) rollF(saSanft(p)); lage(c, saMix(v[0], zx, e), saMix(v[1], zy, e) - Math.sin(e * Math.PI) * 26, saMix(v[2], zs, rm ? e : saFeder(p)), -8 * (1 - e), -200 * (1 - e), 0, e); leuchten(c, c.x, c.y, saTeilZeit(p, .3, 1)); }); };
 
   /* Das Tor: das Bild der Kachel wächst von ihrem Platz über die ganze Fläche (t = 0–1) */
   const torSetzen = (r, t) => { const gr = Math.max(W, H - oben) * 1.12, s = saMix(r.w / gr, 1, t), x = saMix(r.x, mitteX, t), y = saMix(r.y, oben + (H - oben) / 2, t) - oben; torB.style.width = torB.style.height = gr + "px"; torB.style.borderRadius = 13 / (r.w / gr) * (1 - t * .75) + "px"; torB.style.transform = `translate3d(${x - gr / 2}px,${y - gr / 2}px,0) scale(${s})`; };
   const oeffnen = async c => {
     const key = c.k + c.gi, k = kachel(c), h = haltU(); let r = mitte(k); torB.src = k.querySelector("img").src;
-    const v = [c.x, c.y, c.sc]; tor.style.opacity = 1; smKlang("plopp");
+    const v = [c.x, c.y, c.sc]; tor.style.opacity = rm ? 0 : 1; smKlang("plopp");
     const mit = p => { const e = saSanft(p); lage(c, saMix(v[0], h[0], e), saMix(v[1], h[1], e), saMix(v[2], h[2], e), 0, Math.sin(e * Math.PI) * -14, 0, 1); leuchten(c, c.x, c.y, 1); };
-    if (!rm) await lauf(430, p => { torSetzen(r, saSanft(p)); screen.style.opacity = 1 - saTeilZeit(p, .25, .8); mit(p * .6); });
+    await lauf(430, p => { if (!rm) torSetzen(r, saSanft(p)); screen.style.opacity = 1 - saTeilZeit(p, .25, .8); mit(p * .6); });
     go("albumgruppe", key); offen = key; const z = platz(c); if (z) rollen(z, zielY())(1); if (!rm) screen.animate([{ transform: "scale(.94)" }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.2,.8,.3,1)" });
-    screen.style.opacity = ""; await lauf(300, p => { tor.style.opacity = 1 - saWelle(p); mit(.6 + p * .4); }); tor.style.opacity = 0;
+    if (!rm) screen.style.opacity = ""; await lauf(300, p => { if (rm) screen.style.opacity = p; else tor.style.opacity = 1 - saWelle(p); mit(.6 + p * .4); }); tor.style.opacity = 0; screen.style.opacity = "";
   };
   const schliessen = async () => {
     const c = l.find(x => x.k + x.gi === offen); if (!c) return; const g = gruppe(c); torB.src = `personen/klein/${g.bild}.webp`; try { await Promise.race([torB.decode(), new Promise(f => setTimeout(f, 300))]); } catch (e) {} if (ende) return;
-    torSetzen({ x: 0, y: 0, w: 100, h: 100 }, 1); await lauf(170, p => { tor.style.opacity = p; });
+    torSetzen({ x: 0, y: 0, w: 100, h: 100 }, 1); await lauf(170, p => { if (rm) screen.style.opacity = 1 - p; else tor.style.opacity = p; });
     go(SA[c.k].ansicht); offen = ""; const k = kachel(c); rollen(k, kachelY())(1);
-    if (!rm) { screen.style.opacity = 0; await lauf(400, p => { torSetzen(mitte(k), 1 - saSanft(p)); screen.style.opacity = saTeilZeit(p, .3, .8); }); } screen.style.opacity = ""; tor.style.opacity = 0; hops(k.closest(".sa-kw"), 1.1);
+    { screen.style.opacity = 0; await lauf(400, p => { if (!rm) torSetzen(mitte(k), 1 - saSanft(p)); screen.style.opacity = saTeilZeit(p, .3, .8); }); } screen.style.opacity = ""; tor.style.opacity = 0; hops(k.closest(".sa-kw"), 1.1);
   };
   const kachelY = () => oben + (unten - oben) * .74, zielY = () => oben + (unten - oben) * .36;
 
   /* Flug im Bogen auf den Platz: Anlauf, Schweben, zuletzt drückt sich die Karte hinein */
   const flug = async (c, zielF, ms) => {
-    const v = [c.x, c.y, c.sc]; let z = zielF(), qx = v[0], qy = v[1]; if (!z) return; const seite = z.x < W / 2 ? 60 : -60, spurAn = !rm;
+    const v = [c.x, c.y, c.sc]; let z = zielF(), qx = v[0], qy = v[1]; if (!z) return; const seite = rm ? 0 : z.x < W / 2 ? 60 : -60, spurAn = !rm;
     spur.forEach(e => { e.style.background = `radial-gradient(circle,${SM_RC[c.s]}cc,${SM_RC[c.s]}00 70%)`; }); const weg = [];
-    await lauf(ms, p => { z = zielF() || z; const t = saWelle(p), u = 1 - t, cx = saMix(v[0], z.x, .35) + seite, cy = Math.max(oben + 40, Math.min(v[1], z.y) - 95), x = u * u * v[0] + 2 * u * t * cx + t * t * z.x, y = u * u * v[1] + 2 * u * t * cy + t * t * z.y, w = z.w / SA_KB, druck = saTeilZeit(p, .82, 1);
+    await lauf(ms, p => { z = zielF() || z; const t = saWelle(p), u = 1 - t, cx = saMix(v[0], z.x, .35) + seite, cy = rm ? saMix(v[1], z.y, .5) : Math.max(oben + 40, Math.min(v[1], z.y) - 95), x = u * u * v[0] + 2 * u * t * cx + t * t * z.x, y = u * u * v[1] + 2 * u * t * cy + t * t * z.y, w = z.w / SA_KB, druck = saTeilZeit(p, .82, 1);
       const s = saMix(saMix(v[2], w * 1.2, saRaus(saTeilZeit(p, 0, .85))), w, druck * druck * druck), rz = saGrenze((x - qx) * 2.2, -16, 16) * (1 - druck), rx = saGrenze((qy - y) * 2.4, -24, 24) * (1 - druck); qx = x; qy = y;
       lage(c, x, y, s, rz, Math.sin(t * Math.PI) * 18, rx, 1 - t * t * t); leuchten(c, x, y, 1 - saTeilZeit(p, .4, 1));
       if (spurAn) { weg.unshift([x, y, s]); spur.forEach((e, n) => { const a = weg[Math.min(weg.length - 1, 4 + n * 4)]; e.style.opacity = Math.sin(p * Math.PI) * (.55 - n * .13); e.style.transform = `translate3d(${a[0] - 70}px,${a[1] - 70}px,0) scale(${a[2] * (1 - n * .2)})`; }); if (p > .08 && p < .9) staub(x + (Math.random() - .5) * 70 * s, y + (Math.random() - .5) * 90 * s, 1, farben(c), .7); }
@@ -399,7 +401,7 @@ function saEinsortieren(zug) {
     if (c.s === 3) { strahl.classList.add("frei"); strahl.style.opacity = 0; strahl.animate([{ opacity: .9, transform: `translate3d(${z.x - 240}px,${z.y - 240}px,0) scale(.5)` }, { opacity: .8, transform: `translate3d(${z.x - 240}px,${z.y - 240}px,0) scale(1) rotate(14deg)`, offset: .4 }, { opacity: 0, transform: `translate3d(${z.x - 240}px,${z.y - 240}px,0) scale(1.05) rotate(30deg)` }], { duration: 1200 }); } };
   const nachbarn = (c, z, kraft) => { if (rm) return; screen.querySelectorAll(".sa-raster [data-i]").forEach(e => { if (+e.dataset.i === c.i) return; const m = mitte(e), dx = m.x - z.x, dy = m.y - z.y, d = Math.hypot(dx, dy); if (d > 270 || !d) return; const f = kraft * 110 / d; e.animate([{ transform: "none" }, { transform: `translate(${dx / d * f}px,${dy / d * f}px)`, offset: .3 }, { transform: "none" }], { duration: 520, easing: "ease-out" }); }); };
   const insSaeckchen = async (c, e, r, v, key) => { /* e fliegt klein ins Säckchen r, der Zähler steigt bei der Ankunft */
-    await lauf(700, p => { const z = sackZiel(r), t = saSanft(p), b = Math.sin(p * Math.PI); setze(e, saMix(v[0], z.x, t) + b * 20, saMix(v[1], z.y, t) - b * (c.d ? 60 : 8), saMix(v[2], .13, t), b * 20); });
+    await lauf(700, p => { const z = sackZiel(r), t = saSanft(p), b = Math.sin(p * Math.PI); setze(e, saMix(v[0], z.x, t) + b * 20, saMix(v[1], z.y, t) - b * (c.d ? 60 : 8), saMix(v[2], .13, t), rm ? 0 : b * 20); });
     e.remove(); saFehlt[key]--; zeigeSaecke(); const z = sackZiel(r); hops(z.e); staub(z.x, z.y, 12, [SM_RC[r], "#ffffff"], 1.6);
   };
   const landen = async c => {
@@ -409,25 +411,25 @@ function saEinsortieren(zug) {
     const g = gruppe(c), da = g.idx.filter(i => saStufe(c.k, i)).length, b = document.createElement("div"); b.innerHTML = saBalken(c.k, g.idx); [".sa-band", ".sa-leg"].forEach(s => { const e = screen.querySelector(s); if (e) e.replaceWith(b.querySelector(s)); }); const zahl = screen.querySelector(".sa-kopf>span"); if (zahl) { zahl.textContent = `${da} von ${g.idx.length}`; if (!c.v) hops(zahl, 1.25); }
     const z = mitte(neu); c.sch.remove(); smKlang("flip"); smVibr(c.s === 3 ? [40, 30, 70] : 20); if (c.s === 3) smKlang("gold"); else if (c.s === 2) smKlang("silber");
     rahmen(c, z); nachbarn(c, z, 10); staub(z.x, z.y, c.s === 3 ? 80 : c.s === 2 ? 44 : 24, farben(c), c.s === 3 ? 4.6 : 3); if (!rm) neu.animate([{ transform: "scale(1)" }, { transform: "scale(.93)", offset: .25 }, { transform: "scale(1.035)", offset: .6 }, { transform: "scale(1)" }], { duration: 360, easing: "ease-out" });
-    if (c.a) { /* die alte Karte liegt unter der neuen und rutscht hervor */ const alt = karte(c.k, c.i, c.v); alt.style.zIndex = 35; ov.appendChild(alt); setze(alt, z.x, z.y, z.w / SA_KB); setTimeout(() => c.fl.remove(), rm ? 0 : 420); await pause(rm ? 0 : 140); await insSaeckchen(c, alt, c.v, [z.x, z.y, z.w / SA_KB], c.k + c.v); }
-    else { c.fl.remove(); await pause(rm ? 500 : c.s === 3 ? 900 : 650); }
+    if (c.a) { /* die alte Karte liegt unter der neuen und rutscht hervor */ const alt = karte(c.k, c.i, c.v); alt.style.zIndex = 35; ov.appendChild(alt); setze(alt, z.x, z.y, z.w / SA_KB); setTimeout(() => c.fl.remove(), 420); await pause(140); await insSaeckchen(c, alt, c.v, [z.x, z.y, z.w / SA_KB], c.k + c.v); }
+    else { c.fl.remove(); await pause(c.s === 3 ? 900 : 650); }
   };
 
   (async () => {
     go(SA[l[0].k].ansicht); await anfang();
     for (let n = 0; n < l.length; n++) {
       const c = l[n], key = c.k + c.gi; if (ende) return;
-      if (c.d && key !== offen) { /* doppelt und die Gruppe ist zu: kurz zeigen, dann ins Säckchen */ beschriften(c); nachruecken(n + 1); await heben(c, haltU()); await pause(rm ? 400 : 180); schein.style.opacity = strahl.style.opacity = 0; c.sch.remove(); smKlang("flip"); await insSaeckchen(c, c.fl, c.s, [c.x, c.y, c.sc], sack(c)); continue; }
+      if (c.d && key !== offen) { /* doppelt und die Gruppe ist zu: kurz zeigen, dann ins Säckchen */ beschriften(c); nachruecken(n + 1); await heben(c, haltU()); await pause(180); schein.style.opacity = strahl.style.opacity = 0; c.sch.remove(); smKlang("flip"); await insSaeckchen(c, c.fl, c.s, [c.x, c.y, c.sc], sack(c)); continue; }
       if (key !== offen) {
         if (offen) await schliessen(); if (current !== SA[c.k].ansicht) { go(SA[c.k].ansicht); if (!rm) screen.animate([{ transform: "translateX(40px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "ease-out" }); }
         const k = kachel(c); beschriften(c); nachruecken(n + 1); if (!k) { c.fl.remove(); c.sch.remove(); delete saVor[c.k + c.i]; continue; }
         const rf = rollen(k, kachelY()), kr = mitte(k), nachher = saGrenze(scrollY + kr.y - kachelY(), 0, Math.max(0, document.documentElement.scrollHeight - innerHeight)), ky = kr.y - (nachher - scrollY), s0 = Math.min(S1, 1.1), y0 = Math.max(oben + SA_KH * s0 / 2 + 2, ky - kr.h / 2 - 12 - SA_KH * s0 / 2);
-        await heben(c, [mitteX, y0, s0], rf); k.classList.add("sa-ziel"); await pause(rm ? 250 : 420); await oeffnen(c);
+        await heben(c, [mitteX, y0, s0], rf); k.classList.add("sa-ziel"); await pause(420); await oeffnen(c);
       } else { beschriften(c); nachruecken(n + 1); await heben(c, haltU(), rollen(platz(c), zielY())); }
-      const ziel = platz(c); if (ziel) { ziel.classList.add("sa-platz"); ziel.style.setProperty("--zc", SM_RC[c.s]); } await pause(rm ? 150 : 200);
+      const ziel = platz(c); if (ziel) { ziel.classList.add("sa-platz"); ziel.style.setProperty("--zc", SM_RC[c.s]); } await pause(200);
       await flug(c, () => { const e = platz(c); return e ? mitte(e) : null; }, 820); if (ziel) ziel.classList.remove("sa-platz"); await landen(c);
     }
-    await pause(rm ? 300 : 260); if (offen) await schliessen(); await pause(rm ? 0 : 350); abschluss();
+    await pause(260); if (offen) await schliessen(); await pause(350); abschluss();
   })().catch(e => { abschluss(); throw e; });
 }
 try { smHud(0); } catch (e) {} /* der rote Punkt und der Weg zum Album kennen jetzt die gemischten Krüge */
