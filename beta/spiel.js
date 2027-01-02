@@ -1434,7 +1434,7 @@ async function xqAbgleichen(manuell) {
    Ergebnis { uid, drin: true|false|null, neu } – null = Profil nicht lesbar. */
 async function xqGeraetPruefen() {
   const L = window.LB, g = { uid: (L && L.uid) || "", drin: null, neu: false };
-  try { const e = L && L.holeSpieler ? await L.holeSpieler(S.pid) : null;
+  try { const e = L && L.holeSpieler ? await (L.holeSpielerServer || L.holeSpieler)(S.pid) : null;
     if (e) g.drin = Array.isArray(e.owners) ? e.owners.includes(g.uid) : S.pid === g.uid; } catch (e) {}
   if (g.drin === false) { try { g.neu = !!(await geraetNeuVerbinden("")); } catch (e) {} }
   return g;
@@ -3715,7 +3715,7 @@ function geraetNeuVerbinden(was) {
   if (neuVerbindenLaeuft) return neuVerbindenLaeuft;
   neuVerbindenLaeuft = (async () => {
     const kenn = L.uid, wer = `Spieler ${S.lbName || "?"}, Profil ${pid}, Gerät ${kenn}, Version ${APP_VERSION}`;
-    let e = null; try { e = await L.holeSpieler(pid); } catch (x) {}
+    let e = null; try { e = await (L.holeSpielerServer || L.holeSpieler)(pid); } catch (x) { return false; } /* 10.309: ohne Verbindung nichts behaupten, später erneut prüfen */
     if (!e) { postkastenMelden("datenbank", `${was || "Prüfung"}: Profil nicht gefunden – ${wer}.`, "nv-weg-" + pid); return false; }
     const drin = Array.isArray(e.owners) ? e.owners.includes(kenn) : pid === kenn;
     if (drin) { /* Gerät ist eingetragen – dann liegt es an etwas anderem (z. B. Größe des Spielstands) */

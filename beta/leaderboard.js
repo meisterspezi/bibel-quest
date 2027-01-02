@@ -297,6 +297,10 @@ if (!configured) {
     LB.feedbackErledigt = async (id, wert) => { await fs.updateDoc(ref("feedback", id), { erledigt: !!wert }); fbInk.aendern(l => l.map(f => f.id === id ? { ...f, erledigt: !!wert } : f)); };
     LB.feedbackLoeschen = async (id) => { await fs.deleteDoc(ref("feedback", id)); fbInk.aendern(l => l.filter(f => f.id !== id)); };
 
+    /* 10.309: Eintrag sicher vom Server. getDoc (auch getDocFromServer) liefert kurz nach dem eigenen Senden manchmal nur die eben gesendeten Felder ohne
+       „owners“ – das Gerät hielt sich dann für nicht eingetragen und meldete nach jeder Anmeldung mit Namen fälschlich „neu verbunden“.
+       Ein Lesen in einer Transaktion umgeht den Zwischenspeicher. Ohne Verbindung: Fehler. */
+    LB.holeSpielerServer = async (pid) => { const d = await fs.runTransaction(db, t => t.get(ref("spieler", pid))); return d.exists() ? { id: d.id, ...d.data() } : null; };
     LB.holeSpieler = async (pid) => { const d = await fs.getDoc(ref("spieler", pid)); return d.exists() ? { id: d.id, ...d.data() } : null; };
 
     // Einträge mit „zu“ wurden zusammengeführt und werden nirgends mehr angezeigt
