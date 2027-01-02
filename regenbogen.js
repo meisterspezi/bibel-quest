@@ -48,10 +48,11 @@ const rqSchild = (q, id, g) => `<button class="rq-tip" data-rq="${id}" aria-labe
 function rqTippen(k, g) {
   const q = rqStapel(k, g), l = rqStand().lauf; if (!q) return; if (q === "weiter") { rqFortsetzen(); return; }
   const [t, x, kn] = q === "bereit" ? ["Bring dein Gold zum Leuchten!", `<p>Beantworte <b>${RQ_N} Fragen</b>, dann strahlt eine Karte im Regenbogen. Was falsch war, darfst du <b>gleich nochmal</b> versuchen.</p><p class="rq-lohn"><b>+${SM_QUIZ_MANNA} Manna</b></p>`, `<button class="btn rq-knopf" data-close="los">Quiz starten ${rqPreis()}</button>`]
+    : q === "leer" && saSackBereit(2) ? ["Hol dir eine Goldkarte", `<p>Tausche <b>${SM_TAUSCH[2]} Silberkarten</b> gegen <b>1 Goldkarte</b>. Damit startest du das Quiz${rqHeute() ? " von morgen" : ""}.</p>`, `<button class="btn rq-knopf" data-close="tausch">Silber tauschen</button>`]
     : q === "leer" ? ["Dein Goldsack ist leer", "<p>Eine <b>doppelte Goldkarte</b> aus den Krügen startet das Quiz.</p>", `<button class="btn primary" data-close="x">Verstanden</button>`]
     : q === "morgen" ? ["Morgen geht es weiter", `<p>Dein Quiz für heute hast du geschafft. Jeden Tag gibt es ein neues.</p>`, `<button class="btn primary" data-close="x">Verstanden</button>`]
     : ["Ein Quiz ist noch offen", `<p><b>${esc(rqName(l.k))}</b> wartet auf dich.</p>`, `<button class="btn rq-knopf" data-close="offen">Weiterspielen</button>`];
-  const m = modal(`<button class="pers-x rq-zu" data-close="x" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>${t}</h2>${x}</div>${kn}`, x => { if (x === "los") rqStarten(k, g); else if (x === "offen") rqFortsetzen(); });
+  const m = modal(`<button class="pers-x rq-zu" data-close="x" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>${t}</h2>${x}</div>${kn}`, x => { if (x === "los") rqStarten(k, g); else if (x === "offen") rqFortsetzen(); else if (x === "tausch") { saSackTausch(2, 1); rqTippen(k, g); } });
   m.dataset.frei = "1"; m.classList.add("rq-m");
 }
 
@@ -60,19 +61,23 @@ function rqWeg(k) {
   const l = rqStand().lauf, rest = l ? rqOffen(l).filter((_, i) => !l.r[i]).length : 0;
   if (l) return { a: "weiter", t: "Weiterspielen", u: esc(rqName(l.k)) + (rest ? `: noch ${rest} ${rest === 1 ? "Frage" : "Fragen"}` : ": geschafft!") };
   const alle = [k, k === "b" ? "p" : "b"].flatMap(a => SA[a].gruppen().map((g, i) => ({ k: a, g, id: a + i }))).filter(x => !x.g.ab), st = alle.filter(x => rqFrei(x.k, x.g).length);
-  if (st.length) return !saGoldsack() ? { a: "leer", st, t: "Goldsack ist leer", u: "Eine doppelte Goldkarte startet das Quiz" } : rqHeute() ? { a: "morgen", st, t: "Morgen wieder", u: "Jeden Tag gibt es ein neues Quiz" }
+  if (st.length) return !saGoldsack() && saSackBereit(2) ? { a: "tausch", st, t: "Silber gegen Gold tauschen", u: rqHeute() ? "Für das Quiz von morgen" : "Dann kannst du das Quiz starten" } : !saGoldsack() ? { a: "leer", st, t: "Goldsack ist leer", u: "Eine doppelte Goldkarte startet das Quiz" } : rqHeute() ? { a: "morgen", st, t: "Morgen wieder", u: "Jeden Tag gibt es ein neues Quiz" }
     : { a: "los", st, t: "Jetzt starten", u: st.length === 1 ? `Stapel „${st[0].g.n}“ ist ganz Gold` : `${st.length} Stapel sind ganz Gold` };
   const f = alle.map(x => ({ ...x, n: x.g.idx.filter(i => saStufe(x.k, i) < SM_MAX).length })).filter(x => x.n).sort((a, b) => a.n - b.n)[0];
   return f ? { a: "fehlt", f, t: f.n === 1 ? "Noch 1 Goldkarte" : `Noch ${f.n} Goldkarten`, u: `Dann startet das Quiz bei „${f.g.n}“` } : { a: "fertig", t: "Alles leuchtet", u: "Alle Karten sind Regenbogen" };
 }
-function rqZeile(k) { const w = rqWeg(k); return `<button class="rq-zeile${w.a === "los" || w.a === "weiter" ? " an" : ""}" id="rqZeile"><span class="rq-ic">?</span><span class="rq-zt"><small>Regenbogen-Quiz</small><b>${w.t}</b><em>${w.u}</em></span>${w.a === "los" ? rqPreis() : w.a === "fertig" || w.a === "morgen" ? "" : `<i aria-hidden="true">›</i>`}</button>`; }
+function rqZeile(k) { const w = rqWeg(k); return `<button class="rq-zeile${["los", "weiter", "tausch"].includes(w.a) ? " an" : ""}" id="rqZeile"><span class="rq-ic">?</span><span class="rq-zt"><small>Regenbogen-Quiz</small><b>${w.t}</b><em>${w.u}</em></span>${w.a === "los" ? rqPreis() : w.a === "fertig" || w.a === "morgen" ? "" : `<i aria-hidden="true">›</i>`}</button>`; }
 function rqZeileTippen(k) {
   const w = rqWeg(k); if (w.a === "weiter") { rqFortsetzen(); return; }
+  if (w.a === "tausch") { saSackFenster(2, () => { if (!rqHeute()) rqZeileTippen(k); }); return; }
   if (w.a === "fertig") return; if (w.a === "fehlt") { if (w.f.id[0] === k && current === SA[k].ansicht) { saZuGruppe(w.f.id); return; } go("albumgruppe", w.f.id); return; }
   if (w.a !== "los" || w.st.length === 1) { rqTippen(w.st[0].k, w.st[0].g); return; }
   const m = modal(`<button class="pers-x rq-zu" data-close="x" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>Welcher Stapel?</h2><p>Eine Karte daraus wird ausgelost.</p></div><div class="rq-wahl">${w.st.map(x => `<button class="btn ghost" data-close="${x.id}">${x.g.n}</button>`).join("")}</div>`, id => { const x = w.st.find(y => y.id === id); if (x) rqTippen(x.k, x.g); });
   m.dataset.frei = "1"; m.classList.add("rq-m");
 }
+
+/* 10.301: Roter Punkt am Album, wenn nur noch der Tausch Silber gegen Gold fehlt, um heute ein neues Quiz zu starten */
+function rqTauschHinweis() { return smGemischt() && !rqStand().lauf && !rqHeute() && !saGoldsack() && rqWeg("b").a === "tausch"; }
 
 /* ---------- Fragen ---------- */
 const rqLader = {};
@@ -149,3 +154,4 @@ function rqSpielen() {
   }
   if (lauf().r.length < N) frage(); else ende();
 }
+try { smHud(0); } catch (e) {} /* roter Punkt: Tausch für das Quiz */

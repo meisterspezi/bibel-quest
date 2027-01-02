@@ -67,7 +67,7 @@ function saBalken(k, idx = saOffen(k)) {
 const saTagKurz = z => { const [t, m] = pkTagText(z).split(" "); return `${t} ${m.length > 4 ? m.slice(0, 3) + "." : m}`; }; /* „12. Feb.“ */
 function saLeiste() {
   const g = saSack(SM_MAX);
-  return `${[1, 2].map(r => { const n = saSack(r); return `<button class="smt-sack${n >= SM_TAUSCH[r] && saHebbar(r).length ? " voll" : ""}" data-sack="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b>${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}
+  return `${[1, 2].map(r => { const n = saSack(r); return `<button class="smt-sack${n >= SM_TAUSCH[r] && (saHebbar(r).length || saAlleUeber(r)) ? " voll" : ""}" data-sack="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b>${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}
     <button class="smt-sack goldsack${g ? " da" : ""}" data-sack="3" style="--c:${SM_RC[SM_MAX]}" aria-label="Goldsack: ${g} Goldkarten">${SM_GOLDSACK}<b>${smSackZahl(g)}</b></button>`;
 }
 /* Eine Zeile: Krug öffnen und Geschenk-Krüge (mit dem Weg zum Silber- und Goldkrug) */
@@ -102,7 +102,7 @@ function saZuGruppe(id) { const e = $("saGr-" + id), hud = document.querySelecto
 
 /* ---------- Ansichten: beide Alben mit allen Karten auf einer Seite ---------- */
 function saAnsicht(k) {
-  saAutoTausch(); const m = smInit();
+  const m = smInit();
   /* 10.221 (MiDo 28.12.2026): Schild und Tafeln wie Laden, Rangliste und Arena. arcTafeln() macht aus den Zwischentiteln die Tafeln. */
   screen.innerHTML = `${bereichKopf("home", { sym: albumSym("ba"), t: "Sammelalbum", sub: saKopfText() })}
     ${bkLabelSym(smKrugIc("bronze"), "Krüge")}
@@ -248,7 +248,7 @@ function saWaehler(titel, text, teile, f) {
   ov.querySelectorAll(".sa-raster").forEach(r => saKartenWaehlen(r, r.dataset.k0, i => { SFX.tap(); zu(); f(r.dataset.k0, i); }));
 }
 /* 10.158 (MiDo): Ein Tausch hebt immer zuerst eine Karte im Album, ohne Rückfrage. Erst wenn alle offenen Karten beider Alben die nächste Stufe haben,
-   wandert das Ergebnis von selbst ins nächste Säckchen: 4 Bronze → 1 Silber, 4 Silber → 1 Goldkarte im Goldsack */
+   wandert das Ergebnis ins nächste Säckchen: 4 Bronze → 1 Silber, 4 Silber → 1 Goldkarte im Goldsack */
 const saHebbar = r => ["b", "p"].flatMap(k => saOffen(k).filter(i => saStufe(k, i) === r).map(i => [k, i]));
 const saAlleUeber = r => ["b", "p"].every(k => saOffen(k).every(i => saStufe(k, i) > r));
 /* Welche Goldkarte in den Sack kommt, hängt nur an den Zählern: Zwei Geräte wählen dieselbe, beim Zusammenführen zählt sie einmal */
@@ -256,20 +256,25 @@ function saSackKarte() {
   const l = ["b", "p"].flatMap(k => saOffen(k).map(i => [k, i])), nr = ["b", "p"].reduce((x, k) => x + (SA[k].init().ba[2] | 0), 0) / SM_TAUSCH[2], c = l[Math.floor(nr) * 7 % l.length];
   saGoldDazu(...c);
 }
-function saAutoTausch() {
-  if (saFliegt || smInit().offen) return;
-  const n = [0, 0, 0];
-  [1, 2].forEach(r => { while (saSackEcht(r) >= SM_TAUSCH[r] && saAlleUeber(r)) {
-    saSackNehmen(r, SM_TAUSCH[r]); n[r]++;
-    if (r === 1) { const m = smInit(); m.be[2] = (m.be[2] | 0) + 1; }
-    else saSackKarte();
-  } });
-  if (!n[1] && !n[2]) return;
-  save(); toast(n[2] ? `${SM_GOLDSACK}<b>${n[2] * SM_TAUSCH[2]} Silber → ${n[2]} Gold im Goldsack</b>` : `<b>${n[1] * SM_TAUSCH[1]} Bronze → ${n[1]} Silber im Säckchen</b>`);
+/* 10.301 (MiDo 2.1.2027: „Von selbst bitte nicht tauschen“): Der Spieler löst auch diesen Tausch selbst aus, das Album weist nur darauf hin („Tauschen!“ am Säckchen, Zeile „Regenbogen-Quiz“). */
+const saSackBereit = r => saSackEcht(r) >= SM_TAUSCH[r] && saAlleUeber(r);
+function saSackTausch(r, mal) {
+  let n = 0;
+  while (n < mal && saSackBereit(r)) { saSackNehmen(r, SM_TAUSCH[r]); n++; if (r === 1) { const m = smInit(); m.be[2] = (m.be[2] | 0) + 1; } else saSackKarte(); }
+  if (!n) return;
+  save(); smKlang(r === 2 ? "gold" : "silber"); smHud(0); if (["album", "personen"].includes(current)) frisch();
+  toast(r === 2 ? `${SM_GOLDSACK}<b>${n * SM_TAUSCH[2]} Silber → ${n} Gold im Goldsack</b>` : `<b>${n * SM_TAUSCH[1]} Bronze → ${n} Silber im Säckchen</b>`);
+}
+/* Fenster vor dem Tausch. danach: läuft nach einem Tausch, z. B. weiter zum Quiz */
+function saSackFenster(r, danach) {
+  const N = SM_TAUSCH[r], mal = Math.floor(saSackEcht(r) / N), S1 = SM_STUFE[r], S2 = SM_STUFE[r + 1];
+  const m = modal(`<button class="pers-x rq-zu" data-close="" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>${N} ${S1} → 1 ${S2}</h2><p>${r === 2 ? "Mit <b>1 Goldkarte</b> im Goldsack startest du ein neues Regenbogen-Quiz." : "Die <b>Silberkarte</b> kommt in dein Silber-Säckchen."}</p><p class="small muted">In deinem Säckchen: ${smSackZahl(saSackEcht(r))} ${S1}karten</p></div><button class="btn primary" data-close="1">Jetzt tauschen</button>${mal > 1 ? `<button class="btn ghost" data-close="${mal}">Alle: ${mal * N} ${S1} → ${mal} ${S2}</button>` : ""}`, w => { if (!+w) return; saSackTausch(r, +w); if (danach) danach(); });
+  m.dataset.frei = "1"; m.classList.add("rq-m");
 }
 function saTauschen(k, r) {
   const n = saSackEcht(r), N = SM_TAUSCH[r], wahl = saHebbar(r), S1 = SM_STUFE[r], S2 = SM_STUFE[r + 1];
-  if (n < N || !wahl.length) { saInfo(`${S1}-Säckchen · ${n < N ? `${n}/${N}` : smSackZahl(n)}`, `<p>Hier landen doppelte ${S1}karten aus beiden Alben und alte ${S1}karten, wenn eine bessere kommt.</p>${n < N ? `<p>Mit <b>${N}</b> davon machst du eine ${S1}karte im Album zu <b>${S2}</b>.</p>` : `<p>Im Album ist gerade keine ${S1}karte, die <b>${S2}</b> werden kann. Deine Karten warten hier auf die nächste.</p>`}<p>Sind alle Karten mindestens ${S2}, werden aus ${N} ${S1} von selbst <b>${r === 2 ? "1 Goldkarte im Goldsack" : "1 Silberkarte im Säckchen"}</b>.</p>`); return; }
+  if (saSackBereit(r)) { saSackFenster(r); return; }
+  if (n < N || !wahl.length) { saInfo(`${S1}-Säckchen · ${n < N ? `${n}/${N}` : smSackZahl(n)}`, `<p>Hier landen doppelte ${S1}karten aus beiden Alben und alte ${S1}karten, wenn eine bessere kommt.</p>${n < N ? `<p>Mit <b>${N}</b> davon machst du eine ${S1}karte im Album zu <b>${S2}</b>.</p>` : `<p>Im Album ist gerade keine ${S1}karte, die <b>${S2}</b> werden kann. Deine Karten warten hier auf die nächste.</p>`}<p>Sind alle Karten mindestens ${S2}, kannst du ${N} ${S1} gegen <b>${r === 2 ? "1 Goldkarte für den Goldsack" : "1 Silberkarte fürs Säckchen"}</b> tauschen.</p>`); return; }
   if (wahl.length === 1) { saTauschTun(wahl[0][0], r, wahl[0][1]); return; }
   saWaehler(`${N} ${S1} → 1 ${S2}`, `Welche Karte soll <b>${S2}</b> werden?`, (k === "p" ? ["p", "b"] : ["b", "p"]).map(x => ({ t: SA[x].name, k: x, idx: wahl.filter(y => y[0] === x).map(y => y[1]), s: r })), (k2, i) => saTauschTun(k2, r, i));
 }
