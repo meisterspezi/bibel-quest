@@ -186,11 +186,11 @@ const RW_KOPF = [[43, 55], [43, 55], [40, 54], [58, 57], [39, 52], [58, 55], [64
     { id: "pers-alle", name: "Wolke von Zeugen", price: -1, need: "alb-p3-alle", bezug: "Da wir nun eine solche Wolke von Zeugen um uns haben … lasst uns mit Ausdauer laufen (Hebräer 12,1)." });
   RAHMEN.push({ id: "alb-wort-r", name: "Das ganze Wort (Regenbogen)", price: -1, need: "alb-r-alle", bezug: "Das Gras ist verdorrt, die Blume ist abgefallen; aber das Wort unseres Gottes bleibt in Ewigkeit! (Jesaja 40,8)" },
     { id: "pers-alle", name: "Wolke von Zeugen", price: -1, need: "alb-p4-alle", bezug: "Da wir nun eine solche Wolke von Zeugen um uns haben … lasst uns mit Ausdauer laufen (Hebräer 12,1)." });
-  const ring = innen => `<svg class="av-fr" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40.5" fill="none" stroke="#141a3a" stroke-width="7"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="url(#rwBogen)" stroke-width="5.4"/>${innen}</svg>`;
-  const rund = (n, f) => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI; return f((50 + 40.5 * Math.sin(a)).toFixed(2), (50 - 40.5 * Math.cos(a)).toFixed(2), i); }).join("");
   if (window.RAHMEN_SVG) {
-    RAHMEN_SVG["alb-wort-r"] = ring(rund(66, (x, y) => `<circle cx="${x}" cy="${y}" r="1.1" fill="#fff"/>`));
-    RAHMEN_SVG["pers-alle"] = ring(rund(12, (x, y) => `<circle cx="${x}" cy="${y}" r="4.6" fill="#141a3a"/><circle cx="${x}" cy="${y}" r="3.7" fill="#fff6c8"/><path d="M${x} ${y - 2.4}l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z" fill="#e0a52c"/>`));
+    /* 10.306: volles Album = das Profilbild wird selbst zur Regenbogenkarte (MiDos Wahl „Meine Sammelkarte“), Kartenform als Bild */
+    const karte = b => `<svg class="av-fr av-karte" viewBox="0 0 100 100" aria-hidden="true"><image href="icons/rahmen-karte-${b}.webp" x="-6" y="-6" width="112" height="112"/></svg>`;
+    RAHMEN_SVG["alb-wort-r"] = karte("buecher");
+    RAHMEN_SVG["pers-alle"] = karte("personen");
   }
 }
 /* Freigeschaltet? need: alb-r-<Buchgruppe>, alb-r-alle, alb-p3-/alb-p4-<Personengruppe>, alb-p3-alle, alb-p4-alle */
@@ -221,7 +221,7 @@ function rwStufen(k, gi) {
 function rwFenster(k, gi) {
   const zeile = ([s, da, t, b]) => `<div class="rw-z${da ? " da" : ""}" style="--c:${SA_F[s] && s < 4 ? SA_F[s] : "#ff9ee8"}"><span class="rw-b">${b || MANNA_SYM}</span><span><b>${SM_STUFE[s]}</b><small>${t}</small></span>${da ? `<i role="img" aria-label="geschafft">${svg("check")}</i>` : ""}</div>`;
   const min = (l, k2) => Math.min(...l.map(i => saStufe(k2, i))), alle = k === "b"
-    ? [[3, min(SA_BUCH_IDX.flat(), "b") >= 3, "Avatar und Rahmen „Das ganze Wort“", rwRa("alb-wort")], [4, min(SA_BUCH_IDX.flat(), "b") >= 4, `${RW_ALLE} Manna, Rahmen im Regenbogen und Titel „Bewahrer des Wortes“`, rwRa("alb-wort-r")]]
+    ? [[3, min(SA_BUCH_IDX.flat(), "b") >= 3, "Avatar und Rahmen „Das ganze Wort“", rwRa("alb-wort")], [4, min(SA_BUCH_IDX.flat(), "b") >= 4, `${RW_ALLE} Manna, Rahmen als Regenbogenkarte und Titel „Bewahrer des Wortes“`, rwRa("alb-wort-r")]]
     : [[3, min(PERSONEN.map((p, i) => i), "p") >= 3, `${RW_ALLE} Manna und Titel „Wolke von Zeugen“`, rwTi], [4, min(PERSONEN.map((p, i) => i), "p") >= 4, `${RW_ALLE} Manna und Rahmen „Wolke von Zeugen“`, rwRa("pers-alle")]];
   const m = modal(`<button class="pers-x rq-zu" data-close="" aria-label="Schließen">×</button><div class="rw-f"><h2>Belohnungen</h2><p>${k === "b" ? esc(GROUPS[gi].name) : SA.p.gruppen()[gi].n}: alle Karten in</p>${rwStufen(k, gi).map(zeile).join("")}<p>${k === "b" ? "Alle 66 Bücher in" : "Alle Personen der Bibel in"}</p>${alle.map(zeile).join("")}</div>`);
   m.dataset.frei = "1"; m.classList.add("rq-m");
@@ -232,21 +232,21 @@ const rwKnopf = (k, gi) => `<button class="rw-kn" data-rw="${k + gi}" aria-label
 /* Neue Belohnungen auszahlen und in einem Fenster zeigen. Läuft beim Zeichnen des Albums, auch für Gruppen, die schon vorher fertig waren */
 function rwPruefen() {
   if (saFliegt || smInit().offen || !["album", "personen"].includes(current) || document.querySelector(".modal, .pers-ov, .sm-ov, .sm-flug, .sm-tour")) return;
-  const m = smInit(), p = pkInit(), z = []; let manna = 0, regen = false;
+  const m = smInit(), p = pkInit(), z = [], held = []; let manna = 0, regen = false;
   const neu = (l, key) => !l.includes(key) && l.push(key), b = rqStand().b, minP = idx => Math.min(...idx.map(i => p.album[i])), dazu = (bild, t, u) => z.push(`<div class="rw-z da" style="--c:#ffd45e"><span class="rw-b">${bild}</span><span><b>${t}</b><small>${u}</small></span></div>`);
   SA_BUCH_IDX.forEach((idx, gi) => { if (idx.every(i => b.includes(i)) && neu(m.lohn, gi + "-4")) { manna += RW_MANNA; regen = true; const g = esc(GROUPS[gi].name) + " in Regenbogen"; dazu(rwTi, `Titel „${RW_TITEL[gi][1]}“`, g); dazu(smKrugIc("gold"), RW_KRUG.gold, g); } });
-  if (b.length >= 66 && neu(m.lohn, "a-4")) { manna += RW_ALLE; regen = true; dazu(rwRa("alb-wort-r"), "Rahmen „Das ganze Wort“", "Alle 66 Bücher in Regenbogen"); dazu(rwTi, "Titel „Bewahrer des Wortes“", "Alle 66 Bücher in Regenbogen"); }
+  if (b.length >= 66 && neu(m.lohn, "a-4")) { manna += RW_ALLE; regen = true; held.push(["alb-wort-r", "Das ganze Wort", "Alle 66 Bücher in Regenbogen"]); dazu(rwTi, "Titel „Bewahrer des Wortes“", "Alle 66 Bücher in Regenbogen"); }
   PK_IDX.forEach((idx, gi) => { const s = minP(idx), n = esc(PK_GRUPPEN[gi][0]), id = "pers-" + rwBild(gi);
     if (s >= 2 && neu(p.lohn, gi + "-2k")) dazu(smKrugIc("silber"), RW_KRUG.silber, n + " in Silber");
     if (s >= 3 && neu(p.lohn, gi + "-3a")) dazu(rwAv(id), `Avatar „${rwName(AVATARE, id)}“`, n + " in Gold");
     if (s >= 4 && neu(p.lohn, gi + "-4")) { manna += RW_MANNA; regen = true; dazu(rwAv(id + "-x"), `Avatar „${rwName(AVATARE, id + "-x")}“`, n + " in Regenbogen"); dazu(smKrugIc("gold"), RW_KRUG.gold, n + " in Regenbogen"); } });
   const alleP = minP(PERSONEN.map((x, i) => i));
   if (alleP >= 3 && neu(p.lohn, "a-3")) { manna += RW_ALLE; dazu(rwTi, "Titel „Wolke von Zeugen“", "Alle Personen in Gold"); }
-  if (alleP >= 4 && neu(p.lohn, "a-4")) { manna += RW_ALLE; regen = true; dazu(rwRa("pers-alle"), "Rahmen „Wolke von Zeugen“", "Alle Personen in Regenbogen"); }
-  if (!z.length) return;
-  if (manna) { smGoldGeben(manna); dazu(MANNA_SYM, `${manna} Manna`, "für deine Gruppen"); } save(); smHud(0);
+  if (alleP >= 4 && neu(p.lohn, "a-4")) { manna += RW_ALLE; regen = true; held.push(["pers-alle", "Wolke von Zeugen", "Alle Personen in Regenbogen"]); }
+  if (!z.length && !held.length) return;
+  if (manna) { smGoldGeben(manna); dazu(MANNA_SYM, `${manna} Manna`, held.length ? "für dein volles Album" : "für deine Gruppen"); } save(); smHud(0);
   try { SFX.badge(); if (regen && !smRm()) rain(90); } catch (e) {}
-  const aussehen = z.some(x => /Avatar|Titel|Rahmen/.test(x)), f = modal(`<div class="rw-f"><h2>Gruppe geschafft!</h2><p>Deine Belohnung${z.length > 1 ? "en" : ""}:</p>${z.join("")}</div><button class="btn primary" data-close="">Super!</button>${aussehen && !BETA ? `<button class="btn ghost" data-close="an">Gleich anlegen</button>` : ""}`, x => { if (x === "an") go("aussehen", "avatar"); else if (["album", "personen"].includes(current)) frisch(); });
+  const aussehen = z.some(x => /Avatar|Titel/.test(x)) || held.length, gross = held.map(([id, n, u]) => `<div class="rw-held"><span class="rw-held-b"><i></i>${avatarHtml({ avatar: S.avatar, frame: id, name: S.lbName || "?" }, 104)}</span><b>Rahmen „${n}“</b><small>${u}</small></div>`).join(""), f = modal(`<div class="rw-f"><h2>${held.length ? "Album vollendet!" : "Gruppe geschafft!"}</h2>${gross}<p>${held.length ? "Dazu bekommst du:" : `Deine Belohnung${z.length > 1 ? "en" : ""}:`}</p>${z.join("")}</div><button class="btn primary" data-close="">Super!</button>${aussehen && !BETA ? `<button class="btn ghost" data-close="an">Gleich anlegen</button>` : ""}`, x => { if (x === "an") go("aussehen", held.length ? "rahmen" : "avatar"); else if (["album", "personen"].includes(current)) frisch(); });
   f.dataset.frei = "1";
 }
 try { smHud(0); } catch (e) {} /* roter Punkt: Tausch für das Quiz */
