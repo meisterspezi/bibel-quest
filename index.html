@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-v="10.307">
+<html lang="de" data-v="10.308">
 <head>
 <script>/* 10.146 Selbstheilung: Treffen beim Update alte und neue Dateien zusammen oder kommt eine Datei nicht an, fehlen Funktionen und die Startseite bleibt leer
    (Absturz „spielFarbe“). Dann einmal neu laden; hilft das nicht, Offline-Speicher dieses Kanals leeren, alle Dateien frisch holen und noch einmal. Höchstens 2× in 10 Min., nie offline. */
@@ -5136,6 +5136,14 @@ html body .toast.oben{top:calc(8px + var(--sat));bottom:auto!important}
 /* 10.296 (MiDo 1.1.2027): alle 66 Bücher zusammen im Album, Quiz-Schild neben dem Namen der Gruppe */
 .sa-alle{gap:7px 6px}.sm-gruppe+.sm-gruppe .sm-gk{margin-top:14px}.sa-alle .smk-nm.lang+.smk-gr{display:none}.sm-gruppe .sm-gk{align-items:center;gap:8px;min-height:26px}.sm-gruppe .sm-gk>b{flex:1;min-width:0}.sm-gruppe .sm-gk>span{flex:none;white-space:nowrap}
 .sa-alle.pers .pkk{aspect-ratio:66/94}.sa-alle.pers .pkk-gn,.sa-alle.pers .pkk-t b{font-size:calc(var(--w)*1cqw);line-height:1.12;letter-spacing:.02em}.sa-alle.pers .pkk-t b{padding:0 3cqw}.sa-alle.pers .pkk-sl{inset:50% 0 0}
+/* 10.308 (MiDo 2.1.2027): Rahmen der kleinen Personen-Karten deutlich breiter und in klaren Farben, damit die Stufe sofort zu sehen ist. Die große Karte bleibt */
+.pkk:not(.gross,.grau) .pkk-rm{padding:6.4cqw;border-radius:9cqw;box-shadow:0 2px 5px #0009,0 0 9cqw var(--sch),inset 0 0 0 1px var(--kt),inset 0 1.5px 0 #fff9}
+.pkk:not(.gross,.grau) .pkk-in{border-radius:4.5cqw;box-shadow:0 0 0 1px #0a0c18}.pkk:not(.gross,.grau) .pkk-ek{display:none}.pkk:not(.gross,.grau) .pkk-nr{left:2.5cqw;top:2.5cqw}
+.pkk-b:not(.gross){--m:linear-gradient(135deg,#f0a06a,#c4652b 30%,#9c4517 52%,#dd8347 68%,#a84d1c);--kt:#6b2c0c;--sch:#c4652b55}
+.pkk-s:not(.gross){--m:linear-gradient(135deg,#fff,#d3dcea 30%,#a7b4c9 52%,#f6f9ff 68%,#b4c0d4);--kt:#6f7c94;--sch:#dbe7ff55}
+.pkk-g:not(.gross){--m:linear-gradient(135deg,#fff3a6,#ffcf33 30%,#e8a30c 52%,#ffe56b 68%,#eda911);--kt:#8f5b00;--sch:#ffc93377}
+.pkk-x:not(.gross){--m:conic-gradient(from 210deg,#ff4d5e,#ff9f2e,#ffe83d,#4fe06a,#2fc8f5,#5a74ff,#c05cff,#ff5fa8,#ff4d5e);--kt:#fff9;--sch:#a8c8ffaa}
+.sa-alle.pers .pkk-t b,.sa-raster .pkk-t b{font-size:calc(var(--w)*.93cqw)!important;padding:0 1cqw!important}
 .sm-gruppe.zu .sm-gk{width:calc(100% - 8px);min-height:44px;padding:0;border:0;background:none;text-align:left;cursor:pointer;opacity:.8}.sa-ab{display:inline-flex;align-items:center;gap:5px}.sa-ab svg{width:17px;height:17px}
 .rq-sack{position:relative;display:grid;place-items:center;flex:none;width:30px;height:30px}.rq-sack>.sack{position:relative}.rq-bogen{position:absolute;left:-6px;top:-6px;width:42px;height:22px;opacity:.5}.smt-sack.quiz .rq-bogen{opacity:1}
 .smt-sack.goldsack.quiz{border-color:#ffd95c;box-shadow:0 0 14px #b48bff99}.smt-sack.goldsack.quiz::after{content:attr(data-l);position:absolute;top:-10px;right:3px;padding:0 7px;border-radius:9px;background:linear-gradient(100deg,#b52e5c,#6a42c8 52%,#1b6fb4);color:#fff;font:800 .68rem/18px var(--display)}
