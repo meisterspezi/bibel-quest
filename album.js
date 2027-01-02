@@ -107,7 +107,7 @@ function saAnsicht(k) {
   screen.innerHTML = `${bereichKopf("home", { sym: albumSym("ba"), t: "Sammelalbum", sub: saKopfText() })}
     ${bkLabelSym(smKrugIc("bronze"), "Krüge")}
     ${saKrugKarte(k)}
-    <div class="sa-saecke" id="saLeiste">${saLeiste()}</div>${saAutoKnopf()}
+    <div class="sa-saecke" id="saLeiste">${saLeiste()}</div>
     ${bkLabelSym(SM_ALBUM_SVG, "Karten")}
     ${rqZeile(k)}
     <div class="um text" id="saReiter" role="tablist" aria-label="Alben">${saReiter(k)}</div>
@@ -128,7 +128,7 @@ function saKartenWaehlen(raster, k, f) {
 }
 function saVerdrahten(k) {
   const klick = (id, f) => { const e = $(id); if (e) e.onclick = () => { if (saFliegt) return; SFX.tap(); f(); }; }, oeffnen = w => { const o = smKrugKaufen(w); if (o) smKrugBuehne(o, false); };
-  klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen")); klick("rqZeile", () => rqZeileTippen(k)); klick("saAuto", saAutoTauschen);
+  klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen")); klick("rqZeile", () => rqZeileTippen(k));
   screen.querySelectorAll("[data-album]").forEach(b => b.onclick = () => { if (saFliegt || b.dataset.album === k) return; SFX.tap(); go(SA[b.dataset.album].ansicht); });
   saKachelnVerdrahten(screen);
   screen.querySelectorAll(".sa-alle").forEach(r => saKartenWaehlen(r, k, i => { if (saFliegt) return; SFX.tap(); SA[k].zeigen(i); }));
@@ -274,11 +274,11 @@ function saGoldPreis() {
   if (!saAlleUeber(2)) return null; const si = Math.min(SM_TAUSCH[2], saSackEcht(2)), br = (SM_TAUSCH[2] - si) * SM_TAUSCH[1];
   return saSackEcht(1) >= br ? { br, si } : null;
 }
-function saGoldFenster(danach) {
+function saGoldFenster() {
   const pr = saGoldPreis(); if (!pr) return;
-  const m = modal(`<button class="pers-x rq-zu" data-close="" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>Hol dir 1 Goldkarte</h2><p>Dein Goldsack ist leer. Tausche <b>${[pr.br ? pr.br + " Bronze" : "", pr.si ? pr.si + " Silber" : ""].filter(Boolean).join(" und ")}</b> gegen <b>1 Goldkarte</b> und starte damit das Quiz${rqHeute() ? " von morgen" : ""}.</p></div><button class="btn rq-knopf" data-close="ja">Automatisch tauschen</button>`, w => {
+  const m = modal(`<button class="pers-x rq-zu" data-close="" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>Hol dir 1 Goldkarte</h2><p>Dein Goldsack ist leer. Tausche <b>${[pr.br ? pr.br + " Bronze" : "", pr.si ? pr.si + " Silber" : ""].filter(Boolean).join(" und ")}</b> gegen <b>1 Goldkarte</b>. Damit startest du das Quiz${rqHeute() ? " von morgen" : ""}.</p></div><button class="btn rq-knopf" data-close="ja">Automatisch tauschen</button>`, w => {
     const p = w === "ja" && saGoldPreis(); if (!p) return;
-    saSackStill(1, p.br / SM_TAUSCH[1]); saSackStill(2, 1); saNachTausch(true); toast(`${SM_GOLDSACK}<b>1 Goldkarte im Goldsack</b>`); if (danach) danach(); });
+    saSackStill(1, p.br / SM_TAUSCH[1]); saSackStill(2, 1); saNachTausch(true); toast(`${SM_GOLDSACK}<div><b>1 Goldkarte im Goldsack</b>${rqHeute() ? "" : `<div class="small muted">Jetzt kannst du das Regenbogen-Quiz starten.</div>`}</div>`); });
   m.dataset.frei = "1"; m.classList.add("rq-m");
 }
 /* Fenster vor dem einzelnen Tausch am Säckchen */
@@ -286,23 +286,6 @@ function saSackFenster(r) {
   const N = SM_TAUSCH[r], S1 = SM_STUFE[r], S2 = SM_STUFE[r + 1];
   const m = modal(`<button class="pers-x rq-zu" data-close="" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>${N} ${S1} → 1 ${S2}</h2><p>${r === 2 ? "Mit <b>1 Goldkarte</b> im Goldsack startest du ein neues Regenbogen-Quiz." : "Die <b>Silberkarte</b> kommt in dein Silber-Säckchen."}</p><p class="small muted">In deinem Säckchen: ${smSackZahl(saSackEcht(r))} ${S1}karten</p></div><button class="btn primary" data-close="1">Jetzt tauschen</button>`, w => { if (!+w) return; saSackTausch(r); });
   m.dataset.frei = "1"; m.classList.add("rq-m");
-}
-/* 10.302 (MiDo 2.1.2027: „einfacher, auch die Bronzekarten mit einschließen“): Ein Knopf unter den Säckchen tauscht mit einem Tipp alles, was geht, erst Bronze, dann Silber.
-   Zuerst kommen Karten im Album dran, und zwar in der Gruppe, der am wenigsten fehlt (so wird am schnellsten ein Stapel ganz Gold), danach geht es ins nächste Säckchen. */
-const saTauschbar = r => saSackEcht(r) >= SM_TAUSCH[r] && (saHebbar(r).length > 0 || saAlleUeber(r));
-const saAutoKnopf = () => !saFliegt && [1, 2].some(saTauschbar) ? `<button class="btn primary sa-auto" id="saAuto">Automatisch tauschen<small>Bronze und Silber auf einmal</small></button>` : "";
-function saAutoTauschen() {
-  const weg = [0, 0, 0], sack = [0, 0, 0], neu = new Map();
-  [1, 2].forEach(r => { const N = SM_TAUSCH[r]; while (saTauschbar(r)) {
-    const fehlt = (k, i) => SA[k].gruppen().find(g => g.idx.includes(i)).idx.filter(x => saStufe(k, x) <= r).length;
-    const w = saHebbar(r).map(([k, i]) => [k, i, fehlt(k, i)]).sort((a, b) => a[2] - b[2])[0];
-    if (w) { saSackNehmen(r, N); SA[w[0]].init().album[w[1]] = r + 1; neu.set(w[0] + w[1], r + 1); } else { saSackStill(r, 1); sack[r]++; }
-    weg[r] += N;
-  } });
-  if (!weg[1] && !weg[2]) return; saNachTausch(weg[2] > 0);
-  const karten = [...neu].sort((a, b) => b[1] - a[1]), plus = [sack[2] ? `<b>+${sack[2]} Gold</b> im Goldsack` : "", sack[1] && saSackEcht(2) ? `<b>${saSackEcht(2)} Silber</b> im Säckchen` : ""].filter(Boolean).join("<br>");
-  const m = modal(`<div class="smt-info" style="text-align:center"><h2 style="justify-content:center">Getauscht!</h2><p>${[1, 2].filter(r => weg[r]).map(r => `${weg[r]} ${SM_STUFE[r]}`).join(" und ")} eingetauscht.</p>${plus ? `<p>${plus}</p>` : ""}${karten.length ? `<p class="small muted">${karten.length === 1 ? "Diese Karte ist" : "Diese Karten sind"} jetzt besser:</p>` : ""}</div>${karten.length ? `<div class="sm-raster sa-auto-l">${karten.map(([x, st]) => SA[x[0]].karte(+x.slice(1), st)).join("")}</div>` : ""}<button class="btn primary" data-close="">Super!</button>`, () => saGruppenPruefen());
-  m.dataset.frei = "1";
 }
 function saTauschen(k, r) {
   const n = saSackEcht(r), N = SM_TAUSCH[r], wahl = saHebbar(r), S1 = SM_STUFE[r], S2 = SM_STUFE[r + 1];

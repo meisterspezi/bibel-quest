@@ -47,7 +47,7 @@ const rqSchild = (q, id, g) => `<button class="rq-tip" data-rq="${id}" aria-labe
 /* Tippen auf das Schild. Ein offenes Quiz geht sofort weiter, sonst kommt ein kurzes Fenster. Zurück: Kreuz, Tipp daneben oder Zurück-Taste */
 function rqTippen(k, g) {
   const q = rqStapel(k, g), l = rqStand().lauf; if (!q) return; if (q === "weiter") { rqFortsetzen(); return; }
-  if (q === "leer" && saGoldPreis()) { saGoldFenster(() => { if (!rqHeute()) rqTippen(k, g); }); return; }
+  if (q === "leer" && saGoldPreis()) { saGoldFenster(); return; }
   const [t, x, kn] = q === "bereit" ? ["Bring dein Gold zum Leuchten!", `<p>Beantworte <b>${RQ_N} Fragen</b>, dann strahlt eine Karte im Regenbogen. Was falsch war, darfst du <b>gleich nochmal</b> versuchen.</p><p class="rq-lohn"><b>+${SM_QUIZ_MANNA} Manna</b></p>`, `<button class="btn rq-knopf" data-close="los">Quiz starten ${rqPreis()}</button>`]
     : q === "leer" ? ["Dein Goldsack ist leer", "<p>Eine <b>doppelte Goldkarte</b> aus den Krügen startet das Quiz.</p>", `<button class="btn primary" data-close="x">Verstanden</button>`]
     : q === "morgen" ? ["Morgen geht es weiter", `<p>Dein Quiz für heute hast du geschafft. Jeden Tag gibt es ein neues.</p>`, `<button class="btn primary" data-close="x">Verstanden</button>`]
@@ -69,7 +69,7 @@ function rqWeg(k) {
 function rqZeile(k) { const w = rqWeg(k); return `<button class="rq-zeile${["los", "weiter", "tausch"].includes(w.a) ? " an" : ""}" id="rqZeile"><span class="rq-ic">?</span><span class="rq-zt"><small>Regenbogen-Quiz</small><b>${w.t}</b><em>${w.u}</em></span>${w.a === "los" ? rqPreis() : w.a === "fertig" || w.a === "morgen" ? "" : `<i aria-hidden="true">›</i>`}</button>`; }
 function rqZeileTippen(k) {
   const w = rqWeg(k); if (w.a === "weiter") { rqFortsetzen(); return; }
-  if (w.a === "tausch") { saGoldFenster(() => { if (!rqHeute()) rqZeileTippen(k); }); return; }
+  if (w.a === "tausch") { saGoldFenster(); return; }
   if (w.a === "fertig") return; if (w.a === "fehlt") { if (w.f.id[0] === k && current === SA[k].ansicht) { saZuGruppe(w.f.id); return; } go("albumgruppe", w.f.id); return; }
   if (w.a !== "los" || w.st.length === 1) { rqTippen(w.st[0].k, w.st[0].g); return; }
   const m = modal(`<button class="pers-x rq-zu" data-close="x" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>Welcher Stapel?</h2><p>Eine Karte daraus wird ausgelost.</p></div><div class="rq-wahl">${w.st.map(x => `<button class="btn ghost" data-close="${x.id}">${x.g.n}</button>`).join("")}</div>`, id => { const x = w.st.find(y => y.id === id); if (x) rqTippen(x.k, x.g); });
