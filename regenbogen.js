@@ -161,14 +161,14 @@ function rqSpielen() {
    - Bezahlt wird einmal, gemerkt in lohn: Bücher „<Gruppe>-4“, „a-4“; Personen „<Gruppe>-2k“, „<Gruppe>-3a“ (nur Hinweis), „<Gruppe>-4“, „a-3“, „a-4“. Krüge zählen aus lohn, geöffnete Goldkrüge stehen in smInit().kgr.
    - Avatare, Titel und Rahmen schaltet immer das echte Album frei (S.sm2, S.pk), nicht das der Beta. */
 const RW_MANNA = 40, RW_ALLE = 100;
-const RW_TITEL = [["rb-gesetz", "Freund des Gesetzes", "Der Psalmbeter liebte Gottes Gesetz und dachte den ganzen Tag darüber nach (Psalm 119,97)."],
-  ["rb-geschichte", "Erzähler großer Taten", "Die Väter sollten ihren Kindern von den großen Taten des HERRN erzählen (Psalm 78,4)."],
+const RW_TITEL = [["rb-gesetz", "Freund des Gesetzes", "Wie habe ich dein Gesetz so lieb! Ich sinne darüber nach den ganzen Tag (Psalm 119,97)."],
+  ["rb-geschichte", "Erzähler großer Taten", "Israel wollte den Ruhm des HERRN, seine Macht und seine Wunder den Kindern weitererzählen (Psalm 78,4)."],
   ["rb-weisheit", "Weise wie Salomo", "Gott gab Salomo ein weises und verständiges Herz (1. Könige 3,12)."],
   ["rb-grossprop", "Gesandt wie Jesaja", "Jesaja antwortete Gott: Hier bin ich, sende mich! (Jesaja 6,8)"],
-  ["rb-kleinprop", "Beter wie Habakuk", "Habakuk freute sich am HERRN, auch als alles fehlte (Habakuk 3,17-18)."],
-  ["rb-evangelien", "Menschenfischer", "Jesus machte aus Fischern Menschenfischer (Matthäus 4,19)."],
-  ["rb-paulus", "Läufer zum Ziel", "Paulus jagte auf das Ziel zu, dem Kampfpreis entgegen (Philipper 3,14)."],
-  ["rb-briefe", "Überwinder", "Wer überwindet, wird mit weißen Kleidern bekleidet (Offenbarung 3,5)."]];
+  ["rb-kleinprop", "Beter wie Habakuk", "Auch wenn die ganze Ernte ausbleibt, will Habakuk sich freuen in dem HERRN (Habakuk 3,17-18)."],
+  ["rb-evangelien", "Menschenfischer", "Folgt mir nach, und ich will euch zu Menschenfischern machen! (Matthäus 4,19)"],
+  ["rb-paulus", "Läufer zum Ziel", "Paulus jagte auf das Ziel zu, den Kampfpreis der himmlischen Berufung Gottes (Philipper 3,14)."],
+  ["rb-briefe", "Überwinder", "Wer überwindet, der wird mit weißen Kleidern bekleidet werden (Offenbarung 3,5)."]];
 const rwBild = gi => PK_GRUPPEN[gi][3], rwWer = gi => PERSONEN.find(p => p[0] === rwBild(gi));
 /* Kopf im Kartenbild: Mitte x, y in Prozent der Breite (Bild 300 × 420) */
 const RW_KOPF = [[43, 55], [43, 55], [40, 54], [58, 57], [39, 52], [58, 55], [64, 65], [38, 53], [42, 53], [37, 54], [42, 56], [37, 53], [39, 50], [34, 52], [36, 56], [42, 51], [40, 53], [40, 54], [64, 60], [60, 58], [39, 53], [41, 55], [72, 62]];
@@ -182,10 +182,10 @@ const RW_KOPF = [[43, 55], [43, 55], [40, 54], [58, 57], [39, 52], [58, 55], [64
     AVATARE.push({ id: "pers-" + id, name: n, price: -1, need: "alb-p3-" + gi, bezug: `${sub} (${stelle}).` }, { id: `pers-${id}-x`, name: n + " im Regenbogen", price: -1, need: "alb-p4-" + gi, bezug: `${sub} (${stelle}).` });
   });
   RW_TITEL.forEach(([id, name, bezug], gi) => TITEL.push({ id, name, price: -1, need: "alb-r-" + gi, bezug }));
-  TITEL.push({ id: "rb-wort", name: "Bewahrer des Wortes", price: -1, need: "alb-r-alle", bezug: "Jesus lobte die Gemeinde in Philadelphia, weil sie sein Wort bewahrt hatte (Offenbarung 3,8)." },
-    { id: "pers-alle", name: "Wolke von Zeugen", price: -1, need: "alb-p3-alle", bezug: "Viele Glaubenszeugen gingen uns voraus. Darum laufen wir mit Ausdauer (Hebräer 12,1)." });
-  RAHMEN.push({ id: "alb-wort-r", name: "Das ganze Wort (Regenbogen)", price: -1, need: "alb-r-alle", bezug: "Das Gras wird dürr, die Blume fällt ab, aber Gottes Wort bleibt für immer (Jesaja 40,8)." },
-    { id: "pers-alle", name: "Wolke von Zeugen", price: -1, need: "alb-p4-alle", bezug: "Viele Glaubenszeugen gingen uns voraus. Darum laufen wir mit Ausdauer (Hebräer 12,1)." });
+  TITEL.push({ id: "rb-wort", name: "Bewahrer des Wortes", price: -1, need: "alb-r-alle", bezug: "Du hast eine kleine Kraft und hast mein Wort bewahrt, schreibt Jesus der Gemeinde in Philadelphia (Offenbarung 3,8)." },
+    { id: "pers-alle", name: "Wolke von Zeugen", price: -1, need: "alb-p3-alle", bezug: "Da wir nun eine solche Wolke von Zeugen um uns haben … lasst uns mit Ausdauer laufen (Hebräer 12,1)." });
+  RAHMEN.push({ id: "alb-wort-r", name: "Das ganze Wort (Regenbogen)", price: -1, need: "alb-r-alle", bezug: "Das Gras ist verdorrt, die Blume ist abgefallen; aber das Wort unseres Gottes bleibt in Ewigkeit! (Jesaja 40,8)" },
+    { id: "pers-alle", name: "Wolke von Zeugen", price: -1, need: "alb-p4-alle", bezug: "Da wir nun eine solche Wolke von Zeugen um uns haben … lasst uns mit Ausdauer laufen (Hebräer 12,1)." });
   const ring = innen => `<svg class="av-fr" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40.5" fill="none" stroke="#141a3a" stroke-width="7"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="url(#rwBogen)" stroke-width="5.4"/>${innen}</svg>`;
   const rund = (n, f) => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI; return f((50 + 40.5 * Math.sin(a)).toFixed(2), (50 - 40.5 * Math.cos(a)).toFixed(2), i); }).join("");
   if (window.RAHMEN_SVG) {
