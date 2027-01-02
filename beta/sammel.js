@@ -333,7 +333,7 @@ function smAltInBeutel() { try { const t = (typeof BETA !== "undefined" && BETA)
 function smHud(neu) {
   const b = $("hGoldBtn"); if (!b) return;
   $("hGold").textContent = typeof hudZahl === "function" ? hudZahl(smGold()) : smGold(); b.title = smGold().toLocaleString("de-DE") + " Manna"; b.setAttribute("aria-label", b.title + " – zum Sammelalbum");
-  const kann = smKrugMoeglich() === "gold" || smGeschenkBereit();
+  const kann = smKrugMoeglich() === "gold" || smGeschenkBereit() || (typeof rqTauschHinweis === "function" && rqTauschHinweis());
   const p = $("tbKrug"); if (p) p.hidden = !kann;
   if (neu > 0) { b.classList.remove("sm-plus"); void b.offsetWidth; b.classList.add("sm-plus"); try { const r = b.getBoundingClientRect(); floatText("+" + neu + " Manna", r.left + r.width / 2, r.top + r.height + 18); } catch (e) {} }
 }
@@ -366,7 +366,7 @@ try { document.fonts.ready.then(() => { try { smHudPlatz(); } catch (e) {} }); d
   if (!smFrei()) { setTimeout(() => { try { smHudBauen(); renderHud(); } catch (e) {} }, Math.min(2147000000, SM_START - Date.now() + 1500)); return; } /* 10.0: erscheint um 08:00 auch bei offener App */
   const tal = $("hTalBtn"); if (!tal || $("hGoldBtn")) return;
   const b = document.createElement("button"); b.className = "md md-manna"; b.id = "hGoldBtn"; b.setAttribute("aria-label", "Manna – zum Sammelalbum");
-  b.innerHTML = `<span class="mr" aria-hidden="true">${albumSym("ha")}</span><em class="eh">${MANNA_SYM}<b id="hGold">0</b></em><span class="tb-punkt" id="tbKrug" hidden aria-label="Ein Krug kann geöffnet werden"></span>`;
+  b.innerHTML = `<span class="mr" aria-hidden="true">${albumSym("ha")}</span><em class="eh">${MANNA_SYM}<b id="hGold">0</b></em><span class="tb-punkt" id="tbKrug" hidden aria-label="Im Sammelalbum wartet etwas auf dich"></span>`;
   tal.insertAdjacentElement("beforebegin", b); /* 10.206: Reihenfolge Schatztruhe, Sammelalbum, Laden */
   b.onclick = () => { SFX.tap(); go(smGemischt() && smVoll() ? "personen" : "album"); };
   smHud(0); setTimeout(() => { try { smHudPlatz(); } catch (e) {} }, 300);
