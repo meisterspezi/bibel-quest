@@ -3797,6 +3797,7 @@ function zusammenfuehren(r) {
   ["aufgefrischt", "eingeladen", "fischerDabei", "menschenfischer"].forEach(k => { S[k] = !!(S[k] || r[k]); });
   S.tage = [...new Set([...(S.tage || []), ...(r.tage || [])])].sort((a, b) => a - b).slice(-35);
   S.treueWochen = [...new Set([...(S.treueWochen || []), ...(r.treueWochen || [])])];
+  if (r.wocheXp && r.wocheXp.w) { const a = S.wocheXp || { w: "", m: {}, v: {} }, n = r.wocheXp.w > a.w ? r.wocheXp : a; S.wocheXp = { w: n.w, m: n.m, v: Object.assign({}, r.wocheXp.v, a.v) }; } /* 10.305: nur beim Verwalter */
   ["bibel", "at", "nt", "rueck"].forEach(k => { S.meister[k] = [...new Set([...((S.meister || {})[k] || []), ...((r.meister || {})[k] || [])])].sort((a, b) => a - b); });
   ["peeked", "gapPerfect", "earlyBird", "podium", "wochensieger", "wochenziel", "appBonus"].forEach(k => { S[k] = !!(S[k] || r[k]); });
   ["badges", "owned", "songHeard"].forEach(k => { S[k] = [...new Set([...(S[k] || []), ...(r[k] || [])])]; }); badgesBereinigen();
@@ -6749,23 +6750,34 @@ function absturzMelden(msg, quelle, stack) {
 addEventListener("error", e => absturzMelden(e.message, e.filename ? `${e.filename}:${e.lineno}:${e.colno}` : "", e.error && e.error.stack));
 addEventListener("unhandledrejection", e => { const r = e.reason; if (r && r.code) return; /* Firebase-Fehler meldet dbFehler() */ absturzMelden(r && r.message ? r.message : String(r), "", r && r.stack); });
 /* 10.304 Wochenbericht (MiDo): die letzte volle Woche Mo–So, neue Spieler und Aktivität immer mit der Woche davor verglichen.
-   Grundlage sind die Spieltage (tl, 31 Tage) und das Anlegedatum der Profile (seit = {pid: ms}, null = nicht abrufbar). */
-function wochenbericht(alle, seit, heute) {
+   Grundaktivität = Spieler, die in der Woche XP bekommen haben (jede XP-Vergabe trägt den Tag in tl ein, 31 Tage).
+   Gesamtaktivität = alle XP der Woche (wx aus wochenXpStand). Neue Spieler aus dem Anlegedatum (seit = {pid: ms}, null = nicht abrufbar). */
+/* 10.305: XP-Stand jedes Spielers zu Wochenbeginn (Gesamt-XP minus XP dieser Woche) – stimmt an jedem Tag der Woche, egal wann gelesen.
+   Der Unterschied zum Stand der Vorwoche sind die XP der Vorwoche. S.wocheXp = { w: Woche, m: {Kurzkennung: XP}, v: {Woche: XP gesamt} } */
+function wochenXpStand(alle, heute, alt) {
+  const mo = heute - (heute + 3) % 7, wk = weekKey(datumVon(mo)), vor = weekKey(datumVon(mo - 7)); if (alt && alt.w === wk) return alt;
+  const m = {}, v = Object.assign({}, alt && alt.v); alle.forEach(r => { m[hash(r.id).toString(36)] = Math.max(0, Math.round((+r.xp || 0) - (r.week === wk ? +r.weekXp || 0 : 0))); });
+  if (alt && alt.w === vor) v[vor] = Object.entries(m).reduce((a, [k, x]) => a + Math.max(0, x - (alt.m[k] || 0)), 0);
+  return { w: wk, m, v: Object.fromEntries(Object.entries(v).sort().slice(-4)) };
+}
+function wochenbericht(alle, seit, heute, wx) {
   const mo = heute - (heute + 3) % 7, tag = ms => dayNum(dstr(BQ_UHR.wand(ms))), kw = n => weekKey(datumVon(n)).split("-W")[1];
   const dm = n => { const d = BQ_UHR.wand(datumVon(n)); return d.getDate() + "." + (d.getMonth() + 1) + "."; };
-  const woche = von => { const z = { neu: [], aktiv: [], tage: 0, treu: 0 };
+  const woche = von => { const z = { neu: [], aktiv: [] };
     for (const r of alle) {
-      const t = (Array.isArray(r.tl) ? r.tl : []).filter(n => n >= von && n < von + 7).length; if (t) { z.aktiv.push(r); z.tage += t; } if (t >= TREUE_TAGE) z.treu++;
+      if ((Array.isArray(r.tl) ? r.tl : []).some(n => n >= von && n < von + 7)) z.aktiv.push(r);
       const d = seit && seit[r.id] ? tag(seit[r.id]) : 0; if (d >= von && d < von + 7) z.neu.push(r);
     } return z; };
   const a = woche(mo - 7), b = woche(mo - 14), namen = l => l.slice(0, 15).map(r => r.name || "?").join(", ") + (l.length > 15 ? ` und ${l.length - 15} weitere` : "");
-  const zahl = (x, y) => `${x} (Vorwoche ${y}, ${x > y ? "+" + (x - y) : x < y ? "−" + (y - x) : "gleich"})`;
+  const de = n => n.toLocaleString("de-DE"), zahl = (x, y) => `${de(x)} (Vorwoche ${y === undefined ? "noch nicht gemessen" : de(y) + ", " + (x > y ? "+" + de(x - y) : x < y ? "−" + de(y - x) : "gleich")})`;
+  const xpA = ((wx || {}).v || {})[weekKey(datumVon(mo - 7))], xpB = ((wx || {}).v || {})[weekKey(datumVon(mo - 14))];
   const ohne = (l, m) => l.filter(r => !m.includes(r)), zurueck = ohne(ohne(a.aktiv, b.aktiv), a.neu), fehlt = ohne(b.aktiv, a.aktiv);
   const top = alle.slice().sort((x, y) => (y.xp || 0) - (x.xp || 0)).slice(0, 3).map(r => `${r.name} (${(r.xp || 0).toLocaleString("de-DE")} XP)`).join(", ");
   return [`Wochenbericht KW ${kw(mo - 7)} (${dm(mo - 7)} bis ${dm(mo - 1)}), verglichen mit KW ${kw(mo - 14)}`, "",
     seit ? `Neue Spieler: ${zahl(a.neu.length, b.neu.length)}${a.neu.length ? "\n" + namen(a.neu) : ""}` : "Neue Spieler: diesmal nicht abrufbar", "",
-    `Aktive Spieler: ${zahl(a.aktiv.length, b.aktiv.length)}`, `Spieltage zusammen: ${zahl(a.tage, b.tage)}`, `An ${TREUE_TAGE} oder mehr Tagen gespielt: ${zahl(a.treu, b.treu)}`,
+    "Grundaktivität", `Spieler mit XP: ${zahl(a.aktiv.length, b.aktiv.length)}`,
     ...(zurueck.length ? [`Wieder dabei: ${namen(zurueck)}`] : []), ...(fehlt.length ? [`Diesmal nicht gespielt: ${namen(fehlt)}`] : []), "",
+    "Gesamtaktivität", `Gesamte XP: ${xpA === undefined ? "noch nicht gemessen" : zahl(xpA, xpB)}`, "",
     `Insgesamt ${alle.length} Spieler. Spitze gesamt: ${top || "–"}.`].join("\n");
 }
 /* Statusberichte für den Verwalter: neue App-Version, Wochenbericht */
@@ -6774,11 +6786,12 @@ async function statusBerichte() {
   if (S.pkVersion !== APP_VERSION) { await postkastenMelden("status", `App-Version ${APP_VERSION} ist aktiv${S.pkVersion ? ` (vorher ${S.pkVersion})` : ""}.`, "version-" + APP_VERSION); S.pkVersion = APP_VERSION; save();
     /* 9.53: nur die neueste Versionsmeldung behalten */
     try { const l = await L.feedbackListe(); for (const f of pkAlteVersionen(l)) await L.feedbackLoeschen(f.id).catch(() => {}); } catch (e) {} }
-  const wk = weekKey(); if (S.pkWoche === wk) return;
+  const wk = weekKey(), neu = S.pkWoche !== wk; if (!neu && S.wocheXp && S.wocheXp.w === wk) return;
   try {
     const alle = await L.alleSpieler(); if (!alle.length) return; /* ohne Verbindung: beim nächsten Öffnen */
+    S.wocheXp = wochenXpStand(alle, dayNum(today()), S.wocheXp); save(); if (!neu) return;
     let seit = null; try { seit = await L.angelegtListe(); } catch (e) {}
-    await postkastenMelden("status", wochenbericht(alle, seit, dayNum(today())), "woche-" + wk);
+    await postkastenMelden("status", wochenbericht(alle, seit, dayNum(today()), S.wocheXp), "woche-" + wk);
     S.pkWoche = wk; save();
   } catch (e) {}
 }
