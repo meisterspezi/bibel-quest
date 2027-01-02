@@ -122,6 +122,7 @@ const SM_GRUPPEN_LOHN = { 1: 5, 2: 10, 3: 20 };   /* 10.5: Manna (statt Talente)
 const SM_AV_REIHE = ["alb-gesetz", "alb-geschichte", "alb-weisheit", "alb-grossprop", "alb-kleinprop", "alb-evangelien", "alb-paulus", "alb-briefe"];
 /* Freischaltung immer nach dem ECHTEN Album (sm2) – das Beta-Album bringt in Live keine Vorteile */
 function smLohnFrei(need) {
+  if (/^alb-(r|p3|p4)-/.test(need)) return typeof rwFrei === "function" && rwFrei(need); /* 10.303: Regenbogen und Personen */
   const a = (S.sm2 && Array.isArray(S.sm2.album)) ? S.sm2.album : [];
   if (need === "alb-wort") return a.length === 66 && a.every(x => (x | 0) >= SM_MAX);
   if (need === "alb-wort-s" || need === "alb-wort-b") { const st = need === "alb-wort-s" ? 2 : 1; return a.length === 66 && a.every(x => (x | 0) >= st); }
@@ -138,7 +139,7 @@ function smInit() {
   const m = S[SM_KEY];
   if (!Array.isArray(m.album) || m.album.length !== 66) m.album = Array(66).fill(0);
   if (m.album.some(x => x > SM_MAX)) m.album = m.album.map(x => Math.min(SM_MAX, x | 0)); /* 9.92: Glanz-Karten werden Gold */
-  ["gv", "ga", "gn", "kz", "kn", "kga", "kgg", "kgb", "kgx", "kgt", "kgad", "tzg", "tz", "ah", "tour", "gls", "lr", "lg", "vr", "vg", "qr", "qg"].forEach(k => { m[k] = Math.max(0, +m[k] || 0); });
+  ["gv", "ga", "gn", "kz", "kn", "kga", "kgg", "kgb", "kgx", "kgt", "kgad", "kgr", "tzg", "tz", "ah", "tour", "gls", "lr", "lg", "vr", "vg", "qr", "qg"].forEach(k => { m[k] = Math.max(0, +m[k] || 0); });
   ["gt", "kt"].forEach(k => { if (typeof m[k] !== "string") m[k] = ""; });
   /* 10.18: Bis 10.4 zählte der Startkrug als einer der 3 Tageskrüge. Wer ihn so geöffnet hat, erkennt man daran, dass am letzten Krug-Tag
      (bis 18.11.2026) mehr Tageskrüge gezählt sind als normale Krüge überhaupt geöffnet wurden → einmalig ein silberner Geschenk-Krug (kgx) */
@@ -172,11 +173,12 @@ function smPreisZahl(platz) {
 const smBibKruege = () => smPreisZahl(1);
 /* Silberkrüge: 1 = Startkrug für alle; Schatztruhen nur bis 20.11.2026 (danach Goldkrug, gezählt in tzg) */
 const smAdvKruege = art => (typeof adKruege === "function" && !(typeof BETA !== "undefined" && BETA) ? adKruege(art) : 0); /* 10.40: Adventskalender (Beta-Album bekommt keine) */
-const smGeschenkeGesamt = () => { const m = smInit(); return 1 + m.kgx + Math.max(0, Math.floor(m.tz / SM_TRUHEN_GESCHENK) - m.tzg) + smPreisZahl(2) + smAdvKruege("silber"); };
+const smRwKruege = art => typeof rwKruege === "function" && smGemischt() ? rwKruege(art) : 0; /* 10.303: Krüge für ganze Gruppen (regenbogen.js), geöffnete goldene in kgr */
+const smGeschenkeGesamt = () => { const m = smInit(); return 1 + m.kgx + Math.max(0, Math.floor(m.tz / SM_TRUHEN_GESCHENK) - m.tzg) + smPreisZahl(2) + smAdvKruege("silber") + smRwKruege("silber"); };
 /* 10.22: Goldkrüge aus Schatztruhen (tzg verdient, kgt geöffnet) */
 const smTruhenGold = () => { const m = smInit(); return Math.max(0, m.tzg - m.kgt); };
 function smGeschenkArten() { const m = smInit();
-  return { ggold: Math.max(0, smPreisZahl(1) - m.kgg) + smTruhenGold() + Math.max(0, smAdvKruege("gold") - m.kgad), geschenk: Math.max(0, smGeschenkeGesamt() - m.kga), gbronze: Math.max(0, smPreisZahl(3) - m.kgb) }; }
+  return { ggold: Math.max(0, smPreisZahl(1) - m.kgg) + smTruhenGold() + Math.max(0, smAdvKruege("gold") - m.kgad) + Math.max(0, smRwKruege("gold") - m.kgr), geschenk: Math.max(0, smGeschenkeGesamt() - m.kga), gbronze: Math.max(0, smPreisZahl(3) - m.kgb) }; }
 const smGeschenke = () => { const a = smGeschenkArten(); return a.ggold + a.geschenk + a.gbronze; };
 const smGeschenkBest = () => { const a = smGeschenkArten(); return SM_GESCH_ARTEN.find(k => a[k] > 0) || ""; };
 /* 10.5: Neue Krüge gibt es jeden Morgen – der „Krug-Tag“ beginnt zur vollen Stunde SM_KRUG_STUNDE (Gerätezeit).
@@ -225,7 +227,7 @@ function smMischen(r) {
   if (!r || !r[SM_KEY] || typeof r[SM_KEY] !== "object") return;
   const m = smInit(), o = r[SM_KEY];
   if (Array.isArray(o.album)) o.album.forEach((s, i) => { if (i < 66) m.album[i] = Math.max(m.album[i] | 0, Math.min(SM_MAX, s | 0)); });
-  ["gv", "ga", "kz", "kga", "kgg", "kgb", "kgx", "kgt", "kgad", "tzg", "tz", "ah", "tour", "lr", "lg", "vr", "vg", "qr", "qg"].forEach(k => { m[k] = Math.max(m[k] | 0, +o[k] || 0); });
+  ["gv", "ga", "kz", "kga", "kgg", "kgb", "kgx", "kgt", "kgad", "kgr", "tzg", "tz", "ah", "tour", "lr", "lg", "vr", "vg", "qr", "qg"].forEach(k => { m[k] = Math.max(m[k] | 0, +o[k] || 0); });
   [["gt", "gn"], ["kt", "kn"]].forEach(([t, n]) => { const a = smTagZahl(o[t]), b = smTagZahl(m[t]); /* 10.26: als Zahl vergleichen */
     if (a > b) { m[t] = o[t]; m[n] = +o[n] || 0; } else if (a && a === b) m[n] = Math.max(m[n], +o[n] || 0); });
   ["be", "ba"].forEach(k => { [1, 2].forEach(x => { m[k][x] = Math.max(m[k][x] | 0, ((o[k] || {})[x]) | 0); }); });
@@ -400,6 +402,7 @@ function smGeschenkNehmen(art) {
   else if (art === "gbronze") m.kgb++;
   else if (smPreisZahl(1) > m.kgg) { m.kgg++; return "platz1"; }
   else if (smAdvKruege("gold") > m.kgad) { m.kgad++; return "advent"; }
+  else if (smRwKruege("gold") > m.kgr) { m.kgr++; return "album"; }
   else { m.kgt++; return "truhe"; }
   return "";
 }
@@ -630,7 +633,7 @@ function smKrugBuehne(offen, wieder, A = offen.mix ? SA_KRUG : SM_BUECHER) {
   const r2 = !!offen.r2, sieben = offen.nr % SM_TREUE === 0, treue = (sieben && !r2) || offen.art === "ggold", silber = !treue && (offen.art === "geschenk" || sieben), edel = treue || silber;
   const s7 = sieben && r2 && silber; /* 10.22: 7. Krug als Silberkrug */
   ov.className = "sm-ov a-" + A.id + (treue ? " treue" : silber ? " silber" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", treue ? "Treue-Krug öffnen" : "Krug öffnen");
-  ov.innerHTML = `<div class="sm-ov-in"><div class="sm-ov-kopf"><b>${offen.art === "ggold" ? (offen.q === "truhe" ? "Gold-Geschenk" : offen.q === "advent" ? "Advents-Geschenk" : "Gold-Preis") : s7 ? (offen.art === "geschenk" ? "Silber-Geschenk · Treue" : "Silberkrug") : treue ? (offen.art === "geschenk" ? "Geschenk · Treue" : "Treue-Krug") : offen.art === "geschenk" ? "Silber-Geschenk" : offen.art === "gbronze" ? "Bronze-Preis" : "Bronze-Krug"}</b><span>${wieder ? "Dein Krug wartet noch" : offen.art === "ggold" ? (offen.q === "truhe" ? SM_TRUHEN_GESCHENK + ". Schatztruhe · sicher Gold" : "Platz 1 · sicher Gold") : s7 ? SM_TREUE + ". Krug · 1 Silber sicher" : treue ? SM_TREUE + ". Krug · sicher Gold" : silber ? "1 Silber sicher" : offen.art === "gbronze" ? "Platz 3 · " + SM_KRUG_KARTEN + " Karten" : SM_KRUG_KARTEN + " Karten"}</span></div>
+  ov.innerHTML = `<div class="sm-ov-in"><div class="sm-ov-kopf"><b>${offen.art === "ggold" ? (offen.q === "truhe" ? "Gold-Geschenk" : offen.q === "advent" ? "Advents-Geschenk" : offen.q === "album" ? "Album-Geschenk" : "Gold-Preis") : s7 ? (offen.art === "geschenk" ? "Silber-Geschenk · Treue" : "Silberkrug") : treue ? (offen.art === "geschenk" ? "Geschenk · Treue" : "Treue-Krug") : offen.art === "geschenk" ? "Silber-Geschenk" : offen.art === "gbronze" ? "Bronze-Preis" : "Bronze-Krug"}</b><span>${wieder ? "Dein Krug wartet noch" : offen.art === "ggold" ? (offen.q === "truhe" ? SM_TRUHEN_GESCHENK + ". Schatztruhe · sicher Gold" : "Platz 1 · sicher Gold") : s7 ? SM_TREUE + ". Krug · 1 Silber sicher" : treue ? SM_TREUE + ". Krug · sicher Gold" : silber ? "1 Silber sicher" : offen.art === "gbronze" ? "Platz 3 · " + SM_KRUG_KARTEN + " Karten" : SM_KRUG_KARTEN + " Karten"}</span></div>
     <div class="sm-buehne">${edel ? `<div class="sm-tr-strahlen"></div><div class="sm-tr-halo"></div><div class="sm-tr-blitz"></div><div class="sm-tr-welle"></div>` : ""}<div class="sm-kegel"></div><div class="sm-beam"></div><div class="sm-sockel"></div>
       ${edel ? `<div class="sm-tr-orbit">${Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : ""}
       <div class="sm-jar ${rm ? "" : edel ? "treue-schweb" : zug.some(c => c.s >= 3) ? "stark" : "wackel"}${silber ? " geschenk" : ""}${treue ? " treue" : ""} k-${treue ? "gold" : silber ? "silber" : "bronze"}" role="button" tabindex="0" aria-label="Krug antippen">${smKrugGross(treue ? "gold" : silber ? "silber" : "bronze")}${treue ? (sieben || offen.q === "truhe" ? SM_SIEGEL_HTML : SM_SIEGEL_HTML.replace(">7</text>", ">1</text>")) : silber ? SM_SI_MEDAILLE : ""}</div>
@@ -1542,7 +1545,7 @@ async function rbVideoRes(V) {
   const ic = {}, namen = ["target", "star", "crown", "book", "manna", "fire", "people", "user", "trophy", "share"];
   await Promise.all(namen.map(async k => { if (ICONS[k]) ic[k] = await rbSvgBild(defs + ICONS[k]); }));
   const av = {}, leute = [V.fav, ...(V.gem.partner || []).slice(0, 40)].filter(Boolean); /* 10.157: alle Partner (Laufband) */
-  await Promise.all(leute.map(async g => { if (av[g.pid] !== undefined) return; const r = (rbSpieler || []).find(x => x.id === g.pid) || {}; const k = r.avatar && r.avatar !== "initial" && ICONS["av-" + r.avatar];
+  await Promise.all(leute.map(async g => { if (av[g.pid] !== undefined) return; const r = (rbSpieler || []).find(x => x.id === g.pid) || {}; const k = r.avatar && r.avatar !== "initial" && !/^pers-/.test(r.avatar) && ICONS["av-" + r.avatar]; /* 10.303: Kartenbilder lassen sich hier nicht einbetten */
     av[g.pid] = k ? await rbSvgBild(defs + k) : null; }));
   let gem = null; if (V.gem.gi && V.gem.gi.logo) gem = await smBild(V.gem.gi.logo);
   let stadt = null; try { if (V.D.adv && V.D.adv.tueren && typeof bethlehem === "function") {

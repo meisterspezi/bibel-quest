@@ -1857,7 +1857,7 @@ function avatarHtml(p, size = 44) {
   const av = p.avatar || "initial", fr = p.frame || "none";
   const inner = av === "initial" || !ICONS["av-" + av] ? `<b>${esc(String(p.name || "?").trim().charAt(0).toUpperCase() || "?")}</b>` : svg("av-" + av);
   const rahmen = fr !== "none" && window.RAHMEN_SVG && RAHMEN_SVG[fr] ? RAHMEN_SVG[fr] : "";
-  return `<span class="av fr-${esc(fr)}" style="--s:${size}px">${inner}${rahmen}</span>`;
+  return `<span class="av fr-${esc(fr)}${/^pers-/.test(av) ? " av-bild" : ""}" style="--s:${size}px">${inner}${rahmen}</span>`;
 }
 /* Avatar mit Rahmen und Level-Münze (Rangliste) */
 /* 9.11.1: Gemeindelogo als Kreis links unten (gleiche Größe wie die Level-Münze rechts unten) */
@@ -1903,7 +1903,7 @@ function ruestSenden(L) {
 }
 /* Freischalt-Bedingung: "lvN" = ab Level N (Level-Belohnung), sonst ein Abzeichen */
 const needOk = need => need === "sz-meister" ? (typeof szTitelFrei === "function" && szTitelFrei()) : /^adv-/.test(need || "") ? (typeof adFrei === "function" && adFrei(need)) : /^lv\d+$/.test(need || "") ? levelOf(S.xp) >= +need.slice(2) : /^alb-/.test(need || "") ? (typeof smLohnFrei === "function" && smLohnFrei(need)) : S.badges.includes(need);
-const needText = need => need === "sz-meister" ? "Schätzfrage der Woche: Platz 1 (gilt eine Woche)" : /^adv-/.test(need || "") ? (typeof adNeedText === "function" ? adNeedText(need) : "Adventskalender") : /^alb-/.test(need || "") ? (need === "alb-wort" ? "Sammelalbum: alle 66 Bücher in Gold" : need === "alb-wort-s" ? "Sammelalbum: alle 66 Bücher mindestens in Silber" : need === "alb-wort-b" ? "Sammelalbum: alle 66 Bücher gefunden" : `Sammelalbum: ${typeof SM_AV_REIHE !== "undefined" && GROUPS[SM_AV_REIHE.indexOf(need)] ? GROUPS[SM_AV_REIHE.indexOf(need)].name : "Buchreihe"} ganz in Gold`) : /^lv\d+$/.test(need || "") ? `ab Level ${need.slice(2)}` : `Abzeichen „${(BADGES.find(x => x.id === need) || {}).name || ""}“`;
+const needText = need => need === "sz-meister" ? "Schätzfrage der Woche: Platz 1 (gilt eine Woche)" : /^adv-/.test(need || "") ? (typeof adNeedText === "function" ? adNeedText(need) : "Adventskalender") : /^alb-(r|p3|p4)-/.test(need || "") ? rwText(need) : /^alb-/.test(need || "") ? (need === "alb-wort" ? "Sammelalbum: alle 66 Bücher in Gold" : need === "alb-wort-s" ? "Sammelalbum: alle 66 Bücher mindestens in Silber" : need === "alb-wort-b" ? "Sammelalbum: alle 66 Bücher gefunden" : `Sammelalbum: ${typeof SM_AV_REIHE !== "undefined" && GROUPS[SM_AV_REIHE.indexOf(need)] ? GROUPS[SM_AV_REIHE.indexOf(need)].name : "Buchreihe"} ganz in Gold`) : /^lv\d+$/.test(need || "") ? `ab Level ${need.slice(2)}` : `Abzeichen „${(BADGES.find(x => x.id === need) || {}).name || ""}“`;
 function itemFrei(kat, it) {
   if (it.price === 0) return true;
   if (it.price < 0) return needOk(it.need);
@@ -3281,7 +3281,7 @@ VIEWS.shop = (tab, wahl) => {
     }
     return { art: "kauf", preis: it.price, buy: pre || "farbe" };
   };
-  const liste = { ruestung: RUESTUNG, avatar: AVATARE, rahmen: RAHMEN, titel: TITEL, farbe: THEMES }[shopTab];
+  const liste = { ruestung: RUESTUNG, avatar: AVATARE, rahmen: RAHMEN, titel: TITEL, farbe: THEMES }[shopTab].filter(it => typeof rwSichtbar !== "function" || rwSichtbar(it)); /* 10.303 */
   const istAktiv = it => ({ avatar: S.avatar === it.id, rahmen: S.frame === it.id, titel: S.title === it.id, farbe: S.theme === it.id, ruestung: S.owned.includes("ar-" + it.id) })[shopTab];
   const standard = shopTab === "ruestung" ? (RUESTUNG[n] || RUESTUNG.find(x => veredelPreis(x.id)) || RUESTUNG[RUESTUNG.length - 1]).id : (liste.find(istAktiv) || liste[0]).id;
   const sel = liste.find(x => x.id === shopWahl[shopTab]) || liste.find(x => x.id === standard);
