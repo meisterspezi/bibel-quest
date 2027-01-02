@@ -6748,6 +6748,26 @@ function absturzMelden(msg, quelle, stack) {
 }
 addEventListener("error", e => absturzMelden(e.message, e.filename ? `${e.filename}:${e.lineno}:${e.colno}` : "", e.error && e.error.stack));
 addEventListener("unhandledrejection", e => { const r = e.reason; if (r && r.code) return; /* Firebase-Fehler meldet dbFehler() */ absturzMelden(r && r.message ? r.message : String(r), "", r && r.stack); });
+/* 10.304 Wochenbericht (MiDo): die letzte volle Woche Mo–So, neue Spieler und Aktivität immer mit der Woche davor verglichen.
+   Grundlage sind die Spieltage (tl, 31 Tage) und das Anlegedatum der Profile (seit = {pid: ms}, null = nicht abrufbar). */
+function wochenbericht(alle, seit, heute) {
+  const mo = heute - (heute + 3) % 7, tag = ms => dayNum(dstr(BQ_UHR.wand(ms))), kw = n => weekKey(datumVon(n)).split("-W")[1];
+  const dm = n => { const d = BQ_UHR.wand(datumVon(n)); return d.getDate() + "." + (d.getMonth() + 1) + "."; };
+  const woche = von => { const z = { neu: [], aktiv: [], tage: 0, treu: 0 };
+    for (const r of alle) {
+      const t = (Array.isArray(r.tl) ? r.tl : []).filter(n => n >= von && n < von + 7).length; if (t) { z.aktiv.push(r); z.tage += t; } if (t >= TREUE_TAGE) z.treu++;
+      const d = seit && seit[r.id] ? tag(seit[r.id]) : 0; if (d >= von && d < von + 7) z.neu.push(r);
+    } return z; };
+  const a = woche(mo - 7), b = woche(mo - 14), namen = l => l.slice(0, 15).map(r => r.name || "?").join(", ") + (l.length > 15 ? ` und ${l.length - 15} weitere` : "");
+  const zahl = (x, y) => `${x} (Vorwoche ${y}, ${x > y ? "+" + (x - y) : x < y ? "−" + (y - x) : "gleich"})`;
+  const ohne = (l, m) => l.filter(r => !m.includes(r)), zurueck = ohne(ohne(a.aktiv, b.aktiv), a.neu), fehlt = ohne(b.aktiv, a.aktiv);
+  const top = alle.slice().sort((x, y) => (y.xp || 0) - (x.xp || 0)).slice(0, 3).map(r => `${r.name} (${(r.xp || 0).toLocaleString("de-DE")} XP)`).join(", ");
+  return [`Wochenbericht KW ${kw(mo - 7)} (${dm(mo - 7)} bis ${dm(mo - 1)}), verglichen mit KW ${kw(mo - 14)}`, "",
+    seit ? `Neue Spieler: ${zahl(a.neu.length, b.neu.length)}${a.neu.length ? "\n" + namen(a.neu) : ""}` : "Neue Spieler: diesmal nicht abrufbar", "",
+    `Aktive Spieler: ${zahl(a.aktiv.length, b.aktiv.length)}`, `Spieltage zusammen: ${zahl(a.tage, b.tage)}`, `An ${TREUE_TAGE} oder mehr Tagen gespielt: ${zahl(a.treu, b.treu)}`,
+    ...(zurueck.length ? [`Wieder dabei: ${namen(zurueck)}`] : []), ...(fehlt.length ? [`Diesmal nicht gespielt: ${namen(fehlt)}`] : []), "",
+    `Insgesamt ${alle.length} Spieler. Spitze gesamt: ${top || "–"}.`].join("\n");
+}
 /* Statusberichte für den Verwalter: neue App-Version, Wochenbericht */
 async function statusBerichte() {
   const L = window.LB; if (!entwickler || !L || !L.alleSpieler) return;
@@ -6756,12 +6776,9 @@ async function statusBerichte() {
     try { const l = await L.feedbackListe(); for (const f of pkAlteVersionen(l)) await L.feedbackLoeschen(f.id).catch(() => {}); } catch (e) {} }
   const wk = weekKey(); if (S.pkWoche === wk) return;
   try {
-    const alle = await L.alleSpieler(), vorher = S.pkWoche;
-    const aktivWoche = alle.filter(r => r.week === wk && (r.weekXp || 0) > 0).length;
-    const altWoche = vorher ? alle.filter(r => r.week === vorher).length : 0;
-    const treu = alle.filter(r => Array.isArray(r.tl) && r.tl.filter(n => weekKey(datumVon(n)) === wk).length >= TREUE_TAGE).length;
-    const top = alle.slice().sort((a, b) => (b.xp || 0) - (a.xp || 0)).slice(0, 3).map(r => `${r.name} (${(r.xp || 0).toLocaleString("de-DE")} XP)`).join(", ");
-    await postkastenMelden("status", `Wochenbericht KW ${wk.split("-W")[1]}: ${alle.length} Spieler in der Rangliste, ${aktivWoche} haben diese Woche schon gespielt, ${treu} sind treu (${TREUE_TAGE} Tage).${vorher ? ` Letzte Woche aktiv: ${altWoche}.` : ""} Spitze gesamt: ${top || "–"}.`, "woche-" + wk);
+    const alle = await L.alleSpieler(); if (!alle.length) return; /* ohne Verbindung: beim nächsten Öffnen */
+    let seit = null; try { seit = await L.angelegtListe(); } catch (e) {}
+    await postkastenMelden("status", wochenbericht(alle, seit, dayNum(today())), "woche-" + wk);
     S.pkWoche = wk; save();
   } catch (e) {}
 }
