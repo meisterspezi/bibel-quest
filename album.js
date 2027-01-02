@@ -268,10 +268,23 @@ function saSackTausch(r) {
   if (!saSackStill(r, 1)) return; saNachTausch(r === 2);
   toast(r === 2 ? `${SM_GOLDSACK}<b>${SM_TAUSCH[2]} Silber → 1 Gold im Goldsack</b>` : `<b>${SM_TAUSCH[1]} Bronze → 1 Silber im Säckchen</b>`);
 }
-/* Fenster vor dem Tausch. danach: läuft nach einem Tausch, z. B. weiter zum Quiz */
-function saSackFenster(r, danach) {
+/* 10.302 (MiDo 2.1.2027): Am Regenbogen-Quiz bietet die App bei leerem Goldsack den Autotausch an. Er stellt genau 1 Goldkarte her: 4 Silber, fehlendes Silber vorher aus je 4 Bronze.
+   Wie bei jedem Tausch in den Goldsack müssen dafür alle offenen Karten beider Alben Gold sein. Ergebnis von saGoldPreis: { br, si } oder null */
+function saGoldPreis() {
+  if (!saAlleUeber(2)) return null; const si = Math.min(SM_TAUSCH[2], saSackEcht(2)), br = (SM_TAUSCH[2] - si) * SM_TAUSCH[1];
+  return saSackEcht(1) >= br ? { br, si } : null;
+}
+function saGoldFenster(danach) {
+  const pr = saGoldPreis(); if (!pr) return;
+  const m = modal(`<button class="pers-x rq-zu" data-close="" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>Hol dir 1 Goldkarte</h2><p>Dein Goldsack ist leer. Tausche <b>${[pr.br ? pr.br + " Bronze" : "", pr.si ? pr.si + " Silber" : ""].filter(Boolean).join(" und ")}</b> gegen <b>1 Goldkarte</b> und starte damit das Quiz${rqHeute() ? " von morgen" : ""}.</p></div><button class="btn rq-knopf" data-close="ja">Automatisch tauschen</button>`, w => {
+    const p = w === "ja" && saGoldPreis(); if (!p) return;
+    saSackStill(1, p.br / SM_TAUSCH[1]); saSackStill(2, 1); saNachTausch(true); toast(`${SM_GOLDSACK}<b>1 Goldkarte im Goldsack</b>`); if (danach) danach(); });
+  m.dataset.frei = "1"; m.classList.add("rq-m");
+}
+/* Fenster vor dem einzelnen Tausch am Säckchen */
+function saSackFenster(r) {
   const N = SM_TAUSCH[r], S1 = SM_STUFE[r], S2 = SM_STUFE[r + 1];
-  const m = modal(`<button class="pers-x rq-zu" data-close="" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>${N} ${S1} → 1 ${S2}</h2><p>${r === 2 ? "Mit <b>1 Goldkarte</b> im Goldsack startest du ein neues Regenbogen-Quiz." : "Die <b>Silberkarte</b> kommt in dein Silber-Säckchen."}</p><p class="small muted">In deinem Säckchen: ${smSackZahl(saSackEcht(r))} ${S1}karten</p></div><button class="btn primary" data-close="1">Jetzt tauschen</button>`, w => { if (!+w) return; saSackTausch(r); if (danach) danach(); });
+  const m = modal(`<button class="pers-x rq-zu" data-close="" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>${N} ${S1} → 1 ${S2}</h2><p>${r === 2 ? "Mit <b>1 Goldkarte</b> im Goldsack startest du ein neues Regenbogen-Quiz." : "Die <b>Silberkarte</b> kommt in dein Silber-Säckchen."}</p><p class="small muted">In deinem Säckchen: ${smSackZahl(saSackEcht(r))} ${S1}karten</p></div><button class="btn primary" data-close="1">Jetzt tauschen</button>`, w => { if (!+w) return; saSackTausch(r); });
   m.dataset.frei = "1"; m.classList.add("rq-m");
 }
 /* 10.302 (MiDo 2.1.2027: „einfacher, auch die Bronzekarten mit einschließen“): Ein Knopf unter den Säckchen tauscht mit einem Tipp alles, was geht, erst Bronze, dann Silber.
