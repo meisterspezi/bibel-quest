@@ -65,10 +65,11 @@ function saBalken(k, idx = saOffen(k)) {
   return `<div class="sa-band" aria-hidden="true">${saBand(z, idx.length)}</div><div class="sa-leg">${z.map((x, j) => `<span><i style="background:${SA_F[4 - j]}"></i>${SM_STUFE[4 - j]} ${x}</span>`).join("")}</div>`;
 }
 const saTagKurz = z => { const [t, m] = pkTagText(z).split(" "); return `${t} ${m.length > 4 ? m.slice(0, 3) + "." : m}`; }; /* „12. Feb.“ */
+const RQ_BOGEN = `<svg class="rq-bogen" viewBox="0 0 64 34" aria-hidden="true"><g fill="none" stroke-width="4.6"><path d="M4 34a28 28 0 0 1 56 0" stroke="#ff7a7a"/><path d="M8.500 34a23.500 23.500 0 0 1 47 0" stroke="#ffd95c"/><path d="M13 34a19 19 0 0 1 38 0" stroke="#5fe0b0"/><path d="M17.500 34a14.500 14.500 0 0 1 29 0" stroke="#7fc8ff"/><path d="M22 34a10 10 0 0 1 20 0" stroke="#c49bff"/></g></svg>`;
 function saLeiste() {
-  const g = saSack(SM_MAX);
+  const g = saSack(SM_MAX), w = rqWeg().a, an = w === "los" || w === "weiter"; /* 10.307: Regenbogen am Goldsäckchen, er strahlt, wenn ein Quiz bereit ist */
   return `${[1, 2].map(r => { const n = saSack(r); return `<button class="smt-sack${n >= SM_TAUSCH[r] && (saHebbar(r).length || saAlleUeber(r)) ? " voll" : ""}" data-sack="${r}" style="--c:${SM_RC[r]}" aria-label="${SM_STUFE[r]}-Säckchen: ${n} Karten">${SM_SACK}<b>${smSackText(n, SM_TAUSCH[r])}</b></button>`; }).join("")}
-    <button class="smt-sack goldsack${g ? " da" : ""}" data-sack="3" style="--c:${SM_RC[SM_MAX]}" aria-label="Goldsack: ${g} Goldkarten">${SM_GOLDSACK}<b>${smSackZahl(g)}</b></button>`;
+    <button class="smt-sack goldsack${g ? " da" : ""}${an ? " quiz" : ""}" data-sack="3" style="--c:${SM_RC[SM_MAX]}" aria-label="Goldsack: ${g} Goldkarten, ${an ? "Regenbogen-Quiz " + (w === "los" ? "starten" : "weiterspielen") : "Regenbogen-Quiz"}"><span class="rq-sack">${RQ_BOGEN}${SM_GOLDSACK}</span><b>${smSackZahl(g)}</b></button>`;
 }
 /* Eine Zeile: Krug öffnen und Geschenk-Krüge (mit dem Weg zum Silber- und Goldkrug) */
 function saKrugKarte(k) {
@@ -88,15 +89,14 @@ function saKrugFenster(oeffnen) {
 }
 
 /* 10.296 (MiDo 1.1.2027: „das alte Album in der alten Sicht wieder einbauen“): Alle 66 Bücher stehen wieder zusammen auf einer Seite zum Durchscrollen, nach Gruppen sortiert.
-   Das Quiz-Schild sitzt neben dem Namen der Gruppe. */
+   10.307: ohne Quiz-Schild an der Gruppe, das Quiz startet am Goldsäckchen. */
 const saZahl = (k, g) => { const da = g.idx.filter(i => saStufe(k, i)).length; return `${da} / ${g.idx.length}`; };
 /* Personen genauso (MiDo 1.1.2027): von den gesperrten Gruppen zeigt Live nur die nächste als Zeile mit Datum, die Beta alle */
 function saInhalt(k) {
   const gr = SA[k].gruppen(), naechste = Math.min(...gr.filter(g => g.ab).map(g => g.ab));
   return gr.map((g, gi) => { const id = k + gi, n = k === "b" ? esc(GROUPS[gi].name) : g.n;
     if (g.ab) return g.ab > naechste && !BETA ? "" : `<section class="sm-gruppe zu"><button class="sm-gk" data-gr="${id}"><b>${n}</b><span class="sa-ab">${SA_SCHLOSS}ab ${saTagKurz(g.ab)}</span></button></section>`;
-    const q = rqStapel(k, g);
-    return `<section class="sm-gruppe${q ? " rq-st" + (q === "bereit" || q === "weiter" ? " an" : "") : ""}" id="saGr-${id}"><div class="sm-gk"><b>${n}</b>${q ? rqSchild(q, id, g) : ""}<span>${saZahl(k, g)}</span>${rwKnopf(k, gi)}</div><div class="sm-raster sa-alle${k === "p" ? " pers" : ""}" data-k0="${k}">${g.idx.map(i => SA[k].karte(i, saStufe(k, i))).join("")}</div></section>`; }).join("");
+    return `<section class="sm-gruppe" id="saGr-${id}"><div class="sm-gk"><b>${n}</b><span>${saZahl(k, g)}</span>${rwKnopf(k, gi)}</div><div class="sm-raster sa-alle${k === "p" ? " pers" : ""}" data-k0="${k}">${g.idx.map(i => SA[k].karte(i, saStufe(k, i))).join("")}</div></section>`; }).join("");
 }
 function saZuGruppe(id) { const e = $("saGr-" + id), hud = document.querySelector(".hud"); if (e) scrollTo({ top: scrollY + e.getBoundingClientRect().top - (hud ? hud.getBoundingClientRect().bottom : 0) - 10, behavior: smRm() ? "auto" : "smooth" }); }
 
@@ -109,7 +109,7 @@ function saAnsicht(k) {
     ${saKrugKarte(k)}
     <div class="sa-saecke" id="saLeiste">${saLeiste()}</div>
     ${bkLabelSym(SM_ALBUM_SVG, "Karten")}
-    ${rqZeile(k)}
+    ${rqZeile()}
     <div class="um text" id="saReiter" role="tablist" aria-label="Alben">${saReiter(k)}</div>
     ${saInhalt(k)}`;
   wireGo(); saVerdrahten(k);
@@ -129,7 +129,7 @@ function saKartenWaehlen(raster, k, f) {
 }
 function saVerdrahten(k) {
   const klick = (id, f) => { const e = $(id); if (e) e.onclick = () => { if (saFliegt) return; SFX.tap(); f(); }; }, oeffnen = w => { const o = smKrugKaufen(w); if (o) smKrugBuehne(o, false); };
-  klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen")); klick("rqZeile", () => rqZeileTippen(k));
+  klick("saKrugKn", () => oeffnen()); klick("saGeschenkKn", () => saKrugFenster(() => oeffnen("geschenk"))); klick("saSpielen", () => go("spielen")); klick("rqZeile", () => rqTippen(k));
   screen.querySelectorAll("[data-album]").forEach(b => b.onclick = () => { if (saFliegt || b.dataset.album === k) return; SFX.tap(); go(SA[b.dataset.album].ansicht); });
   saKachelnVerdrahten(screen);
   screen.querySelectorAll(".sa-alle").forEach(r => saKartenWaehlen(r, k, i => { if (saFliegt) return; SFX.tap(); SA[k].zeigen(i); }));
@@ -138,7 +138,6 @@ function saVerdrahten(k) {
 function saKachelnVerdrahten(w) {
   w.querySelectorAll("[data-gr]").forEach(b => b.onclick = () => saKachelTipp(b));
   w.querySelectorAll("[data-rw]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); rwFenster(b.dataset.rw[0], +b.dataset.rw.slice(1)); });
-  w.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); rqTippen(b.dataset.rq[0], SA[b.dataset.rq[0]].gruppen()[+b.dataset.rq.slice(1)]); });
 }
 /* Tipp auf eine gesperrte Gruppe */
 function saKachelTipp(b) {
@@ -146,7 +145,7 @@ function saKachelTipp(b) {
   saInfo(g.n, `<p>Diese Gruppe mit ${g.idx.length} Personen kommt am <b>${pkTagText(g.ab)}</b> in die Krüge.</p>`);
 }
 function saLeisteVerdrahten(k) {
-  screen.querySelectorAll("#saLeiste [data-sack]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); if (+b.dataset.sack === SM_MAX) saGoldsackZeigen(); else saTauschen(k, +b.dataset.sack); });
+  screen.querySelectorAll("#saLeiste [data-sack]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); if (+b.dataset.sack === SM_MAX) rqTippen(k); else saTauschen(k, +b.dataset.sack); });
 }
 /* ---------- 10.280 Album-Premiere (MiDo 31.12.2026): Beim ersten Start ab dem 1. Januar läuft einmal ein kurzer Film (rund 18 Sekunden, nichts zum Durchklicken):
    das bekannte Album der Bücher, daneben das neue der Personen, ein paar Karten, dann der Weg dorthin (Startseite → Album → Personen) in einer Kopie der eigenen App.
@@ -271,16 +270,16 @@ function saSackTausch(r) {
   toast(r === 2 ? `${SM_GOLDSACK}<b>${SM_TAUSCH[2]} Silber → 1 Gold im Goldsack</b>` : `<b>${SM_TAUSCH[1]} Bronze → 1 Silber im Säckchen</b>`);
 }
 /* 10.302 (MiDo 2.1.2027): Am Regenbogen-Quiz bietet die App bei leerem Goldsack den Autotausch an. Er stellt genau 1 Goldkarte her: 4 Silber, fehlendes Silber vorher aus je 4 Bronze.
-   Wie bei jedem Tausch in den Goldsack müssen dafür alle offenen Karten beider Alben Gold sein. Ergebnis von saGoldPreis: { br, si } oder null */
+   10.307: Geht auch, solange noch nicht alles Gold ist, weil das Quiz schon ab der ersten Goldkarte möglich ist. Ergebnis von saGoldPreis: { br, si, hebt: Silber könnte auch noch Karten im Album heben } oder null */
 function saGoldPreis() {
-  if (!saAlleUeber(2)) return null; const si = Math.min(SM_TAUSCH[2], saSackEcht(2)), br = (SM_TAUSCH[2] - si) * SM_TAUSCH[1];
-  return saSackEcht(1) >= br ? { br, si } : null;
+  const si = Math.min(SM_TAUSCH[2], saSackEcht(2)), br = (SM_TAUSCH[2] - si) * SM_TAUSCH[1];
+  return saSackEcht(1) >= br ? { br, si, hebt: !saAlleUeber(2) } : null;
 }
 function saGoldFenster() {
   const pr = saGoldPreis(); if (!pr) return;
-  const m = modal(`<button class="pers-x rq-zu" data-close="" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>Hol dir 1 Goldkarte</h2><p>Dein Goldsack ist leer. Tausche <b>${[pr.br ? pr.br + " Bronze" : "", pr.si ? pr.si + " Silber" : ""].filter(Boolean).join(" und ")}</b> gegen <b>1 Goldkarte</b>. Damit startest du das Quiz${rqHeute() ? " von morgen" : ""}.</p></div><button class="btn rq-knopf" data-close="ja">Automatisch tauschen</button>`, w => {
+  const m = modal(`<button class="pers-x rq-zu" data-close="" aria-label="Schließen">×</button><div class="smt-info rq-fenster"><h2>Hol dir 1 Goldkarte</h2><p>Dein Goldsack ist leer. Tausche <b>${[pr.br ? pr.br + " Bronze" : "", pr.si ? pr.si + " Silber" : ""].filter(Boolean).join(" und ")}</b> gegen <b>1 Goldkarte</b>. Damit startest du das Quiz${rqHeute() ? " von morgen" : ""}.</p>${saHebbar(2).length && pr.si === SM_TAUSCH[2] ? `<p class="small muted">Du kannst ${SM_TAUSCH[2]} Silber auch am Silbersäckchen nutzen und damit eine Karte im Album zu Gold machen.</p>` : ""}</div><button class="btn rq-knopf" data-close="ja">Automatisch tauschen</button>`, w => {
     const p = w === "ja" && saGoldPreis(); if (!p) return;
-    saSackStill(1, p.br / SM_TAUSCH[1]); saSackStill(2, 1); saNachTausch(true); toast(`${SM_GOLDSACK}<div><b>1 Goldkarte im Goldsack</b>${rqHeute() ? "" : `<div class="small muted">Jetzt kannst du das Regenbogen-Quiz starten.</div>`}</div>`); });
+    if (p.br) { const x = smInit(); saSackNehmen(1, p.br); x.be[2] = (x.be[2] | 0) + p.br / SM_TAUSCH[1]; } saSackNehmen(2, SM_TAUSCH[2]); saSackKarte(); saNachTausch(true); toast(`${SM_GOLDSACK}<div><b>1 Goldkarte im Goldsack</b>${rqHeute() ? "" : `<div class="small muted">Tippe auf dein Goldsäckchen und starte das Quiz.</div>`}</div>`); });
   m.dataset.frei = "1"; m.classList.add("rq-m");
 }
 /* Fenster vor dem einzelnen Tausch am Säckchen */
@@ -307,9 +306,11 @@ function saGoldNehmen() {
   const [k, i] = l[0], m = SA[k].init(); m.gx[i] = (m.gx[i] | 0) + 1; return k + i;
 }
 function saGruppenPruefen() { smNeuBanner(smGruppenPruefen()); pkGruppenPruefen(); }
-function saGoldsackZeigen() {
-  const n = saGoldsack();
-  modal(`<div class="smt-info gs-info"><h2>${SM_GOLDSACK} Goldsack</h2><p>Für das Regenbogen-Quiz auf Stapeln, die ganz in Gold sind</p><div class="rq-hilfe"><span><b>Quiz starten</b><small>1 neues am Tag, Wiederholen kostet nichts</small></span>${rqPreis()}</div>${smGoldTopf(n)}<p class="small muted">Hier landen deine doppelten Goldkarten. Jede zählt gleich.</p></div><button class="btn primary" data-close>Schließen</button>`).dataset.frei = "1";
+/* Fenster am Goldsäckchen, wenn gerade kein Quiz starten kann. a = Grund aus rqWeg() */
+function saGoldsackZeigen(a) {
+  const n = saGoldsack(), [t, x] = { morgen: ["Morgen geht es weiter", "Dein Quiz für heute hast du geschafft. Jeden Tag gibt es ein neues."], leer: ["Dein Goldsack ist leer", "Eine <b>doppelte Goldkarte</b> aus den Krügen startet das Regenbogen-Quiz."],
+    fehlt: ["Dir fehlt eine Goldkarte", "Sobald eine Karte in deinem Album <b>Gold</b> ist, kannst du sie hier mit dem Regenbogen-Quiz zum Leuchten bringen."], fertig: ["Alles leuchtet!", "Alle deine Karten strahlen im Regenbogen."] }[a];
+  modal(`<div class="smt-info gs-info"><h2>${t}</h2><p>${x}</p>${smGoldTopf(n)}${n ? `<p class="small muted">Deine doppelten Goldkarten. Jede startet ein Regenbogen-Quiz.</p>` : ""}</div><button class="btn primary" data-close>Verstanden</button>`).dataset.frei = "1";
 }
 
 /* ---------- Einsortieren (10.261, seit 10.296 ohne Zwischenseite): Die Karte schwebt über dem Album, die Seite rollt zu ihrem Platz, dann landet sie genau dort.
@@ -352,7 +353,7 @@ function saEinsortieren(zug) {
   const mitte = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
   const lage = (c, x, y, s, rz, ry, rx, hoehe) => { if (rm) rz = ry = rx = 0; c.x = x; c.y = y; c.sc = s; setze(c.fl, x, y, s, rz, ry, rx); setze(c.sch, x + hoehe * 8, y + 5 + hoehe * 28, s, rz); c.sch.style.opacity = .5 - hoehe * .15; };
   const karte = (k, i, s, rueck) => { const e = document.createElement("div"); e.className = "saf-k"; e.innerHTML = `<div>${SA[k].karte(i, s)}</div>${rueck ? `<div class="saf-rueck">${SA_KRUG.ruecken}</div>` : ""}`; e.querySelectorAll("img").forEach(b => b.loading = "eager"); return e; };
-  const zeigeSaecke = () => { saecke.innerHTML = saLeiste(); const e = $("saLeiste"); if (e) e.innerHTML = saLeiste(); const z = $("rqZeile"); if (z) { z.outerHTML = rqZeile(SA.b.ansicht === current ? "b" : "p"); $("rqZeile").onclick = () => { if (saFliegt) return; SFX.tap(); rqZeileTippen(SA.b.ansicht === current ? "b" : "p"); }; } };
+  const zeigeSaecke = () => { saecke.innerHTML = saLeiste(); const e = $("saLeiste"); if (e) e.innerHTML = saLeiste(); const z = $("rqZeile"); if (z) { z.outerHTML = rqZeile(); $("rqZeile").onclick = () => { if (saFliegt) return; SFX.tap(); rqTippen(SA.b.ansicht === current ? "b" : "p"); }; } };
   const sackZiel = r => { const e = saecke.querySelector(`[data-sack="${r}"]`), m = mitte(e); return { e, x: m.x - m.w * .25, y: m.y }; };
   const hops = (e, von = 1.18) => { if (e && !rm) e.animate([{ transform: `scale(${von})` }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.3,1.6,.5,1)" }); };
   const platz = c => screen.querySelector(`.sa-alle [data-i="${c.i}"]`), gruppe = c => SA[c.k].gruppen()[c.gi];
