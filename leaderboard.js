@@ -315,6 +315,18 @@ if (!configured) {
     // 9.56: Die vollständige Liste (alle Felder, z. B. Geräte und Abzeichen-Listen) braucht nur noch der Verwalter – ohne die frühere Grenze von 500.
     /* 10.267: alte Gerätekennungen aus einem Profil nehmen (nur Verwalter). arrayRemove statt neuer Liste: Ein Gerät, das sich gleichzeitig einträgt, geht nicht verloren */
     LB.geraeteEntfernen = async (pid, uids) => { await LB.signIn(); if (uids.length) await fs.updateDoc(ref("spieler", pid), { owners: fs.arrayRemove(...uids) }); };
+    /* 10.304: Anlegedatum je Profil ({pid: ms}) für den Wochenbericht des Verwalters. Es steht in keinem Feld, aber Firestore merkt es sich
+       je Dokument selbst (createTime) – nur die REST-Schnittstelle gibt es heraus. Kostet einmal je Woche einen Lesezugriff je Spieler. */
+    LB.angelegtListe = async () => {
+      const c = window.FIREBASE_CONFIG, aus = {}; let seite = "";
+      for (let i = 0; i < 20; i++) {
+        const r = await fetch(`https://firestore.googleapis.com/v1/projects/${c.projectId}/databases/(default)/documents/spieler?pageSize=300&mask.fieldPaths=name&key=${c.apiKey}${seite ? "&pageToken=" + encodeURIComponent(seite) : ""}`);
+        if (!r.ok) throw new Error("angelegtListe " + r.status);
+        const j = await r.json(); (j.documents || []).forEach(d => { const t = Date.parse(d.createTime); if (t) aus[d.name.split("/").pop()] = t; });
+        seite = j.nextPageToken; if (!seite) return aus;
+      }
+      throw new Error("angelegtListe: zu viele Seiten");
+    };
     LB.alleSpielerVoll = async () => aktiv((await fs.getDocs(spieler)).docs);
     // 9.56 Sammel-Rangliste: Ein Job (job/sammeln.mjs, GitHub Actions) fasst alle Spieler in wenigen Dokumenten rangliste/spieler-<n> zusammen.
     //      Die App liest nur diese (1–2 Lesezugriffe statt eines je Spieler). Fehlt die Sammlung oder ist sie älter als 3 Stunden
