@@ -96,7 +96,7 @@ function saInhalt(k) {
   return gr.map((g, gi) => { const id = k + gi, n = k === "b" ? esc(GROUPS[gi].name) : g.n;
     if (g.ab) return g.ab > naechste && !BETA ? "" : `<section class="sm-gruppe zu"><button class="sm-gk" data-gr="${id}"><b>${n}</b><span class="sa-ab">${SA_SCHLOSS}ab ${saTagKurz(g.ab)}</span></button></section>`;
     const q = rqStapel(k, g);
-    return `<section class="sm-gruppe${q ? " rq-st" + (q === "bereit" || q === "weiter" ? " an" : "") : ""}" id="saGr-${id}"><div class="sm-gk"><b>${n}</b>${q ? rqSchild(q, id, g) : ""}<span>${saZahl(k, g)}</span></div><div class="sm-raster sa-alle${k === "p" ? " pers" : ""}" data-k0="${k}">${g.idx.map(i => SA[k].karte(i, saStufe(k, i))).join("")}</div></section>`; }).join("");
+    return `<section class="sm-gruppe${q ? " rq-st" + (q === "bereit" || q === "weiter" ? " an" : "") : ""}" id="saGr-${id}"><div class="sm-gk"><b>${n}</b>${q ? rqSchild(q, id, g) : ""}<span>${saZahl(k, g)}</span>${rwKnopf(k, gi)}</div><div class="sm-raster sa-alle${k === "p" ? " pers" : ""}" data-k0="${k}">${g.idx.map(i => SA[k].karte(i, saStufe(k, i))).join("")}</div></section>`; }).join("");
 }
 function saZuGruppe(id) { const e = $("saGr-" + id), hud = document.querySelector(".hud"); if (e) scrollTo({ top: scrollY + e.getBoundingClientRect().top - (hud ? hud.getBoundingClientRect().bottom : 0) - 10, behavior: smRm() ? "auto" : "smooth" }); }
 
@@ -116,6 +116,7 @@ function saAnsicht(k) {
   saAnkuendigen();
   if (saFliegt) return;
   if (m.offen) { smKrugBuehne(m.offen, true); return; }
+  setTimeout(rwPruefen, 700); /* 10.303: Belohnungen für ganze Gruppen */
 }
 VIEWS.personen = () => { if (!pkFrei()) { go("album"); return; } saAnsicht("p"); };
 /* Karten haben keine eigene Seite je Gruppe mehr: das Album öffnen und zur Gruppe rollen */
@@ -136,6 +137,7 @@ function saVerdrahten(k) {
 }
 function saKachelnVerdrahten(w) {
   w.querySelectorAll("[data-gr]").forEach(b => b.onclick = () => saKachelTipp(b));
+  w.querySelectorAll("[data-rw]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); rwFenster(b.dataset.rw[0], +b.dataset.rw.slice(1)); });
   w.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => { if (saFliegt) return; SFX.tap(); rqTippen(b.dataset.rq[0], SA[b.dataset.rq[0]].gruppen()[+b.dataset.rq.slice(1)]); });
 }
 /* Tipp auf eine gesperrte Gruppe */
