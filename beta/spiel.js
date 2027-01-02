@@ -5474,15 +5474,10 @@ function duBilanzFenster(id) {
 }
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-bil]"); if (!t) return; e.stopPropagation(); e.preventDefault(); duBilanzFenster(t.dataset.bil); }, true);
 document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const t = e.target.closest && e.target.closest("[data-bil]"); if (t) { e.preventDefault(); e.stopPropagation(); duBilanzFenster(t.dataset.bil); } }, true);
-/* 9.18: Gegnerliste in Arena und Biblionär: erst die eigene Gemeinde, darunter hinter einem Trennstrich Gäste und andere Gemeinden */
-function duGegnerGruppen(q) {
-  const alle = (duGegner || []).filter(r => !q || nameSchluessel(r.name).includes(q)), me = meineGem();
-  return { eigen: alle.filter(r => gemVon(r.id) === me).slice(0, 40), andere: alle.filter(r => gemVon(r.id) !== me).slice(0, 40) };
-}
+/* 10.299 (MiDo): Gegnerliste in Arena und Biblionär: alle Spieler zusammen, höchstes Level zuerst – gleich ob eigene Gemeinde, andere Gemeinde oder Gast */
 function duGegnerListeHtml(q, zeile) {
-  const g = duGegnerGruppen(q);
-  if (!g.eigen.length && !g.andere.length) return `<li class="small muted">Niemand gefunden.</li>`;
-  return g.eigen.map(zeile).join("") + (g.andere.length ? `<li class="du-trenn" aria-hidden="true"><span>Gäste &amp; andere Gemeinden</span></li>` + g.andere.map(zeile).join("") : "");
+  const l = (duGegner || []).filter(r => !q || nameSchluessel(r.name).includes(q)).sort((a, b) => (b.level || 1) - (a.level || 1) || (b.xp || 0) - (a.xp || 0));
+  return l.length ? l.map(zeile).join("") : `<li class="small muted">Niemand gefunden.</li>`;
 }
 function duGegnerHtml() {
   const offen = (duListe || []).filter(d => d.von === S.pid && duStatus(d) === "offen");
